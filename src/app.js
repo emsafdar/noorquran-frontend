@@ -2258,21 +2258,19 @@ window.applyTeacherUI=async function(){
 window.loadRequests=async function(){
   var box=$("reqList"), tb=$("trialList");
   if(!isAdmin()) return;
-  if(box) box.innerHTML="<span class='spin'></span> Loading requests...";
+  if(box) box.innerHTML="<span class='muted' style='font-size:13px'>Loading…</span>";
   try{
     var r=await rpc("listRequests",authPayload({}));
-    var open=r.requests.filter(function(x){return x.status==="open";});
-    var m=$("rqAdminMsg"); if(m) m.textContent=r.total+" total • "+open.length+" open";
+    var open=(r.requests||[]).filter(function(x){return x.status==="open";});
+    var mm=$("rqAdminMsg"); if(mm) mm.textContent=open.length?open.length+" open":"";
     if(box){
-      if(!r.requests.length){ box.innerHTML="<span class='muted'>No pending requests.</span>"; }
-      else box.innerHTML=r.requests.map(function(x){
-        var isOpen=x.status==="open";
-        return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
-          "<b>"+esc(x.name)+"</b> <span class='pill "+(isOpen?"pending":"paid")+"'>"+esc(x.status.toUpperCase())+"</span><br>"+
-          "<span class='muted'>"+esc(x.phone)+(x.email?" • "+esc(x.email):"")+(x.course?" • wants "+esc(x.course):"")+" • "+new Date(x.ts).toLocaleString()+"</span>"+
-          (x.note?"<div style='margin-top:4px'>"+esc(x.note)+"</div>":"")+
-          (x.studentId?"<div class='muted'>Student ID: <b>"+esc(x.studentId)+"</b></div>":"")+
-          (isOpen?"<div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center'><input placeholder='login email' id='rqe_"+x.id+"' value='"+esc(x.email||"")+"' style='max-width:190px'><select id='rqr_"+x.id+"' style='max-width:130px'>"+["student","parent","teacher","admin"].map(function(rr){ return "<option value='"+rr+"'"+(rr===(x.role||"student")?" selected":"")+">"+rr.charAt(0).toUpperCase()+rr.slice(1)+"</option>"; }).join("")+"</select><input placeholder='temp password' id='rqp_"+x.id+"' style='max-width:150px'><button class='btn green small' onclick=\"decideRequestUI('"+x.id+"',true)\">Approve + create login</button><button class='btn line small' onclick=\"decideRequestUI('"+x.id+"',false)\">Reject</button></div>":"")+
+      if(!open.length){ box.innerHTML="<span class='muted' style='font-size:13px'>No pending requests.</span>"; }
+      else box.innerHTML=open.map(function(x){
+        return "<div style='padding:10px 0;border-bottom:1px solid #eef2f5;font-size:13px'>"+
+          "<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><b style='color:#243444'>"+esc(x.name)+"</b><span class='muted' style='font-size:12px'>"+esc(x.role||"student")+"</span></div>"+
+          "<div class='muted' style='font-size:12px;margin-top:2px'>"+esc(x.phone)+(x.email?" · "+esc(x.email):"")+(x.course?" · "+esc(x.course):"")+"</div>"+
+          (x.note?"<div style='font-size:12px;margin-top:4px;color:#516170'>"+esc(x.note)+"</div>":"")+
+          "<div style='display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center'><input placeholder='Email' id='rqe_"+x.id+"' value='"+esc(x.email||"")+"' style='max-width:160px;padding:6px 8px;font-size:12px'><select id='rqr_"+x.id+"' style='max-width:104px;padding:6px 8px;font-size:12px'>"+["student","parent","teacher","admin"].map(function(rr){ return "<option value='"+rr+"'"+(rr===(x.role||"student")?" selected":"")+">"+rr.charAt(0).toUpperCase()+rr.slice(1)+"</option>"; }).join("")+"</select><input placeholder='Temp password' id='rqp_"+x.id+"' style='max-width:124px;padding:6px 8px;font-size:12px'><button class='btn green small' style='padding:5px 10px;font-size:12px' onclick=\"decideRequestUI('"+x.id+"',true)\">Approve</button><button class='btn line small' style='padding:5px 10px;font-size:12px' onclick=\"decideRequestUI('"+x.id+"',false)\">Reject</button></div>"+
           "</div>";
       }).join("");
     }
