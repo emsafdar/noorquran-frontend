@@ -2885,28 +2885,29 @@ window.avModeUI=function(){
     if(pkgWrap) pkgWrap.classList.remove("hidden");
     if(custom) custom.classList.remove("hidden");
   }
-  avPackageUI();
 };
-window.avPackageUI=function(){
+window.avPackageUI=function(userSelected){
   var p=avSelectedPackage(), el=$("avDuration"), tt=$("avPackageTimetable");
   if(el) el.textContent=(p?packageDuration(p):30)+" min (from package)";
   if(tt) tt.innerHTML=avPackageTimetableHtml(p);
-  if(currentUser&&currentUser.role==="student" && p){
+  if(userSelected && currentUser&&currentUser.role==="student" && p){
     var pkgRadio=document.querySelector('input[name="avMode"][value="package"]');
     if(pkgRadio) pkgRadio.checked=true;
-    var custom=$("avCustomWrap"); if(custom) custom.classList.add("hidden");
   }
+  avModeUI();
 };
 window.avCourseUI=function(){
   var course=($("avCourse")||{}).value||"";
   fillPackageSelect($("avPackage"), true, course);
   var isStudent=currentUser&&currentUser.role==="student";
   if(isStudent){
-    var sel=$("avPackage");
-    if(sel && !sel.value && sel.options.length>1) sel.selectedIndex=1;
+    var mode=(document.querySelector('input[name="avMode"]:checked')||{}).value || "package";
+    if(mode==="package"){
+      var sel=$("avPackage");
+      if(sel && !sel.value && sel.options.length>1) sel.selectedIndex=1;
+    }
   }
-  avPackageUI();
-  avModeUI();
+  avPackageUI(false);
 };
 function fillAvForms(regs){
   var sel=$("avStudent"); if(!sel) return;
@@ -2929,13 +2930,18 @@ function fillAvForms(regs){
   if(row&&row.package&&$("avPackage")) $("avPackage").value=row.package;
   if(currentUser&&currentUser.role==="student"){
     var pkgRadio=document.querySelector('input[name="avMode"][value="package"]');
-    if(pkgRadio) pkgRadio.checked=true;
+    var hasPkg=!!(($("avPackage")||{}).value);
+    if(!document.querySelector('input[name="avMode"]:checked')){
+      if(pkgRadio) pkgRadio.checked=true;
+    }
     if($("avPref")) $("avPref").value="any";
     if($("avNamed")) $("avNamed").value="";
     var psel=$("avPackage");
-    if(psel && !psel.value && psel.options.length>1) psel.selectedIndex=1;
+    var mode=(document.querySelector('input[name="avMode"]:checked')||{}).value || "package";
+    if(mode==="package" && psel && !psel.value && psel.options.length>1) psel.selectedIndex=1;
+    if(!hasPkg && mode!=="custom" && pkgRadio) pkgRadio.checked=true;
   }
-  avPackageUI(); avPrefUI(); avModeUI();
+  avPackageUI(false); avPrefUI();
 }function avSlotRow(x,s){
   var cr=avNum(x.id), sid=avNum(s.id);
   var can=x.status==="open"&&s.teacherAvailable;
