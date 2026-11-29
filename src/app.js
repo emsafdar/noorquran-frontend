@@ -367,7 +367,7 @@ function layoutPortal(name){
         var pane=$("ttab-"+p); if(!pane) return;
         TEACHER_PANES[p].forEach(function(id){ var el=document.getElementById(id); if(el) pane.appendChild(el); });
       });
-      switchTeacherTab(currentTeacherTab);
+      switchTeacherTab(currentTeacherTab || "home");
     }catch(e){}
     return;
   }
