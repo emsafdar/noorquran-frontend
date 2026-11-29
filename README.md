@@ -1,4 +1,4 @@
-# Noor-E-Quran — static frontend (Cloudflare Pages)
+# Noor-E-Quran — static frontend (Cloudflare Worker)
 
 The public website: Home, Register, Live Classroom, Parent/Student/Teacher/
 Admin portals. Plain HTML + JS, **no build step, no Perchance engine**.
@@ -13,22 +13,17 @@ It talks to the Django backend (`noorquran-django-backend/`) for everything.
   address + the `rpc(name, {...})` → Django translator + classroom socket
 - `src/styles.css` — theme
 
-## Deploy (Cloudflare Pages from GitHub)
+## Deploy (GitHub → Cloudflare)
 
 GitHub repository: <https://github.com/emsafdar/noorquran-frontend>
 
-1. Open <https://dash.cloudflare.com> → **Workers & Pages** → **Create** →
-   **Pages** → **Connect to Git** → **GitHub**.
-2. Select `emsafdar/noorquran-frontend`.
-3. Build settings:
-   - Framework preset: **None**
-   - Root directory: **/** (leave blank)
-   - Build command: **leave empty**
-   - Build output directory: **/** (or `.`)
-4. Deploy. Cloudflare gives a `https://<project>.pages.dev` URL. Future pushes
-   to GitHub redeploy the site automatically.
+Live URL: <https://noorquran-frontend.safdar-isl08.workers.dev/>
 
-The backend already allows all `https://*.pages.dev` origins.
+Cloudflare is connected to this repository and deploys automatically on every
+push to `main`. No build command is needed.
+
+The backend allows `https://*.safdar-isl08.workers.dev` and
+`https://*.pages.dev` origins.
 
 ## Point it at your backend (already configured)
 
@@ -36,7 +31,7 @@ This copy is preconfigured for the live Vercel backend:
 
 ```text
 Backend:  https://noorquran-flame.vercel.app
-Frontend: https://round-flower-0b9a.safdar-isl08.workers.dev
+Frontend: https://noorquran-frontend.safdar-isl08.workers.dev
 ```
 
 `index.html` sets `window.NQ_API_BASE` and `window.NQ_WS_BASE` before
@@ -49,7 +44,7 @@ and `CSRF_TRUSTED_ORIGINS`, so no backend change is needed.
 
 Use HTTPS/WSS in production, otherwise browsers block camera/mic in the
 classroom. Editing `index.html` or `src/config.js` on GitHub will redeploy
-the Cloudflare Pages site automatically.
+the Cloudflare site automatically.
 
 ## Local test (optional, needs Python only for serving files)
 
