@@ -54,7 +54,7 @@
       <p id="heroSub">1-on-1 live video classes for kids &amp; adults. Noorani Qaida, Nazra, Hifz, Tajweed and Ijazah — with parent reports, attendance and memorization tracking.</p>
       <div class="cta-row">
         <button id="heroTrialBtn" class="btn" onclick="openTrialPopup()">Free 3-Day Trial</button>
-        <button class="btn ghost" onclick="showView('classroom')">Join Live Class</button>
+        <button class="btn ghost" id="heroJoinBtn" onclick="showView('classroom')">Join Live Class</button>
       </div>
       <div class="badges" id="heroBadges"><span class="badge">✓ Male &amp; Female Teachers</span><span class="badge">✓ 24/7 Flexible Timings</span><span class="badge">✓ Monthly Progress Reports</span><span class="badge">✓ Affordable Family Plans</span></div>
     </div>
@@ -77,7 +77,7 @@
           <li>Student joins <b>Live Classroom</b> with Room ID — video, Quran reader, whiteboard &amp; chat.</li>
           <li>Parents track <b>attendance, Sabaq/Sabqi/Manzil</b> in their portal.</li>
         </ol>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn green" onclick="showView('register')">Register</button><button id="howTrialBtn" class="btn line" onclick="openTrialPopup()">Free Trial</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn green" id="howRegBtn" onclick="showView('register')">Register</button><button id="howTrialBtn" class="btn line" onclick="openTrialPopup()">Free Trial</button></div>
     </div>
 
     <h2 id="sec-teachers">Our Teachers</h2>
@@ -161,24 +161,23 @@
   <section id="view-classroom" class="hidden">
     <div class="card">
       <h2 style="margin-top:0">Live Video Classroom</h2>
-      <p class="muted">Teacher + student join the same <b>Room ID</b> (use your Student ID, e.g. NQ-12-AB34, or a custom code like <code>demo-class-1</code>). Allow camera/mic. When class starts, both <b>teacher and student cameras</b> turn on — observers stay camera-off. The <b>Mushaf book page</b> carries the teacher's 👆 pointer + ayah highlighter with recitation/translation voice.</p>
+      <p class="muted" id="classroomIntro">Join your class with the Room ID from your schedule. Allow camera and mic when prompted.</p>
       <div class="row2">
-        <div><label class="f">Room ID</label><input id="cRoom" value="demo-class-1"></div>
-        <div><label class="f">Your name</label><input id="cName" placeholder="e.g. Ali (Student)"></div>
+        <div><label class="f">Room ID</label><input id="cRoom" placeholder="e.g. class-123"></div>
+        <div><label class="f">Your name</label><input id="cName" placeholder="Your name"></div>
       </div>
-      <div class="row2">
+      <div class="row2" id="classroomRoleRow">
         <div><label class="f">Role</label><select id="cRole"><option value="student">Student</option><option value="teacher">Teacher</option><option value="parent">Parent / Guest</option><option value="observer">Observer (watch only)</option></select></div>
         <div><label class="f">&nbsp;</label><div style="display:flex;gap:8px"><button class="btn green" id="joinBtn" onclick="joinClass()">Join Class</button><button class="btn line" id="leaveBtn" onclick="leaveClass()" disabled>Leave</button></div></div>
       </div>
-      <div id="roomStatus" class="muted" style="margin-top:8px">Not connected. Practice mode works with camera only if server offline.</div>
-      <div class="muted" style="margin-top:4px"><span id="connDot" class="acct-dot off" title="connection status"></span> <span id="connTxt">offline</span></div>
+      <div id="classroomJoinRow" class="hidden" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn green" id="joinBtnStudent" onclick="joinClass()">Join Class</button><button class="btn line" id="leaveBtnStudent" onclick="leaveClass()" disabled>Leave</button></div>
+      <div id="roomStatus" class="muted" style="margin-top:8px">Not connected.</div>      <div class="muted" style="margin-top:4px"><span id="connDot" class="acct-dot off" title="connection status"></span> <span id="connTxt">offline</span></div>
     </div>
-    <div class="card" style="margin-top:12px">
+    <div class="card" id="liveRoomsCard" style="margin-top:12px">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">Live now — observe a class</h3><button class="btn line small" onclick="loadLiveRooms()">Refresh</button></div>
-      <p class="muted">Admins see every live class; parents see their own children's classes; teachers see their own. Join as <b>Observer</b>: your camera stays off and no attendance is marked — and everyone in the room sees that you joined to observe.</p>
+      <p class="muted" id="liveRoomsHint">Admins see every live class; parents see their own children's classes; teachers see their own. Join as <b>Observer</b>: your camera stays off and no attendance is marked — and everyone in the room sees that you joined to observe.</p>
       <div id="liveList" style="margin-top:8px"><span class="muted">Login to see live classes.</span></div>
     </div>
-
     <div class="classroom" style="margin-top:12px">
       <div class="card">
         <div class="videos" id="videoGrid">
@@ -188,17 +187,17 @@
         <div class="controls">
           <button class="btn line small" id="muteBtn" onclick="toggleMute()">Mute Mic</button>
           <button class="btn line small" id="camBtn" onclick="toggleCam()">Stop Camera</button>
-          <button class="btn line small" onclick="shareScreen()">Share Screen</button>
-          <button class="btn line small" onclick="syncAyah()">Sync Ayah →</button>
+          <button class="btn line small" id="shareScreenBtn" onclick="shareScreen()">Share Screen</button>
+          <button class="btn line small" id="syncAyahBtn" onclick="syncAyah()">Sync Ayah →</button>
         </div>
         <div class="muted" id="peerStatus">Peers: 0</div>
         <div class="muted" id="camStatus" style="font-size:12px">Teacher camera: — • Student camera: —</div>
         <div class="muted" id="peerList" style="font-size:12px"></div>
-        <div class="tabs"><button data-tab="quran" class="active" onclick="switchTab('quran')">Mushaf Reader</button><button data-tab="board" onclick="switchTab('board')">Whiteboard</button><button data-tab="progress" onclick="switchTab('progress')">Lesson / Progress</button></div>
+        <div class="tabs"><button data-tab="quran" class="active" onclick="switchTab('quran')">Mushaf Reader</button><button data-tab="board" onclick="switchTab('board')">Whiteboard</button><button data-tab="progress" id="tabBtnProgress" onclick="switchTab('progress')">Lesson / Progress</button></div>
         <div id="tab-quran">
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><input id="surahSearch" placeholder="Search surah (e.g. Yasin, 36, Mulk)..." style="flex:1;min-width:180px"><select id="surahSel" style="max-width:260px"></select></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><button class="btn line small" onclick="prevAyah()">◀ Prev</button><button class="btn line small" onclick="nextAyah()">Next ▶</button><button class="btn line small" id="ayahAudioBtn" onclick="playAyahAudio()">▶ Listen</button><label class="muted" style="font-size:12px"><input type="checkbox" id="showTrans" checked style="width:auto"> translation</label><span class="muted" id="surahInfo" style="font-size:12px"></span></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><button class="btn line small" id="bookPageBtn" onclick="toggleBookPage()">📖 Book page: off</button><button class="btn line small" id="ptrBtn" onclick="togglePointer()">👆 Pointer: off</button><span class="muted" style="font-size:12px">Teacher clicks an ayah to point + highlight it for the student.</span></div>
+          <div id="teacherReaderTools" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><button class="btn line small" id="bookPageBtn" onclick="toggleBookPage()">📖 Book page: off</button><button class="btn line small" id="ptrBtn" onclick="togglePointer()">👆 Pointer: off</button><span class="muted" style="font-size:12px">Teacher clicks an ayah to point + highlight it for the student.</span></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><label class="muted" style="font-size:12px">Voice <select id="reciterSel" style="max-width:170px"><option value="Alafasy_128kbps">Mishary Alafasy</option><option value="Husary_128kbps">Mahmoud Al-Husary</option><option value="Minshawy_Murattal_128kbps">Al-Minshawi</option></select></label><label class="muted" style="font-size:12px">Speed <select id="speedSel" style="max-width:90px"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option></select></label><label class="muted" style="font-size:12px"><input type="checkbox" id="autoPlayChk" checked style="width:auto"> auto-play</label><label class="muted" style="font-size:12px"><input type="checkbox" id="loopAyahChk" style="width:auto"> loop ayah</label><button class="btn line small" onclick="speakTranslation()">🔊 Read translation</button></div>
           <div id="quranStatus" class="muted" style="font-size:12px;margin-bottom:6px"></div>
           <div class="muted" id="voiceStatus" style="font-size:12px;margin-bottom:6px">🎙 Teacher voice is live through the mic (unmute to speak). Recitation voice plays the current ayah.</div>
@@ -301,114 +300,173 @@
   </section>
 
   <!-- PARENT PORTAL -->
-  <section id="view-parent" class="hidden">
-    <div class="card">
-      <h2 style="margin-top:0">Parent Portal</h2>
-      <p class="muted">One simple place for parents: children, classes, fees, homework, messages and complaints.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn green small" onclick="showView('register')">Register another child</button><button class="btn line small" onclick="showView('account')">My account</button></div>
+  <section id="view-parent" class="hidden portal-wrap">
+    <div class="dash-shell">
+      <aside class="dash-sidebar">
+        <div class="dash-brand"><div class="avatar-sm">P</div><div><b id="parentDashName">Parent</b><span>Parent Dashboard</span></div></div>
+        <nav class="dash-nav" id="parentDashNav">
+          <button data-ptab="children" class="active" onclick="switchParentTab('children')"><span class="nav-ico">👨‍👧</span><span class="nav-lbl">My Children</span></button>
+          <button data-ptab="availability" onclick="switchParentTab('availability')"><span class="nav-ico">📅</span><span class="nav-lbl">Availability</span></button>
+          <button data-ptab="classes" onclick="switchParentTab('classes')"><span class="nav-ico">🎥</span><span class="nav-lbl">Classes</span></button>
+          <button data-ptab="homework" onclick="switchParentTab('homework')"><span class="nav-ico">📚</span><span class="nav-lbl">Homework</span></button>
+          <button data-ptab="quizzes" onclick="switchParentTab('quizzes')"><span class="nav-ico">📝</span><span class="nav-lbl">Quizzes</span></button>
+          <button data-ptab="fees" onclick="switchParentTab('fees')"><span class="nav-ico">💳</span><span class="nav-lbl">Fees</span></button>
+          <button data-ptab="certs" onclick="switchParentTab('certs')"><span class="nav-ico">🎓</span><span class="nav-lbl">Certificates</span></button>
+          <button data-ptab="messages" onclick="switchParentTab('messages')"><span class="nav-ico">💬</span><span class="nav-lbl">Messages</span></button>
+          <button data-ptab="feedback" onclick="switchParentTab('feedback')"><span class="nav-ico">📣</span><span class="nav-lbl">Feedback</span></button>
+          <button data-ptab="materials" onclick="switchParentTab('materials')"><span class="nav-ico">📂</span><span class="nav-lbl">Materials</span></button>
+        </nav>
+        <div class="dash-side-foot"><button class="btn green small" onclick="showView('register')">Add child</button><button class="btn line small" onclick="showView('account')">Account</button></div>
+      </aside>
+      <div class="dash-main">
+        <div class="dash-head"><div><h2>Parent Dashboard</h2><p class="muted" id="parentDashSub">Children, availability, classes, fees, homework, messages and feedback.</p></div><div class="dash-head-actions"><button class="btn line small" onclick="loadMyRegs();loadSchedule();loadAvailability();">Refresh</button></div></div>
+        <div id="ptab-children" class="dash-pane"></div>
+        <div id="ptab-availability" class="dash-pane hidden"></div>
+        <div id="ptab-classes" class="dash-pane hidden"></div>
+        <div id="ptab-homework" class="dash-pane hidden"></div>
+        <div id="ptab-quizzes" class="dash-pane hidden"></div>
+        <div id="ptab-fees" class="dash-pane hidden"></div>
+        <div id="ptab-certs" class="dash-pane hidden"></div>
+        <div id="ptab-messages" class="dash-pane hidden"></div>
+        <div id="ptab-feedback" class="dash-pane hidden"></div>
+        <div id="ptab-materials" class="dash-pane hidden"></div>
+      </div>
     </div>
-    <div id="cards_parent" style="margin-top:12px"></div>
+    <div id="cards_parent" class="hidden"></div>
   </section>
 
   <!-- STUDENT PORTAL -->
-  <section id="view-student" class="hidden">
-    <div class="card">
-      <h2 style="margin-top:0">Student Portal</h2>
-      <p class="muted" id="studentIntro">Your learning home: join class, read Quran, take exams, do homework, pay fee, send messages, give feedback.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn green small" onclick="showView('classroom')">Join my class</button><button class="btn line small" onclick="showView('account')">My account</button></div>
+  <section id="view-student" class="hidden portal-wrap">
+    <div class="dash-shell">
+      <aside class="dash-sidebar">
+        <div class="dash-brand"><div class="avatar-sm">S</div><div><b id="studentDashName">Student</b><span>Student Dashboard</span></div></div>
+        <nav class="dash-nav" id="studentDashNav">
+          <button data-stab="home" class="active" onclick="switchStudentTab('home')"><span class="nav-ico">🏠</span><span class="nav-lbl">Home</span></button>
+          <button data-stab="availability" onclick="switchStudentTab('availability')"><span class="nav-ico">📅</span><span class="nav-lbl">Availability</span></button>
+          <button data-stab="classes" onclick="switchStudentTab('classes')"><span class="nav-ico">🎥</span><span class="nav-lbl">My Classes</span></button>
+          <button data-stab="homework" onclick="switchStudentTab('homework')"><span class="nav-ico">📚</span><span class="nav-lbl">Homework</span></button>
+          <button data-stab="quizzes" onclick="switchStudentTab('quizzes')"><span class="nav-ico">📝</span><span class="nav-lbl">Quizzes</span></button>
+          <button data-stab="fees" onclick="switchStudentTab('fees')"><span class="nav-ico">💳</span><span class="nav-lbl">Fees</span></button>
+          <button data-stab="certs" onclick="switchStudentTab('certs')"><span class="nav-ico">🎓</span><span class="nav-lbl">Certificates</span></button>
+          <button data-stab="messages" onclick="switchStudentTab('messages')"><span class="nav-ico">💬</span><span class="nav-lbl">Messages</span></button>
+          <button data-stab="feedback" onclick="switchStudentTab('feedback')"><span class="nav-ico">📣</span><span class="nav-lbl">Feedback</span></button>
+          <button data-stab="materials" onclick="switchStudentTab('materials')"><span class="nav-ico">📂</span><span class="nav-lbl">Materials</span></button>
+        </nav>
+        <div class="dash-side-foot"><button class="btn green small" onclick="showView('classroom')">Join class</button><button class="btn line small" onclick="showView('account')">Account</button></div>
+      </aside>
+      <div class="dash-main">
+        <div class="dash-head"><div><h2>Student Dashboard</h2><p class="muted" id="studentIntro">Send your preferred times, join class, do homework, take quizzes, view fees and certificates, and message the academy.</p></div><div class="dash-head-actions"><button class="btn line small" onclick="loadStudentSelf();loadSchedule();loadAvailability();">Refresh</button></div></div>
+        <div id="stab-home" class="dash-pane">
+          <div class="card" id="cardStudentSelf">
+            <h3 style="margin-top:0">My Admission &amp; Progress</h3>
+            <p class="muted">Your admission and Student ID. Progress is updated by your teacher after each class.</p>
+            <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><button class="btn line small" onclick="loadStudentSelf()">Refresh my admission</button></div>
+            <div id="stSelf"><span class="muted">Login to see your admission.</span></div>
+            <h4>My progress</h4>
+            <div style="display:none"><input id="stSid" aria-hidden="true" tabindex="-1"></div>
+            <div id="stProg" style="margin-top:8px"></div>
+          </div>
+        </div>
+        <div id="stab-availability" class="dash-pane hidden"></div>
+        <div id="stab-classes" class="dash-pane hidden"></div>
+        <div id="stab-homework" class="dash-pane hidden"></div>
+        <div id="stab-quizzes" class="dash-pane hidden"></div>
+        <div id="stab-fees" class="dash-pane hidden"></div>
+        <div id="stab-certs" class="dash-pane hidden"></div>
+        <div id="stab-messages" class="dash-pane hidden"></div>
+        <div id="stab-feedback" class="dash-pane hidden"></div>
+        <div id="stab-materials" class="dash-pane hidden"></div>
+      </div>
     </div>
-    <div class="card" id="cardStudentSelf" style="margin-top:12px">
-      <h3 style="margin-top:0">My Admission</h3>
-      <p class="muted">Your admission and Student ID (use it as the Room ID to join class). Progress below is updated by your teacher after each class.</p>
-      <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><button class="btn line small" onclick="loadStudentSelf()">Refresh my admission</button></div>
-      <div id="stSelf"><span class="muted">Login to see your admission.</span></div>
-      <h4>My progress</h4>
-      <div style="display:flex;gap:8px"><input id="stSid" placeholder="Student ID e.g. NQ-1-AB12"><button class="btn line small" onclick="studentProgress()">Check</button></div>
-      <div id="stProg" style="margin-top:8px"></div>
-    </div>
-    <div id="cards_student" style="margin-top:12px"></div>
+    <div id="cards_student" class="hidden"></div>
   </section>
 
   <!-- TEACHER PORTAL -->
-  <section id="view-teacher" class="hidden">
-    <div class="card">
-      <h2 style="margin-top:0">Teacher Portal</h2>
-      <p class="muted">Your teaching home: students, classes, homework, messages, salary — all in tabs.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn green small" onclick="showView('classroom')">Open Classroom</button><button class="btn line small" onclick="showView('account')">Settings</button></div>
-    </div>
-    <div class="atabs">
-      <button data-ttab="overview" class="active" onclick="switchTeacherTab('overview')">Overview <span id="tTodoBadge" class="pill pending hidden" style="margin-left:4px"></span></button>
-      <button data-ttab="students" onclick="switchTeacherTab('students')">My Students</button>
-      <button data-ttab="classes" onclick="switchTeacherTab('classes')">Classes</button>
-      <button data-ttab="homework" onclick="switchTeacherTab('homework')">Homework</button>
-      <button data-ttab="quizzes" onclick="switchTeacherTab('quizzes')">Quizzes</button>
-      <button data-ttab="salary" onclick="switchTeacherTab('salary')">Salary</button>
-      <button data-ttab="inbox" onclick="switchTeacherTab('inbox')">Messages</button>
-      <button data-ttab="feedback" onclick="switchTeacherTab('feedback')">Feedback</button>
-      <button data-ttab="materials" onclick="switchTeacherTab('materials')">Materials</button>
-      <button data-ttab="profile" onclick="switchTeacherTab('profile')">My Profile</button>
-    </div>
-    <div id="ttab-overview">
-      <div class="card" id="cardTeacherDash" style="margin-top:12px">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <h3 style="margin:0;flex:1">Overview — today at a glance</h3>
-          <button class="btn line small" onclick="loadTeacherOverview()">Refresh</button>
+  <section id="view-teacher" class="hidden portal-wrap">
+    <div class="dash-shell">
+      <aside class="dash-sidebar">
+        <div class="dash-brand"><div class="avatar-sm">T</div><div><b id="teacherDashName">Teacher</b><span>Teacher Dashboard</span></div></div>
+        <nav class="dash-nav" id="teacherDashNav">
+          <button data-ttab="overview" class="active" onclick="switchTeacherTab('overview')"><span class="nav-ico">📊</span><span class="nav-lbl">Overview</span><span id="tTodoBadge" class="pill pending hidden"></span></button>
+          <button data-ttab="students" onclick="switchTeacherTab('students')"><span class="nav-ico">👩‍🎓</span><span class="nav-lbl">My Students</span></button>
+          <button data-ttab="classes" onclick="switchTeacherTab('classes')"><span class="nav-ico">🎥</span><span class="nav-lbl">Classes</span></button>
+          <button data-ttab="homework" onclick="switchTeacherTab('homework')"><span class="nav-ico">📚</span><span class="nav-lbl">Homework</span></button>
+          <button data-ttab="quizzes" onclick="switchTeacherTab('quizzes')"><span class="nav-ico">📝</span><span class="nav-lbl">Quizzes</span></button>
+          <button data-ttab="salary" onclick="switchTeacherTab('salary')"><span class="nav-ico">💰</span><span class="nav-lbl">Salary</span></button>
+          <button data-ttab="inbox" onclick="switchTeacherTab('inbox')"><span class="nav-ico">💬</span><span class="nav-lbl">Messages</span></button>
+          <button data-ttab="feedback" onclick="switchTeacherTab('feedback')"><span class="nav-ico">📣</span><span class="nav-lbl">Feedback</span></button>
+          <button data-ttab="materials" onclick="switchTeacherTab('materials')"><span class="nav-ico">📂</span><span class="nav-lbl">Materials</span></button>
+          <button data-ttab="profile" onclick="switchTeacherTab('profile')"><span class="nav-ico">⚙️</span><span class="nav-lbl">My Profile</span></button>
+        </nav>
+        <div class="dash-side-foot"><button class="btn green small" onclick="showView('classroom')">Open Classroom</button><button class="btn line small" onclick="showView('account')">Account</button></div>
+      </aside>
+      <div class="dash-main">
+        <div class="dash-head"><div><h2>Teacher Dashboard</h2><p class="muted">Students, classes, homework, messages, salary and profile.</p></div><div class="dash-head-actions"><button class="btn line small" onclick="loadTeacherOverview()">Refresh</button></div></div>
+        <div id="ttab-overview" class="dash-pane">
+          <div class="card" id="cardTeacherDash">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <h3 style="margin:0;flex:1">Overview — today at a glance</h3>
+              <button class="btn line small" onclick="loadTeacherOverview()">Refresh</button>
+            </div>
+            <div id="tDashStats" style="margin-top:8px"><span class="muted">Loading…</span></div>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+              <button class="btn green small" onclick="switchTeacherTab('students')">My Students</button>
+              <button class="btn line small" onclick="switchTeacherTab('classes')">Schedule class</button>
+              <button class="btn line small" onclick="showView('classroom')">Open Classroom</button>
+            </div>
+          </div>
         </div>
-        <div id="tDashStats" style="margin-top:8px"><span class="muted">Loading…</span></div>
-        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-          <button class="btn green small" onclick="switchTeacherTab('students')">My Students</button>
-          <button class="btn line small" onclick="switchTeacherTab('classes')">Schedule class</button>
-          <button class="btn line small" onclick="showView('classroom')">Open Classroom</button>
+        <div id="ttab-students" class="dash-pane hidden"></div>
+        <div id="ttab-classes" class="dash-pane hidden"></div>
+        <div id="ttab-homework" class="dash-pane hidden"></div>
+        <div id="ttab-quizzes" class="dash-pane hidden"></div>
+        <div id="ttab-salary" class="dash-pane hidden"></div>
+        <div id="ttab-inbox" class="dash-pane hidden"></div>
+        <div id="ttab-feedback" class="dash-pane hidden"></div>
+        <div id="ttab-materials" class="dash-pane hidden"></div>
+        <div id="ttab-profile" class="dash-pane hidden">
+          <div class="card" id="cardTeacherProfile">
+            <h3 style="margin-top:0">My Teaching Profile</h3>
+            <p class="muted">Parents see this on Home. Keep it updated — you can also edit it from Settings. You start on the <b>waiting list</b>: once the admin assigns your courses you become active staff and appear on Home. Email cannot be changed — it is linked to your account.</p>
+            <div id="tpProfStatus" class="muted" style="font-size:13px;margin-bottom:6px"></div>
+            <div class="row2"><div><label class="f">Specialty</label><input id="mpSpec" placeholder="Hifz & Tajweed"></div><div><label class="f">Experience</label><input id="mpExp" placeholder="6 years"></div></div>
+            <div class="row2"><div><label class="f">Education</label><input id="mpEdu" placeholder="e.g. Hifz, Tajweed certification"></div><div><label class="f">Languages</label><input id="mpLang" placeholder="English, Urdu"></div></div>
+            <div class="row2"><div><label class="f">Label / tag</label><input id="mpTag" placeholder="Male • Qari"></div><div><label class="f">Subjects you can teach</label><input id="mpSubjects" placeholder="e.g. Noorani Qaida, Nazra, Hifz, Tajweed"></div></div>
+            <div class="row2"><div><label class="f">Gender</label><select id="mpGender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div><div></div></div>
+            <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green small" onclick="saveMyProfileUI()">Save profile</button><span id="mpMsg" class="muted"></span></div>
+          </div>
         </div>
-      </div>
-    </div>
-    <div id="ttab-students" class="hidden"></div>
-    <div id="ttab-classes" class="hidden"></div>
-    <div id="ttab-homework" class="hidden"></div>
-    <div id="ttab-quizzes" class="hidden"></div>
-    <div id="ttab-salary" class="hidden"></div>
-    <div id="ttab-inbox" class="hidden"></div>
-    <div id="ttab-feedback" class="hidden"></div>
-    <div id="ttab-materials" class="hidden"></div>
-    <div id="ttab-profile" class="hidden">
-      <div class="card" id="cardTeacherProfile" style="margin-top:12px">
-        <h3 style="margin-top:0">My Teaching Profile</h3>
-        <p class="muted">Parents see this on Home. Keep it updated — you can also edit it from Settings. You start on the <b>waiting list</b>: once the admin assigns your courses you become active staff and appear on Home. Email cannot be changed — it is linked to your account.</p>
-        <div id="tpProfStatus" class="muted" style="font-size:13px;margin-bottom:6px"></div>
-        <div class="row2"><div><label class="f">Specialty</label><input id="mpSpec" placeholder="Hifz & Tajweed"></div><div><label class="f">Experience</label><input id="mpExp" placeholder="6 years"></div></div>
-        <div class="row2"><div><label class="f">Education</label><input id="mpEdu" placeholder="e.g. Hifz, Tajweed certification"></div><div><label class="f">Languages</label><input id="mpLang" placeholder="English, Urdu"></div></div>
-        <div class="row2"><div><label class="f">Label / tag</label><input id="mpTag" placeholder="Male • Qari"></div><div><label class="f">Subjects you can teach</label><input id="mpSubjects" placeholder="e.g. Noorani Qaida, Nazra, Hifz, Tajweed"></div></div>
-        <div class="row2"><div><label class="f">Gender</label><select id="mpGender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div><div></div></div>
-        <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green small" onclick="saveMyProfileUI()">Save profile</button><span id="mpMsg" class="muted"></span></div>
       </div>
     </div>
     <div id="cards_teacher" class="hidden" style="display:none"></div>
   </section>
 
   <!-- ADMIN PORTAL -->
-  <section id="view-admin" class="hidden">
-    <div class="card">
-      <h2 style="margin-top:0">Admin Portal</h2>
-      <p class="muted">Run the academy: teachers, admissions, payments, salaries, complaints, materials.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line small" onclick="showView('account')">My account</button></div>
-    </div>
-    <div class="atabs">
-      <button data-adtab="todo" class="active" onclick="switchAdminTab('todo')">To-Do <span id="todoBadge" class="pill pending hidden" style="margin-left:4px"></span></button>
-      <button data-adtab="teachers" onclick="switchAdminTab('teachers')">Teachers</button>
-      <button data-adtab="users" onclick="switchAdminTab('users')">Users</button>
-      <button data-adtab="courses" onclick="switchAdminTab('courses')">Courses</button>
-      <button data-adtab="packages" onclick="switchAdminTab('packages')">Packages</button>
-      <button data-adtab="reviews" onclick="switchAdminTab('reviews')">Reviews</button>
-      <button data-adtab="students" onclick="switchAdminTab('students')">Students</button>
-      <button data-adtab="finance" onclick="switchAdminTab('finance')">Finance</button>
-      <button data-adtab="salaries" onclick="switchAdminTab('salaries')">Salaries</button>
-      <button data-adtab="classes" onclick="switchAdminTab('classes')">Classes</button>
-      <button data-adtab="certificates" onclick="switchAdminTab('certificates')">Certificates</button>
-      <button data-adtab="materials" onclick="switchAdminTab('materials')">Materials</button>
-      <button data-adtab="feedback" onclick="switchAdminTab('feedback')">Feedback</button>
-      <button data-adtab="website" onclick="switchAdminTab('website')">Website</button>
-    </div>
-    <div id="atab-todo">
+  <section id="view-admin" class="hidden portal-wrap">
+    <div class="dash-shell">
+      <aside class="dash-sidebar">
+        <div class="dash-brand"><div class="avatar-sm">A</div><div><b id="adminDashName">Admin</b><span>Admin Dashboard</span></div></div>
+        <nav class="dash-nav" id="adminDashNav">
+          <button data-adtab="todo" class="active" onclick="switchAdminTab('todo')"><span class="nav-ico">✅</span><span class="nav-lbl">To-Do</span><span id="todoBadge" class="pill pending hidden"></span></button>
+          <button data-adtab="teachers" onclick="switchAdminTab('teachers')"><span class="nav-ico">👨‍🏫</span><span class="nav-lbl">Teachers</span></button>
+          <button data-adtab="users" onclick="switchAdminTab('users')"><span class="nav-ico">👥</span><span class="nav-lbl">Users</span></button>
+          <button data-adtab="courses" onclick="switchAdminTab('courses')"><span class="nav-ico">📘</span><span class="nav-lbl">Courses</span></button>
+          <button data-adtab="packages" onclick="switchAdminTab('packages')"><span class="nav-ico">📦</span><span class="nav-lbl">Packages</span></button>
+          <button data-adtab="reviews" onclick="switchAdminTab('reviews')"><span class="nav-ico">⭐</span><span class="nav-lbl">Reviews</span></button>
+          <button data-adtab="students" onclick="switchAdminTab('students')"><span class="nav-ico">🎓</span><span class="nav-lbl">Students</span></button>
+          <button data-adtab="finance" onclick="switchAdminTab('finance')"><span class="nav-ico">💳</span><span class="nav-lbl">Finance</span></button>
+          <button data-adtab="salaries" onclick="switchAdminTab('salaries')"><span class="nav-ico">💰</span><span class="nav-lbl">Salaries</span></button>
+          <button data-adtab="classes" onclick="switchAdminTab('classes')"><span class="nav-ico">🎥</span><span class="nav-lbl">Classes</span></button>
+          <button data-adtab="certificates" onclick="switchAdminTab('certificates')"><span class="nav-ico">📜</span><span class="nav-lbl">Certificates</span></button>
+          <button data-adtab="materials" onclick="switchAdminTab('materials')"><span class="nav-ico">📂</span><span class="nav-lbl">Materials</span></button>
+          <button data-adtab="feedback" onclick="switchAdminTab('feedback')"><span class="nav-ico">📣</span><span class="nav-lbl">Feedback</span></button>
+          <button data-adtab="website" onclick="switchAdminTab('website')"><span class="nav-ico">🌐</span><span class="nav-lbl">Website</span></button>
+        </nav>
+        <div class="dash-side-foot"><button class="btn line small" onclick="showView('account')">Account</button></div>
+      </aside>
+      <div class="dash-main">
+        <div class="dash-head"><div><h2>Admin Dashboard</h2><p class="muted">Run the academy: teachers, admissions, payments, salaries, complaints, materials.</p></div><div class="dash-head-actions"><button class="btn line small" onclick="loadTodo()">Refresh</button></div></div>
+    <div id="atab-todo" class="dash-pane">
       <div class="card" id="cardTodo" style="margin-top:12px">
         <h3 style="margin-top:0">To-Do — needs your action</h3>
         <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center"><button class="btn line small" onclick="loadTodo()">Refresh</button><span id="todoMsg" class="muted"></span></div>
@@ -417,7 +475,7 @@
         <div id="todoNotifs" style="margin-top:6px"><span class="muted">Loading…</span></div>
       </div>
     </div>
-    <div id="atab-teachers" class="hidden">
+    <div id="atab-teachers" class="dash-pane hidden">
       <div class="card" id="cardTeacherMgmt" style="margin-top:12px">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <h3 style="margin:0;flex:1">Teachers</h3>
@@ -442,14 +500,14 @@
         <div id="mgrTeachers"></div>
       </div>
     </div>
-    <div id="atab-users" class="hidden">
+    <div id="atab-users" class="dash-pane hidden">
       <div class="card" id="cardAdminUsers" style="margin-top:12px">
         <h3 style="margin-top:0">Users — approve logins &amp; assign roles</h3>
         <p class="muted" style="font-size:12px;margin:4px 0 0">Everyone is first a user — admins, teachers, students. Assign roles here.</p>
         <div id="slotAdminUsers"><span class="muted">Loading…</span></div>
       </div>
     </div>
-    <div id="atab-courses" class="hidden">
+    <div id="atab-courses" class="dash-pane hidden">
       <div class="card" id="cardManage" style="margin-top:12px">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <h3 style="margin:0;flex:1">Courses</h3>
@@ -458,7 +516,7 @@
         <div id="slotManage"><span class="muted">Loading…</span></div>
       </div>
     </div>
-    <div id="atab-reviews" class="hidden">
+    <div id="atab-reviews" class="dash-pane hidden">
       <div class="card" id="cardReviews" style="margin-top:12px">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <h3 style="margin:0;flex:1">Reviews</h3>
@@ -473,7 +531,7 @@
         </div>
       </div>
     </div>
-    <div id="atab-students" class="hidden">
+    <div id="atab-students" class="dash-pane hidden">
       <div class="card" id="cardStudents" style="margin-top:12px">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <h3 style="margin:0;flex:1">Students <span id="studentCount" class="muted" style="font-size:12px"></span></h3>
@@ -491,7 +549,7 @@
         <div id="studentList" style="margin-top:8px"><span class="muted">Loading…</span></div>
       </div>
     </div>
-    <div id="atab-packages" class="hidden">
+    <div id="atab-packages" class="dash-pane hidden">
       <div class="card" id="cardPackages" style="margin-top:12px">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <h3 style="margin:0;flex:1">Packages</h3>
@@ -509,13 +567,13 @@
         </div>
       </div>
     </div>
-    <div id="atab-finance" class="hidden"></div>
-    <div id="atab-salaries" class="hidden"></div>
-    <div id="atab-classes" class="hidden"></div>
-    <div id="atab-certificates" class="hidden"></div>
-    <div id="atab-materials" class="hidden"></div>
-    <div id="atab-feedback" class="hidden"></div>
-    <div id="atab-website" class="hidden">
+    <div id="atab-finance" class="dash-pane hidden"></div>
+    <div id="atab-salaries" class="dash-pane hidden"></div>
+    <div id="atab-classes" class="dash-pane hidden"></div>
+    <div id="atab-certificates" class="dash-pane hidden"></div>
+    <div id="atab-materials" class="dash-pane hidden"></div>
+    <div id="atab-feedback" class="dash-pane hidden"></div>
+    <div id="atab-website" class="dash-pane hidden">
       <div class="card" id="cardSiteContact" style="margin-top:12px">
         <h3 style="margin:0">Contact &amp; Social</h3>
         <p class="muted" style="font-size:12px;margin:4px 0 0">WhatsApp number (with country code) + display text + social links. Empty social = "coming soon" note.</p>
@@ -603,6 +661,9 @@
         <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" onclick="savePageUI()">Save page</button><span id="pgMsg" class="muted"></span></div>
       </div>
     </div>
+      </div>
+    </div>
+    <div id="cards_admin" class="hidden" style="display:none"></div>
   </section>
 
   <!-- LEGAL -->
@@ -681,6 +742,7 @@
       <div class="card" id="cardSched">
         <h3 style="margin-top:0">Class Schedule</h3>
         <div id="schedAuth" class="muted" style="font-size:13px">Login to see your schedule.</div>
+        <div id="schedStudentMsg" class="hidden muted" style="font-size:12px;margin-bottom:8px">Students don’t schedule classes. Send 2–3 preferred times in <b>Availability</b> below; after a teacher shows interest and you confirm, admin assigns the class. It appears here automatically.</div>
         <div id="schedForm" class="hidden">
           <div class="row2"><div><label class="f">Class type</label><select id="scType" onchange="scTypeUI()"><option value="individual">👤 Individual — 1 teacher + 1 student</option><option value="group">👥 Group — 1 teacher + many students</option></select></div><div><label class="f">Date &amp; time</label><input id="scWhen" type="datetime-local"></div></div>
           <div class="row2"><div><label class="f">Duration (min)</label><select id="scDur"><option value="30">30</option><option value="45">45</option><option value="60">60</option></select></div><div><label class="f">Course</label><select id="scCourse"></select></div></div>
@@ -689,25 +751,25 @@
           <div class="row2"><div><label class="f">Teacher</label><select id="scTeacherG"><option value="">— auto-reserve by course —</option></select></div></div></div>
           <div class="row2"><div><label class="f">Room ID (auto if empty — shared with class)</label><input id="scRoom" placeholder="auto if empty"></div><div><label class="f">&nbsp;</label><div class="muted" style="font-size:12px">Same Room ID joins teacher + all students.</div></div></div>
           <div id="scIndHint" class="muted" style="font-size:12px">Admins: pick a student + time. Leave Teacher blank to use that student's assigned teacher, or auto-reserve a published teacher for the course. Nobody free → the class is saved as REQUESTED for staff to assign.</div>
-          <div id="scGrpHint" class="muted hidden" style="font-size:12px">Groups: publish a course + slot + seats. Students book seats below. A group with no teacher stays REQUESTED until staff assigns one.</div>
+          <div id="scGrpHint" class="muted hidden" style="font-size:12px">Groups: publish a course + slot + seats. Parents/students book seats below. A group with no teacher stays REQUESTED until staff assigns one.</div>
           <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn green small" id="scCreateBtn" onclick="createLesson()">Schedule class</button><button class="btn line small" id="scReqBtn" onclick="requestLessonUI()">Request class</button></div>
           <div id="scMsg" class="muted" style="margin-top:6px"></div>
-        </div>
-        <div id="schedList" style="margin-top:10px"></div>
+        </div>        <div id="schedList" style="margin-top:10px"></div>
       </div>
       <div class="card" id="cardAvailability" style="margin-top:12px">
         <h3 style="margin-top:0">Availability &amp; Teacher Interest</h3>
         <p class="muted" style="font-size:12px;margin:4px 0 10px">Students send 2–3 preferred times. Teachers mark interest privately. Families confirm a slot; admin assigns the teacher and the class appears in Upcoming.</p>
         <div id="avFamily" class="hidden">
           <div class="row2"><div><label class="f">Student</label><select id="avStudent"><option value="">— my student —</option></select></div><div><label class="f">Course</label><select id="avCourse"></select></div></div>
-          <div class="row2"><div><label class="f">Package</label><select id="avPackage" onchange="avPackageUI()"><option value="">— default —</option></select></div><div><label class="f">Teacher preference</label><select id="avPref" onchange="avPrefUI()"><option value="any">Any teacher</option><option value="male">Male teacher</option><option value="female">Female teacher</option><option value="named">Teacher I already know</option></select></div></div>
-          <div id="avNamedWrap" class="hidden" style="margin-top:6px"><label class="f">Known teacher's name (optional)</label><input id="avNamed" placeholder="e.g. Qari Muhammad Imran"></div>
+          <div id="avParentOpts" class="hidden">
+            <div class="row2"><div><label class="f">Package</label><select id="avPackage" onchange="avPackageUI()"><option value="">— default —</option></select></div><div><label class="f">Teacher preference</label><select id="avPref" onchange="avPrefUI()"><option value="any">Any teacher</option><option value="male">Male teacher</option><option value="female">Female teacher</option><option value="named">Teacher I already know</option></select></div></div>
+            <div id="avNamedWrap" class="hidden" style="margin-top:6px"><label class="f">Known teacher's name (optional)</label><input id="avNamed" placeholder="e.g. Qari Muhammad Imran"></div>
+          </div>
           <div class="row2" style="margin-top:6px"><div><label class="f">Preferred slot 1 *</label><input id="avSlot1" type="datetime-local"></div><div><label class="f">Preferred slot 2 *</label><input id="avSlot2" type="datetime-local"></div></div>
-          <div class="row2"><div><label class="f">Preferred slot 3 (optional)</label><input id="avSlot3" type="datetime-local"></div><div><label class="f">Class length</label><div id="avDuration" class="muted" style="font-size:13px;margin-top:8px">30 min (from package)</div></div></div>
+          <div class="row2"><div><label class="f">Preferred slot 3 (optional)</label><input id="avSlot3" type="datetime-local"></div><div><label class="f">Class length</label><div id="avDuration" class="muted" style="font-size:13px;margin-top:8px">Set by your package</div></div></div>
           <label class="f">Note for teacher/admin</label><input id="avNote" placeholder="e.g. Beginner, needs extra patience">
           <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn green small" onclick="submitAvailabilityRequest()">Send availability</button><button class="btn line small" onclick="loadAvailability()">Refresh requests</button><span id="avMsg" class="muted"></span></div>
-        </div>
-        <div id="avTeacher" class="hidden"><p class="muted" style="font-size:12px">Open requests for your assigned courses. Mark the slots you can teach — families never see your name until admin assigns you.</p></div>
+        </div>        <div id="avTeacher" class="hidden"><p class="muted" style="font-size:12px">Open requests for your assigned courses. Mark the slots you can teach — families never see your name until admin assigns you.</p></div>
         <div id="avAdmin" class="hidden"><p class="muted" style="font-size:12px">Green = at least one teacher interested. Choose any published teacher — the family only sees the final name.</p></div>
         <div id="avFamilyList" style="margin-top:10px"></div>
       </div>

@@ -182,31 +182,34 @@ document.addEventListener("click",function(ev){
 });
 var PORTAL_CARDS={
   parent:["cardParentKids","cardAvailability","cardSched","cardQuiz","cardHw","cardFees","cardCerts","cardInbox","cardComplaint","cardMaterial","cardGroup"],
-  student:["cardAvailability","cardSched","cardQuiz","cardHw","cardFees","cardCerts","cardInbox","cardComplaint","cardMaterial","cardGroup"],
+  student:["cardAvailability","cardSched","cardQuiz","cardHw","cardFees","cardCerts","cardInbox","cardComplaint","cardMaterial"],
   teacher:["cardTeacher","cardAvailability","cardSched","cardQuiz","cardHw","cardMaterial","cardPay","cardInbox","cardComplaint","cardGroup"],
   admin:["cardAdminUsers","cardManage","cardStudents","cardRequests","cardAvailability","cardSched","cardFees","cardCerts","cardPay","cardComplaint","cardMaterial","cardGroup"]
-};
-var PORTAL_ROLE={parent:"parent",student:"student",teacher:"teacher",admin:"admin"};
+};var PORTAL_ROLE={parent:"parent",student:"student",teacher:"teacher",admin:"admin"};
+var PARENT_PANES={children:["cardParentKids"],availability:["cardAvailability"],classes:["cardSched","cardGroup"],homework:["cardHw"],quizzes:["cardQuiz"],fees:["cardFees"],certs:["cardCerts"],messages:["cardInbox"],feedback:["cardComplaint"],materials:["cardMaterial"]};
+var STUDENT_PANES={home:["cardStudentSelf"],availability:["cardAvailability"],classes:["cardSched"],homework:["cardHw"],quizzes:["cardQuiz"],fees:["cardFees"],certs:["cardCerts"],messages:["cardInbox"],feedback:["cardComplaint"],materials:["cardMaterial"]};
+var currentParentTab="children";
+var currentStudentTab="home";
 function guardPortal(name){
   try{
     var need=PORTAL_ROLE[name]; if(!need) return;
-    var host=(name==="teacher"||name==="admin")?($("view-"+name)):($("cards_"+name)||$("view-"+name)); if(!host) return;
-    var old=document.getElementById("portalGuard"); if(old&&old.parentNode) old.parentNode.removeChild(old);
+    var host=$("view-"+name); if(!host) return;
+    var old=document.getElementById("portalGuard-"+name); if(old&&old.parentNode) old.parentNode.removeChild(old);
     if(!currentUser){
       if(need==="teacher"||need==="admin"){
-        var d=document.createElement("div"); d.id="portalGuard"; d.className="card";
-        d.innerHTML="<b>"+need.charAt(0).toUpperCase()+need.slice(1)+" Portal</b> — <span class='muted'>login first to use these tools.</span> <button class='btn green small' onclick=\"showView('account')\">Go to login</button>";
-        host.insertBefore(d,host.firstChild);
+        var d=document.createElement("div"); d.id="portalGuard-"+name; d.className="card";
+        d.innerHTML="<b>"+need.charAt(0).toUpperCase()+need.slice(1)+" Dashboard</b> — <span class='muted'>login first to use these tools.</span> <button class='btn green small' onclick=\"showView('account')\">Go to login</button>";
+        var main=host.querySelector(".dash-main")||host; main.insertBefore(d,main.firstChild);
       }
       return;
     }
     var r=currentUser.role;
     if(r==="admin") return;
     if(r!==need){
-      var d2=document.createElement("div"); d2.id="portalGuard"; d2.className="card";
+      var d2=document.createElement("div"); d2.id="portalGuard-"+name; d2.className="card";
       d2.style.borderColor="var(--gold)";
-      d2.innerHTML="<span class='muted'>You are logged in as <b>"+esc(currentUser.name)+"</b> ("+esc(r)+") viewing the <b>"+esc(need)+"</b> portal. Your tools live in:</span> <button class='btn green small' onclick=\"goPortal()\">Go to my "+esc(r)+" portal</button>";
-      host.insertBefore(d2,host.firstChild);
+      d2.innerHTML="<span class='muted'>You are logged in as <b>"+esc(currentUser.name)+"</b> ("+esc(r)+").</span> <button class='btn green small' onclick=\"goPortal()\">Go to my "+esc(r)+" dashboard</button>";
+      var main2=host.querySelector(".dash-main")||host; main2.insertBefore(d2,main2.firstChild);
     }
   }catch(e){}
 }
@@ -283,6 +286,44 @@ window.switchTeacherTab=function(t){
     if(t==="materials"){ loadMaterials(); }
   }catch(e){}
 };
+window.switchParentTab=function(t){
+  if(!PARENT_PANES[t]) t="children";
+  currentParentTab=t;
+  Object.keys(PARENT_PANES).forEach(function(k){ var el=$("ptab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
+  document.querySelectorAll("[data-ptab]").forEach(function(b){ b.classList.toggle("active",b.getAttribute("data-ptab")===t); });
+  try{
+    if(!currentUser||currentUser.role!=="parent") return;
+    if(t==="children") loadMyRegs();
+    if(t==="availability") loadAvailability();
+    if(t==="classes") loadSchedule();
+    if(t==="homework") loadHw();
+    if(t==="quizzes") loadQuizzes();
+    if(t==="fees") loadFees();
+    if(t==="certs") loadMyCerts();
+    if(t==="messages") loadInbox();
+    if(t==="feedback") loadComplaints();
+    if(t==="materials") loadMaterials();
+  }catch(e){}
+};
+window.switchStudentTab=function(t){
+  if(!STUDENT_PANES[t]) t="home";
+  currentStudentTab=t;
+  Object.keys(STUDENT_PANES).forEach(function(k){ var el=$("stab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
+  document.querySelectorAll("[data-stab]").forEach(function(b){ b.classList.toggle("active",b.getAttribute("data-stab")===t); });
+  try{
+    if(!currentUser||currentUser.role!=="student") return;
+    if(t==="home") loadStudentSelf();
+    if(t==="availability") loadAvailability();
+    if(t==="classes") loadSchedule();
+    if(t==="homework") loadHw();
+    if(t==="quizzes") loadQuizzes();
+    if(t==="fees") loadFees();
+    if(t==="certs") loadMyCerts();
+    if(t==="messages") loadInbox();
+    if(t==="feedback") loadComplaints();
+    if(t==="materials") loadMaterials();
+  }catch(e){}
+};
 window.scrollTodo=function(id){ var el=document.getElementById(id); if(el) el.scrollIntoView(); };
 function layoutPortal(name){
   if(!portalMoved){
@@ -310,6 +351,26 @@ function layoutPortal(name){
     }catch(e){}
     return;
   }
+  if(name==="parent"){
+    try{
+      Object.keys(PARENT_PANES).forEach(function(p){
+        var pane=$("ptab-"+p); if(!pane) return;
+        PARENT_PANES[p].forEach(function(id){ var el=document.getElementById(id); if(el) pane.appendChild(el); });
+      });
+      switchParentTab(currentParentTab);
+    }catch(e){}
+    return;
+  }
+  if(name==="student"){
+    try{
+      Object.keys(STUDENT_PANES).forEach(function(p){
+        var pane=$("stab-"+p); if(!pane) return;
+        STUDENT_PANES[p].forEach(function(id){ var el=document.getElementById(id); if(el) pane.appendChild(el); });
+      });
+      switchStudentTab(currentStudentTab);
+    }catch(e){}
+    return;
+  }
   var c=$("cards_"+name); if(!c||!PORTAL_CARDS[name]) return;
   PORTAL_CARDS[name].forEach(function(id){ var el=document.getElementById(id); if(el) c.appendChild(el); });
 }
@@ -319,7 +380,9 @@ window.showView=function(name){
     name="account";
     toast("Login to continue — your portal opens after login.");
   }
-  ["home","register","tregister","classroom","parent","student","teacher","admin","account","legal"].forEach(function(v){
+  if(currentUser&&currentUser.role==="student"&&["parent","teacher","admin","register","tregister"].indexOf(name)>=0){
+    name="student";
+  }  ["home","register","tregister","classroom","parent","student","teacher","admin","account","legal"].forEach(function(v){
     var el=$("view-"+v); if(el) el.classList.toggle("hidden", v!==name);
   });
   document.querySelectorAll("#mainNav button").forEach(function(b){
@@ -333,8 +396,7 @@ window.showView=function(name){
   if(PORTAL_CARDS[name]) layoutPortal(name);
   guardPortal(name);
   if(name==="register"){ try{ regKindUI(); }catch(e){} }
-  if(name==="classroom"&&currentUser) loadLiveRooms();
-  if((name==="parent"||name==="student")&&currentUser) loadAvailability();
+  if(name==="classroom"&&currentUser){ applyClassroomRoleUI(); loadLiveRooms(); }  if((name==="parent"||name==="student")&&currentUser) loadAvailability();
 };
 window.footerGo=function(id){ showView("home"); setTimeout(function(){ try{ var el=document.getElementById(id); if(el) el.scrollIntoView({block:"start"}); }catch(e){} },120); };
 window.goPortal=function(){
@@ -348,15 +410,15 @@ function renderNav(){
     document.querySelectorAll("#mainNav button").forEach(function(b){ map[b.getAttribute("data-view")]=b; });
     Object.keys(map).forEach(function(k){ map[k].classList.add("hidden"); });
     var show=function(v){ if(map[v]) map[v].classList.remove("hidden"); };
-    show("classroom");
     if(currentUser){
       var role=currentUser.role;
       show(role==="admin"||role==="teacher"||role==="student"||role==="parent"?role:"parent");
+      show("classroom");
     }else{
       show("register");
       show("account");
-    }
-    if(!currentUser){ var np=$("notifPanel"); if(np) np.classList.add("hidden"); }
+      show("classroom");
+    }    if(!currentUser){ var np=$("notifPanel"); if(np) np.classList.add("hidden"); }
     try{ var mn=$("mainNav"); if(mn){ var anyVis=false; mn.querySelectorAll("button").forEach(function(b){ if(!b.classList.contains("hidden")) anyVis=true; }); mn.style.display=anyVis?"":"none"; } }catch(e3){}
     try{ var an=$("accountName"); if(an&&currentUser){ an.textContent=currentUser.name; an.classList.remove("hidden"); } else if(an){ an.textContent=""; an.classList.add("hidden"); } }catch(e2){}
   }catch(e){}
@@ -539,19 +601,31 @@ window.slideTrack=function(id,dir){
 };
 /* ---------- trial popup (bubble stays, form hidden until clicked) ---------- */
 /* Free trial is for newcomers (logged out) and registered students only — never staff/admin. */
-function trialAllowed(){ return !currentUser||currentUser.role==="student"; }
+function trialAllowed(){ return !currentUser; }
+function updatePublicCtas(){
+  var isStudent=currentUser&&currentUser.role==="student";
+  var heroJoin=$("heroJoinBtn");
+  if(heroJoin){
+    heroJoin.textContent=isStudent?"My Classes":"Join Live Class";
+    heroJoin.onclick=isStudent?function(){ showView("student"); }:function(){ showView("classroom"); };
+  }
+  var howReg=$("howRegBtn"); if(howReg) howReg.classList.toggle("hidden",!!currentUser);
+  var howTrial=$("howTrialBtn"); if(howTrial) howTrial.classList.toggle("hidden",!!currentUser);
+  var heroTrial=$("heroTrialBtn"); if(heroTrial) heroTrial.classList.toggle("hidden",!!currentUser);
+}
 function updateTrialVisibility(){
   var ok=trialAllowed()&&currentView!=="classroom";
-  ["heroTrialBtn","howTrialBtn"].forEach(function(id){ var el=document.getElementById(id); if(el) el.hidden=!trialAllowed(); });
+  ["heroTrialBtn","howTrialBtn"].forEach(function(id){ var el=document.getElementById(id); if(el) el.hidden=!ok; });
   var tw=$("trialWidget"); if(tw) tw.classList.toggle("hidden",!ok);
   if(!ok) toggleTrialPopup(false);
+  try{ updatePublicCtas(); }catch(e){}
 }
 window.toggleTrialPopup=function(open){
   var p=$("trialPopup"), b=$("trialBubble"); if(!p||!b) return;
   if(open){ p.classList.remove("hidden"); b.classList.add("hidden"); }
   else{ p.classList.add("hidden"); b.classList.remove("hidden"); b.classList.remove("fall"); void b.offsetWidth; b.classList.add("fall"); }
 };
-window.openTrialPopup=function(){ if(!trialAllowed()){ toast("Free trial is for new visitors and students."); return; } var tw=$("trialWidget"); if(tw) tw.classList.remove("hidden"); toggleTrialPopup(true); };
+window.openTrialPopup=function(){ if(!trialAllowed()){ toast("Free trial is for new visitors."); return; } var tw=$("trialWidget"); if(tw) tw.classList.remove("hidden"); toggleTrialPopup(true); };
 /* ---------- draggable + auto-moving carousels ---------- */
 var mqRiders=[];
 function mqHalf(st){ try{ return st.t.scrollWidth/2; }catch(e){ return 0; } }
@@ -893,8 +967,7 @@ async function rpc(method,obj){
 
 /* ---------- registration + trial ---------- */
 window.bookTrial=async function(){
-  if(!trialAllowed()){ toast("Free trial is for new visitors and students."); return; }
-  var m=$("trialMsg"); if(m) m.innerHTML="<span class='spin'></span> Sending...";
+  if(!trialAllowed()){ toast("Free trial is for new visitors."); return; }  var m=$("trialMsg"); if(m) m.innerHTML="<span class='spin'></span> Sending...";
   var name=$("trialNameInput").value.trim(), phone=$("trialPhoneInput").value.trim();
   if(!name||!phone){ if(m) m.textContent="Please add name + WhatsApp."; return; }
   try{
@@ -1036,11 +1109,41 @@ window.observeRoom=function(roomShort){
   if($("cName")&&!$("cName").value&&currentUser) $("cName").value=currentUser.name;
   joinClass();
 };
+function applyClassroomRoleUI(){
+  var roleSel=$("cRole");
+  var isStudent=currentUser&&currentUser.role==="student";
+  var roleRow=$("classroomRoleRow");
+  var joinRow=$("classroomJoinRow");
+  if(roleSel){
+    if(isStudent){
+      roleSel.innerHTML='<option value="student">Student</option>';
+      roleSel.value="student";
+      roleSel.disabled=true;
+    }else{
+      roleSel.disabled=false;
+      if(roleSel.options.length<2){
+        roleSel.innerHTML='<option value="student">Student</option><option value="teacher">Teacher</option><option value="parent">Parent / Guest</option><option value="observer">Observer (watch only)</option>';
+      }
+    }
+  }
+  if(roleRow) roleRow.classList.toggle("hidden",!!isStudent);
+  if(joinRow) joinRow.classList.toggle("hidden",!isStudent);
+  var intro=$("classroomIntro");
+  if(intro) intro.textContent=isStudent?"Join your scheduled class with the Room ID shown in Classes. Allow camera and mic when prompted.":"Join your class with the Room ID from your schedule. Allow camera and mic when prompted.";
+  var liveCard=$("liveRoomsCard");
+  if(liveCard) liveCard.classList.toggle("hidden",!!isStudent);
+  var progTab=$("tab-progress"), progBtn=$("tabBtnProgress");
+  if(progTab) progTab.classList.toggle("hidden",!!isStudent);
+  if(progBtn) progBtn.classList.toggle("hidden",!!isStudent);
+  ["syncAyahBtn","ptrBtn","bookPageBtn","shareScreenBtn","teacherReaderTools"].forEach(function(id){ var el=$(id); if(el) el.classList.toggle("hidden",!!isStudent); });
+  if(isStudent){ try{ switchTab("quran"); }catch(e){} }
+}
 window.joinClass=async function(){
   var room=$("cRoom").value.trim(), name=$("cName").value.trim()||"Guest";
   if(!room){ toast("Enter a Room ID."); return; }
-  currentRoom=room; currentRole=$("cRole").value; wantRoom=room;
-  if($("cName")&&!$("cName").value.trim()&&typeof currentUser!=="undefined"&&currentUser&&currentUser.name) $("cName").value=currentUser.name;
+  var roleSel=$("cRole");
+  if(currentUser&&currentUser.role==="student"&&roleSel){ roleSel.value="student"; }
+  currentRoom=room; currentRole=roleSel?roleSel.value:"student"; wantRoom=room;  if($("cName")&&!$("cName").value.trim()&&typeof currentUser!=="undefined"&&currentUser&&currentUser.name) $("cName").value=currentUser.name;
   try{ initBookPointer(); }catch(e){}
   if(currentRole==="teacher"&&!ptrOn){ try{ togglePointer(); }catch(e){} }
   peerNames={}; var __rt=$("remoteTiles"); if(__rt) __rt.innerHTML="";
@@ -1050,7 +1153,7 @@ window.joinClass=async function(){
     localStream=null;
     $("localVideo").srcObject=null;
     $("localName").textContent=name+" (observer, camera off)";
-    $("roomStatus").textContent="Observing "+room+" — camera off, no attendance marked. Everyone in the room sees you joined as observer.";
+    $("roomStatus").textContent="Observing "+room+" — camera off, no attendance marked.";
   }else
   try{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw {name:"NoCamera",message:"no camera API"};
@@ -1070,9 +1173,7 @@ window.joinClass=async function(){
     var wait=0;
     var iv=setInterval(function(){
       wait++;
-      if(socketOpen){ clearInterval(iv); doJoinSend(); $("roomStatus").textContent=currentRole==="observer"?("Observing "+room+". Everyone in the room sees you as observer."):("Live in room "+room+". Share this Room ID — all group students join the same room."); $("leaveBtn").disabled=false; $("joinBtn").disabled=true; try{ rpc("markAttendance",authPayload({room:room,role:currentRole,name:name,studentId:currentRole==="teacher"?"":takePendingSid()})).then(function(a){ if(a&&a.matched&&currentRole!=="observer") toast("✓ Attendance marked: "+(a.lesson.course||"class")); }).catch(function(){}); }catch(e){} }
-      else if(wait>25){ clearInterval(iv); $("roomStatus").textContent="Server offline — practice mode (only your camera). Try again after save/deploy."; $("leaveBtn").disabled=false; }
-    },200);
+      if(socketOpen){ clearInterval(iv); doJoinSend(); $("roomStatus").textContent=currentRole==="observer"?("Observing "+room+"."):("Live in room "+room+"."); $("leaveBtn").disabled=false; $("joinBtn").disabled=true; var lb2=$("leaveBtnStudent"), jb2=$("joinBtnStudent"); if(lb2) lb2.disabled=false; if(jb2) jb2.disabled=true; try{ rpc("markAttendance",authPayload({room:room,role:currentRole,name:name,studentId:currentRole==="teacher"?"":takePendingSid()})).then(function(a){ if(a&&a.matched&&currentRole!=="observer") toast("✓ Attendance marked: "+(a.lesson.course||"class")); }).catch(function(){}); }catch(e){} }      else if(wait>25){ clearInterval(iv); $("roomStatus").textContent="Cannot reach classroom server. Check connection and try again."; $("leaveBtn").disabled=false; var lb3=$("leaveBtnStudent"); if(lb3) lb3.disabled=false; }    },200);
   }else{
     $("roomStatus").textContent="Demo mode — only your camera. Save + deploy for 2-person video.";
     $("leaveBtn").disabled=false;
@@ -1087,8 +1188,7 @@ window.leaveClass=function(){
   if(localStream){ localStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}}); localStream=null; }
   $("localVideo").srcObject=null; var __rt2=$("remoteTiles"); if(__rt2) __rt2.innerHTML=""; peerNames={};
   try{ dropWaitTile("tile-wait-teacher"); dropWaitTile("tile-wait-student"); }catch(e){}
-  $("joinBtn").disabled=false; $("leaveBtn").disabled=true;
-  $("roomStatus").textContent="Left. Enter Room ID to re-join.";
+  $("joinBtn").disabled=false; $("leaveBtn").disabled=true; var jb=$("joinBtnStudent"), lb=$("leaveBtnStudent"); if(jb) jb.disabled=false; if(lb) lb.disabled=true;  $("roomStatus").textContent="Left. Enter Room ID to re-join.";
   refreshPeerCount();
 };
 function makePeer(peerId){
@@ -1223,11 +1323,11 @@ window.loadProgress=async function(){
 };
 window.saveProgress=async function(){
   var m=$("progressMsg"); m.textContent="Saving...";
-  if(!isTeacher()){ m.textContent="Only teaching staff can save progress — ask your teacher to update it."; return; }
+  if(!isTeacher()){ m.textContent="Only teachers can save progress."; return; }
   try{
     await rpc("updateProgress",authPayload({studentId:$("prStudent").value.trim(),sabaq:$("prSabaq").value,sabqi:$("prSabqi").value,manzil:$("prManzil").value,attendance:+$("prAtt").value||0,note:$("progressNote").value}));
     m.textContent="✓ Saved."; toast("Progress saved.");
-  }catch(e){ m.textContent="Error: "+e.message; }
+  }catch(e){ m.textContent=friendlyErr(e); }
 };
 window.unlockTeacher=function(){
   renderTeacherPanel();
@@ -1861,8 +1961,7 @@ function friendlyErr(e){
   if(m.indexOf("pending_approval")>=0) return "Teacher account pending admin approval.";
   if(m.indexOf("disabled")>=0) return "Account disabled — contact admin.";
   if(m.indexOf("auth_required")>=0) return "Please login first.";
-  if(m.indexOf("forbidden")>=0) return "Your role cannot do that.";
-  if(m.indexOf("too_many_attempts")>=0) return "Too many attempts — wait a few minutes.";
+  if(m.indexOf("forbidden")>=0) return "That action is not available for your account.";  if(m.indexOf("too_many_attempts")>=0) return "Too many attempts — wait a few minutes.";
   if(m.indexOf("bad_code")>=0) return "Wrong or expired reset code.";
   if(m.indexOf("email_unavailable")>=0) return "Email delivery is not configured yet — please contact the admin.";
   if(m.indexOf("bad_time")>=0) return "Pick a valid date & time (within the next year).";
@@ -1914,6 +2013,10 @@ function renderAuth(){
     if(out) out.classList.add("hidden"); if(inn) inn.classList.remove("hidden");
     if(who) who.innerHTML="Logged in as <b>"+esc(currentUser.name)+"</b> <span class='pill "+(currentUser.role==="admin"?"paid":"pending")+"'>"+esc(currentUser.role.toUpperCase())+"</span><br><span class='muted'>"+esc(currentUser.email)+"</span>";
     try{ var an0=$("accountName"); if(an0){ an0.textContent=currentUser.name; an0.classList.remove("hidden"); } }catch(e){}
+  try{ var pdn=$("parentDashName"); if(pdn) pdn.textContent=(currentUser&&currentUser.name)||"Parent"; }catch(e){}
+  try{ var sdn=$("studentDashName"); if(sdn) sdn.textContent=(currentUser&&currentUser.name)||"Student"; }catch(e){}
+  try{ var tdn=$("teacherDashName"); if(tdn) tdn.textContent=(currentUser&&currentUser.name)||"Teacher"; }catch(e){}
+  try{ var adn=$("adminDashName"); if(adn) adn.textContent=(currentUser&&currentUser.name)||"Admin"; }catch(e){}
     try{ var pn=$("aProfName"), pp=$("aProfPhone"), pe=$("aProfEmail"); if(pn) pn.value=currentUser?currentUser.name||"":""; if(pp) pp.value=currentUser?currentUser.phone||"":""; if(pe) pe.value=currentUser?currentUser.email||"":""; }catch(e2){}
     try{ var stw=$("settingsTeacherWrap"); if(stw) stw.classList.toggle("hidden",!(currentUser&&currentUser.role==="teacher")); if(stw&&currentUser&&currentUser.role==="teacher") loadSettingsTeacherProfile(); }catch(e2){}
     try{ var nc=$("acctNotifCard"); if(nc) nc.classList.toggle("hidden",!currentUser||(currentUser&&currentUser.role==="teacher")); }catch(e2){}
@@ -1933,21 +2036,25 @@ function renderAuth(){
   renderTeacherPanel();
   if(currentUser&&$("myRegs")) loadMyRegs();
   var hasAuth=!!currentUser, teach=isTeacher(), admin=isAdmin();
+  var familyRole=!!(currentUser&&(currentUser.role==="parent"||currentUser.role==="student"));
   ["schedForm","hwForm","certForm","feeForm"].forEach(function(id){
     var el=$(id); if(!el) return;
-    var show=(id==="feeForm")?admin:(teach||(id==="certForm"&&admin)||(id==="schedForm"&&hasAuth));
+    var show=(id==="feeForm")?admin:(teach||(id==="certForm"&&admin)||(id==="schedForm"&&(teach||(familyRole&&currentUser.role!=="student"))));
     el.classList.toggle("hidden",!show);
   });
+  if($("schedStudentMsg")) $("schedStudentMsg").classList.toggle("hidden",!(currentUser&&currentUser.role==="student"));
+  if(currentUser&&currentUser.role==="student"){
+    ["heroTrialBtn","howTrialBtn","trialWidget","trialPopup","trialBubble","liveRoomsCard"].forEach(function(id){ var el=$(id); if(el) el.classList.add("hidden"); });
+  }
   if($("certAddBtn")) $("certAddBtn").classList.toggle("hidden",!(teach||admin));
   if($("certRefreshBtn")) $("certRefreshBtn").classList.toggle("hidden",!admin);
   if($("quizBuilder")) $("quizBuilder").classList.toggle("hidden",!teach);
-  if($("scReqBtn")) $("scReqBtn").classList.toggle("hidden",!teach);
+  if($("scReqBtn")) $("scReqBtn").classList.toggle("hidden",!(teach||currentUser&&currentUser.role==="parent"));
+  if($("avParentOpts")) $("avParentOpts").classList.toggle("hidden",!(currentUser&&currentUser.role==="parent"));
   try{ scTypeUI(); }catch(e){}
-  if($("schedAuth")) $("schedAuth").textContent=hasAuth?(teach?"Schedule classes, confirm parent requests, join from here.":"Your upcoming classes are below."):"Login to see your schedule.";
-  if($("quizAuth")) $("quizAuth").textContent=hasAuth?(teach?"Create quizzes above; students take them below.":"Take your quizzes below."):"Login to see quizzes.";
+  if($("schedAuth")) $("schedAuth").textContent=hasAuth?(teach?"Schedule classes, confirm parent requests, join from here.":(currentUser.role==="student"?"Your upcoming classes are below. To get a class, send 2–3 preferred times in Availability.":"Your upcoming classes are below.")):"Login to see your schedule.";  if($("quizAuth")) $("quizAuth").textContent=hasAuth?(teach?"Create quizzes above; students take them below.":"Take your quizzes below."):"Login to see quizzes.";
   if($("hwAuth")) $("hwAuth").textContent=hasAuth?(teach?"Assign homework, review submitted work, grade it.":"Your homework is below. Submit completed work here."):"Login to see homework.";
-  if($("certAuth")) $("certAuth").textContent=admin?"All issued certificates are listed below. Add one or verify a code from Home.":hasAuth?(teach?"Issue completion certificates with a verifiable code. Verify any code on Home.":"Your completion certificates appear here."):"Login to see certificates.";
-  if($("feeAuth")) $("feeAuth").textContent=admin?"Create invoices and record manual payments here.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
+  if($("certAuth")) $("certAuth").textContent=admin?"All issued certificates are listed below. Add one or verify a code from Home.":hasAuth?(teach?"Issue completion certificates with a verifiable code. Verify any code on Home.":"Your completion certificates appear here. You can also verify any code on Home."):"Login to see certificates.";  if($("feeAuth")) $("feeAuth").textContent=admin?"Create invoices and record manual payments here.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
   if($("admFeeBtn")) $("admFeeBtn").classList.toggle("hidden",!admin);
   if($("inboxAuth")) $("inboxAuth").textContent=hasAuth?"Private messages with your academy contacts.":"Login to send and receive messages.";
   if($("inboxBox")) $("inboxBox").classList.toggle("hidden",!hasAuth);
@@ -1958,9 +2065,9 @@ function renderAuth(){
   if($("matForm")) $("matForm").classList.toggle("hidden",!teach);
   if($("payAuth")) $("payAuth").textContent=hasAuth?(admin?"Add monthly salaries; mark paid when transferred.":"Your salary records are below."):"Login to see salary records.";
   if($("payForm")) $("payForm").classList.toggle("hidden",!admin);
-  if(hasAuth){ loadSchedule(); loadQuizzes(); loadHw(); loadMyCerts(); loadFees(); loadInbox(); loadComplaints(); loadMaterials(); loadPayrolls(); loadStudentSelf(); if(currentUser&&currentUser.role==="teacher"){ loadTeacherOverview(); } if(isAdmin()){ loadRequests(); loadTodo(); loadTeacherPending(); loadStudents(); } fetchNotifs(); }
-  applyLang();
-}
+  if(hasAuth){ loadSchedule(); loadQuizzes(); loadHw(); loadMyCerts(); loadFees(); loadInbox(); loadComplaints(); loadMaterials(); loadStudentSelf(); if(isTeacher()){ loadPayrolls(); } if(currentUser&&currentUser.role==="teacher"){ loadTeacherOverview(); } if(isAdmin()){ loadRequests(); loadTodo(); loadTeacherPending(); loadStudents(); } fetchNotifs(); }
+  try{ applyClassroomRoleUI(); }catch(e){}
+  applyLang();}
 window.doSignup=async function(){
   showView("register");
 };
@@ -2679,8 +2786,13 @@ function fillAvForms(regs){
   fillPackageSelect($("avPackage"), true);
   if(row&&row.package&&$("avPackage")) $("avPackage").value=row.package;
   avPackageUI(); avPrefUI();
-}
-function avSlotRow(x,s){
+  if(currentUser&&currentUser.role==="student"){
+    if($("avPackage")) $("avPackage").value="";
+    if($("avPref")) $("avPref").value="any";
+    if($("avNamed")) $("avNamed").value="";
+    avPackageUI(); avPrefUI();
+  }
+}function avSlotRow(x,s){
   var cr=avNum(x.id), sid=avNum(s.id);
   var can=x.status==="open"&&s.teacherAvailable;
   return "<div style='margin:4px 0'>• "+esc(new Date(+s.startTs).toLocaleString())+" ("+(+s.durationMin||30)+" min) "+
@@ -2761,15 +2873,16 @@ window.submitAvailabilityRequest=async function(){
   var slots=[];
   ["avSlot1","avSlot2","avSlot3"].forEach(function(id){ var el=$(id); if(el&&el.value) slots.push(new Date(el.value).getTime()); });
   if(slots.length<2){ m.textContent="Choose at least 2 preferred times."; return; }
-  var pref=($("avPref")||{}).value||"any";
-  var named=($("avNamed")||{}).value.trim()||"";
+  var isStudent=currentUser&&currentUser.role==="student";
+  var pref=isStudent?"any":(($("avPref")||{}).value||"any");
+  var named=isStudent?"":(($("avNamed")||{}).value.trim()||"");
   if(pref==="named"&&!named){ m.textContent="Enter the teacher's name or choose Any teacher."; return; }
   m.textContent="Sending...";
   try{
     await rpc("createClassRequest",authPayload({
       studentId:($("avStudent")||{}).value||undefined,
       course:($("avCourse")||{}).value||undefined,
-      package:($("avPackage")||{}).value||undefined,
+      package:isStudent?undefined:(($("avPackage")||{}).value||undefined),
       preference:pref, preferredTeacher:named, note:($("avNote")||{}).value.trim(),
       slots:slots
     }));
@@ -2834,8 +2947,9 @@ window.scTypeUI=function(){
   if($("scIndHint")) $("scIndHint").classList.toggle("hidden",!ind);
   if($("scGrpHint")) $("scGrpHint").classList.toggle("hidden",ind);
   var staff=isTeacher();
+  var parentCanReq=!!(currentUser&&currentUser.role==="parent");
   if($("scCreateBtn")) $("scCreateBtn").textContent=staff?(ind?"Schedule class":"Schedule group class"):(ind?"Book individual class":"Schedule class");
-  if($("scReqBtn")) $("scReqBtn").classList.toggle("hidden",!staff&&!ind);
+  if($("scReqBtn")) $("scReqBtn").classList.toggle("hidden",!staff&&!(ind&&parentCanReq));
 };
 window.createLesson=async function(){
   var m=$("scMsg"); m.textContent="Saving...";
@@ -2843,9 +2957,11 @@ window.createLesson=async function(){
   if(!when){ m.textContent="Pick date & time."; return; }
   var type=(($("scType")||{}).value)||"individual";
   var staff=isTeacher();
-  if(!staff&&type!=="individual"){ m.textContent="Students book seats in the open groups below."; return; }
-  if(!staff){ requestLessonUI(); return; }
-  try{
+  if(!staff&&type!=="individual"){ m.textContent="Students cannot schedule or join group classes here."; return; }
+  if(!staff){
+    if(!(currentUser&&currentUser.role==="parent")){ m.textContent="Students send availability instead of scheduling a class."; return; }
+    requestLessonUI(); return;
+  }  try{
     var teacherPick=(type==="group"?($("scTeacherG")||{}).value:($("scTeacher")||{}).value)||"";
     teacherPick=(teacherPick||"").trim()||undefined;
     var seatsEl=$("scSeats"), titleEl=$("scTitle");
@@ -2856,10 +2972,10 @@ window.createLesson=async function(){
 };
 window.requestLessonUI=async function(){
   var m=$("scMsg"); m.textContent="Sending request...";
+  if(currentUser&&currentUser.role==="student"){ m.textContent="Students send availability instead of scheduling a class."; return; }
   var when=$("scWhen").value;
   if(!when){ m.textContent="Pick date & time."; return; }
-  if(!($("scStudent")&&$("scStudent").value)&&!(await myRegList()).length){ m.textContent="Select a student first."; return; }
-  try{
+  if(!($("scStudent")&&$("scStudent").value)&&!(await myRegList()).length){ m.textContent="Select a student first."; return; }  try{
     var r=await rpc("requestLesson",authPayload({studentId:$("scStudent").value,course:$("scCourse").value,startTs:new Date(when).getTime(),durMin:+$("scDur").value||30}));
     var L=r.lesson;
     m.textContent=L.teacher?("✓ Booked: "+L.course+" with "+L.teacher+" at "+new Date(L.startTs).toLocaleString()+". Room: "+L.room):"✓ Request sent ("+L.id+"). No teacher free for that slot — staff will assign one.";
@@ -2893,25 +3009,27 @@ window.loadSchedule=async function(){
       var statusPill=liveNow?"<span class='pill paid'>🔴 LIVE</span>":("<span class='pill "+(L.status==="cancelled"||L.status==="ended"?"pending":"paid")+"'>"+esc((L.status||"").toUpperCase())+"</span>");
       var seatsLeft=seats-roster.length;
       var who=staff?((roster.map(function(x){ return esc(x.name||x.studentId); }).join(", ")||esc(L.studentId||"—"))):(isGroup?"":esc((roster[0]&&(roster[0].name||roster[0].studentId))||L.studentId||"—"));
-      var canCancel=staff||(L.studentUid===currentUser.id);
+      var isParent=currentUser.role==="parent";
+      var isStudent=currentUser.role==="student";
+      var canCancel=staff;
       return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
         "<b>"+esc(L.title||L.course)+"</b> "+(isGroup?"<span class='tag'>👥 GROUP • "+roster.length+"/"+seats+" seats</span> ":"<span class='tag'>👤 INDIVIDUAL</span> ")+statusPill+(L.auto&&staff?" <span class='tag'>auto-teacher</span>":"")+"<br>"+
         "<span class='muted'>"+dt+" • "+L.durMin+" min • "+esc(L.teacher||"TBD")+" • Room <code>"+esc(L.room)+"</code>"+(L.title?" • "+esc(L.course):"")+"</span><br>"+
         "<span class='muted'>"+(isGroup?(staff?("Students: "+(who||"—")):("Enrolled: "+roster.length+"/"+seats+(seatsLeft>0?" • "+seatsLeft+" left":" • FULL"))):("Student: "+(who||"—")))+"</span><br>"+
         (L.tIn?"<span class='tag'>Teacher joined ✓</span> ":"")+(L.sIn?"<span class='tag'>Student joined ✓</span>":"")+"<br>"+
         (joinable?"<button class='btn green small' onclick=\"joinRoom('"+esc(L.room)+"','"+esc(roster.length===1?roster[0].studentId:(L.studentId||""))+"')\">Join</button> ":"<span class='muted'>Join opens "+(L.teacher?new Date(joinFrom).toLocaleString():"after a teacher is assigned")+"</span> ")+
-        (isGroup&&L.status==="scheduled"&&!enrolled&&seatsLeft>0&&(currentUser.role==="parent"||currentUser.role==="student")?"<button class='btn line small' onclick=\"enrollGroupUI('"+L.id+"')\">Book seat</button> ":"")+
-        (isGroup&&enrolled&&L.status==="scheduled"?"<button class='btn line small' onclick=\"leaveGroupUI('"+L.id+"')\">Leave group</button> ":"")+
+        (isGroup&&L.status==="scheduled"&&!enrolled&&seatsLeft>0&&isParent?"<button class='btn line small' onclick=\"enrollGroupUI('"+L.id+"')\">Book seat</button> ":"")+
+        (isGroup&&enrolled&&L.status==="scheduled"&&isParent?"<button class='btn line small' onclick=\"leaveGroupUI('"+L.id+"')\">Leave group</button> ":"")+
         (canCancel&&L.status!=="cancelled"&&L.status!=="ended"?"<button class='btn line small' onclick=\"cancelLessonUI('"+L.id+"')\">Cancel</button> ":"")+
         (staff&&L.status==="requested"?"<button class='btn line small' onclick=\"confirmLessonUI('"+L.id+"')\">Confirm</button>":"")+
-        "</div>";
-    }).join("");
+        (isStudent?"":"")+
+        "</div>";    }).join("");
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
   applyLang();
 };
 window.enrollGroupUI=async function(id){
-  try{
-    var sel=$("scStudent");
+  if(currentUser&&currentUser.role==="student"){ toast("Students cannot book group classes."); return; }
+  try{    var sel=$("scStudent");
     var sid=sel&&sel.value?sel.value:"";
     var regs=await myRegList();
     if(!sid&&regs.length===1) sid=regs[0].id;
@@ -2921,8 +3039,8 @@ window.enrollGroupUI=async function(id){
   }catch(e){ toast(friendlyErr(e)); }
 };
 window.leaveGroupUI=async function(id){
-  try{
-    var regs=await myRegList();
+  if(currentUser&&currentUser.role==="student"){ toast("Students cannot change group enrollment."); return; }
+  try{    var regs=await myRegList();
     var L=null;
     try{ var rl=await rpc("listLessons",authPayload({from:Date.now()-7*86400000,to:Date.now()+90*86400000})); for(var i=0;i<rl.lessons.length;i++){ if(rl.lessons[i].id===id) L=rl.lessons[i]; } }catch(e){}
     var sid="";
@@ -3046,16 +3164,16 @@ window.loadHw=async function(){
     if(!r.assignments.length){ box.innerHTML="<span class='muted'>No homework.</span>"; return; }
     box.innerHTML=r.assignments.map(function(a){
       var canGrade=isTeacher();
+      var canSubmit=(currentUser.role==="student"||currentUser.role==="parent");
       return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
         "<b>"+esc(a.title)+"</b> <span class='pill "+(a.status==="graded"?"paid":"pending")+"'>"+esc(a.status.toUpperCase())+"</span>"+(a.grade?" <b>Grade: "+esc(a.grade)+"</b>":"")+"<br>"+
         "<span class='muted'>"+esc(a.desc||"")+"</span><br>"+
         (a.work?"<div style='background:#f6fbf8;border-radius:8px;padding:6px;margin:4px 0'><b>Student work:</b> "+esc(a.work)+"</div>":"")+
         (a.feedback?"<div><b>Feedback:</b> "+esc(a.feedback)+"</div>":"")+
-        (!canGrade&&a.status!=="submitted"&&a.status!=="graded"?"<div style='display:flex;gap:6px;margin-top:6px'><input placeholder='Write completed work...' id='hwk_"+a.id+"'><button class='btn green small' onclick=\"submitHwUI('"+a.id+"')\">Submit</button></div>":"")+
+        (canSubmit&&a.status!=="submitted"&&a.status!=="graded"?"<div style='display:flex;gap:6px;margin-top:6px'><input placeholder='Write completed work...' id='hwk_"+a.id+"'><button class='btn green small' onclick=\"submitHwUI('"+a.id+"')\">Submit</button></div>":"")+
         (canGrade?"<div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap'><input placeholder='Grade (A/B/C)' id='grd_"+a.id+"' style='max-width:130px' value='"+esc(a.grade||"")+"'><input placeholder='Feedback' id='fdb_"+a.id+"' value='"+esc(a.feedback||"")+"'><button class='btn line small' onclick=\"gradeHwUI('"+a.id+"')\">Grade</button></div>":"")+
         "</div>";
-    }).join("");
-  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+    }).join("");  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
   applyLang();
 };
 window.submitHwUI=async function(id){
@@ -3498,21 +3616,20 @@ window.loadStudentSelf=async function(){
     var r=await rpc("myRegs",authPayload({}));
     if(!r.regs.length){ box.innerHTML="<span class='muted'>No admission linked yet — ask the admin to link your Student ID to this login.</span>"; return; }
     box.innerHTML=r.regs.map(function(x){
-      return "<div style='border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0'><b>"+esc(x.studentName)+"</b><br><span class='muted'>Student ID / Room ID: <b>"+esc(x.id)+"</b> • "+esc(x.course)+" • "+esc(x.slot||"")+"</span><br><button class='btn line small' onclick=\"document.getElementById('stSid').value='"+esc(x.id)+"';studentProgress()\">View progress</button> <button class='btn line small' onclick=\"document.getElementById('cRoom').value='"+esc(x.id)+"';showView('classroom')\">Join class</button></div>";
-    }).join("");
-    if(r.regs.length===1){ var si=$("stSid"); if(si&&!si.value) si.value=r.regs[0].id; studentProgress(); }
+      return "<div style='border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0'><b>"+esc(x.studentName)+"</b><br><span class='muted'>Student ID / Room ID: <b>"+esc(x.id)+"</b> • "+esc(x.course)+" • "+esc(x.slot||"")+"</span><br><button class='btn line small' onclick=\"document.getElementById('cRoom').value='"+esc(x.id)+"';showView('classroom')\">Join class</button></div>";
+    }).join("");    if(r.regs.length===1){ var si=$("stSid"); if(si&&!si.value) si.value=r.regs[0].id; studentProgress(); }
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
 };
 window.studentProgress=async function(){
   var sid=$("stSid").value.trim();
   var box=$("stProg");
-  if(!sid){ box.textContent="Enter your Student ID."; return; }
+  if(!sid){ box.textContent="No student ID linked yet."; return; }
   box.innerHTML="<span class='spin'></span> Loading...";
   try{
-    var r=await rpc("getProgress",{studentId:sid});
+    var r=await rpc("getProgress",authPayload({studentId:sid}));
     var p=r.progress;
     box.innerHTML=p?("<b>Sabaq:</b> "+esc(p.sabaq||"—")+"<br><b>Sabqi:</b> "+esc(p.sabqi||"—")+"<br><b>Manzil:</b> "+esc(p.manzil||"—")+"<br><b>Classes:</b> "+esc(String(p.attendance||0))+"<br><b>Note:</b> "+esc(p.note||"")):"<span class='muted'>No progress yet — your teacher updates it after each class.</span>";
-  }catch(e){ box.textContent="Error: "+e.message; }
+  }catch(e){ box.textContent=friendlyErr(e); }
 };
 
 /* ---------- certificates ---------- */
@@ -3551,21 +3668,18 @@ window.issueCertUI=async function(){
 };
 window.loadMyCerts=async function(){
   var box=$("myCerts"); if(!box||!currentUser) return;
+  if(isTeacher()||isAdmin()) return;
+  box.innerHTML="<span class='spin'></span> Loading certificates...";
   try{
-    var out="";
-    if(currentUser.role==="parent"){
-      var regs=await rpc("myRegs",authPayload({}));
-      var all=[];
-      for(var i=0;i<regs.regs.length;i++){
-        var mine=regs.regs[i];
-        out+="<div style='font-size:13px'><b>"+esc(mine.studentName)+"</b> <span class='muted'>"+esc(mine.id)+"</span> — certificates below are verified by code.</div>";
-      }
-      if(!regs.regs.length) out="<span class='muted'>No admissions yet.</span>";
-    }else{
-      out="<span class='muted'>Issue certificates above. Verify any code on Home → Verify Certificate.</span>";
-    }
-    box.innerHTML=out;
-  }catch(e){}
+    var r=await rpc("myCerts",authPayload({}));
+    var rows=(r&&r.certs)||[];
+    if(!rows.length){ box.innerHTML="<span class='muted'>No certificates issued yet. When issued, they appear here.</span>"; return; }
+    box.innerHTML=rows.map(function(c){
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<b>"+esc(c.code)+"</b> — "+esc(c.studentName||"")+"<div class='muted'>"+esc(c.course||"")+(c.teacher?" • "+esc(c.teacher):"")+(c.ts?" • "+new Date(c.ts).toLocaleDateString():"")+"</div>"+
+        (c.note?"<div class='muted'>"+esc(c.note)+"</div>":"")+"</div>";
+    }).join("");
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
 };
 window.verifyCertUI=async function(){
   var code=$("verifyInput").value.trim();

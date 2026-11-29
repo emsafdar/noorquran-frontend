@@ -359,6 +359,7 @@ var RPC = {
   },
   listCertificates: function (o) { return get("/api/certs/", o); },
   issueCertificate: function (o) { return post("/api/certs/issue/", o); },
+  myCerts: function (o) { return get("/api/certs/mine/", o); },
   verifyCertificate: function (o) { return get("/api/certs/verify/", o, ["code"]); },
 
   /* ---- money ---- */
