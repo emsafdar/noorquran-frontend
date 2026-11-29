@@ -271,7 +271,6 @@ var RPC = {
     return post("/api/users/" + uid(o.id) + "/reset_password/", { newPassword: o.newPassword });
   },
   adminApproveTeacher: function (o) { return post("/api/users/" + uid(o.id) + "/approve_teacher/", {}); },
-  adminCreateUser: function (o) { return post("/api/users/create_user/", o); },
   exportUsers: function (o) { return get("/api/users/export/", o); },
   importUsers: function (o) { return post("/api/users/import_users/", o); },
 

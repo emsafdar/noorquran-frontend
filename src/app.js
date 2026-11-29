@@ -184,7 +184,7 @@ var PORTAL_CARDS={
   parent:["cardParentKids","cardSched","cardQuiz","cardHw","cardFees","cardCerts","cardInbox","cardComplaint","cardMaterial","cardGroup"],
   student:["cardSched","cardQuiz","cardHw","cardFees","cardCerts","cardInbox","cardComplaint","cardMaterial","cardGroup"],
   teacher:["cardTeacher","cardSched","cardQuiz","cardHw","cardMaterial","cardPay","cardInbox","cardComplaint","cardGroup"],
-  admin:["cardAdminUsers","cardManage","cardStudents","cardRequests","cardCreateUser","cardSched","cardFees","cardCerts","cardPay","cardComplaint","cardMaterial","cardGroup"]
+  admin:["cardAdminUsers","cardManage","cardStudents","cardRequests","cardSched","cardFees","cardCerts","cardPay","cardComplaint","cardMaterial","cardGroup"]
 };
 var PORTAL_ROLE={parent:"parent",student:"student",teacher:"teacher",admin:"admin"};
 function guardPortal(name){
@@ -218,7 +218,7 @@ var ADMIN_PANES={
   courses:["cardManage"],
   packages:["cardPackages"],
   reviews:["cardReviews"],
-  students:["cardStudents","cardCreateUser"],
+  students:["cardStudents"],
   finance:["cardFees"],
   salaries:["cardPay"],
   classes:["cardSched","cardGroup","cardCerts"],
@@ -2104,7 +2104,7 @@ window.applyTeacherUI=async function(){
     toast("Teacher application submitted.");
   }catch(e){ if(m) m.textContent=friendlyErr(e); }
 };
-/* ---------- admin: account requests + create logins ---------- */
+/* ---------- admin: account requests ---------- */
 window.loadRequests=async function(){
   var box=$("reqList"), tb=$("trialList");
   if(!isAdmin()) return;
@@ -2165,15 +2165,6 @@ window.decideRequestUI=async function(id,approve){
     toast(approve?"Login created — share email + password.":"Request rejected.");
     loadRequests(); loadTeacherPending(); loadTodo(); if(approve){ loadAdminUsers(); loadCatalog(); }
   }catch(e){ toast(friendlyErr(e)); }
-};
-window.createUserUI=async function(){
-  var m=$("cuMsg"); m.textContent="Creating...";
-  try{
-    var r=await rpc("adminCreateUser",authPayload({name:$("cuName").value.trim(),email:$("cuEmail").value.trim(),phone:$("cuPhone").value.trim(),role:$("cuRole").value,password:$("cuPw").value}));
-    m.innerHTML="✓ Login created for <b>"+esc(r.user.name)+"</b>. Share the email + password with them.";
-    $("cuName").value=""; $("cuEmail").value=""; $("cuPhone").value=""; $("cuPw").value="";
-    loadAdminUsers(); loadCatalog(); toast("Login created.");
-  }catch(e){ m.textContent=friendlyErr(e); }
 };
 /* ---------- admin to-do frontpage ---------- */
 window.loadTodo=async function(){
