@@ -346,20 +346,22 @@ body.dash-collapsed .dash-brand-title{display:none}
 .dash-nav{display:flex;flex-direction:column;gap:2px;padding:12px 10px}
 .dash-nav button{
   width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;
-  background:transparent;color:#c9d3dc;padding:11px 12px;border-radius:10px;cursor:pointer;
+  background:transparent;color:#aebbc7;padding:10px 12px;border-radius:10px;cursor:pointer;
   font-weight:500;font-size:13px;transition:background .15s,color .15s;white-space:nowrap;
 }
-.dash-nav button:hover{background:rgba(255,255,255,.1);color:#ffffff}
-.dash-nav button.active{background:#1a7a57;color:#ffffff}
-.dash-nav .nav-ico{width:20px;text-align:center;font-size:15px;flex:0 0 auto;color:transparent;text-shadow:0 0 0 #fff;opacity:.78;transition:opacity .15s}
-.dash-nav button:hover .nav-ico,.dash-nav button.active .nav-ico{opacity:1}
+.dash-nav button:hover{background:rgba(255,255,255,.08);color:#f3f7fa}
+.dash-nav button.active{background:rgba(255,255,255,.12);color:#ffffff}
+.dash-nav .nav-ico{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;color:#93a4b3;transition:color .15s}
+.dash-nav .nav-ico svg{width:18px;height:18px;display:block}
+.dash-nav button:hover .nav-ico{color:#e6edf3}
+.dash-nav button.active .nav-ico{color:#f4c84b}
 .dash-nav .nav-lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.dash-nav .pill{margin-left:auto;background:rgba(255,255,255,.2);color:#fff;font-size:10px}
+.dash-nav .pill{margin-left:auto;background:#f4c84b;color:#1a1a1a;font-size:10px}
 body.dash-collapsed .dash-nav{padding:12px 8px}
-body.dash-collapsed .dash-nav button{justify-content:center;padding:11px 8px}
-body.dash-collapsed .dash-nav button.active{background:#1a7a57}
+body.dash-collapsed .dash-nav button{justify-content:center;padding:10px 8px}
+body.dash-collapsed .dash-nav button.active{background:rgba(255,255,255,.14)}
 body.dash-collapsed .dash-nav .nav-lbl,body.dash-collapsed .dash-nav .pill{display:none}
-body.dash-collapsed .dash-nav .nav-ico{width:auto;font-size:18px}
+body.dash-collapsed .dash-nav .nav-ico{width:20px;height:20px}
 .dash-side-foot{display:none!important}
 .dash-main{min-width:0;background:#edf1f4;padding:24px 28px;overflow-x:auto}
 .dash-head{
