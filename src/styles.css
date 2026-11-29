@@ -226,17 +226,13 @@ body.portal-mode .site-footer{display:none!important}
 .portal-foot a{color:#687a8a;text-decoration:none;transition:color .15s ease}
 .portal-foot a:hover{color:#0b6b4f}
 .pf-left,.pf-mid,.pf-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.pf-wa{display:inline-flex;align-items:center;gap:7px;color:#5f7080;font-weight:500}
-.pf-wa:hover{color:#128C7E}
-.pf-wa svg{width:17px;height:17px;color:#25D366;flex:0 0 auto}
 .pf-mid{gap:16px}
 .pf-mid a{position:relative}
 .pf-mid a+a::before{content:"·";position:absolute;left:-10px;color:#a9b6c2;font-size:14px;line-height:1}
 .pf-social{display:flex;align-items:center;gap:14px}
 .pf-social a{display:inline-flex;align-items:center;justify-content:center;line-height:0;opacity:.92;transition:opacity .15s ease,transform .15s ease,color .15s}
 .pf-social a:hover{opacity:1;transform:translateY(-1px)}
-.pf-social svg,.pf-wa svg{width:19px;height:19px;display:block}
-.pf-wa{color:#25D366}
+.pf-social svg{width:19px;height:19px;display:block}
 .pf-social .pf-fb{color:#1877F2}
 .pf-social .pf-yt{color:#FF0000}
 .pf-social .pf-ig{color:#E4405F}
@@ -449,9 +445,6 @@ body.portal-mode .portal-wrap{margin:0}
 .pf-left{justify-self:start;display:flex;align-items:center}
 .pf-mid{justify-self:center;display:flex;align-items:center}
 .pf-right{justify-self:end;display:flex;align-items:center}
-.pf-wa{display:inline-flex;align-items:center;gap:7px;color:#5f7080;font-weight:500}
-.pf-wa:hover{color:#128C7E}
-.pf-wa svg{width:18px;height:18px;flex:0 0 auto}
 .pf-links{gap:16px}
 .pf-links a{position:relative}
 .pf-links a+a::before{content:"·";position:absolute;left:-10px;color:#a9b6c2;font-size:14px;line-height:1}
@@ -465,7 +458,7 @@ body.portal-mode .portal-wrap{margin:0}
 .pf-social .pf-ig:hover,.foot-social a[aria-label="Instagram"]:hover{color:#E4405F}
 .pf-social .pf-tt:hover,.foot-social a[aria-label="TikTok"]:hover{color:#111}
 .pf-social .pf-li:hover,.foot-social a[aria-label="LinkedIn"]:hover{color:#0A66C2}
-.foot-social a#footWaLink:hover{color:#25D366}
+.pf-social .pf-wa:hover,.foot-social a#footWaLink:hover,.foot-social a[aria-label="WhatsApp"]:hover{color:#25D366}
 @media (max-width:700px){
   .portal-foot{grid-template-columns:1fr;justify-items:center;text-align:center;padding:16px 0 6px;gap:10px}
   .pf-left,.pf-mid,.pf-right{justify-self:center;justify-content:center}
