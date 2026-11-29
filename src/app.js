@@ -586,9 +586,17 @@ function renderSite(){
   var digits=String(c.whatsapp||"").replace(/\D/g,"");
   var wl=$("footWaLink"); if(wl&&digits) wl.href="https://wa.me/"+digits;
   var wt=$("footWaTxt"); if(wt) wt.textContent="WhatsApp: "+(c.display||c.whatsapp||"");
+  var waText="WhatsApp: "+(c.display||c.whatsapp||"");
+  document.querySelectorAll("#pfContact,.pfContact").forEach(function(el){ el.textContent=waText; });
   [["socFb",c.facebook],["socYt",c.youtube],["socIg",c.instagram]].forEach(function(pair){
     var el=$(pair[0]); if(!el) return;
     if(pair[1]){ el.href=pair[1]; el.removeAttribute("onclick"); el.target="_blank"; el.rel="noopener"; }
+  });
+  [[".pf-fb",c.facebook],[".pf-yt",c.youtube],[".pf-ig",c.instagram]].forEach(function(pair){
+    document.querySelectorAll(pair[0]).forEach(function(el){
+      if(pair[1]){ el.href=pair[1]; el.target="_blank"; el.rel="noopener"; el.style.opacity="1"; el.onclick=null; }
+      else { el.href="javascript:void(0)"; el.style.opacity=".45"; el.onclick=function(e){e.preventDefault();}; }
+    });
   });
   var td=$("trialDesc"); if(td) td.textContent="No payment needed for trial ("+days+"-day free). We call you to confirm timing.";
   var tb2=$("trialBtn"); if(tb2) tb2.textContent="Get Free Trial";
