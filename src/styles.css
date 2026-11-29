@@ -327,7 +327,6 @@ body.portal-mode .portal-wrap{margin:0}
   display:grid;grid-template-columns:var(--sbw) minmax(0,1fr);gap:0;align-items:stretch;
   min-height:calc(100vh - 64px);background:#edf1f4;transition:grid-template-columns .2s ease;
 }
-body.dash-collapsed .dash-shell{--sbw:72px}
 .dash-sidebar{
   position:sticky;top:64px;align-self:start;height:calc(100vh - 64px);max-height:calc(100vh - 64px);overflow-y:auto;overflow-x:hidden;
   background:
@@ -340,13 +339,6 @@ body.dash-collapsed .dash-shell{--sbw:72px}
   content:"";display:block;height:3px;
   background:linear-gradient(90deg,#8a6a12,#e8c85a,#8a6a12);
 }
-.dash-brand{display:flex;align-items:center;gap:10px;padding:14px 14px;border-bottom:1px solid rgba(201,162,39,.15);margin:0;min-height:56px}
-.dash-toggle{width:36px;height:36px;border:0;border-radius:8px;background:rgba(255,255,255,.06);color:#e8edf2;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
-.dash-toggle:hover{background:rgba(255,255,255,.12)}
-.dash-toggle svg{width:20px;height:20px}
-.dash-brand-title{font-size:12px;font-weight:700;color:#9fb0bf;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
-body.dash-collapsed .dash-brand{justify-content:center;padding:14px 8px}
-body.dash-collapsed .dash-brand-title{display:none}
 .dash-nav{display:flex;flex-direction:column;gap:2px;padding:12px 10px}
 .dash-nav button{
   width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;
@@ -361,11 +353,6 @@ body.dash-collapsed .dash-brand-title{display:none}
 .dash-nav button.active .nav-ico{color:#f4c84b}
 .dash-nav .nav-lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dash-nav .pill{margin-left:auto;background:#f4c84b;color:#1a1a1a;font-size:10px}
-body.dash-collapsed .dash-nav{padding:12px 8px}
-body.dash-collapsed .dash-nav button{justify-content:center;padding:10px 8px}
-body.dash-collapsed .dash-nav button.active{background:rgba(255,255,255,.14)}
-body.dash-collapsed .dash-nav .nav-lbl,body.dash-collapsed .dash-nav .pill{display:none}
-body.dash-collapsed .dash-nav .nav-ico{width:20px;height:20px}
 .dash-side-foot{display:none!important}
 .dash-main{min-width:0;background:#edf1f4;padding:24px 28px;overflow-x:auto}
 .dash-head{
@@ -400,8 +387,6 @@ body.dash-collapsed .dash-nav .nav-ico{width:20px;height:20px}
   body.portal-mode #accountName{max-width:120px}
   .dash-shell{--sbw:72px;grid-template-columns:72px minmax(0,1fr);min-height:calc(100vh - 60px)}
   .dash-sidebar{position:sticky;top:60px;height:calc(100vh - 60px);max-height:calc(100vh - 60px);width:72px;overflow-x:hidden;overflow-y:auto;z-index:50;transition:width .2s ease,box-shadow .2s ease}
-  .dash-brand{padding:12px 8px;justify-content:center}
-  .dash-brand-title{display:none}
   .dash-nav{padding:10px 8px}
   .dash-nav button{justify-content:center;padding:11px 8px;border-left:0;border-radius:10px;gap:12px}
   .dash-nav button.active{border-left:0;background:rgba(201,162,39,.2)}
@@ -411,14 +396,10 @@ body.dash-collapsed .dash-nav .nav-ico{width:20px;height:20px}
   .dash-head h2{font-size:20px}
   /* hover/focus expand on mobile */
   .dash-sidebar:hover,.dash-sidebar:focus-within{width:240px;box-shadow:4px 0 24px rgba(0,0,0,.25)}
-  .dash-sidebar:hover .dash-brand,.dash-sidebar:focus-within .dash-brand{justify-content:flex-start;padding:12px 14px}
-  .dash-sidebar:hover .dash-brand-title,.dash-sidebar:focus-within .dash-brand-title{display:block}
   .dash-sidebar:hover .dash-nav,.dash-sidebar:focus-within .dash-nav{padding:10px 10px}
   .dash-sidebar:hover .dash-nav button,.dash-sidebar:focus-within .dash-nav button{justify-content:flex-start;padding:11px 12px}
   .dash-sidebar:hover .dash-nav .nav-lbl,.dash-sidebar:focus-within .dash-nav .nav-lbl{display:block}
   .dash-sidebar:hover .dash-nav .nav-ico,.dash-sidebar:focus-within .dash-nav .nav-ico{width:20px;font-size:15px}
-  /* collapsed state on mobile should still allow hover expand; body.dash-collapsed is desktop intent */
-  body.dash-collapsed .dash-shell{--sbw:72px;grid-template-columns:72px minmax(0,1fr)}
 }
 @media(max-width:560px){
   body.portal-mode #accountName{display:none!important}

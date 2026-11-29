@@ -154,6 +154,7 @@ window.toggleDashSidebar=function(){
   try{ localStorage.setItem('nq-dash-collapsed', collapsed?'1':'0'); }catch(e){}
 };
 try{ if(localStorage.getItem('nq-dash-collapsed')==='1') document.body.classList.add('dash-collapsed'); }catch(e){}
+window.toggleNavGroup=function(id){ var g=document.getElementById(id); if(g) g.classList.toggle("open"); };
 function closeTopMenus(except){
   try{
     if(except!=="acct"){ var a=$("accountMenu"); if(a) a.classList.add("hidden"); var ab=$("accountBtn"); if(ab) ab.setAttribute("aria-expanded","false"); }
@@ -252,12 +253,13 @@ var currentTeacherTab="home";
 window.switchAdminTab=function(t){
   if(!ADMIN_PANES[t]) t="home";
   currentAdminTab=t;
-  var labels={home:"Home",teachers:"Teachers",users:"Users",courses:"Courses",packages:"Packages",reviews:"Reviews",students:"Students",finance:"Finance",salaries:"Salaries",classes:"Classes",certificates:"Certificates",materials:"Materials",feedback:"Feedback",website:"Website"};
+  var labels={home:"Home",teachers:"Teachers",users:"All Users",courses:"Courses",packages:"Packages",reviews:"Reviews",students:"Students",finance:"Student Fees",salaries:"Salaries",classes:"Classes",certificates:"Certificates",materials:"Materials",feedback:"Feedback",website:"Site Settings"};
   var title=$("adminDashTitle"); if(title) title.textContent=labels[t]||"Home";
   Object.keys(ADMIN_PANES).forEach(function(k){ var el=$("atab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
   document.querySelectorAll("[data-adtab]").forEach(function(b){
     b.classList.toggle("active",b.getAttribute("data-adtab")===t);
   });
+  var ug=document.getElementById("adminUsersGroup"); if(ug){ if(["users","teachers","students"].indexOf(t)>-1) ug.classList.add("open"); }
   if(t==="home"&&isAdmin()){ loadTodo(); loadRequests(); }
   if(t==="teachers"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); }); loadTeacherPending(); }
   if(t==="users"&&isAdmin()) loadAdminUsers();
