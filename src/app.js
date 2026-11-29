@@ -277,7 +277,7 @@ window.switchAdminTab=function(t){
 window.switchTeacherTab=function(t){
   if(!TEACHER_PANES[t]) t="home";
   currentTeacherTab=t;
-  var labels={home:"Home",students:"My Students",classes:"Classes",homework:"Homework",quizzes:"Quizzes",salary:"Salary",inbox:"Messages",feedback:"Feedback",materials:"Materials",profile:"My Profile"};
+  var labels={home:"Home",availability:"Availability",students:"My Students",classes:"Classes",homework:"Homework",quizzes:"Quizzes",salary:"Salary",inbox:"Messages",feedback:"Feedback",materials:"Materials",profile:"My Profile"};
   var title=$("teacherDashTitle"); if(title) title.textContent=labels[t]||"Home";
   Object.keys(TEACHER_PANES).forEach(function(k){ var el=$("ttab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
   document.querySelectorAll("[data-ttab]").forEach(function(b){
@@ -289,6 +289,7 @@ window.switchTeacherTab=function(t){
     if(t==="home") loadTeacherOverview();
     if(t==="students"){ renderTeacherPanel(); }
     if(t==="profile"){ loadMyProfile(); }
+    if(t==="availability"){ loadAvailability(); }
     if(t==="classes"){ loadSchedule(); loadAvailability(); }
     if(t==="homework"){ loadHw(); }
     if(t==="quizzes"){ loadQuizzes(); }
