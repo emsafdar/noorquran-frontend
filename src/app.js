@@ -8,13 +8,14 @@ function toast(msg){
   setTimeout(function(){ d.style.opacity="0"; setTimeout(function(){ d.remove(); },400); },4200);
 }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
-// Action icons (pencil = edit, eye/eye-off = show/hide, bin = delete)
-var ICON_EDIT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
-var ICON_EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
-var ICON_EYEOFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 4.24A9.12 9.12 0 0 1 12 4c7 0 10 8 10 8a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 8 10 8a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
-var ICON_TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
-var ICON_VIDEO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m22 8-6 4 6 4V8Z"/></svg>';
-function iconBtn(call,icon,label,danger,cls){ return "<button type='button' class='btn line small icon-btn"+(danger?" danger":"")+(cls?" "+cls:"")+"' title='"+label+"' aria-label='"+label+"' onclick=\""+call+"\">"+icon+"</button>"; }
+// Action icons
+var ICON_EDIT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+var ICON_EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var ICON_EYEOFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.86 21.86 0 0 1 5.06-6.94"/><path d="M9.9 4.24A10.54 10.54 0 0 1 12 4c7 0 11 8 11 8a21.83 21.83 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+var ICON_TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+var ICON_VIDEO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="15" height="10" rx="2"/><polygon points="23 7 17 12 23 17 23 7"/></svg>';
+var ICON_ASSIGN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>';
+function iconBtn(call,icon,label,danger,cls){ return "<button type='button' class='btn line small icon-btn"+(danger?" danger":"")+(cls?" "+cls:"")+"' title='"+esc(label)+"' aria-label='"+esc(label)+"' onclick=\""+call+"\">"+icon+"</button>"; }
 
 var FALLBACK_COURSES=[
   {id:"c-qaida",name:"Noorani Qaida",desc:"Arabic letters, Makharij, Harakat for kids & beginners.",fee:30,dur:"3-4 months",level:"Beginner",active:true},
@@ -1466,32 +1467,40 @@ function renderMgr(){
   if(mt){
     var hasCourses=function(t){ return (t.courses instanceof Array&&t.courses.length); };
     var pillFor=function(t){
-      if(t.active===false) return "<span class='pill pending'>HIDDEN</span>";
-      if(hasCourses(t)) return "<span class='pill paid'>ACTIVE STAFF</span>";
-      if(t.ownerUid) return "<span class='pill pending'>WAITING LIST</span>";
-      return "<span class='muted'>SAMPLE LISTING</span>";
+      if(t.active===false) return "<span class='pill pending'>Hidden</span>";
+      if(hasCourses(t)) return "<span class='pill paid'>Active</span>";
+      if(t.ownerUid) return "<span class='pill pending'>Waiting list</span>";
+      return "<span class='pill'>Sample</span>";
     };
+    var meta=function(t){ return [t.spec,t.exp,t.lang,t.gender].filter(function(x){return x&&String(x).trim();}).map(function(x){return esc(String(x));}); };
     var card=function(t){
       var tc=teacherCourseNames(t);
       var boxes=activeCourses().map(function(c){
         var on=(t.courses instanceof Array&&t.courses.indexOf(c.id)>=0)?" checked":"";
-        return "<label style='display:block;font-size:13px;padding:2px 0'><input type='checkbox' data-tcourse='"+t.id+"' value='"+c.id+"' style='width:auto'"+on+"> "+esc(c.name)+"</label>";
+        return "<label class='mgr-check'><input type='checkbox' data-tcourse='"+t.id+"' value='"+c.id+"'"+on+"> <span>"+esc(c.name)+"</span></label>";
       }).join("")||"<span class='muted'>No courses yet.</span>";
-      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
-        "<b>"+esc(t.name)+"</b> "+pillFor(t)+
-        "<br><span class='muted'>"+esc(t.spec||"")+" • "+esc(t.exp||"")+" • "+esc(t.lang||"")+(t.gender?" • "+esc(t.gender):"")+(tc?"<br>Teaches: "+esc(tc):"")+"</span><br>"+
-        iconBtn("editTeacher('"+t.id+"')",ICON_EDIT,"Edit teacher")+" "+
-        iconBtn("toggleTeacher('"+t.id+"')",(t.active===false?ICON_EYEOFF:ICON_EYE),(t.active===false?"Show teacher":"Hide teacher"))+" "+
-        iconBtn("delTeacher('"+t.id+"')",ICON_TRASH,"Delete teacher",true)+" "+
-        "<button class='btn line small' onclick=\"toggleTeacherCourses('"+t.id+"')\">Assign courses ("+((t.courses instanceof Array)?t.courses.length:0)+")</button>"+
-        "<div id='tc_"+t.id+"' class='hidden' style='border:1px dashed var(--line);border-radius:10px;padding:8px;margin-top:6px'>"+boxes+"<div style='margin-top:6px'><button class='btn green small' onclick=\"saveTeacherCoursesUI('"+t.id+"')\">Save courses</button></div></div></div>";
+      var m=meta(t);
+      return "<div class='mgr-tcard'>"+
+        "<div class='mgr-tcard-head'>"+
+          "<div class='mgr-tcard-id'><div class='mgr-tcard-name'>"+esc(t.name||"Teacher")+"</div><div class='mgr-tcard-meta'>"+(m.length?m.join("<span class='mgr-dot'>•</span>"):"No profile details")+"</div></div>"+
+          "<div class='mgr-tcard-status'>"+pillFor(t)+"</div>"+
+        "</div>"+
+        "<div class='mgr-tcard-courses "+(tc?"":"muted")+"'><span class='mgr-label'>Courses</span><span>"+(tc?esc(tc):"Not assigned")+"</span></div>"+
+        "<div class='mgr-tcard-actions'>"+
+          iconBtn("editTeacher('"+t.id+"')",ICON_EDIT,"Edit teacher")+" "+
+          iconBtn("toggleTeacher('"+t.id+"')",(t.active===false?ICON_EYEOFF:ICON_EYE),(t.active===false?"Show teacher":"Hide teacher"))+" "+
+          iconBtn("delTeacher('"+t.id+"')",ICON_TRASH,"Delete teacher",true)+" "+
+          "<button class='btn line small mgr-assign-btn' onclick=\"toggleTeacherCourses('"+t.id+"')\">"+ICON_ASSIGN+"<span>Assign courses</span><span class='mgr-count'>"+((t.courses instanceof Array)?t.courses.length:0)+"</span></button>"+
+        "</div>"+
+        "<div id='tc_"+t.id+"' class='hidden mgr-assign-box'>"+boxes+"<div class='mgr-assign-save'><button class='btn green small' onclick=\"saveTeacherCoursesUI('"+t.id+"')\">Save courses</button></div></div>"+
+      "</div>";
     };
     var staff=TEACHERS.filter(function(t){ return t.active!==false&&hasCourses(t); });
     var waiting=TEACHERS.filter(function(t){ return !(t.active!==false&&hasCourses(t)); });
-    mt.innerHTML="<h4 style='margin:10px 0 4px'>Active staff ("+staff.length+")</h4>"+
-      (staff.map(card).join("")||"<span class='muted'>No active staff yet — assign courses to a teacher below.</span>")+
-      "<h4 style='margin:12px 0 4px'>Waiting list ("+waiting.length+")</h4>"+
-      (waiting.map(card).join("")||"<span class='muted'>Waiting list is empty.</span>");
+    mt.innerHTML="<div class='mgr-sec'><div class='mgr-sec-head'><h4>Active staff</h4><span class='mgr-sec-count'>"+staff.length+"</span></div>"+
+      (staff.map(card).join("")||"<div class='mgr-empty'>No active staff yet. Assign courses to activate a teacher.</div>")+"</div>"+
+      "<div class='mgr-sec'><div class='mgr-sec-head'><h4>Waiting list</h4><span class='mgr-sec-count'>"+waiting.length+"</span></div>"+
+      (waiting.map(card).join("")||"<div class='mgr-empty'>Waiting list is empty.</div>")+"</div>";
   }
   var mc=$("mgrCourses");
   if(mc){

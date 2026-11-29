@@ -532,27 +532,30 @@
       </div>
     </div>
 <div id="atab-teachers" class="dash-pane hidden">
-      <div class="card" id="cardTeacherMgmt" style="margin-top:12px">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <h3 style="margin:0;flex:1">Teachers</h3>
-          <button class="btn green small" onclick="toggleTeacherForm()">+ Add Teacher</button>
-          <button class="btn line small" onclick="toggleBackupForm()">Import / Export</button>
+      <div class="card mgr-page" id="cardTeacherMgmt">
+        <div class="mgr-head">
+          <div>
+            <h3 class="mgr-title">Teachers</h3>
+            <p class="mgr-sub">Manage staff, assign courses, and review pending profiles.</p>
+          </div>
+          <div class="mgr-head-actions">
+            <button class="btn green small" onclick="toggleTeacherForm()">+ Add Teacher</button>
+            <button class="btn line small" onclick="toggleBackupForm()">Import / Export</button>
+          </div>
         </div>
-        <p class="muted">Flow: teachers register themselves (email + password) and complete their profiles — new profiles appear below. Assign one or more courses to activate a teacher as staff; teachers without courses stay on the <b>waiting list</b> and are hidden from Home.</p>
-        <div id="userBackupWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
-          <h4 style="margin:0">Backup &amp; restore users</h4>
-          <p class="muted" style="font-size:12px;margin:4px 0 8px">While this site is unsaved, preview refreshes wipe all logins — export a users file first (roles + teaching profiles, no passwords). After a refresh, create the first admin again, set one temporary password below, then restore from the file or the seed file.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn line small" onclick="exportUsersFile()">Export users file</button><button class="btn line small" onclick="loadSeedUsers()">Load seed file</button></div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><input type="file" id="impFile" accept=".json,application/json"><input id="impPw" type="password" placeholder="Temp password (min 6)" style="max-width:220px" autocomplete="new-password"><button class="btn green small" onclick="importUsersFile()">Restore from file</button><span id="impMsg" class="muted"></span></div>
+        <div id="userBackupWrap" class="hidden mgr-panel">
+          <h4 class="mgr-panel-title">Backup &amp; restore users</h4>
+          <p class="muted mgr-help">Export users before preview refresh. Restore requires a temporary password.</p>
+          <div class="mgr-inline-actions"><button class="btn line small" onclick="exportUsersFile()">Export users file</button><button class="btn line small" onclick="loadSeedUsers()">Load seed file</button></div>
+          <div class="mgr-inline-actions" style="margin-top:10px"><input type="file" id="impFile" accept=".json,application/json"><input id="impPw" type="password" placeholder="Temp password (min 6)" style="max-width:220px" autocomplete="new-password"><button class="btn green small" onclick="importUsersFile()">Restore from file</button><span id="impMsg" class="muted"></span></div>
         </div>
-        <div id="teacherPending" style="margin-top:8px"><span class="muted">Loading…</span></div>
-        <div id="teacherFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
-          <div class="row2"><div><label class="f">Name *</label><input id="mtName" placeholder="e.g. Qari Ahmed Raza"></div><div><label class="f">Label / tag</label><input id="mtTag" placeholder="Male • Qari"></div></div>
+        <div id="teacherPending" class="mgr-pending"><span class="muted">Loading.</span></div>
+        <div id="teacherFormWrap" class="hidden mgr-panel">
+          <div class="row2"><div><label class="f">Name *</label><input id="mtName" placeholder="e.g. Qari Ahmed Raza"></div><div><label class="f">Label / tag</label><input id="mtTag" placeholder="Male  Qari"></div></div>
           <div class="row2"><div><label class="f">Specialty</label><input id="mtSpec" placeholder="Hifz & Tajweed"></div><div><label class="f">Experience</label><input id="mtExp" placeholder="6 years"></div></div>
           <div class="row2"><div><label class="f">Languages</label><input id="mtLang" placeholder="English, Urdu"></div><div><label class="f">Gender</label><select id="mtGender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div></div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><button class="btn green small" id="mtSaveBtn" onclick="saveTeacherForm()">Add Teacher</button><button class="btn line small" onclick="cancelTeacherEdit()">Cancel</button><span id="mtMsg" class="muted"></span></div>
+          <div class="mgr-inline-actions" style="margin-top:10px"><button class="btn green small" id="mtSaveBtn" onclick="saveTeacherForm()">Add Teacher</button><button class="btn line small" onclick="cancelTeacherEdit()">Cancel</button><span id="mtMsg" class="muted"></span></div>
         </div>
-        <h4 style="margin-top:12px">Registered teachers</h4>
         <div id="mgrTeachers"></div>
       </div>
     </div>
