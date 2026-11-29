@@ -318,6 +318,9 @@ var RPC = {
   confirmRequestSlot: function (o) {
     return post("/api/class_requests/" + crid(o.id) + "/confirm_slot/", { slotId: o.slotId });
   },
+  confirmRequestTeacher: function (o) {
+    return post("/api/class_requests/" + crid(o.id) + "/confirm_teacher/", { approve: o.approve !== false });
+  },
   assignClassRequest: function (o) {
     return post("/api/class_requests/" + crid(o.id) + "/assign/", {
       teacher: o.teacher, slotId: o.slotId, force: !!o.force
