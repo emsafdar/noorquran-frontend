@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=layoutfix9">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow1">
 </head>
 <body>
 
@@ -121,9 +121,15 @@
       <div id="regSelf" style="margin-top:10px">
         <label class="f">Full name *</label><input id="rgName" placeholder="e.g. Ahmed Khan">
         <div class="row2"><div><label class="f">Email (for your login) *</label><input id="rgEmail" placeholder="you@email.com" autocapitalize="off" autocomplete="email"></div><div><label class="f">Password (min 6 chars) *</label><input id="rgPw" type="password" placeholder="Choose a strong password" autocomplete="new-password"></div></div>
-        <div class="row2"><div><label class="f">WhatsApp number</label><input id="rgPhone" placeholder="+92 300 1234567"></div><div><label class="f">Age</label><input id="rgAge" placeholder="e.g. 12"></div></div>
-        <div class="row2"><div><label class="f">Gender</label><select id="rgGender"><option value="">Select</option><option> Male</option><option>Female</option></select></div><div><label class="f">Course you want to learn</label><select id="rqCourse"></select></div></div>
-        <div class="row2"><div><label class="f">Package (sets class duration)</label><select id="rqPackage"><option value="">— choose later —</option></select></div><div><label class="f">&nbsp;</label><div class="muted" style="font-size:12px">e.g. Starter = 30 min per class. You can change it when requesting a class.</div></div></div>
+        <div class="row2"><div><label class="f">WhatsApp number</label><input id="rgPhone" placeholder="+92 300 1234567"></div><div><label class="f">Age / Gender</label><div style="display:flex;gap:6px"><input id="rgAge" placeholder="Age" style="flex:1"><select id="rgGender" style="flex:1"><option value="">-</option><option>Male</option><option>Female</option></select></div></div></div>
+        <div class="row2"><div><label class="f">Course *</label><select id="rgCourse" onchange="regCourseUI()"></select></div><div><label class="f">Package *</label><select id="rgPackage" onchange="regPackageUI()"></select></div></div>
+        <div id="rgPackageInfo" style="margin-top:8px"></div>
+        <div id="rgCustomWrap" class="hidden" style="margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px">
+          <label class="f" style="margin-top:0">Custom package duration (min)</label><input id="rgCustomDur" type="number" min="15" max="180" value="30">
+          <p class="muted" style="font-size:12px;margin:6px 0">Add at least 3 preferred time slots. Admin arranges teacher availability; fee voucher is generated after teacher assignment.</p>
+          <div class="row2"><div><label class="f">Slot 1 *</label><input id="rgSlot1" placeholder="e.g. Mon 5:00 PM PKT"></div><div><label class="f">Slot 2 *</label><input id="rgSlot2" placeholder="e.g. Wed 5:00 PM PKT"></div></div>
+          <div class="row2"><div><label class="f">Slot 3 *</label><input id="rgSlot3" placeholder="e.g. Fri 5:00 PM PKT"></div><div><label class="f">Slot 4 (optional)</label><input id="rgSlot4" placeholder="Optional"></div></div>
+        </div>
         <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn green" id="rgBtnSelf" onclick="familySignupUI()">Create my student account</button><span id="rgMsg" class="muted"></span></div>
       </div>
       <div id="regFamily" class="hidden" style="margin-top:10px">
@@ -1028,7 +1034,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=layoutfix9"></script>
-<script src="src/app.js?v=layoutfix9"></script>
+<script src="src/config.js?v=pkgflow1"></script>
+<script src="src/app.js?v=pkgflow1"></script>
 </body>
 </html>
