@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow4">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow5">
 </head>
 <body>
 
@@ -835,6 +835,10 @@
             <label class="f">Package</label>
             <select id="avPackage" onchange="avPackageUI(true)"><option value="">— select package —</option></select>
             <div id="avPackageTimetable" class="av-timetable muted" style="margin-top:8px">Select a package to view its weekly timetable.</div>
+            <div id="avPackageAction" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
+              <button class="btn green small" id="avPackageSubmitBtn" onclick="submitPackageRequest()">Choose this package</button>
+              <span class="muted" style="font-size:12px">Fixed timetable package: fee voucher is generated after selection.</span>
+            </div>
           </div>
           <div id="avCustomWrap">
             <div id="avParentOpts" class="hidden">
@@ -843,9 +847,9 @@
             <div class="row2" style="margin-top:6px"><div><label class="f">Preferred slot 1 *</label><input id="avSlot1" type="datetime-local"></div><div><label class="f">Preferred slot 2 *</label><input id="avSlot2" type="datetime-local"></div></div>
             <div class="row2"><div><label class="f">Preferred slot 3 (optional)</label><input id="avSlot3" type="datetime-local"></div><div><label class="f">Class length</label><div id="avDuration" class="muted" style="font-size:13px;margin-top:8px">Set by your package</div></div></div>
             <label class="f">Note for teacher/admin</label><input id="avNote" placeholder="e.g. Beginner, needs extra patience">
-            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn green small" id="avSubmitBtn" onclick="submitAvailabilityRequest()">Send availability</button><span id="avMsg" class="muted"></span></div>
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn green small" id="avSubmitBtn" onclick="submitAvailabilityRequest()">Send availability</button></div>
           </div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn line small" onclick="loadAvailability()">Refresh requests</button></div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn line small" onclick="loadAvailability()">Refresh requests</button><span id="avMsg" class="muted"></span></div>
         </div>
         <div id="avTeacher" class="hidden"><p class="muted" style="font-size:12px">Open requests for your assigned courses. Mark the slots you can teach — families never see your name until admin assigns you.</p></div>
         <div id="avAdmin" class="hidden"><p class="muted" style="font-size:12px">Green = at least one teacher interested. Choose any published teacher — the family only sees the final name.</p></div>
@@ -1044,7 +1048,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow4"></script>
-<script src="src/app.js?v=pkgflow4"></script>
+<script src="src/config.js?v=pkgflow5"></script>
+<script src="src/app.js?v=pkgflow5"></script>
 </body>
 </html>

@@ -2874,16 +2874,18 @@ window.avPrefUI=function(){
 };
 window.avModeUI=function(){
   var mode=(document.querySelector('input[name="avMode"]:checked')||{}).value || "package";
-  var pkgWrap=$("avPackageWrap"), custom=$("avCustomWrap"), modeRow=$("avModeRow");
+  var pkgWrap=$("avPackageWrap"), custom=$("avCustomWrap"), modeRow=$("avModeRow"), pkgAction=$("avPackageAction");
   var isStudent=currentUser&&currentUser.role==="student";
   if(isStudent){
     if(modeRow) modeRow.classList.remove("hidden");
     if(pkgWrap) pkgWrap.classList.remove("hidden");
     if(custom) custom.classList.toggle("hidden",mode!=="custom");
+    if(pkgAction) pkgAction.classList.toggle("hidden",mode!=="package");
   } else {
     if(modeRow) modeRow.classList.add("hidden");
     if(pkgWrap) pkgWrap.classList.remove("hidden");
     if(custom) custom.classList.remove("hidden");
+    if(pkgAction) pkgAction.classList.add("hidden");
   }
 };
 window.avPackageUI=function(userSelected){
@@ -3018,6 +3020,28 @@ window.loadAvailability=async function(){
     box.innerHTML=items.map(avFamilyCard).join("");
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
 };
+window.submitPackageRequest=async function(){
+  var m=$("avMsg"); if(!m) return;
+  var isStudent=currentUser&&currentUser.role==="student";
+  var pkg=($("avPackage")||{}).value||"";
+  if(!pkg){ m.textContent="Select a package first."; return; }
+  m.textContent="Submitting package...";
+  try{
+    var r=await rpc("createClassRequest",authPayload({
+      studentId:($("avStudent")||{}).value||undefined,
+      course:($("avCourse")||{}).value||undefined,
+      package:pkg,
+      preference:"any",
+      preferredTeacher:"",
+      note:($("avNote")||{}).value.trim(),
+      slots:[]
+    }));
+    var inv=r&&r.invoice;
+    m.textContent=inv ? ("✓ Package selected. Fee voucher "+(inv.ref||inv.id||"")+" generated. Pay fee to start class.") : "✓ Package request submitted.";
+    toast(inv?"Package selected — fee voucher generated.":"Package request submitted.");
+    loadAvailability(); loadFees(); loadStudentSelf();
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
 window.submitAvailabilityRequest=async function(){
   var m=$("avMsg"); if(!m) return;
   var isStudent=currentUser&&currentUser.role==="student";
@@ -3032,7 +3056,7 @@ window.submitAvailabilityRequest=async function(){
     await rpc("createClassRequest",authPayload({
       studentId:($("avStudent")||{}).value||undefined,
       course:($("avCourse")||{}).value||undefined,
-      package:isStudent?undefined:(($("avPackage")||{}).value||undefined),
+      package:(!isStudent && (($("avPackage")||{}).value||"")) ? ($("avPackage").value) : undefined,
       preference:pref, preferredTeacher:named, note:($("avNote")||{}).value.trim(),
       slots:slots
     }));
