@@ -2030,29 +2030,28 @@ function renderAuth(){
   var out=$("authLoggedOut"), inn=$("authLoggedIn"), who=$("authWho"), adm=$("adminUsersWrap");
   renderNav();
   try{ updateTrialVisibility(); }catch(e){}
-  try{ var d0=$("acctDot"); if(d0){ d0.classList.toggle("on",!!currentUser); d0.classList.toggle("off",!currentUser); d0.title=currentUser?"logged in":"logged out"; } }catch(e2){}
+  try{
+    var aw=$("accountWelcome"), ab=$("accountBtn");
+    if(aw){ aw.textContent=currentUser?("Welcome, "+currentUser.name):""; aw.classList.toggle("hidden",!currentUser); }
+    if(ab){ ab.classList.toggle("hidden",!!currentUser); }
+  }catch(e2){}
   if(currentUser){
     var sp0=$("setupPanel"); if(sp0) sp0.classList.add("hidden");
     if(out) out.classList.add("hidden"); if(inn) inn.classList.remove("hidden");
     if(who) who.innerHTML="Logged in as <b>"+esc(currentUser.name)+"</b> <span class='pill "+(currentUser.role==="admin"?"paid":"pending")+"'>"+esc(currentUser.role.toUpperCase())+"</span><br><span class='muted'>"+esc(currentUser.email)+"</span>";
-    try{ var an0=$("accountName"); if(an0){ an0.textContent=currentUser.name; an0.classList.remove("hidden"); } }catch(e){}
-  // sidebar name labels removed
   try{ document.body.classList.toggle("portal-mode", !!(currentUser && ["parent","student","teacher","admin"].indexOf(currentView)>=0)); }catch(e){}
     try{ var pn=$("aProfName"), pp=$("aProfPhone"), pe=$("aProfEmail"); if(pn) pn.value=currentUser?currentUser.name||"":""; if(pp) pp.value=currentUser?currentUser.phone||"":""; if(pe) pe.value=currentUser?currentUser.email||"":""; }catch(e2){}
     try{ var stw=$("settingsTeacherWrap"); if(stw) stw.classList.toggle("hidden",!(currentUser&&currentUser.role==="teacher")); if(stw&&currentUser&&currentUser.role==="teacher") loadSettingsTeacherProfile(); }catch(e2){}
     try{ var nc=$("acctNotifCard"); if(nc) nc.classList.toggle("hidden",!currentUser||(currentUser&&currentUser.role==="teacher")); }catch(e2){}
     if(currentUser) fetchNotifs();
-    buildAccountMenu();
     if(adm) adm.classList.toggle("hidden",!isAdmin());
     if(isAdmin()) loadAdminUsers();
   }else{
     if(out) out.classList.remove("hidden"); if(inn) inn.classList.add("hidden");
     if(adm) adm.classList.add("hidden");
-    if(top) top.textContent="Login";
-    try{ var an1=$("accountName"); if(an1){ an1.textContent=""; an1.classList.add("hidden"); } }catch(e){}
+    var top=$("acctTop"); if(top) top.textContent="Login";
     try{ var nc2=$("acctNotifCard"); if(nc2) nc2.classList.add("hidden"); }catch(e2){}
     try{ var pg1=$("acctPageNotifs"); if(pg1) pg1.innerHTML="<span class='muted'>Login to see notifications.</span>"; }catch(e2){}
-    buildAccountMenu();
   }
   renderTeacherPanel();
   if(currentUser&&$("myRegs")) loadMyRegs();
