@@ -438,3 +438,32 @@ body.portal-mode .portal-wrap{margin:0}
   .dash-sidebar:hover .nav-sub,.dash-sidebar:focus-within .nav-sub{padding:2px 0 4px 44px}
   .dash-sidebar:hover .nav-sub button,.dash-sidebar:focus-within .nav-sub button{justify-content:flex-start;padding:8px 10px;font-size:12px}
 }
+
+
+.portal-foot{margin-top:28px;padding:14px 2px;border-top:1px solid #e3e9ef;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px 20px;font-size:12.5px;color:#7b8a99}
+.portal-foot a{color:#687a8a;text-decoration:none;transition:color .15s ease}
+.portal-foot a:hover{color:#0b6b4f}
+.pf-left{justify-self:start;display:flex;align-items:center}
+.pf-mid{justify-self:center;display:flex;align-items:center}
+.pf-right{justify-self:end;display:flex;align-items:center}
+.pf-wa{display:inline-flex;align-items:center;gap:7px;color:#5f7080;font-weight:500}
+.pf-wa:hover{color:#128C7E}
+.pf-wa svg{width:18px;height:18px;flex:0 0 auto}
+.pf-links{gap:16px}
+.pf-links a{position:relative}
+.pf-links a+a::before{content:"·";position:absolute;left:-10px;color:#a9b6c2;font-size:14px;line-height:1}
+.pf-social{gap:14px}
+.pf-social a,.foot-social a{display:inline-flex;align-items:center;justify-content:center;line-height:0;color:#2b2f33;transition:color .15s ease,transform .15s ease,opacity .15s ease}
+.pf-social a:hover,.foot-social a:hover{transform:translateY(-1px)}
+.pf-social svg{width:19px;height:19px;display:block}
+.foot-social svg{width:18px;height:18px;display:block}
+.pf-social .pf-fb:hover,.foot-social a[aria-label="Facebook"]:hover{color:#1877F2}
+.pf-social .pf-yt:hover,.foot-social a[aria-label="YouTube"]:hover{color:#FF0000}
+.pf-social .pf-ig:hover,.foot-social a[aria-label="Instagram"]:hover{color:#E4405F}
+.pf-social .pf-tt:hover,.foot-social a[aria-label="TikTok"]:hover{color:#111}
+.pf-social .pf-li:hover,.foot-social a[aria-label="LinkedIn"]:hover{color:#0A66C2}
+.foot-social a#footWaLink:hover{color:#25D366}
+@media (max-width:700px){
+  .portal-foot{grid-template-columns:1fr;justify-items:center;text-align:center;padding:16px 0 6px;gap:10px}
+  .pf-left,.pf-mid,.pf-right{justify-self:center;justify-content:center}
+}
