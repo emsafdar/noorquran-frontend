@@ -3695,29 +3695,146 @@ window.saveStudentProgress=async function(sid){
   catch(e){ if(m) m.textContent=friendlyErr(e); }
 };
 
-/* ---------- student admission (admin-created; student views own) ---------- */
+/* ---------- student home dashboard ---------- */
+function stStatusMeta(status){
+  var s=String(status||"").toLowerCase();
+  if(s==="paid") return {label:"Paid",cls:"st-ok"};
+  if(s==="pending_cash") return {label:"Cash requested",cls:"st-warn"};
+  if(s==="unpaid") return {label:"Unpaid",cls:"st-bad"};
+  if(s==="scheduled"||s==="live"||s==="ready"||s==="confirmed") return {label:s==="live"?"Live":s.charAt(0).toUpperCase()+s.slice(1),cls:"st-ok"};
+  if(s==="open"||s==="pending"||s==="requested") return {label:s.charAt(0).toUpperCase()+s.slice(1),cls:"st-warn"};
+  if(s==="cancelled"||s==="canceled"||s==="ended") return {label:s.charAt(0).toUpperCase()+s.slice(1),cls:"st-muted"};
+  return {label:status||"—",cls:"st-muted"};
+}
+function fmtWhen(ts){
+  if(!ts) return "—";
+  try{ var d=new Date(+ts); if(isNaN(d.getTime())) return "—"; return d.toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); }catch(e){ return "—"; }
+}
+function fmtMoney(n){ var v=Number(n||0); return "$"+(isFinite(v)?(Math.round(v*100)/100).toString():"0"); }
 window.loadStudentSelf=async function(){
   var box=$("stSelf"); if(!box) return;
-  if(!currentUser||currentUser.role!=="student"){ box.innerHTML="<span class='muted'>Login with your student account to see your admission.</span>"; return; }
-  box.innerHTML="<span class='spin'></span> Loading...";
+  if(!currentUser||currentUser.role!=="student"){ box.innerHTML="<span class='muted'>Login with your student account to see your dashboard.</span>"; return; }
+  box.innerHTML="<div class='card'><span class='spin'></span> Loading your dashboard...</div>";
   try{
-    var r=await rpc("myRegs",authPayload({}));
-    if(!r.regs.length){ box.innerHTML="<span class='muted'>No admission linked yet — ask the admin to link your Student ID to this login.</span>"; return; }
-    box.innerHTML=r.regs.map(function(x){
-      return "<div style='border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0'><b>"+esc(x.studentName)+"</b><br><span class='muted'>Student ID / Room ID: <b>"+esc(x.id)+"</b> • "+esc(x.course)+" • "+esc(x.slot||"")+"</span><br><button class='btn line small' onclick=\"document.getElementById('cRoom').value='"+esc(x.id)+"';showView('classroom')\">Join class</button></div>";
-    }).join("");    if(r.regs.length===1){ var si=$("stSid"); if(si&&!si.value) si.value=r.regs[0].id; studentProgress(); }
-  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+    var results=await Promise.allSettled([
+      rpc("myRegs",authPayload({})),
+      rpc("listLessons",authPayload({from:Date.now()-7*86400000,to:Date.now()+90*86400000})),
+      rpc("listInvoices",authPayload({})),
+      rpc("listClassRequests",authPayload({})),
+      rpc("myCerts",authPayload({}))
+    ]);
+    var regsRes=results[0].status==="fulfilled"?results[0].value:{};
+    var lesRes=results[1].status==="fulfilled"?results[1].value:{};
+    var invRes=results[2].status==="fulfilled"?results[2].value:{};
+    var reqRes=results[3].status==="fulfilled"?results[3].value:{};
+    var certRes=results[4].status==="fulfilled"?results[4].value:{};
+    var regs=(regsRes&&regsRes.regs)||[];
+    if(!regs.length){
+      box.innerHTML="<div class='st-empty card'><div class='st-empty-icon'>🎓</div><h3 style='margin:0 0 6px'>No admission linked yet</h3><p class='muted' style='margin:0'>Ask the admin to link your Student ID to this login. Once linked, your classes, progress, fees, and certificates will appear here.</p></div>";
+      return;
+    }
+    var reg=regs[0];
+    var sid=reg.id||reg.studentId||"";
+    var si=$("stSid"); if(si) si.value=sid;
+    var progRes=await Promise.allSettled([rpc("getProgress",authPayload({studentId:sid}))]);
+    var p=(progRes[0].status==="fulfilled"&&progRes[0].value&&progRes[0].value.progress)||null;
+    var lessons=((lesRes&&lesRes.lessons)||[]).filter(function(L){
+      var roster=(L.students instanceof Array)?L.students:[];
+      return L.studentId===sid || L.studentUid===currentUser.id || roster.some(function(s){return s.studentId===sid||s.studentUid===currentUser.id;});
+    }).sort(function(a,b){return (+a.startTs||0)-(+b.startTs||0);});
+    var now=Date.now();
+    var upcoming=lessons.filter(function(L){ var st=String(L.status||"").toLowerCase(); return st!=="cancelled"&&st!=="canceled"&&st!=="ended" && (+L.startTs||0) + ((+L.durMin||30)+30)*60000 >= now; });
+    var next=upcoming[0]||null;
+    var invoices=((invRes&&invRes.invoices)||[]).filter(function(v){ return !sid || v.studentId===sid || v.studentCode===sid; });
+    var unpaid=invoices.filter(function(v){ var s=String(v.status||"").toLowerCase(); return s!=="paid"; });
+    var unpaidAmt=unpaid.reduce(function(sum,v){ return sum+Number(v.amount||0); },0);
+    var reqs=((reqRes&&reqRes.requests)||[]).filter(function(r){ return !sid || r.studentId===sid || r.studentCode===sid; });
+    var activeReq=reqs.find(function(r){ return ["open","ready","confirmed","scheduled"].indexOf(String(r.status||"").toLowerCase())>-1; }) || reqs[0];
+    var certs=(certRes&&certRes.certs)||[];
+    var joinable=next && !!next.teacher && ["cancelled","canceled","ended"].indexOf(String(next.status||"").toLowerCase())<0 && now>=((+next.startTs||0)-30*60000) && now<=((+next.startTs||0)+((+next.durMin||30)+30)*60000);
+    var payLocked=unpaid.length>0;
+    var firstName=esc((reg.studentName||currentUser.name||"Student").split(/\s+/)[0]);
+    var reqMeta=activeReq?stStatusMeta(activeReq.status):{label:"No request",cls:"st-muted"};
+    var nextMeta=next?stStatusMeta(next.status):{label:"No class",cls:"st-muted"};
+    var payMeta=payLocked?(unpaid.some(function(v){return String(v.status||"").toLowerCase()==="pending_cash";})?{label:"Cash pending",cls:"st-warn"}:{label:"Payment needed",cls:"st-bad"}):{label:"Clear",cls:"st-ok"};
+    var progressHtml="";
+    if(p){
+      progressHtml='<div class="st-progress-grid">'+
+        '<div class="st-progress-item"><span>Sabaq</span><b>'+esc(p.sabaq||"—")+'</b></div>'+
+        '<div class="st-progress-item"><span>Sabqi</span><b>'+esc(p.sabqi||"—")+'</b></div>'+
+        '<div class="st-progress-item"><span>Manzil</span><b>'+esc(p.manzil||"—")+'</b></div>'+
+        '<div class="st-progress-item"><span>Classes attended</span><b>'+esc(String(p.attendance||0))+'</b></div>'+
+      '</div>'+
+      (p.note?'<div class="st-note"><span>Teacher note</span><p>'+esc(p.note)+'</p></div>':'<div class="st-note st-note-empty"><span>Teacher note</span><p>No note yet. Your teacher will add guidance after class.</p></div>');
+    } else {
+      progressHtml='<div class="st-note st-note-empty"><span>Progress</span><p>No progress yet — your teacher will update Sabaq, Sabqi, Manzil, and notes after class.</p></div>';
+    }
+    var nextHtml=next?(
+      '<div class="st-next-card">'+
+        '<div class="st-next-top"><div><div class="st-kicker">Next class</div><h3>'+esc(next.course||next.title||"Class")+'</h3><div class="muted">'+esc(next.teacher?"With "+next.teacher:"Teacher to be assigned")+' · '+esc(String(next.durMin||30))+' min</div></div><span class="st-badge '+nextMeta.cls+'">'+esc(nextMeta.label)+'</span></div>'+
+        '<div class="st-next-meta">'+
+          '<div><span>When</span><b>'+esc(fmtWhen(next.startTs))+'</b></div>'+
+          '<div><span>Room</span><b>'+esc(next.room||"—")+'</b></div>'+
+          '<div><span>Join</span><b>'+esc(joinable?(payLocked?"Pay fee first":"Open now"):"Opens 30 min before")+'</b></div>'+
+        '</div>'+
+        '<div class="st-actions">'+
+          (joinable && !payLocked ? '<button class="btn green small" onclick="joinRoom(\''+esc(next.room||'')+'\',\''+esc(sid)+'\')">Join class</button>' : '')+
+          (payLocked ? '<button class="btn line small" onclick="switchStudentTab(\'fees\')">View fee voucher</button>' : '')+
+          '<button class="btn line small" onclick="switchStudentTab(\'classes\')">All classes</button>'+
+        '</div>'+
+        (payLocked?'<div class="st-inline-alert">Fee payment is required before joining class. You can still review your schedule and voucher.</div>':'')+
+      '</div>'
+    ):(
+      '<div class="st-next-card st-next-empty"><div class="st-kicker">Next class</div><h3>No upcoming class yet</h3><p class="muted">Send your preferred times in Availability. Once admin assigns a teacher, your class appears here.</p><div class="st-actions"><button class="btn green small" onclick="switchStudentTab(\'availability\')">Send availability</button><button class="btn line small" onclick="switchStudentTab(\'classes\')">View classes</button></div></div>'
+    );
+    var payHtml='<div class="st-panel"><div class="st-panel-head"><h4>Fee status</h4><span class="st-badge '+payMeta.cls+'">'+esc(payMeta.label)+'</span></div>'+
+      (unpaid.length?'<div class="st-pay-amount">'+esc(fmtMoney(unpaidAmt))+'</div><p class="muted" style="margin:0 0 10px">'+unpaid.length+' unpaid voucher'+(unpaid.length>1?'s':'')+'. '+(unpaid.some(function(v){return String(v.status||"").toLowerCase()==="pending_cash";})?'Cash confirmation pending.':'Pay fee to start/join class.')+'</p>':'<p class="muted" style="margin:0 0 10px">No unpaid fee vouchers. You are clear to join scheduled classes.</p>')+
+      '<div class="st-actions"><button class="btn line small" onclick="switchStudentTab(\'fees\')">'+(unpaid.length?'Manage fees':'View fees')+'</button></div></div>';
+    var reqHtml='<div class="st-panel"><div class="st-panel-head"><h4>Availability request</h4><span class="st-badge '+reqMeta.cls+'">'+esc(reqMeta.label)+'</span></div>'+
+      (activeReq?'<p class="muted" style="margin:0 0 10px">'+esc(activeReq.course||reg.course||"Course")+' · '+esc(activeReq.packageName||activeReq.packageMode||"Package")+(activeReq.note?' · '+esc(activeReq.note):'')+'</p>':'<p class="muted" style="margin:0 0 10px">No active request. Send 2-3 preferred times so admin can arrange your class.</p>')+
+      '<div class="st-actions"><button class="btn line small" onclick="switchStudentTab(\'availability\')">'+(activeReq?'View request':'Send availability')+'</button></div></div>';
+    box.innerHTML=
+      '<div class="st-hero">'+
+        '<div><div class="st-kicker">Welcome back</div><h2 class="st-hero-title">'+firstName+'\'s learning space</h2>'+
+        '<p class="muted" style="margin:6px 0 0;max-width:720px">Track your next class, fee voucher, progress, and messages from one clean dashboard.</p>'+
+        '<div class="st-hero-meta"><span class="st-chip">Student ID: <b>'+esc(sid)+'</b></span><span class="st-chip">'+esc(reg.course||"Course not set")+'</span>'+((reg.packageName||reg.package)?'<span class="st-chip">'+esc(reg.packageName||reg.package)+'</span>':'')+'</div></div>'+
+        '<div class="st-actions st-hero-actions">'+
+          (joinable && !payLocked ? '<button class="btn green small" onclick="joinRoom(\''+esc(next.room||'')+'\',\''+esc(sid)+'\')">Join class</button>' : '<button class="btn green small" onclick="switchStudentTab(\'classes\')">View classes</button>')+
+          '<button class="btn line small" onclick="switchStudentTab(\'availability\')">Availability</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="st-stats">'+
+        '<div class="st-stat"><span class="st-stat-label">Next class</span><b>'+esc(next?fmtWhen(next.startTs):"Not scheduled")+'</b><small>'+esc(next?(next.teacher||"Teacher TBD"):"Send availability")+'</small></div>'+
+        '<div class="st-stat"><span class="st-stat-label">Fee status</span><b>'+esc(payLocked?fmtMoney(unpaidAmt):"Clear")+'</b><small>'+esc(payLocked?(unpaid.length+" voucher"+(unpaid.length>1?"s":"")+" pending"):"No unpaid voucher")+'</small></div>'+
+        '<div class="st-stat"><span class="st-stat-label">Progress</span><b>'+esc(p?(String(p.attendance||0)+" classes"):"New")+'</b><small>'+esc(p?(("Sabaq "+(p.sabaq||"—"))):"Awaiting first update")+'</small></div>'+
+        '<div class="st-stat"><span class="st-stat-label">Certificates</span><b>'+esc(String(certs.length||0))+'</b><small>'+esc(certs.length?"Available to view":"Issued after completion")+'</small></div>'+
+      '</div>'+
+      '<div class="st-grid">'+
+        '<div class="st-col-main">'+nextHtml+
+          '<div class="st-panel"><div class="st-panel-head"><h4>Learning progress</h4><button class="btn line small" onclick="loadStudentSelf()">Refresh</button></div>'+progressHtml+'</div>'+
+        '</div>'+
+        '<div class="st-col-side">'+payHtml+reqHtml+
+          '<div class="st-panel"><div class="st-panel-head"><h4>Quick actions</h4></div><div class="st-quick">'+
+            '<button class="st-quick-btn" onclick="switchStudentTab(\'homework\')"><span>Homework</span><small>View and submit assignments</small></button>'+
+            '<button class="st-quick-btn" onclick="switchStudentTab(\'quizzes\')"><span>Quizzes</span><small>Practice and test yourself</small></button>'+
+            '<button class="st-quick-btn" onclick="switchStudentTab(\'messages\')"><span>Messages</span><small>Contact academy/teacher</small></button>'+
+            '<button class="st-quick-btn" onclick="switchStudentTab(\'certs\')"><span>Certificates</span><small>View issued certificates</small></button>'+
+          '</div></div>'+
+        '</div>'+
+      '</div>';
+  }catch(e){ box.innerHTML="<div class='card'><span class='muted'>"+esc(friendlyErr(e))+"</span></div>"; }
 };
 window.studentProgress=async function(){
-  var sid=$("stSid").value.trim();
+  var sid=($("stSid")||{}).value||"";
   var box=$("stProg");
-  if(!sid){ box.textContent="No student ID linked yet."; return; }
-  box.innerHTML="<span class='spin'></span> Loading...";
+  if(!box) return;
+  if(!sid){ box.innerHTML=""; return; }
   try{
     var r=await rpc("getProgress",authPayload({studentId:sid}));
     var p=r.progress;
-    box.innerHTML=p?("<b>Sabaq:</b> "+esc(p.sabaq||"—")+"<br><b>Sabqi:</b> "+esc(p.sabqi||"—")+"<br><b>Manzil:</b> "+esc(p.manzil||"—")+"<br><b>Classes:</b> "+esc(String(p.attendance||0))+"<br><b>Note:</b> "+esc(p.note||"")):"<span class='muted'>No progress yet — your teacher updates it after each class.</span>";
-  }catch(e){ box.textContent=friendlyErr(e); }
+    box.innerHTML=p?("<b>Sabaq:</b> "+esc(p.sabaq||"—")+"<br><b>Sabqi:</b> "+esc(p.sabqi||"—")+"<br><b>Manzil:</b> "+esc(p.manzil||"—")+"<br><b>Classes:</b> "+esc(String(p.attendance||0))+"<br><b>Note:</b> "+esc(p.note||"")):"";
+    box.style.display="none";
+  }catch(e){ box.innerHTML=""; box.style.display="none"; }
 };
 
 /* ---------- certificates ---------- */

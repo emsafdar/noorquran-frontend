@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow1">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow2">
 </head>
 <body>
 
@@ -375,16 +375,14 @@
         </nav>
       </aside>
       <div class="dash-main">
-        <div class="dash-head"><div><h2>Student Dashboard</h2><p class="muted" id="studentIntro">Send your preferred times, join class, do homework, take quizzes, view fees and certificates, and message the academy.</p></div><div class="dash-head-actions"><button class="btn line small" onclick="loadStudentSelf();loadSchedule();loadAvailability();">Refresh</button></div></div>
+        <div class="dash-head"><div><h2>Student Dashboard</h2><p class="muted" id="studentIntro">Your classes, progress, fees, and learning tools in one place.</p></div><div class="dash-head-actions"><button class="btn line small" onclick="loadStudentSelf();loadSchedule();loadAvailability();loadFees();">Refresh</button></div></div>
         <div id="stab-home" class="dash-pane">
-          <div class="card" id="cardStudentSelf">
-            <h3 style="margin-top:0">My Admission &amp; Progress</h3>
-            <p class="muted">Your admission and Student ID. Progress is updated by your teacher after each class.</p>
-            <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><button class="btn line small" onclick="loadStudentSelf()">Refresh my admission</button></div>
-            <div id="stSelf"><span class="muted">Login to see your admission.</span></div>
-            <h4>My progress</h4>
-            <div style="display:none"><input id="stSid" aria-hidden="true" tabindex="-1"></div>
-            <div id="stProg" style="margin-top:8px"></div>
+          <div id="stHomeMount">
+            <div class="card" id="cardStudentSelf">
+              <div id="stSelf"><span class="muted">Login to see your dashboard.</span></div>
+              <div style="display:none"><input id="stSid" aria-hidden="true" tabindex="-1"></div>
+              <div id="stProg" style="display:none"></div>
+            </div>
           </div>
         </div>
         <div id="stab-availability" class="dash-pane hidden"></div>
@@ -1034,7 +1032,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow1"></script>
-<script src="src/app.js?v=pkgflow1"></script>
+<script src="src/config.js?v=pkgflow2"></script>
+<script src="src/app.js?v=pkgflow2"></script>
 </body>
 </html>
