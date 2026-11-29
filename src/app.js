@@ -238,15 +238,16 @@ var ADMIN_PANES={
   website:["cardSiteContact","cardSiteBrand","cardSiteHero","cardSitePolicy","cardSiteNews","cardSiteSteps","cardSiteFaq","cardSiteSlots","cardSitePages"]
 };
 var TEACHER_PANES={
-  home:["cardTeacherDash"],
-  students:["cardTeacher"],
-  classes:["cardSched","cardGroup","cardCerts"],
+  home:["cardTeacher"],
+  availability:["cardAvailability"],
+  students:["cardTeacherStudents"],
+  classes:["cardSched","cardGroup"],
   homework:["cardHw"],
   quizzes:["cardQuiz"],
-  salary:["cardPay"],
-  inbox:["cardInbox"],
-  feedback:["cardComplaint"],
   materials:["cardMaterial"],
+  inbox:["cardInbox"],
+  salary:["cardPay"],
+  feedback:["cardComplaint"],
   profile:["cardTeacherProfile"]
 };
 var currentAdminTab="home";
