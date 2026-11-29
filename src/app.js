@@ -385,6 +385,8 @@ window.showView=function(name){
   }  ["home","register","tregister","classroom","parent","student","teacher","admin","account","legal"].forEach(function(v){
     var el=$("view-"+v); if(el) el.classList.toggle("hidden", v!==name);
   });
+  var portalMode=["parent","student","teacher","admin"].indexOf(name)>=0;
+  document.body.classList.toggle("portal-mode",portalMode);
   document.querySelectorAll("#mainNav button").forEach(function(b){
     b.classList.toggle("active", b.getAttribute("data-view")===name);
   });
