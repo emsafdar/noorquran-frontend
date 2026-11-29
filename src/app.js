@@ -2954,44 +2954,79 @@ function fillAvForms(regs){
 function avFamilyCard(x){
   var status=x.status==="scheduled"?"paid":"pending";
   var teacher=x.assignedTeacher?("<br><b>Teacher:</b> "+esc(x.assignedTeacher)):(x.status==="scheduled"?"":"<br><span class='muted'>Teacher is assigned privately by admin.</span>");
+  var slots=(x.slots||[]);
+  var slotHtml=slots.length ? slots.map(function(s){return avSlotRow(x,s);}).join("") : "<div class='muted' style='font-size:12px'>Custom availability submitted. Admin is reviewing teacher availability.</div>";
   return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
     "<b>"+esc(x.course)+"</b> <span class='pill "+status+"'>"+esc(x.status.toUpperCase())+"</span> <span class='muted'>"+esc(x.studentId)+" • "+(+x.durationMin||30)+" min</span>"+teacher+
     (x.note?"<br><span class='muted'>Note: "+esc(x.note)+"</span>":"")+
-    "<div style='margin-top:6px'>"+(x.slots||[]).map(function(s){return avSlotRow(x,s);}).join("")+"</div>"+
+    "<div style='margin-top:6px'>"+slotHtml+"</div>"+
     (x.lessonId?"<span class='muted'>Class: "+esc(x.lessonId)+" — see Upcoming in Classes.</span>":"")+
     (x.status==="open"||x.status==="ready"?"<button class='btn line small' onclick=\"cancelAvailabilityRequest('"+esc(x.id)+"')\">Cancel request</button>":"")+
     "</div>";
 }
 function avTeacherCard(x){
-  var cr=avNum(x.id);
   var slots=(x.slots||[]).map(function(s){
     var sid=avNum(s.id);
     return "<div style='margin:4px 0'>• "+esc(new Date(+s.startTs).toLocaleString())+" ("+(+s.durationMin||30)+" min) "+
       (s.myInterest?"<span class='pill paid'>✓ You offered this slot</span>":"<button class='btn green small' onclick=\"expressAvailabilityInterest('"+esc(x.id)+"','"+esc(s.id)+"')\">I can teach this</button>")+
       "</div>";
   }).join("");
+  if(!slots) slots="<div class='muted'>No concrete slots available yet.</div>";
   return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
     "<b>"+esc(x.studentName)+"</b> <span class='muted'>"+esc(x.studentId)+" • "+esc(x.course)+" • "+(+x.durationMin||30)+" min</span>"+
     (x.note?"<br><span class='muted'>Note: "+esc(x.note)+"</span>":"")+"<div style='margin-top:6px'>"+slots+"</div></div>";
 }
+function avTeacherOptionsHtml(slot, allNames){
+  var interested=((slot&&slot.interests)||[]).map(function(i){ return i.teacher; }).filter(Boolean);
+  var seen={};
+  var html="<option value=''>— least busy / auto —</option>";
+  if(interested.length){
+    html+="<optgroup label='Interested teachers'>";
+    interested.forEach(function(n){ if(seen[n]) return; seen[n]=1; html+="<option value='"+esc(n)+"'>"+esc(n)+"</option>"; });
+    html+="</optgroup>";
+    html+="<optgroup label='Other published teachers (override)'>";
+    (allNames||[]).forEach(function(n){ if(seen[n]) return; seen[n]=1; html+="<option value='"+esc(n)+"'>"+esc(n)+"</option>"; });
+    html+="</optgroup>";
+  } else {
+    (allNames||[]).forEach(function(n){ if(seen[n]) return; seen[n]=1; html+="<option value='"+esc(n)+"'>"+esc(n)+"</option>"; });
+  }
+  return html;
+}
+window.avSlotTeacherUI=function(reqId, slotSelId, teacherSelId){
+  var slotSel=$(slotSelId), teacherSel=$(teacherSelId);
+  if(!slotSel||!teacherSel) return;
+  var map={};
+  try{ map=JSON.parse(slotSel.getAttribute("data-interest-map")||"{}"); }catch(e){}
+  var all=[];
+  try{ all=JSON.parse(slotSel.getAttribute("data-all-teachers")||"[]"); }catch(e){}
+  var sid=slotSel.value;
+  var slot=map[sid]||{interests:[]};
+  teacherSel.innerHTML=avTeacherOptionsHtml(slot, all);
+};
 function avAdminCard(x,names){
   var cr=avNum(x.id);
   var slotSelId="avSlot_"+cr, teacherSelId="avTeacher_"+cr;
-  var options=(names||[]).map(function(n){ return "<option value='"+esc(n)+"'>"+esc(n)+"</option>"; }).join("");
+  var slotMap={};
+  (x.slots||[]).forEach(function(s){ slotMap[String(s.id)]={interests:s.interests||[]}; });
+  var selectedSlotId=x.selectedSlotId || ((x.slots&&x.slots[0])?x.slots[0].id:"");
+  var selectedSlot=null;
+  (x.slots||[]).forEach(function(s){ if(String(s.id)===String(selectedSlotId)) selectedSlot=s; });
+  var options=avTeacherOptionsHtml(selectedSlot, names||[]);
   var slots=(x.slots||[]).map(function(s){
-    var sid=avNum(s.id);
     var interested=(s.interests||[]).map(function(i){return esc(i.teacher);}).join(", ");
     return "<div style='margin:4px 0'>• "+esc(new Date(+s.startTs).toLocaleString())+" ("+(+s.durationMin||30)+" min) "+
       (interested?"<span class='pill paid'>Interested: "+interested+"</span>":"<span class='muted'>no interest yet</span>")+"</div>";
   }).join("");
   var slotOpts=(x.slots||[]).map(function(s){
-    return "<option value='"+esc(s.id)+"'"+(s.id===x.selectedSlotId?" selected":"")+">"+esc(new Date(+s.startTs).toLocaleString())+"</option>";
+    return "<option value='"+esc(s.id)+"'"+(String(s.id)===String(selectedSlotId)?" selected":"")+">"+esc(new Date(+s.startTs).toLocaleString())+"</option>";
   }).join("");
+  var mapAttr=esc(JSON.stringify(slotMap));
+  var namesAttr=esc(JSON.stringify(names||[]));
   return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
     "<b>"+esc(x.studentName)+"</b> <span class='muted'>"+esc(x.studentId)+" • "+esc(x.course)+" • "+(+x.durationMin||30)+" min • preference: "+esc(x.preference)+"</span>"+
     (x.note?"<br><span class='muted'>Note: "+esc(x.note)+"</span>":"")+
-    "<div style='margin-top:6px'>"+slots+"</div>"+
-    "<div class='row2' style='margin-top:6px'><div><label class='f'>Slot</label><select id='"+slotSelId+"'>"+slotOpts+"</select></div><div><label class='f'>Assign teacher (any published)</label><select id='"+teacherSelId+"'><option value=''>— least busy —</option>"+options+"</select></div></div>"+
+    "<div style='margin-top:6px'>"+slots+(slots?"":"<span class='muted'>No concrete time slots yet. Use Assign after setting slot details.</span>")+"</div>"+
+    "<div class='row2' style='margin-top:6px'><div><label class='f'>Slot</label><select id='"+slotSelId+"' data-interest-map=\""+mapAttr+"\" data-all-teachers=\""+namesAttr+"\" onchange=\"avSlotTeacherUI('"+esc(x.id)+"','"+slotSelId+"','"+teacherSelId+"')\">"+slotOpts+"</select></div><div><label class='f'>Assign teacher</label><select id='"+teacherSelId+"'>"+options+"</select><div class='muted' style='font-size:11px;margin-top:4px'>Interested teachers are listed first; you can override.</div></div></div>"+
     "<div style='margin-top:6px'><button class='btn green small' onclick=\"assignAvailabilityRequest('"+esc(x.id)+"','"+teacherSelId+"','"+slotSelId+"')\">Assign &amp; schedule</button> <button class='btn line small' onclick=\"cancelAvailabilityRequest('"+esc(x.id)+"')\">Cancel</button></div>"+
     "</div>";
 }
