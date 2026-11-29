@@ -84,6 +84,7 @@ function errFromStatus(status, payload) {
   if (status === 401) return "auth_required";
   if (status === 403) return "forbidden";
   if (status === 404) return "not_found";
+  if (status >= 500) return "server_error";
   return "bad_request";
 }
 
@@ -180,7 +181,7 @@ var RPC = {
   myTeacherProfile: function (o) { return get("/api/teachers/mine/", o); },
   saveMyTeacherProfile: function (o) { return put("/api/teachers/mine/", o); },
   adminSetTeacherCourses: function (o) {
-    return post("/api/users/" + uid(o.id) + "/set_courses/", { courses: o.courses || [] })
+    return post("/api/teachers/" + tid(o.id) + "/set_courses/", { courses: o.courses || [] })
       .then(function (r) { return { ok: true, teacher: r }; });
   },
   listCourses: function (o) { return wrap("courses", get("/api/courses/", o)); },

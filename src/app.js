@@ -1851,6 +1851,7 @@ function friendlyErr(e){
   if(m.indexOf("bad_time")>=0) return "Pick a valid date & time (within the next year).";
   if(m.indexOf("slow_down")>=0) return "Please wait a moment before sending again.";
   if(m.indexOf("missing_fields")>=0) return "Please fill all required fields.";
+  if(m.indexOf("server_error")>=0) return "The server could not save that — please refresh and try again.";
   if(m.indexOf("Server offline")>=0) return m;
   return "Error: "+m;
 }
