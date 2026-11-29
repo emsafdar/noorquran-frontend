@@ -221,7 +221,8 @@ var ADMIN_PANES={
   students:["cardStudents"],
   finance:["cardFees"],
   salaries:["cardPay"],
-  classes:["cardSched","cardGroup","cardCerts"],
+  classes:["cardSched","cardGroup"],
+  certificates:["cardCerts"],
   materials:["cardMaterial"],
   feedback:["cardComplaint"],
   website:["cardSiteContact","cardSiteBrand","cardSiteHero","cardSitePolicy","cardSiteNews","cardSiteSteps","cardSiteFaq","cardSiteSlots","cardSitePages"]
@@ -232,7 +233,6 @@ var TEACHER_PANES={
   classes:["cardSched","cardGroup","cardCerts"],
   homework:["cardHw"],
   quizzes:["cardQuiz"],
-  fees:["cardFees"],
   salary:["cardPay"],
   inbox:["cardInbox"],
   feedback:["cardComplaint"],
@@ -257,6 +257,7 @@ window.switchAdminTab=function(t){
   if(t==="finance"&&isAdmin()){ loadFees(); }
   if(t==="website"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); fillSettingsForm(); }); }
   if(t==="students"&&isAdmin()){ loadStudents(); }
+  if(t==="certificates"&&isAdmin()){ loadAdminCerts(); }
   if(t==="feedback"&&isAdmin()) loadComplaints();
 };
 window.switchTeacherTab=function(t){
@@ -275,7 +276,6 @@ window.switchTeacherTab=function(t){
     if(t==="classes"){ loadSchedule(); }
     if(t==="homework"){ loadHw(); }
     if(t==="quizzes"){ loadQuizzes(); }
-    if(t==="fees"){ loadFees(); }
     if(t==="salary"){ loadPayrolls(); }
     if(t==="inbox"){ loadInbox(); }
     if(t==="feedback"){ loadComplaints(); }
@@ -1917,16 +1917,20 @@ function renderAuth(){
   if(currentUser&&$("myRegs")) loadMyRegs();
   var hasAuth=!!currentUser, teach=isTeacher(), admin=isAdmin();
   ["schedForm","hwForm","certForm","feeForm"].forEach(function(id){
-    var el=$(id); if(el) el.classList.toggle("hidden",!(teach||(id==="schedForm"&&hasAuth)));
+    var el=$(id); if(!el) return;
+    var show=(id==="feeForm")?admin:(teach||(id==="certForm"&&admin)||(id==="schedForm"&&hasAuth));
+    el.classList.toggle("hidden",!show);
   });
+  if($("certAddBtn")) $("certAddBtn").classList.toggle("hidden",!(teach||admin));
+  if($("certRefreshBtn")) $("certRefreshBtn").classList.toggle("hidden",!admin);
   if($("quizBuilder")) $("quizBuilder").classList.toggle("hidden",!teach);
   if($("scReqBtn")) $("scReqBtn").classList.toggle("hidden",!teach);
   try{ scTypeUI(); }catch(e){}
   if($("schedAuth")) $("schedAuth").textContent=hasAuth?(teach?"Schedule classes, confirm parent requests, join from here.":"Your upcoming classes are below."):"Login to see your schedule.";
   if($("quizAuth")) $("quizAuth").textContent=hasAuth?(teach?"Create quizzes above; students take them below.":"Take your quizzes below."):"Login to see quizzes.";
   if($("hwAuth")) $("hwAuth").textContent=hasAuth?(teach?"Assign homework, review submitted work, grade it.":"Your homework is below. Submit completed work here."):"Login to see homework.";
-  if($("certAuth")) $("certAuth").textContent=hasAuth?(teach?"Issue completion certificates with a verifiable code. Verify any code on Home.":"Your completion certificates appear here."):"Login to see certificates.";
-  if($("feeAuth")) $("feeAuth").textContent=hasAuth?(teach?"Create monthly fee invoices; parents pay below (demo).":"Your fee invoices and receipts are below."):"Login to see fee invoices.";
+  if($("certAuth")) $("certAuth").textContent=admin?"All issued certificates are listed below. Add one or verify a code from Home.":hasAuth?(teach?"Issue completion certificates with a verifiable code. Verify any code on Home.":"Your completion certificates appear here."):"Login to see certificates.";
+  if($("feeAuth")) $("feeAuth").textContent=admin?"Create invoices and record manual payments here.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
   if($("admFeeBtn")) $("admFeeBtn").classList.toggle("hidden",!admin);
   if($("inboxAuth")) $("inboxAuth").textContent=hasAuth?"Private messages with your academy contacts.":"Login to send and receive messages.";
   if($("inboxBox")) $("inboxBox").classList.toggle("hidden",!hasAuth);
@@ -3282,12 +3286,37 @@ window.studentProgress=async function(){
 };
 
 /* ---------- certificates ---------- */
+window.toggleCertFormUI=function(){
+  var f=$("certForm"); if(!f) return;
+  var opening=f.classList.contains("hidden");
+  f.classList.toggle("hidden",!opening);
+  if(opening&&$("cfStudent")) $("cfStudent").focus();
+};
+window.loadAdminCerts=async function(){
+  var box=$("adminCertList"), msg=$("certAdminMsg");
+  if(!box||!isAdmin()) return;
+  if(msg) msg.textContent="Loading...";
+  try{
+    var r=await rpc("listCertificates",authPayload({}));
+    var rows=(r instanceof Array)?r:((r&&r.certs)||[]);
+    if(msg) msg.textContent=rows.length+" certificate(s)";
+    box.innerHTML=rows.length?rows.map(function(c){
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<b>"+esc(c.code)+"</b> — "+esc(c.studentName||c.studentId||"")+
+        "<div class='muted'>"+esc(c.course||"")+(c.teacher?" • "+esc(c.teacher):"")+(c.ts?" • "+new Date(c.ts).toLocaleString():"")+"</div>"+
+        (c.note?"<div class='muted'>"+esc(c.note)+"</div>":"")+"</div>";
+    }).join(""):"<span class='muted'>No certificates issued yet.</span>";
+  }catch(e){
+    if(msg) msg.textContent="";
+    box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>";
+  }
+};
 window.issueCertUI=async function(){
   var m=$("cfMsg"); m.textContent="Issuing...";
   try{
     var r=await rpc("issueCertificate",authPayload({studentId:$("cfStudent").value,course:$("cfCourse").value,note:$("cfNote").value}));
     m.innerHTML="✓ Issued. Code: <b>"+esc(r.certificate.code)+"</b>";
-    loadMyCerts(); toast("Certificate issued: "+r.certificate.code);
+    loadMyCerts(); if(isAdmin()) loadAdminCerts(); toast("Certificate issued: "+r.certificate.code);
   }catch(e){ m.textContent=friendlyErr(e); }
 };
 window.loadMyCerts=async function(){

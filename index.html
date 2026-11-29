@@ -341,7 +341,6 @@
       <button data-ttab="classes" onclick="switchTeacherTab('classes')">Classes</button>
       <button data-ttab="homework" onclick="switchTeacherTab('homework')">Homework</button>
       <button data-ttab="quizzes" onclick="switchTeacherTab('quizzes')">Quizzes</button>
-      <button data-ttab="fees" onclick="switchTeacherTab('fees')">Fees</button>
       <button data-ttab="salary" onclick="switchTeacherTab('salary')">Salary</button>
       <button data-ttab="inbox" onclick="switchTeacherTab('inbox')">Messages</button>
       <button data-ttab="feedback" onclick="switchTeacherTab('feedback')">Feedback</button>
@@ -366,7 +365,6 @@
     <div id="ttab-classes" class="hidden"></div>
     <div id="ttab-homework" class="hidden"></div>
     <div id="ttab-quizzes" class="hidden"></div>
-    <div id="ttab-fees" class="hidden"></div>
     <div id="ttab-salary" class="hidden"></div>
     <div id="ttab-inbox" class="hidden"></div>
     <div id="ttab-feedback" class="hidden"></div>
@@ -404,6 +402,7 @@
       <button data-adtab="finance" onclick="switchAdminTab('finance')">Finance</button>
       <button data-adtab="salaries" onclick="switchAdminTab('salaries')">Salaries</button>
       <button data-adtab="classes" onclick="switchAdminTab('classes')">Classes</button>
+      <button data-adtab="certificates" onclick="switchAdminTab('certificates')">Certificates</button>
       <button data-adtab="materials" onclick="switchAdminTab('materials')">Materials</button>
       <button data-adtab="feedback" onclick="switchAdminTab('feedback')">Feedback</button>
       <button data-adtab="website" onclick="switchAdminTab('website')">Website</button>
@@ -511,6 +510,7 @@
     <div id="atab-finance" class="hidden"></div>
     <div id="atab-salaries" class="hidden"></div>
     <div id="atab-classes" class="hidden"></div>
+    <div id="atab-certificates" class="hidden"></div>
     <div id="atab-materials" class="hidden"></div>
     <div id="atab-feedback" class="hidden"></div>
     <div id="atab-website" class="hidden">
@@ -731,11 +731,17 @@
       <div class="card" id="cardCerts">
         <h3 style="margin-top:0">Certificates</h3>
         <div id="certAuth" class="muted" style="font-size:13px">Teachers issue completion certificates with a verifiable code.</div>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
+          <button id="certAddBtn" class="btn green small hidden" onclick="toggleCertFormUI()">Add certificate</button>
+          <button id="certRefreshBtn" class="btn line small hidden" onclick="loadAdminCerts()">Refresh list</button>
+          <span id="certAdminMsg" class="muted"></span>
+        </div>
         <div id="certForm" class="hidden">
           <div class="row2"><div><label class="f">Student</label><select id="cfStudent"><option value="">— select —</option></select></div><div><label class="f">Course</label><select id="cfCourse"></select></div></div>
           <label class="f">Note (optional)</label><input id="cfNote" placeholder="Completed with excellent Tajweed">
           <div style="margin-top:8px"><button class="btn green small" onclick="issueCertUI()">Issue certificate</button> <span id="cfMsg" class="muted"></span></div>
         </div>
+        <div id="adminCertList" style="margin-top:8px"></div>
         <div id="myCerts" style="margin-top:8px"></div>
       </div>
     </div>

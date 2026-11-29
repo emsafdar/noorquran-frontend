@@ -336,6 +336,7 @@ var RPC = {
   gradeAssignment: function (o) {
     return post("/api/assignments/" + hid(o.id) + "/grade/", { grade: o.grade, feedback: o.feedback });
   },
+  listCertificates: function (o) { return get("/api/certs/", o); },
   issueCertificate: function (o) { return post("/api/certs/issue/", o); },
   verifyCertificate: function (o) { return get("/api/certs/verify/", o, ["code"]); },
 
