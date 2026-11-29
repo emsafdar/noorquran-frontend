@@ -253,13 +253,13 @@ var currentTeacherTab="home";
 window.switchAdminTab=function(t){
   if(!ADMIN_PANES[t]) t="home";
   currentAdminTab=t;
-  var labels={home:"Home",teachers:"Teachers",users:"All Users",courses:"Courses",packages:"Packages",reviews:"Reviews",students:"Students",finance:"Student Fees",salaries:"Salaries",classes:"Classes",certificates:"Certificates",materials:"Materials",feedback:"Feedback",website:"Site Settings"};
+  var labels={home:"Home",teachers:"Teachers",users:"Users",courses:"Courses",packages:"Packages",reviews:"Reviews",students:"Students",finance:"Student Fees",salaries:"Salaries",classes:"Classes",certificates:"Certificates",materials:"Materials",feedback:"Feedback",website:"Site Settings"};
   var title=$("adminDashTitle"); if(title) title.textContent=labels[t]||"Home";
   Object.keys(ADMIN_PANES).forEach(function(k){ var el=$("atab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
   document.querySelectorAll("[data-adtab]").forEach(function(b){
     b.classList.toggle("active",b.getAttribute("data-adtab")===t);
   });
-  var ug=document.getElementById("adminUsersGroup"); if(ug){ if(["users","teachers","students"].indexOf(t)>-1) ug.classList.add("open"); }
+  var ug=document.getElementById("adminUsersGroup"); if(ug){ if(["teachers","students"].indexOf(t)>-1) ug.classList.add("open"); else ug.classList.remove("open"); }
   if(t==="home"&&isAdmin()){ loadTodo(); loadRequests(); }
   if(t==="teachers"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); }); loadTeacherPending(); }
   if(t==="users"&&isAdmin()) loadAdminUsers();
