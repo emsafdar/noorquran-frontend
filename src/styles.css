@@ -380,6 +380,25 @@ body.portal-mode .portal-wrap{margin:0}
 .dash-stat{background:#fff;border:1px solid #dce3ea;border-radius:10px;padding:14px}
 .dash-stat b{display:block;font-size:22px;color:#0b6b4f;line-height:1.1}
 .dash-stat span{font-size:12px;color:#647687}
+/* Availability package/timetable */
+.av-mode-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.av-mode-card{display:flex;gap:10px;align-items:flex-start;border:1px solid #d7e2dc;background:#fbfdfc;border-radius:12px;padding:12px;cursor:pointer}
+.av-mode-card input{margin-top:3px}
+.av-mode-card b{display:block;font-size:14px;color:#1c2b36}
+.av-mode-card span{display:block;font-size:12px;color:#6b7c8d;margin-top:2px}
+.av-mode-card:has(input:checked){border-color:#9fcbb6;background:#f2faf6;box-shadow:inset 0 0 0 1px #9fcbb6}
+.av-timetable{border:1px solid #dce7e1;background:#f8fbfa;border-radius:12px;padding:12px}
+.av-tt-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.av-tt-head b{color:#183126;font-size:14px}
+.av-tt-grid{display:grid;gap:8px}
+.av-tt-row{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;padding:8px 10px;background:#fff;border:1px solid #e3ece7;border-radius:10px}
+.av-tt-day{font-weight:700;color:#204334;font-size:13px}
+.av-tt-times{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.av-tt-time,.av-tt-dur{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.av-tt-time{background:#edf7f2;color:#1b5d44}
+.av-tt-dur{background:#fff6df;color:#7a5a00}
+.av-tt-empty{font-size:13px;color:#5f7281;background:#fff;border:1px dashed #ccdad3;border-radius:10px;padding:10px}
+@media(max-width:700px){.av-mode-row{grid-template-columns:1fr}.av-tt-row{grid-template-columns:1fr;gap:6px}}
 /* Student home dashboard */
 #stab-home #cardStudentSelf{background:transparent;border:0;box-shadow:none;padding:0;overflow:visible}
 .st-hero{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;background:linear-gradient(135deg,#103a2d 0%,#185c45 58%,#1d6a50 100%);color:#f7fbf9;border-radius:16px;padding:22px 24px;margin-bottom:14px;box-shadow:0 8px 24px rgba(16,58,45,.16);position:relative;overflow:hidden}

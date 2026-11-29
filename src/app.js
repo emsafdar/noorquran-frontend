@@ -2841,17 +2841,72 @@ function avSelectedPackage(){
   if(!id) return null;
   for(var i=0;i<PACKAGES.length;i++){
     var p=PACKAGES[i];
-    if(p.id===id||p.slug===id||p.name===id) return p;
+    if(p.id===id||p.slug===id||String(p.name||"").toLowerCase()===String(id||"").toLowerCase()) return p;
   }
   return null;
+}
+function avWeekdayLabel(d){ var names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]; var n=parseInt(d,10); return isNaN(n)||n<0||n>6?"":names[n]; }
+function avPackageTimetableHtml(pkg){
+  if(!pkg) return "<div class='muted'>Select a package to view its weekly timetable.</div>";
+  var slots=(pkg.slots||[]).slice().filter(function(s){ return s && s.active!==false; }).sort(function(a,b){ return (+a.order||0)-(+b.order||0) || (+a.weekday||0)-(+b.weekday||0) || String(a.startTime||"").localeCompare(String(b.startTime||"")); });
+  var days=pkg.days||pkg.classLen||"";
+  var dur=packageDuration(pkg);
+  var byDay={};
+  slots.forEach(function(s){
+    var day=s.weekdayLabel || avWeekdayLabel(s.weekday) || "Day";
+    (byDay[day]=byDay[day]||[]).push(s);
+  });
+  var dayKeys=Object.keys(byDay);
+  var dayCount=dayKeys.length || (days.match(/\d+/)?parseInt(days.match(/\d+/)[0],10):0);
+  var head="<div class='av-tt-head'><div><b>"+esc(pkg.name||"Package")+"</b><div class='muted'>"+esc(dayCount?dayCount+" day"+(dayCount===1?"":"s")+" / week":"Weekly schedule") + " · "+esc(String(dur))+" min / class"+(days?" · "+esc(days):"")+"</div></div></div>";
+  if(!slots.length){
+    return head+"<div class='av-tt-empty'>Timetable will be confirmed by admin for this package. Class duration: <b>"+esc(String(dur))+" min</b>"+(days?" · "+esc(days):"")+".</div>";
+  }
+  var rows=dayKeys.map(function(day){
+    var times=byDay[day].map(function(s){ var t=s.startTime||s.time||""; return "<span class='av-tt-time'>"+esc(t)+"</span>"; }).join("");
+    return "<div class='av-tt-row'><div class='av-tt-day'>"+esc(day)+"</div><div class='av-tt-times'>"+times+"<span class='av-tt-dur'>"+esc(String(dur))+" min</span></div></div>";
+  }).join("");
+  return head+"<div class='av-tt-grid'>"+rows+"</div>";
 }
 window.avPrefUI=function(){
   var w=$("avNamedWrap"), pref=$("avPref");
   if(w&&pref) w.classList.toggle("hidden",pref.value!=="named");
 };
+window.avModeUI=function(){
+  var mode=(document.querySelector('input[name="avMode"]:checked')||{}).value || "package";
+  var pkgWrap=$("avPackageWrap"), custom=$("avCustomWrap"), modeRow=$("avModeRow");
+  var isStudent=currentUser&&currentUser.role==="student";
+  if(isStudent){
+    if(modeRow) modeRow.classList.remove("hidden");
+    if(pkgWrap) pkgWrap.classList.remove("hidden");
+    if(custom) custom.classList.toggle("hidden",mode!=="custom");
+  } else {
+    if(modeRow) modeRow.classList.add("hidden");
+    if(pkgWrap) pkgWrap.classList.remove("hidden");
+    if(custom) custom.classList.remove("hidden");
+  }
+  avPackageUI();
+};
 window.avPackageUI=function(){
-  var p=avSelectedPackage(), el=$("avDuration");
+  var p=avSelectedPackage(), el=$("avDuration"), tt=$("avPackageTimetable");
   if(el) el.textContent=(p?packageDuration(p):30)+" min (from package)";
+  if(tt) tt.innerHTML=avPackageTimetableHtml(p);
+  if(currentUser&&currentUser.role==="student" && p){
+    var pkgRadio=document.querySelector('input[name="avMode"][value="package"]');
+    if(pkgRadio) pkgRadio.checked=true;
+    var custom=$("avCustomWrap"); if(custom) custom.classList.add("hidden");
+  }
+};
+window.avCourseUI=function(){
+  var course=($("avCourse")||{}).value||"";
+  fillPackageSelect($("avPackage"), true, course);
+  var isStudent=currentUser&&currentUser.role==="student";
+  if(isStudent){
+    var sel=$("avPackage");
+    if(sel && !sel.value && sel.options.length>1) sel.selectedIndex=1;
+  }
+  avPackageUI();
+  avModeUI();
 };
 function fillAvForms(regs){
   var sel=$("avStudent"); if(!sel) return;
@@ -2870,15 +2925,17 @@ function fillAvForms(regs){
     activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name; cs.appendChild(o); });
     if(row&&row.course) cs.value=row.course; else if(keepC) cs.value=keepC;
   }
-  fillPackageSelect($("avPackage"), true);
+  fillPackageSelect($("avPackage"), true, cs?cs.value:"");
   if(row&&row.package&&$("avPackage")) $("avPackage").value=row.package;
-  avPackageUI(); avPrefUI();
   if(currentUser&&currentUser.role==="student"){
-    if($("avPackage")) $("avPackage").value="";
+    var pkgRadio=document.querySelector('input[name="avMode"][value="package"]');
+    if(pkgRadio) pkgRadio.checked=true;
     if($("avPref")) $("avPref").value="any";
     if($("avNamed")) $("avNamed").value="";
-    avPackageUI(); avPrefUI();
+    var psel=$("avPackage");
+    if(psel && !psel.value && psel.options.length>1) psel.selectedIndex=1;
   }
+  avPackageUI(); avPrefUI(); avModeUI();
 }function avSlotRow(x,s){
   var cr=avNum(x.id), sid=avNum(s.id);
   var can=x.status==="open"&&s.teacherAvailable;
@@ -2957,10 +3014,10 @@ window.loadAvailability=async function(){
 };
 window.submitAvailabilityRequest=async function(){
   var m=$("avMsg"); if(!m) return;
+  var isStudent=currentUser&&currentUser.role==="student";
   var slots=[];
   ["avSlot1","avSlot2","avSlot3"].forEach(function(id){ var el=$(id); if(el&&el.value) slots.push(new Date(el.value).getTime()); });
   if(slots.length<2){ m.textContent="Choose at least 2 preferred times."; return; }
-  var isStudent=currentUser&&currentUser.role==="student";
   var pref=isStudent?"any":(($("avPref")||{}).value||"any");
   var named=isStudent?"":(($("avNamed")||{}).value.trim()||"");
   if(pref==="named"&&!named){ m.textContent="Enter the teacher's name or choose Any teacher."; return; }

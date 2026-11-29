@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow2">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow3">
 </head>
 <body>
 
@@ -823,19 +823,31 @@
         </div>        <div id="schedList" style="margin-top:10px"></div>
       </div>
       <div class="card" id="cardAvailability" style="margin-top:12px">
-        <h3 style="margin-top:0">Availability &amp; Teacher Interest</h3>
-        <p class="muted" style="font-size:12px;margin:4px 0 10px">Students send 2–3 preferred times. Teachers mark interest privately. Families confirm a slot; admin assigns the teacher and the class appears in Upcoming.</p>
+        <h3 style="margin-top:0">Availability &amp; Class Timetable</h3>
+        <p class="muted" id="avIntro" style="font-size:12px;margin:4px 0 10px">Choose a package to see your class timetable, or send custom availability if you need a different schedule.</p>
         <div id="avFamily" class="hidden">
-          <div class="row2"><div><label class="f">Student</label><select id="avStudent"><option value="">— my student —</option></select></div><div><label class="f">Course</label><select id="avCourse"></select></div></div>
-          <div id="avParentOpts" class="hidden">
-            <div class="row2"><div><label class="f">Package</label><select id="avPackage" onchange="avPackageUI()"><option value="">— default —</option></select></div><div><label class="f">Teacher preference</label><select id="avPref" onchange="avPrefUI()"><option value="any">Any teacher</option><option value="male">Male teacher</option><option value="female">Female teacher</option><option value="named">Teacher I already know</option></select></div></div>
-            <div id="avNamedWrap" class="hidden" style="margin-top:6px"><label class="f">Known teacher's name (optional)</label><input id="avNamed" placeholder="e.g. Qari Muhammad Imran"></div>
+          <div class="row2"><div><label class="f">Student</label><select id="avStudent"><option value="">— my student —</option></select></div><div><label class="f">Course</label><select id="avCourse" onchange="avCourseUI()"></select></div></div>
+          <div id="avModeRow" class="av-mode-row hidden" style="margin-top:8px">
+            <label class="av-mode-card"><input type="radio" name="avMode" value="package" checked onchange="avModeUI()"><div><b>Choose a package</b><span>See days, time, and class duration.</span></div></label>
+            <label class="av-mode-card"><input type="radio" name="avMode" value="custom" onchange="avModeUI()"><div><b>Send availability</b><span>Request a custom schedule.</span></div></label>
           </div>
-          <div class="row2" style="margin-top:6px"><div><label class="f">Preferred slot 1 *</label><input id="avSlot1" type="datetime-local"></div><div><label class="f">Preferred slot 2 *</label><input id="avSlot2" type="datetime-local"></div></div>
-          <div class="row2"><div><label class="f">Preferred slot 3 (optional)</label><input id="avSlot3" type="datetime-local"></div><div><label class="f">Class length</label><div id="avDuration" class="muted" style="font-size:13px;margin-top:8px">Set by your package</div></div></div>
-          <label class="f">Note for teacher/admin</label><input id="avNote" placeholder="e.g. Beginner, needs extra patience">
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn green small" onclick="submitAvailabilityRequest()">Send availability</button><button class="btn line small" onclick="loadAvailability()">Refresh requests</button><span id="avMsg" class="muted"></span></div>
-        </div>        <div id="avTeacher" class="hidden"><p class="muted" style="font-size:12px">Open requests for your assigned courses. Mark the slots you can teach — families never see your name until admin assigns you.</p></div>
+          <div id="avPackageWrap" style="margin-top:8px">
+            <label class="f">Package</label>
+            <select id="avPackage" onchange="avPackageUI()"><option value="">— select package —</option></select>
+            <div id="avPackageTimetable" class="av-timetable muted" style="margin-top:8px">Select a package to view its weekly timetable.</div>
+          </div>
+          <div id="avCustomWrap">
+            <div id="avParentOpts" class="hidden">
+              <div class="row2"><div><label class="f">Teacher preference</label><select id="avPref" onchange="avPrefUI()"><option value="any">Any teacher</option><option value="male">Male teacher</option><option value="female">Female teacher</option><option value="named">Teacher I already know</option></select></div><div id="avNamedWrap" class="hidden"><label class="f">Known teacher's name (optional)</label><input id="avNamed" placeholder="e.g. Qari Muhammad Imran"></div></div>
+            </div>
+            <div class="row2" style="margin-top:6px"><div><label class="f">Preferred slot 1 *</label><input id="avSlot1" type="datetime-local"></div><div><label class="f">Preferred slot 2 *</label><input id="avSlot2" type="datetime-local"></div></div>
+            <div class="row2"><div><label class="f">Preferred slot 3 (optional)</label><input id="avSlot3" type="datetime-local"></div><div><label class="f">Class length</label><div id="avDuration" class="muted" style="font-size:13px;margin-top:8px">Set by your package</div></div></div>
+            <label class="f">Note for teacher/admin</label><input id="avNote" placeholder="e.g. Beginner, needs extra patience">
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn green small" id="avSubmitBtn" onclick="submitAvailabilityRequest()">Send availability</button><span id="avMsg" class="muted"></span></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn line small" onclick="loadAvailability()">Refresh requests</button></div>
+        </div>
+        <div id="avTeacher" class="hidden"><p class="muted" style="font-size:12px">Open requests for your assigned courses. Mark the slots you can teach — families never see your name until admin assigns you.</p></div>
         <div id="avAdmin" class="hidden"><p class="muted" style="font-size:12px">Green = at least one teacher interested. Choose any published teacher — the family only sees the final name.</p></div>
         <div id="avFamilyList" style="margin-top:10px"></div>
       </div>
@@ -1032,7 +1044,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow2"></script>
-<script src="src/app.js?v=pkgflow2"></script>
+<script src="src/config.js?v=pkgflow3"></script>
+<script src="src/app.js?v=pkgflow3"></script>
 </body>
 </html>
