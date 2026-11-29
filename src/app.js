@@ -2112,7 +2112,7 @@ function renderAuth(){
   if($("certRefreshBtn")) $("certRefreshBtn").classList.toggle("hidden",!admin);
   if($("quizBuilder")) $("quizBuilder").classList.toggle("hidden",!teach);
   if($("scReqBtn")) $("scReqBtn").classList.toggle("hidden",!(teach||currentUser&&currentUser.role==="parent"));
-  if($("avParentOpts")) $("avParentOpts").classList.toggle("hidden",!(currentUser&&currentUser.role==="parent"));
+  // availability form is simplified (day+time, no date) for custom; legacy parent opts removed
   try{ scTypeUI(); }catch(e){}
   if($("schedAuth")) $("schedAuth").textContent=hasAuth?(teach?"Schedule classes, confirm parent requests, join from here.":(currentUser.role==="student"?"Your upcoming classes are below. To get a class, send 2–3 preferred times in Availability.":"Your upcoming classes are below.")):"Login to see your schedule.";  if($("quizAuth")) $("quizAuth").textContent=hasAuth?(teach?"Create quizzes above; students take them below.":"Take your quizzes below."):"Login to see quizzes.";
   if($("hwAuth")) $("hwAuth").textContent=hasAuth?(teach?"Assign homework, review submitted work, grade it.":"Your homework is below. Submit completed work here."):"Login to see homework.";
@@ -2863,7 +2863,7 @@ function avSelectedPackage(){
 function avWeekdayLabel(d){ var names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]; var n=parseInt(d,10); return isNaN(n)||n<0||n>6?"":names[n]; }
 function avPackageTimetableHtml(pkg){
   if(!pkg) return "<div class='muted'>Select a package to view its weekly timetable.</div>";
-  var slots=(pkg.slots||[]).slice().filter(function(s){ return s && s.active!==false; }).sort(function(a,b){ return (+a.order||0)-(+b.order||0) || (+a.weekday||0)-(+b.weekday||0) || String(a.startTime||"").localeCompare(String(b.startTime||"")); });
+  var slots=(pkg.slots||[]).slice().filter(function(s){ return s && s.active!==false; }).sort(function(a,b){ return (+a.order||0)-(+b.order||0) || (+a.weekday||0)-(+b.weekday||0) || String(a.startTime||a.startTs||"").localeCompare(String(b.startTime||b.startTs||"")); });
   var days=pkg.days||pkg.classLen||"";
   var dur=packageDuration(pkg);
   var byDay={};
@@ -2873,20 +2873,30 @@ function avPackageTimetableHtml(pkg){
   });
   var dayKeys=Object.keys(byDay);
   var dayCount=dayKeys.length || (days.match(/\d+/)?parseInt(days.match(/\d+/)[0],10):0);
-  var head="<div class='av-tt-head'><div><b>"+esc(pkg.name||"Package")+"</b><div class='muted'>"+esc(dayCount?dayCount+" day"+(dayCount===1?"":"s")+" / week":"Weekly schedule") + " · "+esc(String(dur))+" min / class"+(days?" · "+esc(days):"")+"</div></div></div>";
+  var head="<div class='av-tt-head'><div><b>"+esc(pkg.name||"Package")+"</b><div class='muted'>"+esc(dayCount?dayCount+" day"+(dayCount===1?"":"s")+" / week":"Weekly schedule") + " · "+esc(String(dur))+" min / class"+(days?" · "+esc(days):"")+(pkg.price?" · $"+esc(String(pkg.price)):"")+"</div></div></div>";
   if(!slots.length){
     return head+"<div class='av-tt-empty'>Timetable will be confirmed by admin for this package. Class duration: <b>"+esc(String(dur))+" min</b>"+(days?" · "+esc(days):"")+".</div>";
   }
   var rows=dayKeys.map(function(day){
-    var times=byDay[day].map(function(s){ var t=s.startTime||s.time||""; return "<span class='av-tt-time'>"+esc(t)+"</span>"; }).join("");
+    var times=byDay[day].map(function(s){ var t=s.startTime||s.time||""; if(!t && s.startTs) t=new Date(+s.startTs).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); return "<span class='av-tt-time'>"+esc(t)+"</span>"; }).join("");
     return "<div class='av-tt-row'><div class='av-tt-day'>"+esc(day)+"</div><div class='av-tt-times'>"+times+"<span class='av-tt-dur'>"+esc(String(dur))+" min</span></div></div>";
   }).join("");
   return head+"<div class='av-tt-grid'>"+rows+"</div>";
 }
-window.avPrefUI=function(){
-  var w=$("avNamedWrap"), pref=$("avPref");
-  if(w&&pref) w.classList.toggle("hidden",pref.value!=="named");
-};
+function avClassTable(x, opts){
+  opts=opts||{};
+  var slots=(x.slots||[]).slice().sort(function(a,b){ return (+a.rank||0)-(+b.rank||0); });
+  if(!slots.length) return "<div class='muted' style='font-size:12px'>No timetable slots yet.</div>";
+  var teacher=x.assignedTeacher || (opts.showTeacher===false?"":"TBD");
+  var student=x.studentName ? (x.studentName + (x.studentId?" ("+x.studentId+")":"")) : (x.studentId||"—");
+  var rows=slots.map(function(s){
+    var day=s.weekdayLabel || avWeekdayLabel(s.weekday) || (s.startTs?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(+s.startTs).getDay()]:"—");
+    var time=s.startTime || (s.startTs?new Date(+s.startTs).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):"—");
+    return "<tr><td>"+esc(day)+"</td><td>"+esc(time)+"</td><td>"+esc(String(s.durationMin||x.durationMin||30))+" min</td><td>"+esc(teacher||"TBD")+"</td><td>"+esc(student)+"</td></tr>";
+  }).join("");
+  return "<div class='table-scroll' style='margin-top:8px'><table class='table'><thead><tr><th>Day</th><th>Time</th><th>Duration</th><th>Teacher</th><th>Students</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
+}
+window.avPrefUI=function(){};
 window.avModeUI=function(){
   var mode=(document.querySelector('input[name="avMode"]:checked')||{}).value || "package";
   var pkgWrap=$("avPackageWrap"), custom=$("avCustomWrap"), modeRow=$("avModeRow"), pkgAction=$("avPackageAction");
@@ -2904,8 +2914,7 @@ window.avModeUI=function(){
   }
 };
 window.avPackageUI=function(userSelected){
-  var p=avSelectedPackage(), el=$("avDuration"), tt=$("avPackageTimetable");
-  if(el) el.textContent=(p?packageDuration(p):30)+" min (from package)";
+  var p=avSelectedPackage(), tt=$("avPackageTimetable");
   if(tt) tt.innerHTML=avPackageTimetableHtml(p);
   if(userSelected && currentUser&&currentUser.role==="student" && p){
     var pkgRadio=document.querySelector('input[name="avMode"][value="package"]');
@@ -2958,11 +2967,13 @@ function fillAvForms(regs){
     if(mode==="package" && psel && !psel.value && psel.options.length>1) psel.selectedIndex=1;
     if(!hasPkg && mode!=="custom" && pkgRadio) pkgRadio.checked=true;
   }
-  avPackageUI(false); avPrefUI();
+  avPackageUI(false);
+  try{ avCustomDaysUI(); }catch(e){}
 }function avSlotRow(x,s){
-  var cr=avNum(x.id), sid=avNum(s.id);
   var can=x.status==="open"&&s.teacherAvailable;
-  return "<div style='margin:4px 0'>• "+esc(new Date(+s.startTs).toLocaleString())+" ("+(+s.durationMin||30)+" min) "+
+  var timeLabel=s.recurring ? ((s.weekdayLabel||"")+" "+(s.startTime||"")).trim() : new Date(+s.startTs).toLocaleString();
+  var lbl=s.label || ("timeslot"+String(s.rank||""));
+  return "<div style='margin:4px 0'>• "+esc(lbl)+" — "+esc(timeLabel)+" ("+(+s.durationMin||30)+" min) "+
     (can?"<span class='pill paid'>teacher available</span> <button class='btn green small' onclick=\"confirmAvailabilitySlot('"+esc(x.id)+"','"+esc(s.id)+"')\">Confirm this time</button>":"<span class='muted'>waiting for teacher interest</span>")+
     "</div>";
 }
@@ -2976,7 +2987,9 @@ function avFamilyCard(x){
     if(!mySlots.length) mySlots=slots.filter(function(s){ return (s.interests||[]).some(function(i){ return i.teacherUid===x.assignedTeacherUid || i.teacher===x.assignedTeacher; }); });
     slotHtml="<div class='muted' style='font-size:12px;margin-bottom:4px'>Admin selected a teacher with multiple available slots. Please choose one slot to generate your fee voucher.</div>"+
       mySlots.map(function(s){
-        return "<div style='margin:4px 0'>• timeslot"+esc(String(s.rank||""))+" — "+esc(new Date(+s.startTs).toLocaleString())+" ("+(+s.durationMin||30)+" min) "+
+        var timeLabel=s.recurring ? ((s.weekdayLabel||"")+" "+(s.startTime||"")).trim() : new Date(+s.startTs).toLocaleString();
+        var lbl=s.label || ("timeslot"+String(s.rank||""));
+        return "<div style='margin:4px 0'>• "+esc(lbl)+" — "+esc(timeLabel)+" ("+(+s.durationMin||30)+" min) "+
           "<button class='btn green small' onclick=\"confirmAvailabilitySlot('"+esc(x.id)+"','"+esc(s.id)+"')\">Choose this slot</button></div>";
       }).join("");
   } else if(x.status==="awaiting_student_approval"){
@@ -2987,8 +3000,9 @@ function avFamilyCard(x){
     slotHtml=slots.length ? slots.map(function(s){return avSlotRow(x,s);}).join("") : "<div class='muted' style='font-size:12px'>Custom availability submitted. Admin is reviewing teacher availability.</div>";
   }
   return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
-    "<b>"+esc(x.course)+"</b> <span class='pill "+status+"'>"+esc(String(x.status||"").replace(/_/g," ").toUpperCase())+"</span> <span class='muted'>"+esc(x.studentId)+" • "+(+x.durationMin||30)+" min</span>"+teacher+
+    "<b>"+esc(x.course)+"</b> <span class='pill "+status+"'>"+esc(String(x.status||"").replace(/_/g," ").toUpperCase())+"</span> <span class='muted'>"+esc(x.studentId)+" • "+(+x.durationMin||30)+" min"+(x.packageMode==="custom"?" • $50":"")+"</span>"+teacher+
     (x.note?"<br><span class='muted'>Note: "+esc(x.note)+"</span>":"")+
+    avClassTable(x,{})+
     "<div style='margin-top:6px'>"+slotHtml+"</div>"+
     (x.lessonId?"<span class='muted'>Class: "+esc(x.lessonId)+" — see Upcoming in Classes.</span>":"")+
     ((x.status==="open"||x.status==="ready"||x.status==="awaiting_student_slot"||x.status==="awaiting_student_approval")?"<button class='btn line small' onclick=\"cancelAvailabilityRequest('"+esc(x.id)+"')\">Cancel request</button>":"")+
@@ -2998,16 +3012,19 @@ function avTeacherCard(x){
   var slotsArr=x.slots||[];
   var slots=slotsArr.map(function(s){
     var checked=s.myInterest?" checked":"";
+    var timeLabel=s.recurring ? ((s.weekdayLabel||"")+" "+(s.startTime||"")).trim() : new Date(+s.startTs).toLocaleString();
+    var lbl=s.label || ("timeslot"+String(s.rank||""));
     return "<label style='display:flex;gap:8px;align-items:flex-start;margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:"+(s.myInterest?"#f0fdf4":"#fff")+"'>"+
       "<input type='checkbox' class='av-ti-"+esc(avNum(x.id))+"' value='"+esc(s.id)+"'"+checked+" style='width:18px;height:18px;margin-top:2px;flex:0 0 18px'>"+
-      "<span><b>timeslot"+esc(String(s.rank||""))+"</b><br><span class='muted'>"+esc(new Date(+s.startTs).toLocaleString())+" ("+(+s.durationMin||30)+" min)</span></span></label>";
+      "<span><b>"+esc(lbl)+"</b><br><span class='muted'>"+esc(timeLabel)+" ("+(+s.durationMin||30)+" min)</span></span></label>";
   }).join("");
   if(!slots) slots="<div class='muted'>No concrete slots available yet.</div>";
   var selectedCount=slotsArr.filter(function(s){return !!s.myInterest;}).length;
   return "<div style='border:1px solid #dbe7d8;border-radius:12px;padding:12px;margin:8px 0;font-size:13px;background:#fbfefb'>"+
     "<div style='display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap'><b>"+esc(x.studentName)+"</b><span class='pill "+(selectedCount?"paid":"pending")+"'>"+(selectedCount?selectedCount+" slot(s) selected":"Action needed")+"</span></div>"+
-    "<div class='muted' style='margin-top:2px'>"+esc(x.studentId)+" • "+esc(x.course)+" • "+(+x.durationMin||30)+" min</div>"+
+    "<div class='muted' style='margin-top:2px'>"+esc(x.studentId)+" • "+esc(x.course)+" • "+(+x.durationMin||30)+" min"+(x.packageMode==="custom"?" • $50":"")+"</div>"+
     (x.note?"<div class='muted' style='margin-top:4px'>Note: "+esc(x.note)+"</div>":"")+
+    avClassTable(x,{})+
     "<div style='margin-top:8px;padding:10px;border-radius:10px;background:#fff;border:1px solid var(--line)'><b>Student availability - select timeslot(s) you can teach</b><div class='muted' style='font-size:12px;margin-top:2px'>Check one or more timeslots, then save. Admin will see your selected slots.</div><div style='margin-top:6px'>"+slots+"</div></div>"+
     "<div style='margin-top:8px'><button class='btn green small' onclick=\"saveAvailabilityInterest('"+esc(x.id)+"')\">Save selected timeslot(s)</button></div></div>";
 }
@@ -3052,18 +3069,23 @@ function avAdminCard(x){
   var slotSelId="avSlot_"+cr, teacherSelId="avTeacher_"+cr;
   var slots=(x.slots||[]).map(function(s){
     var interested=(s.interests||[]).map(function(i){return esc(i.teacher);}).join(", ");
-    return "<div style='margin:4px 0'>• <b>timeslot"+esc(String(s.rank||""))+"</b> "+esc(new Date(+s.startTs).toLocaleString())+" ("+(+s.durationMin||30)+" min) "+
+    var timeLabel=s.recurring ? ((s.weekdayLabel||"")+" "+(s.startTime||"")).trim() : new Date(+s.startTs).toLocaleString();
+    var lbl=s.label || ("timeslot"+String(s.rank||""));
+    return "<div style='margin:4px 0'>• <b>"+esc(lbl)+"</b> "+esc(timeLabel)+" ("+(+s.durationMin||30)+" min) "+
       (interested?"<span class='pill paid'>Interested: "+interested+"</span>":"<span class='muted'>no interest yet</span>")+"</div>";
   }).join("");
   var slotOpts=(x.slots||[]).map(function(s){
     var sel=String(s.id)===String(x.selectedSlotId||"")?" selected":"";
-    return "<option value='"+esc(s.id)+"'"+sel+">timeslot"+esc(String(s.rank||""))+" - "+esc(new Date(+s.startTs).toLocaleString())+"</option>";
+    var timeLabel=s.recurring ? ((s.weekdayLabel||"")+" "+(s.startTime||"")).trim() : new Date(+s.startTs).toLocaleString();
+    var lbl=s.label || ("timeslot"+String(s.rank||""));
+    return "<option value='"+esc(s.id)+"'"+sel+">"+esc(lbl)+" - "+esc(timeLabel)+"</option>";
   }).join("");
   var teacherOpts=avTeacherPickOptionsHtml(x);
   var actionLabel=(x.status==="awaiting_student_slot"||x.status==="awaiting_student_approval")?"Reassign teacher":"Assign teacher";
   return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
-    "<b>"+esc(x.studentName)+"</b> <span class='muted'>"+esc(x.studentId)+" • "+esc(x.course)+" • "+(+x.durationMin||30)+" min • "+esc(String(x.status||"").replace(/_/g," "))+"</span>"+
+    "<b>"+esc(x.studentName)+"</b> <span class='muted'>"+esc(x.studentId)+" • "+esc(x.course)+" • "+(+x.durationMin||30)+" min • "+esc(String(x.status||"").replace(/_/g," "))+(x.packageMode==="custom"?" • $50":"")+"</span>"+
     (x.note?"<br><span class='muted'>Note: "+esc(x.note)+"</span>":"")+
+    avClassTable(x,{})+
     "<div style='margin-top:6px'>"+slots+(slots?"":"<span class='muted'>No concrete time slots yet.</span>")+"</div>"+
     "<div class='row2' style='margin-top:6px'><div><label class='f'>Slot (optional direct assign)</label><select id='"+slotSelId+"'><option value=''>— auto by teacher choice —</option>"+slotOpts+"</select></div><div><label class='f'>Teacher</label><select id='"+teacherSelId+"'>"+teacherOpts+"</select><div class='muted' style='font-size:11px;margin-top:4px'>Format: Teacher (timeslot1) (timeslot3) or registered - no slot choosen. Any teacher can be selected.</div></div></div>"+
     "<div style='margin-top:6px'><button class='btn green small' onclick=\"assignAvailabilityRequest('"+esc(x.id)+"','"+teacherSelId+"','"+slotSelId+"')\">"+actionLabel+"</button> <button class='btn line small' onclick=\"cancelAvailabilityRequest('"+esc(x.id)+"')\">Cancel</button></div>"+
@@ -3115,27 +3137,37 @@ window.submitPackageRequest=async function(){
     loadAvailability(); loadFees(); loadStudentSelf();
   }catch(e){ m.textContent=friendlyErr(e); }
 };
+window.avCustomDaysUI=function(){
+  var n=document.querySelectorAll("#avCustomDays input[type='checkbox']:checked").length;
+  var el=$("avCustomDayCount"); if(el) el.textContent=n+" day"+(n===1?"":"s")+" / week selected";
+};
+window.avCustomDurationUI=function(){
+  avCustomDaysUI();
+};
 window.submitAvailabilityRequest=async function(){
   var m=$("avMsg"); if(!m) return;
   var isStudent=currentUser&&currentUser.role==="student";
-  var slots=[];
-  ["avSlot1","avSlot2","avSlot3"].forEach(function(id){ var el=$(id); if(el&&el.value) slots.push(new Date(el.value).getTime()); });
-  if(slots.length<2){ m.textContent="Choose at least 2 preferred times."; return; }
-  var pref=isStudent?"any":(($("avPref")||{}).value||"any");
-  var named=isStudent?"":(($("avNamed")||{}).value.trim()||"");
-  if(pref==="named"&&!named){ m.textContent="Enter the teacher's name or choose Any teacher."; return; }
-  m.textContent="Sending...";
+  var days=[];
+  document.querySelectorAll("#avCustomDays input[type='checkbox']:checked").forEach(function(n){ days.push(parseInt(n.value,10)); });
+  var time=(($("avCustomTime")||{}).value||"").trim();
+  var dur=clampMinutes((($("avCustomDuration")||{}).value||30),30);
+  if(!days.length){ m.textContent="Select at least one day of the week."; return; }
+  if(!time){ m.textContent="Select class time."; return; }
+  var slots=days.map(function(wd){ return {weekday:wd,startTime:time,durationMin:dur}; });
+  m.textContent="Sending custom availability...";
   try{
     await rpc("createClassRequest",authPayload({
       studentId:($("avStudent")||{}).value||undefined,
       course:($("avCourse")||{}).value||undefined,
-      package:(!isStudent && (($("avPackage")||{}).value||"")) ? ($("avPackage").value) : undefined,
-      preference:pref, preferredTeacher:named, note:($("avNote")||{}).value.trim(),
+      package:"custom",
+      preference:"any", preferredTeacher:"", note:($("avNote")||{}).value.trim(),
       slots:slots
     }));
-    m.textContent="✓ Sent. Teachers are being notified.";
-    ["avSlot1","avSlot2","avSlot3","avNote","avNamed"].forEach(function(id){ var el=$(id); if(el) el.value=""; });
-    toast("Availability sent — 2–3 slots saved.");
+    m.textContent="✓ Custom availability sent ($50). Teachers will mark availability; admin will assign and voucher will be generated.";
+    document.querySelectorAll("#avCustomDays input[type='checkbox']").forEach(function(n){ n.checked=false; });
+    var note=$("avNote"); if(note) note.value="";
+    avCustomDaysUI();
+    toast("Custom availability sent.");
     loadAvailability();
   }catch(e){ m.textContent=friendlyErr(e); }
 };
@@ -3255,36 +3287,44 @@ window.loadSchedule=async function(){
     var myIds={}; myRegs.forEach(function(g){ myIds[g.id]=1; });
     if(!r.lessons.length){ box.innerHTML="<span class='muted'>No classes scheduled.</span>"; return; }
     r.lessons.sort(function(a,b){return a.startTs-b.startTs;});
-    box.innerHTML=r.lessons.map(function(L){
-      var dt=new Date(L.startTs).toLocaleString();
+    var rows=r.lessons.map(function(L){
+      var dt=new Date(L.startTs);
+      var day=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][dt.getDay()] || "";
+      var time=dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      var dateStr=dt.toLocaleDateString();
       var staff=isTeacher();
       var seats=+L.seats||2;
       var isGroup=L.type==="group"||seats>2||!!L.title;
       var roster=(L.students instanceof Array)?L.students:[];
       var enrolled=roster.some(function(x){ return myIds[x.studentId]; });
-      var mine=L.studentUid===currentUser.id||enrolled;
       var liveNow=!!L.live||L.status==="live";
       var joinFrom=(+L.startTs||0)-30*60000;
       var joinTo=(+L.startTs||0)+((+L.durMin||30)+30)*60000;
       var joinable=!!L.teacher&&L.status!=="cancelled"&&L.status!=="ended"&&Date.now()>=joinFrom&&Date.now()<=joinTo;
       var statusPill=liveNow?"<span class='pill paid'>🔴 LIVE</span>":("<span class='pill "+(L.status==="cancelled"||L.status==="ended"?"pending":"paid")+"'>"+esc((L.status||"").toUpperCase())+"</span>");
       var seatsLeft=seats-roster.length;
-      var who=staff?((roster.map(function(x){ return esc(x.name||x.studentId); }).join(", ")||esc(L.studentId||"—"))):(isGroup?"":esc((roster[0]&&(roster[0].name||roster[0].studentId))||L.studentId||"—"));
+      var students=roster.map(function(x){ return esc(x.name||x.studentId); }).join(", ") || esc(L.studentId||"—");
       var isParent=currentUser.role==="parent";
       var isStudent=currentUser.role==="student";
       var canCancel=staff;
-      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
-        "<b>"+esc(L.title||L.course)+"</b> "+(isGroup?"<span class='tag'>👥 GROUP • "+roster.length+"/"+seats+" seats</span> ":"<span class='tag'>👤 INDIVIDUAL</span> ")+statusPill+(L.auto&&staff?" <span class='tag'>auto-teacher</span>":"")+"<br>"+
-        "<span class='muted'>"+dt+" • "+L.durMin+" min • "+esc(L.teacher||"TBD")+" • Room <code>"+esc(L.room)+"</code>"+(L.title?" • "+esc(L.course):"")+"</span><br>"+
-        "<span class='muted'>"+(isGroup?(staff?("Students: "+(who||"—")):("Enrolled: "+roster.length+"/"+seats+(seatsLeft>0?" • "+seatsLeft+" left":" • FULL"))):("Student: "+(who||"—")))+"</span><br>"+
-        (L.tIn?"<span class='tag'>Teacher joined ✓</span> ":"")+(L.sIn?"<span class='tag'>Student joined ✓</span>":"")+"<br>"+
-        (joinable?"<button class='btn green small' onclick=\"joinRoom('"+esc(L.room)+"','"+esc(roster.length===1?roster[0].studentId:(L.studentId||""))+"')\">Join</button> ":"<span class='muted'>Join opens "+(L.teacher?new Date(joinFrom).toLocaleString():"after a teacher is assigned")+"</span> ")+
+      var actions=(joinable?"<button class='btn green small' onclick=\"joinRoom('"+esc(L.room)+"','"+esc(roster.length===1?roster[0].studentId:(L.studentId||""))+"')\">Join</button> ":"")+
+        (!joinable?"<span class='muted' style='font-size:11px'>"+(L.teacher?"Opens "+esc(new Date(joinFrom).toLocaleString()):"Teacher TBD")+"</span> ":"")+
         (isGroup&&L.status==="scheduled"&&!enrolled&&seatsLeft>0&&isParent?"<button class='btn line small' onclick=\"enrollGroupUI('"+L.id+"')\">Book seat</button> ":"")+
         (isGroup&&enrolled&&L.status==="scheduled"&&isParent?"<button class='btn line small' onclick=\"leaveGroupUI('"+L.id+"')\">Leave group</button> ":"")+
         (canCancel&&L.status!=="cancelled"&&L.status!=="ended"?"<button class='btn line small' onclick=\"cancelLessonUI('"+L.id+"')\">Cancel</button> ":"")+
-        (staff&&L.status==="requested"?"<button class='btn line small' onclick=\"confirmLessonUI('"+L.id+"')\">Confirm</button>":"")+
-        (isStudent?"":"")+
-        "</div>";    }).join("");
+        (staff&&L.status==="requested"?"<button class='btn line small' onclick=\"confirmLessonUI('"+L.id+"')\">Confirm</button>":"");
+      return "<tr>"+
+        "<td><b>"+esc(L.title||L.course||"Class")+"</b><div class='muted' style='font-size:11px'>"+esc(L.course||"")+(isGroup?" • Group":" • Individual")+"</div></td>"+
+        "<td>"+esc(day)+"<div class='muted' style='font-size:11px'>"+esc(dateStr)+"</div></td>"+
+        "<td>"+esc(time)+"</td>"+
+        "<td>"+esc(String(L.durMin||30))+" min</td>"+
+        "<td>"+esc(L.teacher||"TBD")+"</td>"+
+        "<td>"+students+(isGroup?"<div class='muted' style='font-size:11px'>"+roster.length+"/"+seats+" seats</div>":"")+"</td>"+
+        "<td>"+statusPill+"<div class='muted' style='font-size:11px'>Room "+esc(L.room||"")+"</div></td>"+
+        "<td style='min-width:140px'>"+actions+"</td>"+
+      "</tr>";
+    }).join("");
+    box.innerHTML="<div class='table-scroll'><table class='table'><thead><tr><th>Class</th><th>Day</th><th>Time</th><th>Duration</th><th>Teacher</th><th>Students</th><th>Status</th><th>Action</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
   applyLang();
 };
