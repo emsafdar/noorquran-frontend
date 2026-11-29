@@ -855,7 +855,9 @@ function ensureSocket(){
   socket.addEventListener("close",function(ev){
     socketOpen=false; setConn(false,"offline");
     var reason=""; try{ reason=ev.reason||""; }catch(e){}
-    if(ev.code===4403){ toast("Server only works on perchance.org — practice mode with your own camera."); return; }
+    if(ev.code===4401){ toast("Please login again to join the classroom."); return; }
+    if(ev.code===4403){ toast("You are not a member of this class — ask your teacher/admin for access."); return; }
+    if(ev.code===4404){ toast("This class is not open right now."); return; }
     if(ev.code===4429){ toast("Server busy, retry soon. "+reason); return; }
     /* The adapter reconnects and emits `open`; our open handler rejoins the
      * stored room. Do not create a second socket here. */
@@ -1180,34 +1182,20 @@ window.clearBoard=function(emit){
 /* ---------- dashboards ---------- */
 window.loadMyRegs=async function(){
   var box=$("myRegs");
-  if(authToken){
-    box.innerHTML="<span class='spin'></span> Loading my admissions...";
-    try{
-      var r0=await rpc("myRegs",authPayload({}));
-      if(!r0.regs.length){ box.innerHTML="<span class='muted'>No admissions on this account yet. Register above.</span>"; return; }
-      box.innerHTML=r0.regs.map(function(x){
-        return "<div style='border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0'><b>"+esc(x.studentName)+"</b> <span class='pill paid'>PAID</span><br><span class='muted'>"+esc(x.id)+" • "+esc(x.course)+" • "+esc(x.slot||"")+"</span><br><button class='btn line small' onclick=\"document.getElementById('dStudent').value='"+esc(x.id)+"';loadProgress()\">View progress</button> <button class='btn line small' onclick=\"document.getElementById('cRoom').value='"+esc(x.id)+"';showView('classroom')\">Join class</button></div>";
-      }).join("");
-      return;
-    }catch(e){ box.innerHTML="<span class='muted'>"+esc(String(e.message||e))+"</span>"; return; }
-  }
-  var ph=$("dPhone").value.trim();
-  if(!ph){ box.innerHTML="<span class='muted'>Login above, or enter WhatsApp to look up as guest.</span>"; return; }
-  box.innerHTML="<span class='spin'></span> Loading...";
+  if(!authToken){ box.innerHTML="<span class='muted'>Please login to see your admissions and your child's progress.</span>"; return; }
+  box.innerHTML="<span class='spin'></span> Loading my admissions...";
   try{
-    var r=await rpc("myRegs",{phone:ph});
-    if(!r.regs.length){ box.innerHTML="<span class='muted'>No admissions for this number yet. Register above.</span>"; return; }
+    var r=await rpc("myRegs",authPayload({}));
+    if(!r.regs.length){ box.innerHTML="<span class='muted'>No admissions on this account yet. Register above.</span>"; return; }
     box.innerHTML=r.regs.map(function(x){
       return "<div style='border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0'><b>"+esc(x.studentName)+"</b> <span class='pill paid'>PAID</span><br><span class='muted'>"+esc(x.id)+" • "+esc(x.course)+" • "+esc(x.slot||"")+"</span><br><button class='btn line small' onclick=\"document.getElementById('dStudent').value='"+esc(x.id)+"';loadProgress()\">View progress</button> <button class='btn line small' onclick=\"document.getElementById('cRoom').value='"+esc(x.id)+"';showView('classroom')\">Join class</button></div>";
     }).join("");
-  }catch(e){
-    var local=[]; try{ local=JSON.parse(localStorage.getItem("nq_regs")||"[]").filter(function(x){return x.phone===ph;}); }catch(e2){}
-    box.innerHTML=local.length?local.map(function(x){return "<div style='border:1px solid var(--line);border-radius:12px;padding:10px'>"+esc(x.student)+" — "+esc(x.id)+"</div>";}).join(""):"<span class='muted'>Server offline. "+esc(String(e.message||e))+"</span>";
-  }
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(String(e.message||e))+"</span>"; }
 };
 window.loadProgress=async function(){
   var sid=$("dStudent").value.trim()||$("prStudent").value.trim();
   var box=$("progBox");
+  if(!authToken){ if(box) box.textContent="Please login to view student progress."; return; }
   if(!sid){ if(box)box.textContent="Enter Student ID."; return; }
   if(box) box.innerHTML="<span class='spin'></span> Loading...";
   try{
@@ -2100,22 +2088,19 @@ window.doConfirmReset=async function(){
     setAuth(r.token,r.user); m.textContent=""; toast("Password reset — logged in.");
   }catch(e){ m.textContent=friendlyErr(e); }
 };
-/* ---------- teacher self-registration ---------- */
-window.teacherSignupUI=async function(){
-  var m=$("trMsg"); if(m) m.textContent="Creating your teacher login...";
-  var email=$("trEmail")?$("trEmail").value.trim():"", pw=$("trPw")?$("trPw").value:"";
-  if(!email||!pw){ if(m) m.textContent="Please add your email + password."; return; }
+/* ---------- teacher application (admin approves and creates the login) ---------- */
+window.applyTeacherUI=async function(){
+  var m=$("trMsg"); if(m) m.textContent="Submitting application...";
+  var name=$("trName")?$("trName").value.trim():"";
+  var email=$("trEmail")?$("trEmail").value.trim():"";
+  var phone=$("trPhone")?$("trPhone").value.trim():"";
+  var course=$("trCourse")?$("trCourse").value.trim():"";
+  if(!name||!email||!phone){ if(m) m.textContent="Please add your name, email and WhatsApp number."; return; }
   try{
-    var r=await rpc("teacherSignup",{email:email,password:pw});
-    setAuth(r.token,r.user);
-    if(m) m.textContent="";
-    if($("trEmail")) $("trEmail").value=""; if($("trPw")) $("trPw").value="";
-    toast("Welcome! Now complete your teaching profile below.");
-    showView("account");
-    setTimeout(function(){
-      try{ if($("aProfName")) $("aProfName").focus(); }catch(e){}
-      try{ var ap=$("authLoggedIn"); if(ap) ap.scrollIntoView(); }catch(e2){}
-    },400);
+    var r=await rpc("applyTeacher",{name:name,email:email,phone:phone,course:course});
+    if(m) m.textContent="✓ Application "+esc(r.id||"")+" received. The admin will review it and send your login details.";
+    ["trName","trEmail","trPhone","trCourse"].forEach(function(id){ var el=$(id); if(el) el.value=""; });
+    toast("Teacher application submitted.");
   }catch(e){ if(m) m.textContent=friendlyErr(e); }
 };
 /* ---------- admin: account requests + create logins ---------- */
@@ -2495,7 +2480,7 @@ var UR={
 "★ Join as a Teacher":"★ استاد کے طور پر شامل ہوں",
 "Explore":"مزید دیکھیں","Policies":"پالیسیاں","Follow Us":"ہمیں فالو کریں",
 "Terms & Conditions":"شرائط و ضوابط","Privacy Policy":"پرائیویسی پالیسی","Fee & Refund Policy":"فیس و ریفنڈ پالیسی",
-"Register as Teacher":"استاد کے طور پر رجسٹر کریں","Already have a login?":"پہلے سے لاگ اِن موجود ہے؟",
+"Apply to Join as a Teacher":"استاد کے طور پر شامل ہونے کے لیے درخواست","Submit application":"درخواست جمع کروائیں","Already have a login?":"پہلے سے لاگ اِن موجود ہے؟",
 "Login here":"یہاں لاگ اِن کریں","What they can teach (subjects)":"وہ کیا پڑھا سکتے ہیں (مضامین)",
 "Assign courses":"کورسز تفویض کریں",
 "Packages":"پیکجز",

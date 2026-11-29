@@ -143,14 +143,15 @@
     </div>
   </section>
 
-  <!-- TEACHER REGISTER (separate flow: instant teacher login, profile form, admin assigns courses) -->
+  <!-- TEACHER APPLICATION: admin approves and creates the login -->
   <section id="view-tregister" class="hidden">
     <div class="card" style="max-width:520px;margin:0 auto">
-      <h2 style="margin-top:0">Teacher Registration</h2>
-      <p class="muted">Create your teacher login in seconds — just email + password. Your role is set to <b>teacher</b> automatically. After registering you will complete your teaching profile (name, gender, education, experience, contact).</p>
-      <label class="f">Email (for your login) *</label><input id="trEmail" placeholder="you@email.com" autocapitalize="off" autocomplete="email">
-      <label class="f">Password (min 6 chars) *</label><input id="trPw" type="password" placeholder="Choose a strong password" autocomplete="new-password">
-      <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn green" onclick="teacherSignupUI()">Register as Teacher</button><span id="trMsg" class="muted"></span></div>
+      <h2 style="margin-top:0">Apply to Join as a Teacher</h2>
+      <p class="muted">Send us your details. No login is created automatically — the admin reviews the application, creates your teacher account and shares your login details. Please use the email you want for login.</p>
+      <label class="f">Full name *</label><input id="trName" placeholder="e.g. Ayesha Khan">
+      <div class="row2"><div><label class="f">Email (for your login) *</label><input id="trEmail" placeholder="you@email.com" autocapitalize="off" autocomplete="email"></div><div><label class="f">WhatsApp number *</label><input id="trPhone" placeholder="+92 300 1234567"></div></div>
+      <label class="f">Courses you can teach</label><input id="trCourse" placeholder="e.g. Noorani Qaida, Tajweed">
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn green" onclick="applyTeacherUI()">Submit application</button><span id="trMsg" class="muted"></span></div>
       <p class="muted" style="font-size:12px;margin-top:10px">Already have a login? <a href="javascript:void(0)" onclick="showView('account')">Login here</a>.</p>
     </div>
   </section>
@@ -637,8 +638,8 @@
     <div class="grid2" style="margin-top:12px">
       <div class="card" id="cardParentKids">
         <h3 style="margin-top:0">Parent Panel — My Children</h3>
-        <p class="muted">Enter WhatsApp number used at registration.</p>
-        <div style="display:flex;gap:8px"><input id="dPhone" placeholder="+92 ..."><button class="btn green" onclick="loadMyRegs()">Load</button></div>
+        <p class="muted">Login with the email used at registration to see your admissions. A phone number alone cannot unlock student records.</p>
+        <div style="display:flex;gap:8px"><button class="btn green" onclick="loadMyRegs()">Load my admissions</button></div>
         <div id="myRegs" style="margin-top:10px"></div>
         <h4>Progress</h4>
         <div style="display:flex;gap:8px"><input id="dStudent" placeholder="Student ID e.g. NQ-1-AB12"><button class="btn line small" onclick="loadProgress()">Check</button></div>
@@ -890,12 +891,8 @@
   </div>
 </div>
 
-<script>
-  // Backend API + WebSocket host (stable Vercel production URL).
-  // Do not add /api/ here — src/config.js appends /api/... itself.
-  window.NQ_API_BASE = "https://noorquran-flame.vercel.app";
-  window.NQ_WS_BASE = "wss://noorquran-flame.vercel.app";
-</script>
+<!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
+     window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
 <script src="src/config.js"></script>
 <script src="src/app.js"></script>
 </body>

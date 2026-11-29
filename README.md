@@ -34,13 +34,19 @@ Backend:  https://noorquran-flame.vercel.app
 Frontend: https://noorquran-frontend.safdar-isl08.workers.dev
 ```
 
-`index.html` sets `window.NQ_API_BASE` and `window.NQ_WS_BASE` before
-`src/config.js` loads, and `src/config.js` also has the same values as
-defaults. Do not add `/api/` to the base URL — the adapter appends `/api/...`
+`src/config.js` defines the API/WS hosts once as defaults. For a fork, set
+`window.NQ_API_BASE` and `window.NQ_WS_BASE` in a small script **before** that
+file loads. Do not add `/api/` to the base URL — the adapter appends `/api/...`
 and `/ws/...` itself.
 
-The backend already allows the Cloudflare origin in `CORS_ALLOWED_ORIGINS`
-and `CSRF_TRUSTED_ORIGINS`, so no backend change is needed.
+The backend allows the Cloudflare origin in `CORS_ALLOWED_ORIGINS` and
+`CSRF_TRUSTED_ORIGINS` (exact origins only; no wildcards). The classroom socket
+sends the login token as a WebSocket subprotocol, so opening a class requires a
+real login that belongs to that lesson.
+
+Teacher signup is now an application: no login is created until an admin
+approves it and sets a temporary password. Admissions and student progress
+require login; a WhatsApp number alone cannot look them up.
 
 Use HTTPS/WSS in production, otherwise browsers block camera/mic in the
 classroom. Editing `index.html` or `src/config.js` on GitHub will redeploy

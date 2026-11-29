@@ -161,7 +161,7 @@ var RPC = {
   setupNeeded: function (o) { return get("/api/auth/setup-needed/", o); },
   familySignup: function (o) { return post("/api/auth/family-signup/", o); },
   addChild: function (o) { return post("/api/auth/add-child/", o); },
-  teacherSignup: function (o) { return post("/api/auth/teacher-signup/", o); },
+  applyTeacher: function (o) { return post("/api/auth/teacher-apply/", o); },
 
   /* ---- site content ---- */
   getContent: function (o) { return get("/api/content/", o); },
@@ -454,10 +454,15 @@ NQSocket.prototype._connect = function () {
   if (self._ws && (self._ws.readyState === 0 || self._ws.readyState === 1)) return;
   var ws;
   try {
-    /* No token in the URL: the classroom consumer does not use it and URLs
-     * end up in proxy logs. Chat/signalling is scoped by the room id. */
+    /* Send the token as a WebSocket subprotocol, not in the URL (proxy logs).
+     * The server derives role/name from this token and checks lesson membership. */
     var url = wsBase() + "/ws/class/" + encodeURIComponent(self._room || "lobby") + "/";
-    ws = new WebSocket(url);
+    var tok = getToken({});
+    if (tok && /^[0-9a-f]{40}$/i.test(tok)) {
+      ws = new WebSocket(url, ["nq-" + tok]);
+    } else {
+      ws = new WebSocket(url);
+    }
   } catch (e) {
     return;
   }
@@ -482,7 +487,9 @@ NQSocket.prototype._connect = function () {
     if (self._ws !== ws) return;
     self._ws = null;
     self._emit("close", ev || {});
-    if (self._fails < 8) {
+    var code = ev && ev.code ? ev.code : 0;
+    /* 4xxx means auth/permission denial — retrying will not help. */
+    if (code < 4000 && self._fails < 8) {
       self._fails++;
       setTimeout(function () { self._connect(); }, Math.min(15000, 1000 * self._fails));
     }
