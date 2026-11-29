@@ -279,8 +279,15 @@ window.switchTeacherTab=function(t){
   currentTeacherTab=t;
   var labels={home:"Home",availability:"Availability",students:"My Students",classes:"Classes",homework:"Homework",quizzes:"Quizzes",salary:"Salary",inbox:"Messages",feedback:"Feedback",materials:"Materials",profile:"My Profile"};
   var title=$("teacherDashTitle"); if(title) title.textContent=labels[t]||"Home";
-  Object.keys(TEACHER_PANES).forEach(function(k){ var el=$("ttab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
-  document.querySelectorAll("[data-ttab]").forEach(function(b){
+  var tv=$("view-teacher");
+  if(tv){
+    tv.querySelectorAll(".dash-pane[id^='ttab-']").forEach(function(el){
+      el.classList.toggle("hidden", el.id!=="ttab-"+t);
+    });
+  } else {
+    Object.keys(TEACHER_PANES).forEach(function(k){ var el=$("ttab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
+  }
+  document.querySelectorAll('#view-teacher [data-ttab]').forEach(function(b){
     b.classList.toggle("active",b.getAttribute("data-ttab")===t);
   });
   try{
