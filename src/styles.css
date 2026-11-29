@@ -230,9 +230,10 @@ body.portal-mode .site-footer{display:none!important}
 .pf-mid a{position:relative}
 .pf-mid a+a::before{content:"·";position:absolute;left:-10px;color:#a9b6c2;font-size:14px;line-height:1}
 .pf-social{display:flex;align-items:center;gap:14px}
-.pf-social a{display:inline-flex;align-items:center;justify-content:center;line-height:0;opacity:.92;transition:opacity .15s ease,transform .15s ease}
+.pf-social a{display:inline-flex;align-items:center;justify-content:center;line-height:0;opacity:.92;transition:opacity .15s ease,transform .15s ease,color .15s}
 .pf-social a:hover{opacity:1;transform:translateY(-1px)}
-.pf-social svg{width:19px;height:19px;display:block}
+.pf-social svg,.pf-wa svg{width:19px;height:19px;display:block}
+.pf-wa{color:#25D366}
 .pf-social .pf-fb{color:#1877F2}
 .pf-social .pf-yt{color:#FF0000}
 .pf-social .pf-ig{color:#E4405F}
