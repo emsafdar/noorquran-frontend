@@ -220,7 +220,7 @@ function guardPortal(name){
 }
 var portalMoved=false;
 var ADMIN_PANES={
-  todo:["cardTodo","cardRequests"],
+  home:["cardTodo","cardRequests"],
   teachers:["cardTeacherMgmt"],
   users:["cardAdminUsers"],
   courses:["cardManage"],
@@ -236,7 +236,7 @@ var ADMIN_PANES={
   website:["cardSiteContact","cardSiteBrand","cardSiteHero","cardSitePolicy","cardSiteNews","cardSiteSteps","cardSiteFaq","cardSiteSlots","cardSitePages"]
 };
 var TEACHER_PANES={
-  overview:["cardTeacherDash"],
+  home:["cardTeacherDash"],
   students:["cardTeacher"],
   classes:["cardSched","cardGroup","cardCerts"],
   homework:["cardHw"],
@@ -247,16 +247,18 @@ var TEACHER_PANES={
   materials:["cardMaterial"],
   profile:["cardTeacherProfile"]
 };
-var currentAdminTab="todo";
-var currentTeacherTab="overview";
+var currentAdminTab="home";
+var currentTeacherTab="home";
 window.switchAdminTab=function(t){
-  if(!ADMIN_PANES[t]) t="todo";
+  if(!ADMIN_PANES[t]) t="home";
   currentAdminTab=t;
+  var labels={home:"Home",teachers:"Teachers",users:"Users",courses:"Courses",packages:"Packages",reviews:"Reviews",students:"Students",finance:"Finance",salaries:"Salaries",classes:"Classes",certificates:"Certificates",materials:"Materials",feedback:"Feedback",website:"Website"};
+  var title=$("adminDashTitle"); if(title) title.textContent=labels[t]||"Home";
   Object.keys(ADMIN_PANES).forEach(function(k){ var el=$("atab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
   document.querySelectorAll("[data-adtab]").forEach(function(b){
     b.classList.toggle("active",b.getAttribute("data-adtab")===t);
   });
-  if(t==="todo"&&isAdmin()){ loadTodo(); loadRequests(); }
+  if(t==="home"&&isAdmin()){ loadTodo(); loadRequests(); }
   if(t==="teachers"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); }); loadTeacherPending(); }
   if(t==="users"&&isAdmin()) loadAdminUsers();
   if(t==="courses"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); }); }
@@ -270,8 +272,10 @@ window.switchAdminTab=function(t){
   if(t==="feedback"&&isAdmin()) loadComplaints();
 };
 window.switchTeacherTab=function(t){
-  if(!TEACHER_PANES[t]) t="overview";
+  if(!TEACHER_PANES[t]) t="home";
   currentTeacherTab=t;
+  var labels={home:"Home",students:"My Students",classes:"Classes",homework:"Homework",quizzes:"Quizzes",salary:"Salary",inbox:"Messages",feedback:"Feedback",materials:"Materials",profile:"My Profile"};
+  var title=$("teacherDashTitle"); if(title) title.textContent=labels[t]||"Home";
   Object.keys(TEACHER_PANES).forEach(function(k){ var el=$("ttab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
   document.querySelectorAll("[data-ttab]").forEach(function(b){
     b.classList.toggle("active",b.getAttribute("data-ttab")===t);
@@ -279,7 +283,7 @@ window.switchTeacherTab=function(t){
   try{
     var isT=isTeacher();
     if(!isT) return;
-    if(t==="overview") loadTeacherOverview();
+    if(t==="home") loadTeacherOverview();
     if(t==="students"){ renderTeacherPanel(); }
     if(t==="profile"){ loadMyProfile(); }
     if(t==="classes"){ loadSchedule(); loadAvailability(); }
@@ -1442,15 +1446,15 @@ window.loadTeacherOverview=async function(){
     var profOk=!!(myT&&(myT.spec||myT.subjects));
     var total=hwPend+lesReq+(profOk?0:1);
     if(badge){ if(total>0){ badge.textContent=String(Math.min(99,total)); badge.classList.remove("hidden"); } else { badge.textContent=""; badge.classList.add("hidden"); } }
-    box.innerHTML="<div class='grid2' style='gap:10px'>"
-      +"<div style='border:1px solid var(--line);border-radius:12px;padding:10px'><b style='font-size:22px'>"+rows.length+"</b><br><span class='muted'>My students</span><br><button class='btn line small' style='margin-top:6px' onclick=\"switchTeacherTab('students')\">Open</button></div>"
-      +"<div style='border:1px solid var(--line);border-radius:12px;padding:10px'><b style='font-size:22px'>"+lesN+"</b><br><span class='muted'>Classes (30 days)"+(lesReq?" • "+lesReq+" to confirm":"")+"</span><br><button class='btn line small' style='margin-top:6px' onclick=\"switchTeacherTab('classes')\">Open</button></div>"
-      +"<div style='border:1px solid var(--line);border-radius:12px;padding:10px'><b style='font-size:22px'>"+hwPend+"</b><br><span class='muted'>Homework to grade ("+hwN+" total)</span><br><button class='btn line small' style='margin-top:6px' onclick=\"switchTeacherTab('homework')\">Open</button></div>"
-      +"<div style='border:1px solid var(--line);border-radius:12px;padding:10px'><b style='font-size:22px'>"+(payPend?("$"+payDue):"✓")+"</b><br><span class='muted'>Salary pending ("+payPend+")</span><br><button class='btn line small' style='margin-top:6px' onclick=\"switchTeacherTab('salary')\">Open</button></div>"
+    box.innerHTML="<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px'>"
+      +"<button onclick=\"switchTeacherTab('students')\" style='text-align:left;background:#f8fafc;border:1px solid #e3e9ef;border-radius:10px;padding:12px;cursor:pointer'><div style='font-size:22px;font-weight:700;color:#18212b;line-height:1'>"+rows.length+"</div><div style='font-size:12px;color:#647687;margin-top:4px'>Students</div></button>"
+      +"<button onclick=\"switchTeacherTab('classes')\" style='text-align:left;background:#f8fafc;border:1px solid #e3e9ef;border-radius:10px;padding:12px;cursor:pointer'><div style='font-size:22px;font-weight:700;color:#18212b;line-height:1'>"+lesN+"</div><div style='font-size:12px;color:#647687;margin-top:4px'>Classes (30d)"+(lesReq?" • "+lesReq+" pending":"")+"</div></button>"
+      +"<button onclick=\"switchTeacherTab('homework')\" style='text-align:left;background:#f8fafc;border:1px solid #e3e9ef;border-radius:10px;padding:12px;cursor:pointer'><div style='font-size:22px;font-weight:700;color:#18212b;line-height:1'>"+hwPend+"</div><div style='font-size:12px;color:#647687;margin-top:4px'>Homework to grade</div></button>"
+      +"<button onclick=\"switchTeacherTab('salary')\" style='text-align:left;background:#f8fafc;border:1px solid #e3e9ef;border-radius:10px;padding:12px;cursor:pointer'><div style='font-size:22px;font-weight:700;color:#18212b;line-height:1'>"+(payPend?("$"+payDue):"0")+"</div><div style='font-size:12px;color:#647687;margin-top:4px'>Salary pending</div></button>"
       +"</div>"
-      +"<div style='margin-top:8px;font-size:13px'>"
-      +"<div>🔔 Unread notifications: <b>"+unread+"</b></div>"
-      +"<div>👤 Profile: "+(profOk?"<span class='pill paid'>COMPLETE</span> "+esc(myT.spec||""):"<span class='pill pending'>INCOMPLETE — add specialty</span> <button class='btn green small' onclick=\"switchTeacherTab('profile')\">Complete profile</button>")+"</div>"
+      +"<div style='display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:#647687'>"
+      +"<span>Unread: <b style='color:#243444'>"+unread+"</b></span>"
+      +"<span>Profile: "+(profOk?"<span style='color:#0b6b4f;font-weight:600'>Complete</span>":"<button class='btn line small' style='padding:2px 8px;font-size:11px' onclick=\"switchTeacherTab('profile')\">Complete profile</button>")+"</span>"
       +"</div>";
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
 };
@@ -2260,7 +2264,7 @@ window.loadRequests=async function(){
     var open=r.requests.filter(function(x){return x.status==="open";});
     var m=$("rqAdminMsg"); if(m) m.textContent=r.total+" total • "+open.length+" open";
     if(box){
-      if(!r.requests.length){ box.innerHTML="<span class='muted'>No account requests yet. Share the Home page link so people can request access.</span>"; }
+      if(!r.requests.length){ box.innerHTML="<span class='muted'>No pending requests.</span>"; }
       else box.innerHTML=r.requests.map(function(x){
         var isOpen=x.status==="open";
         return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
@@ -2336,8 +2340,8 @@ window.loadTodo=async function(){
   if(t.payN) rows.push({t:"Unpaid teacher salaries",d:"$"+t.payDue+" across "+t.payN+" record(s)",act:"switchAdminTab('salaries')",b:"Open"});
   if(t.comp) rows.push({t:"Complaints & feedback",d:t.comp+" open",act:"switchAdminTab('feedback')",b:"Read"});
   box.innerHTML=rows.length?rows.map(function(x){
-    return "<div style='display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px'><b style='flex:1'>"+esc(x.t)+"<br><span class='muted' style='font-weight:400'>"+esc(x.d)+"</span></b><button class='btn green small' onclick=\""+x.act+"\">"+esc(x.b)+"</button></div>";
-  }).join(""):"<div class='muted'>✓ All clear — nothing needs action right now.</div>";
+    return "<div style='display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #eef2f5;font-size:13px'><div style='flex:1;min-width:0'><div style='font-weight:600;color:#243444'>"+esc(x.t)+"</div><div class='muted' style='font-size:12px'>"+esc(x.d)+"</div></div><button class='btn line small' style='padding:4px 10px;font-size:12px' onclick=\""+x.act+"\">"+esc(x.b)+"</button></div>";
+  }).join(""):"<div class='muted' style='font-size:13px;padding:4px 0'>All clear — nothing needs action.</div>";
   var total=t.req+t.trials+t.teachers+t.profiles+t.feeN+t.payN+t.comp+t.lessons;
   if(badge){ if(total>0){ badge.textContent=String(Math.min(99,total)); badge.classList.remove("hidden"); } else { badge.textContent=""; badge.classList.add("hidden"); } }
   if(msg) msg.textContent="";
@@ -2345,8 +2349,8 @@ window.loadTodo=async function(){
     try{
       var n=await rpc("listNotifications",authPayload({}));
       feed.innerHTML=n.notifications.length?n.notifications.slice(0,8).map(function(x){
-        return "<div style='padding:7px 2px;border-bottom:1px solid var(--line);font-size:13px;"+(x.read?"opacity:.6":"")+"'><b>"+esc(x.kind)+"</b> • "+esc(x.text)+"<br><span class='muted'>"+new Date(x.ts).toLocaleString()+"</span> "+(x.read?"":"<button class='btn line small' onclick=\"todoRead('"+x.id+"')\">✓</button>")+"</div>";
-      }).join(""):"<span class='muted'>No notifications yet.</span>";
+        return "<div style='display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #eef2f5;font-size:12px;"+(x.read?"opacity:.55":"")+"'><div style='flex:1;min-width:0'><span style='font-weight:600;color:#344554'>"+esc(x.kind)+"</span> <span style='color:#5f6f7f'>"+esc(x.text)+"</span><div class='muted' style='font-size:11px;margin-top:1px'>"+new Date(x.ts).toLocaleString()+"</div></div>"+(x.read?"":"<button class='btn line small' style='padding:2px 7px;font-size:11px;flex:0 0 auto' onclick=\"todoRead('"+x.id+"')\">Read</button>")+"</div>";
+      }).join(""):"<span class='muted' style='font-size:12px'>No notifications.</span>";
     }catch(e){ feed.innerHTML="<span class='muted'>Couldn't load notifications.</span>"; }
   }
 };

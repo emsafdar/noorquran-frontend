@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=layoutfix3">
+<link rel="stylesheet" href="src/styles.css?v=layoutfix4">
 </head>
 <body>
 
@@ -312,9 +312,9 @@
           <button data-ptab="quizzes" onclick="switchParentTab('quizzes')"><span class="nav-ico">📝</span><span class="nav-lbl">Quizzes</span></button>
           <button data-ptab="fees" onclick="switchParentTab('fees')"><span class="nav-ico">💳</span><span class="nav-lbl">Fees</span></button>
           <button data-ptab="certs" onclick="switchParentTab('certs')"><span class="nav-ico">🎓</span><span class="nav-lbl">Certificates</span></button>
+          <button data-ptab="materials" onclick="switchParentTab('materials')"><span class="nav-ico">📂</span><span class="nav-lbl">Materials</span></button>
           <button data-ptab="messages" onclick="switchParentTab('messages')"><span class="nav-ico">💬</span><span class="nav-lbl">Messages</span></button>
           <button data-ptab="feedback" onclick="switchParentTab('feedback')"><span class="nav-ico">📣</span><span class="nav-lbl">Feedback</span></button>
-          <button data-ptab="materials" onclick="switchParentTab('materials')"><span class="nav-ico">📂</span><span class="nav-lbl">Materials</span></button>
         </nav>
       </aside>
       <div class="dash-main">
@@ -357,11 +357,11 @@
           <button data-stab="classes" onclick="switchStudentTab('classes')"><span class="nav-ico">🎥</span><span class="nav-lbl">My Classes</span></button>
           <button data-stab="homework" onclick="switchStudentTab('homework')"><span class="nav-ico">📚</span><span class="nav-lbl">Homework</span></button>
           <button data-stab="quizzes" onclick="switchStudentTab('quizzes')"><span class="nav-ico">📝</span><span class="nav-lbl">Quizzes</span></button>
-          <button data-stab="fees" onclick="switchStudentTab('fees')"><span class="nav-ico">💳</span><span class="nav-lbl">Fees</span></button>
+          <button data-stab="materials" onclick="switchStudentTab('materials')"><span class="nav-ico">📂</span><span class="nav-lbl">Materials</span></button>
           <button data-stab="certs" onclick="switchStudentTab('certs')"><span class="nav-ico">🎓</span><span class="nav-lbl">Certificates</span></button>
+          <button data-stab="fees" onclick="switchStudentTab('fees')"><span class="nav-ico">💳</span><span class="nav-lbl">Fees</span></button>
           <button data-stab="messages" onclick="switchStudentTab('messages')"><span class="nav-ico">💬</span><span class="nav-lbl">Messages</span></button>
           <button data-stab="feedback" onclick="switchStudentTab('feedback')"><span class="nav-ico">📣</span><span class="nav-lbl">Feedback</span></button>
-          <button data-stab="materials" onclick="switchStudentTab('materials')"><span class="nav-ico">📂</span><span class="nav-lbl">Materials</span></button>
         </nav>
       </aside>
       <div class="dash-main">
@@ -408,33 +408,24 @@
     <div class="dash-shell">
       <aside class="dash-sidebar">
         <div class="dash-brand"><button class="dash-toggle" onclick="toggleDashSidebar()" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span class="dash-brand-title">Menu</span></div>
-        <nav class="dash-nav" id="teacherDashNav">
-          <button data-ttab="overview" class="active" onclick="switchTeacherTab('overview')"><span class="nav-ico">📊</span><span class="nav-lbl">Overview</span><span id="tTodoBadge" class="pill pending hidden"></span></button>
-          <button data-ttab="students" onclick="switchTeacherTab('students')"><span class="nav-ico">👩‍🎓</span><span class="nav-lbl">My Students</span></button>
+                <nav class="dash-nav" id="teacherDashNav">
+          <button data-ttab="home" class="active" onclick="switchTeacherTab('home')"><span class="nav-ico">🏠</span><span class="nav-lbl">Home</span><span id="tTodoBadge" class="pill pending hidden"></span></button>
           <button data-ttab="classes" onclick="switchTeacherTab('classes')"><span class="nav-ico">🎥</span><span class="nav-lbl">Classes</span></button>
+          <button data-ttab="students" onclick="switchTeacherTab('students')"><span class="nav-ico">👨‍🎓</span><span class="nav-lbl">My Students</span></button>
           <button data-ttab="homework" onclick="switchTeacherTab('homework')"><span class="nav-ico">📚</span><span class="nav-lbl">Homework</span></button>
           <button data-ttab="quizzes" onclick="switchTeacherTab('quizzes')"><span class="nav-ico">📝</span><span class="nav-lbl">Quizzes</span></button>
-          <button data-ttab="salary" onclick="switchTeacherTab('salary')"><span class="nav-ico">💰</span><span class="nav-lbl">Salary</span></button>
-          <button data-ttab="inbox" onclick="switchTeacherTab('inbox')"><span class="nav-ico">💬</span><span class="nav-lbl">Messages</span></button>
-          <button data-ttab="feedback" onclick="switchTeacherTab('feedback')"><span class="nav-ico">📣</span><span class="nav-lbl">Feedback</span></button>
           <button data-ttab="materials" onclick="switchTeacherTab('materials')"><span class="nav-ico">📂</span><span class="nav-lbl">Materials</span></button>
-          <button data-ttab="profile" onclick="switchTeacherTab('profile')"><span class="nav-ico">⚙️</span><span class="nav-lbl">My Profile</span></button>
+          <button data-ttab="inbox" onclick="switchTeacherTab('inbox')"><span class="nav-ico">💬</span><span class="nav-lbl">Messages</span></button>
+          <button data-ttab="salary" onclick="switchTeacherTab('salary')"><span class="nav-ico">💰</span><span class="nav-lbl">Salary</span></button>
+          <button data-ttab="feedback" onclick="switchTeacherTab('feedback')"><span class="nav-ico">📣</span><span class="nav-lbl">Feedback</span></button>
+          <button data-ttab="profile" onclick="switchTeacherTab('profile')"><span class="nav-ico">👤</span><span class="nav-lbl">My Profile</span></button>
         </nav>
       </aside>
       <div class="dash-main">
-        <div class="dash-head"><div><h2>Teacher Dashboard</h2><p class="muted">Students, classes, homework, messages, salary and profile.</p></div><div class="dash-head-actions"><button class="btn line small" onclick="loadTeacherOverview()">Refresh</button></div></div>
-        <div id="ttab-overview" class="dash-pane">
-          <div class="card" id="cardTeacherDash">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <h3 style="margin:0;flex:1">Overview — today at a glance</h3>
-              <button class="btn line small" onclick="loadTeacherOverview()">Refresh</button>
-            </div>
-            <div id="tDashStats" style="margin-top:8px"><span class="muted">Loading…</span></div>
-            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-              <button class="btn green small" onclick="switchTeacherTab('students')">My Students</button>
-              <button class="btn line small" onclick="switchTeacherTab('classes')">Schedule class</button>
-              <button class="btn line small" onclick="showView('classroom')">Open Classroom</button>
-            </div>
+        <div class="dash-head"><div><h2 id="teacherDashTitle">Home</h2></div></div>
+        <div id="ttab-home" class="dash-pane">
+          <div class="card" id="cardTeacherDash" style="padding:14px 16px">
+            <div id="tDashStats"><span class="muted">Loading…</span></div>
           </div>
         </div>
         <div id="ttab-students" class="dash-pane hidden"></div>
@@ -480,31 +471,36 @@
       <aside class="dash-sidebar">
         <div class="dash-brand"><button class="dash-toggle" onclick="toggleDashSidebar()" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span class="dash-brand-title">Menu</span></div>
         <nav class="dash-nav" id="adminDashNav">
-          <button data-adtab="todo" class="active" onclick="switchAdminTab('todo')"><span class="nav-ico">✅</span><span class="nav-lbl">To-Do</span><span id="todoBadge" class="pill pending hidden"></span></button>
+          <button data-adtab="home" class="active" onclick="switchAdminTab('home')"><span class="nav-ico">🏠</span><span class="nav-lbl">Home</span><span id="todoBadge" class="pill pending hidden"></span></button>
+          <button data-adtab="classes" onclick="switchAdminTab('classes')"><span class="nav-ico">🎥</span><span class="nav-lbl">Classes</span></button>
+          <button data-adtab="students" onclick="switchAdminTab('students')"><span class="nav-ico">🎓</span><span class="nav-lbl">Students</span></button>
           <button data-adtab="teachers" onclick="switchAdminTab('teachers')"><span class="nav-ico">👨‍🏫</span><span class="nav-lbl">Teachers</span></button>
           <button data-adtab="users" onclick="switchAdminTab('users')"><span class="nav-ico">👥</span><span class="nav-lbl">Users</span></button>
-          <button data-adtab="courses" onclick="switchAdminTab('courses')"><span class="nav-ico">📘</span><span class="nav-lbl">Courses</span></button>
-          <button data-adtab="packages" onclick="switchAdminTab('packages')"><span class="nav-ico">📦</span><span class="nav-lbl">Packages</span></button>
-          <button data-adtab="reviews" onclick="switchAdminTab('reviews')"><span class="nav-ico">⭐</span><span class="nav-lbl">Reviews</span></button>
-          <button data-adtab="students" onclick="switchAdminTab('students')"><span class="nav-ico">🎓</span><span class="nav-lbl">Students</span></button>
           <button data-adtab="finance" onclick="switchAdminTab('finance')"><span class="nav-ico">💳</span><span class="nav-lbl">Finance</span></button>
           <button data-adtab="salaries" onclick="switchAdminTab('salaries')"><span class="nav-ico">💰</span><span class="nav-lbl">Salaries</span></button>
-          <button data-adtab="classes" onclick="switchAdminTab('classes')"><span class="nav-ico">🎥</span><span class="nav-lbl">Classes</span></button>
           <button data-adtab="certificates" onclick="switchAdminTab('certificates')"><span class="nav-ico">📜</span><span class="nav-lbl">Certificates</span></button>
+          <button data-adtab="courses" onclick="switchAdminTab('courses')"><span class="nav-ico">📘</span><span class="nav-lbl">Courses</span></button>
+          <button data-adtab="packages" onclick="switchAdminTab('packages')"><span class="nav-ico">📦</span><span class="nav-lbl">Packages</span></button>
           <button data-adtab="materials" onclick="switchAdminTab('materials')"><span class="nav-ico">📂</span><span class="nav-lbl">Materials</span></button>
+          <button data-adtab="reviews" onclick="switchAdminTab('reviews')"><span class="nav-ico">⭐</span><span class="nav-lbl">Reviews</span></button>
           <button data-adtab="feedback" onclick="switchAdminTab('feedback')"><span class="nav-ico">📣</span><span class="nav-lbl">Feedback</span></button>
           <button data-adtab="website" onclick="switchAdminTab('website')"><span class="nav-ico">🌐</span><span class="nav-lbl">Website</span></button>
         </nav>
       </aside>
       <div class="dash-main">
         <div class="dash-head"><div><h2>Admin Dashboard</h2><p class="muted">Run the academy: teachers, admissions, payments, salaries, complaints, materials.</p></div><div class="dash-head-actions"><button class="btn line small" onclick="loadTodo()">Refresh</button></div></div>
-    <div id="atab-todo" class="dash-pane">
-      <div class="card" id="cardTodo" style="margin-top:12px">
-        <h3 style="margin-top:0">To-Do — needs your action</h3>
-        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center"><button class="btn line small" onclick="loadTodo()">Refresh</button><span id="todoMsg" class="muted"></span></div>
+    <div id="atab-home" class="dash-pane">
+      <div class="card" id="cardTodo" style="padding:14px 16px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <h3 style="margin:0;font-size:16px">Needs action</h3>
+          <span id="todoMsg" class="muted" style="font-size:12px"></span>
+        </div>
         <div id="todoSummary"><span class="muted">Loading…</span></div>
-        <div style="display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap"><h4 style="margin:0">Notifications</h4><button class="btn line small" onclick="todoReadAll()">Mark all read</button></div>
-        <div id="todoNotifs" style="margin-top:6px"><span class="muted">Loading…</span></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--line)">
+          <span style="font-size:13px;font-weight:700;color:#344554">Notifications</span>
+          <button class="btn line small" style="padding:4px 8px;font-size:11px" onclick="todoReadAll()">Mark all read</button>
+        </div>
+        <div id="todoNotifs"><span class="muted">Loading…</span></div>
       </div>
     </div>
     <div id="atab-teachers" class="dash-pane hidden">
@@ -1003,7 +999,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=layoutfix3"></script>
-<script src="src/app.js?v=layoutfix3"></script>
+<script src="src/config.js?v=layoutfix4"></script>
+<script src="src/app.js?v=layoutfix4"></script>
 </body>
 </html>
