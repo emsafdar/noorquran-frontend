@@ -274,23 +274,25 @@ nav.mainnav button{transition:background .15s ease,color .15s ease}
 .hidden{display:none!important}
 
 /* ---------- LMS dashboard layout (VU-style, Islamic dark sidebar) ---------- */
-body.portal-mode{background:#e7ebee}
-body.portal-mode .wrap{max-width:none;padding:0 16px 30px}
+body.portal-mode{background:#edf1f4;overflow-x:hidden}
+body.portal-mode .topbar,
+body.portal-mode .site-footer,
+body.portal-mode .news-ticker,
+body.portal-mode #trialWidget,
+body.portal-mode #fbModal{display:none!important}
+body.portal-mode .wrap{max-width:none;padding:0;margin:0}
 body.portal-mode .portal-wrap{margin:0}
-body.portal-mode .topbar{background:linear-gradient(135deg,#14181d,#1f252c);border-bottom:3px solid #b08a1e}
-body.portal-mode .news-ticker{background:#101419}
-body.portal-mode .site-footer{margin-top:0}
 .dash-shell{
-  display:grid;grid-template-columns:270px minmax(0,1fr);gap:0;align-items:stretch;
-  min-height:calc(100vh - 126px);background:#e7ebee;border:1px solid #d5dade;border-top:0;
-  box-shadow:0 10px 30px rgba(0,0,0,.06);
+  display:grid;grid-template-columns:272px minmax(0,1fr);gap:0;align-items:stretch;
+  min-height:100vh;background:#edf1f4;
 }
 .dash-sidebar{
-  position:sticky;top:112px;align-self:start;min-height:calc(100vh - 126px);
+  position:sticky;top:0;align-self:start;min-height:100vh;max-height:100vh;overflow-y:auto;
   background:
-    radial-gradient(900px 220px at 50% -40px, rgba(201,162,39,.18), transparent 60%),
-    linear-gradient(180deg,#12161b 0%,#0d1116 100%);
+    radial-gradient(900px 220px at 50% -40px, rgba(201,162,39,.16), transparent 60%),
+    linear-gradient(180deg,#13181d 0%,#0b0f14 100%);
   color:#e8edf2;border-right:1px solid #232a33;padding:0;min-width:0;
+  scrollbar-width:thin;
 }
 .dash-sidebar::before{
   content:"";display:block;height:4px;
@@ -352,13 +354,11 @@ body.portal-mode .site-footer{margin-top:0}
 .portal-wrap .atabs,.portal-wrap .ttabs{display:none!important}
 @media(max-width:980px){.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){
-  body.portal-mode .wrap{padding:0 10px 24px}
   .dash-shell{grid-template-columns:1fr;min-height:0}
-  .dash-sidebar{position:static;min-height:0;border-right:0;border-bottom:1px solid #232a33}
-  .dash-nav{flex-direction:row;overflow-x:auto;padding:10px 12px;gap:8px}
-  .dash-nav button{width:auto;flex:0 0 auto;white-space:nowrap;padding:10px 12px;border-left:0;border-bottom:3px solid transparent;border-radius:8px}
-  .dash-nav button.active{border-left-color:transparent;border-bottom-color:#d4af37}
-  .dash-side-foot{flex-direction:row;flex-wrap:wrap;padding:0 12px 12px;border-top:0}
+  .dash-sidebar{position:static;min-height:0;max-height:none;border-right:0;border-bottom:1px solid #232a33;overflow:visible}
+  .dash-nav{flex-direction:column;padding:10px 0}
+  .dash-nav button{width:100%}
+  .dash-side-foot{flex-direction:row;flex-wrap:wrap;padding:12px 16px 16px}
   .dash-side-foot .btn{width:auto}
   .dash-main{padding:14px}
 }

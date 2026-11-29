@@ -2019,6 +2019,7 @@ function renderAuth(){
   try{ var sdn=$("studentDashName"); if(sdn) sdn.textContent=(currentUser&&currentUser.name)||"Student"; }catch(e){}
   try{ var tdn=$("teacherDashName"); if(tdn) tdn.textContent=(currentUser&&currentUser.name)||"Teacher"; }catch(e){}
   try{ var adn=$("adminDashName"); if(adn) adn.textContent=(currentUser&&currentUser.name)||"Admin"; }catch(e){}
+  try{ document.body.classList.toggle("portal-mode", !!(currentUser && ["parent","student","teacher","admin"].indexOf(currentView)>=0)); }catch(e){}
     try{ var pn=$("aProfName"), pp=$("aProfPhone"), pe=$("aProfEmail"); if(pn) pn.value=currentUser?currentUser.name||"":""; if(pp) pp.value=currentUser?currentUser.phone||"":""; if(pe) pe.value=currentUser?currentUser.email||"":""; }catch(e2){}
     try{ var stw=$("settingsTeacherWrap"); if(stw) stw.classList.toggle("hidden",!(currentUser&&currentUser.role==="teacher")); if(stw&&currentUser&&currentUser.role==="teacher") loadSettingsTeacherProfile(); }catch(e2){}
     try{ var nc=$("acctNotifCard"); if(nc) nc.classList.toggle("hidden",!currentUser||(currentUser&&currentUser.role==="teacher")); }catch(e2){}
