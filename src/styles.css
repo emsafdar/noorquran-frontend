@@ -44,13 +44,14 @@ nav.mainnav{margin-left:0}
 .lang-globe,.lang-caret{width:15px;height:15px;display:block;flex:0 0 auto}
 .lang-caret{width:13px;height:13px;opacity:.8}
 .acct-wrap{display:flex;align-items:center;gap:8px}
-.acct-name{display:none}
-#accountBtn{
-  position:relative;width:34px;height:34px;border-radius:10px;cursor:pointer;
+.acct-welcome{color:#e8edf2;font-size:13px;font-weight:500;white-space:nowrap}
+#accountBtn.acct-login-btn{
+  width:34px;height:34px;border-radius:10px;cursor:pointer;
   border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#e8edf2;
   display:grid;place-items:center;line-height:1;padding:0;transition:background .15s,border-color .15s,color .15s;
 }
-#accountBtn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+#accountBtn.acct-login-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+#accountBtn.acct-login-btn.hidden{display:none!important}
 .acct-icon{pointer-events:none;display:grid;place-items:center}
 .acct-icon svg{width:18px;height:18px;display:block}
 .acct-dot{

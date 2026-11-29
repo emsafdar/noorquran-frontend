@@ -433,7 +433,7 @@ function renderNav(){
       show("classroom");
     }    if(!currentUser){ var np=$("notifPanel"); if(np) np.classList.add("hidden"); }
     try{ var mn=$("mainNav"); if(mn){ var anyVis=false; mn.querySelectorAll("button").forEach(function(b){ if(!b.classList.contains("hidden")) anyVis=true; }); mn.style.display=anyVis?"":"none"; } }catch(e3){}
-    try{ var an=$("accountName"); if(an&&currentUser){ an.textContent=currentUser.name; an.classList.remove("hidden"); } else if(an){ an.textContent=""; an.classList.add("hidden"); } }catch(e2){}
+    
   }catch(e){}
 }
 /* frontpage has no role modes; portals are chosen by login role. */
@@ -2687,8 +2687,7 @@ function applyLang(){
 /* ---------- notifications ---------- */
 var notifTimer=null;
 window.toggleNotifPanel=function(){
-  var am=$("accountMenu");
-  if(am){ window.toggleAccountMenu(); return; }
+  
   var p=$("notifPanel"); if(!p) return;
   p.classList.toggle("hidden");
   if(!p.classList.contains("hidden")) fetchNotifs();
