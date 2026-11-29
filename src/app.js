@@ -149,6 +149,11 @@ function pad3(n){ n=String(n); while(n.length<3) n="0"+n; return n; }
 
 /* ---------- views ---------- */
 window.toggleMobileNav=function(){ /* hamburger removed — nav is always visible */ };
+window.toggleDashSidebar=function(){
+  var collapsed=document.body.classList.toggle('dash-collapsed');
+  try{ localStorage.setItem('nq-dash-collapsed', collapsed?'1':'0'); }catch(e){}
+};
+try{ if(localStorage.getItem('nq-dash-collapsed')==='1') document.body.classList.add('dash-collapsed'); }catch(e){}
 function closeTopMenus(except){
   try{
     if(except!=="acct"){ var a=$("accountMenu"); if(a) a.classList.add("hidden"); var ab=$("accountBtn"); if(ab) ab.setAttribute("aria-expanded","false"); }
@@ -2025,10 +2030,7 @@ function renderAuth(){
     if(out) out.classList.add("hidden"); if(inn) inn.classList.remove("hidden");
     if(who) who.innerHTML="Logged in as <b>"+esc(currentUser.name)+"</b> <span class='pill "+(currentUser.role==="admin"?"paid":"pending")+"'>"+esc(currentUser.role.toUpperCase())+"</span><br><span class='muted'>"+esc(currentUser.email)+"</span>";
     try{ var an0=$("accountName"); if(an0){ an0.textContent=currentUser.name; an0.classList.remove("hidden"); } }catch(e){}
-  try{ var pdn=$("parentDashName"); if(pdn) pdn.textContent=(currentUser&&currentUser.name)||"Parent"; }catch(e){}
-  try{ var sdn=$("studentDashName"); if(sdn) sdn.textContent=(currentUser&&currentUser.name)||"Student"; }catch(e){}
-  try{ var tdn=$("teacherDashName"); if(tdn) tdn.textContent=(currentUser&&currentUser.name)||"Teacher"; }catch(e){}
-  try{ var adn=$("adminDashName"); if(adn) adn.textContent=(currentUser&&currentUser.name)||"Admin"; }catch(e){}
+  // sidebar name labels removed
   try{ document.body.classList.toggle("portal-mode", !!(currentUser && ["parent","student","teacher","admin"].indexOf(currentView)>=0)); }catch(e){}
     try{ var pn=$("aProfName"), pp=$("aProfPhone"), pe=$("aProfEmail"); if(pn) pn.value=currentUser?currentUser.name||"":""; if(pp) pp.value=currentUser?currentUser.phone||"":""; if(pe) pe.value=currentUser?currentUser.email||"":""; }catch(e2){}
     try{ var stw=$("settingsTeacherWrap"); if(stw) stw.classList.toggle("hidden",!(currentUser&&currentUser.role==="teacher")); if(stw&&currentUser&&currentUser.role==="teacher") loadSettingsTeacherProfile(); }catch(e2){}

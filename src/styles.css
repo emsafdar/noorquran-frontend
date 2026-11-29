@@ -298,62 +298,64 @@ body.portal-mode{background:#edf1f4;overflow-x:hidden}
 body.portal-mode .news-ticker,
 body.portal-mode #trialWidget,
 body.portal-mode #fbModal{display:none!important}
-body.portal-mode .topbar{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid #dde3ea;box-shadow:0 1px 3px rgba(16,24,40,.04)}
+body.portal-mode .topbar{position:sticky;top:0;z-index:100;background:linear-gradient(135deg,#14181d,#1f252c);border-bottom:3px solid #b08a1e;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 body.portal-mode .topbar-in{max-width:none;padding:0 20px;height:64px}
-body.portal-mode .brand{color:#18212b}
-body.portal-mode .brand small{color:#6b7c8d}
-body.portal-mode .brand-mark{background:linear-gradient(135deg,#0b6b4f,#084c38);color:#fff}
+body.portal-mode .brand{color:#fff}
+body.portal-mode .brand small{color:#a8b7c4}
+body.portal-mode .brand-mark{background:linear-gradient(135deg,#e8c85a,#b8921d);color:#1a1403}
 body.portal-mode nav.mainnav{display:none!important}
 body.portal-mode .top-actions{margin-left:auto;gap:10px}
-body.portal-mode .lang-btn{background:#f5f7fa;color:#344554;border-color:#dce3ea}
-body.portal-mode .lang-btn:hover{background:#ebf0f4}
-body.portal-mode .top-actions .btn.line{color:#344554;border-color:#dce3ea;background:#fff}
-body.portal-mode .top-actions .btn.line:hover{background:#f5f7fa}
-body.portal-mode #accountName{color:#18212b;font-weight:600;font-size:13px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.portal-mode .avatar-btn{border-color:#dce3ea}
+body.portal-mode .lang-btn{background:rgba(255,255,255,.08);color:#e8edf2;border-color:rgba(255,255,255,.18)}
+body.portal-mode .lang-btn:hover{background:rgba(255,255,255,.14)}
+body.portal-mode .top-actions .btn.line{color:#e8edf2;border-color:rgba(255,255,255,.22);background:transparent}
+body.portal-mode .top-actions .btn.line:hover{background:rgba(255,255,255,.08)}
+body.portal-mode #accountName{color:#e8edf2;font-weight:600;font-size:13px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.portal-mode .avatar-btn{border-color:rgba(255,255,255,.25)}
+body.portal-mode .notif-bell{color:#e8edf2}
 body.portal-mode .wrap{max-width:none;padding:0;margin:0}
 body.portal-mode .portal-wrap{margin:0}
 .dash-shell{
-  display:grid;grid-template-columns:260px minmax(0,1fr);gap:0;align-items:stretch;
-  min-height:calc(100vh - 64px);background:#edf1f4;
+  --sbw:260px;
+  display:grid;grid-template-columns:var(--sbw) minmax(0,1fr);gap:0;align-items:stretch;
+  min-height:calc(100vh - 64px);background:#edf1f4;transition:grid-template-columns .2s ease;
 }
+body.dash-collapsed .dash-shell{--sbw:72px}
 .dash-sidebar{
-  position:sticky;top:64px;align-self:start;height:calc(100vh - 64px);max-height:calc(100vh - 64px);overflow-y:auto;
+  position:sticky;top:64px;align-self:start;height:calc(100vh - 64px);max-height:calc(100vh - 64px);overflow-y:auto;overflow-x:hidden;
   background:
     radial-gradient(800px 200px at 50% -40px, rgba(201,162,39,.14), transparent 60%),
     linear-gradient(180deg,#151a20 0%,#0c1015 100%);
   color:#e8edf2;border-right:1px solid #232a33;padding:0;min-width:0;z-index:40;
-  scrollbar-width:thin;
+  scrollbar-width:thin;transition:width .2s ease;
 }
 .dash-sidebar::before{
   content:"";display:block;height:3px;
   background:linear-gradient(90deg,#8a6a12,#e8c85a,#8a6a12);
 }
-.dash-brand{display:flex;align-items:center;gap:12px;padding:18px 18px 14px;border-bottom:1px solid rgba(201,162,39,.15);margin:0}
-.dash-brand .avatar-sm{
-  width:40px;height:40px;border-radius:10px;display:grid;place-items:center;
-  background:linear-gradient(135deg,#e8c85a,#b8921d);color:#1a1403;font-weight:900;font-size:15px;flex:0 0 auto;
-}
-.dash-brand b{display:block;font-size:14px;line-height:1.2;color:#fff}
-.dash-brand span{display:block;font-size:11px;color:#95a6b5;letter-spacing:.3px;text-transform:uppercase;margin-top:2px}
+.dash-brand{display:flex;align-items:center;gap:10px;padding:14px 14px;border-bottom:1px solid rgba(201,162,39,.15);margin:0;min-height:56px}
+.dash-toggle{width:36px;height:36px;border:0;border-radius:8px;background:rgba(255,255,255,.06);color:#e8edf2;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.dash-toggle:hover{background:rgba(255,255,255,.12)}
+.dash-toggle svg{width:20px;height:20px}
+.dash-brand-title{font-size:12px;font-weight:700;color:#9fb0bf;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+body.dash-collapsed .dash-brand{justify-content:center;padding:14px 8px}
+body.dash-collapsed .dash-brand-title{display:none}
 .dash-nav{display:flex;flex-direction:column;gap:2px;padding:12px 10px}
 .dash-nav button{
   width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;border-left:3px solid transparent;
   background:transparent;color:#c3ced8;padding:11px 12px;border-radius:8px;cursor:pointer;
-  font-weight:600;font-size:13px;transition:background .15s,color .15s,border-color .15s;
+  font-weight:600;font-size:13px;transition:background .15s,color .15s,border-color .15s;white-space:nowrap;
 }
 .dash-nav button:hover{background:rgba(255,255,255,.06);color:#fff}
-.dash-nav button.active{
-  background:rgba(201,162,39,.14);color:#fff;border-left-color:#d4af37;
-}
+.dash-nav button.active{background:rgba(201,162,39,.14);color:#fff;border-left-color:#d4af37}
 .dash-nav .nav-ico{width:20px;text-align:center;font-size:15px;flex:0 0 auto;opacity:.95}
-.dash-nav .nav-lbl{flex:1;min-width:0}
+.dash-nav .nav-lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dash-nav .pill{margin-left:auto;background:#d4af37;color:#1a1403}
-.dash-side-foot{margin-top:auto;padding:14px 16px 18px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:8px}
-.dash-side-foot .btn{width:100%;justify-content:center;border-radius:8px}
-.dash-side-foot .btn.green{background:#d4af37;color:#1a1403}
-.dash-side-foot .btn.line{background:transparent;color:#e8edf2;border-color:rgba(255,255,255,.22)}
-.dash-side-foot .btn.line:hover{background:rgba(255,255,255,.06)}
+body.dash-collapsed .dash-nav{padding:12px 8px}
+body.dash-collapsed .dash-nav button{justify-content:center;padding:11px 8px;border-left:0}
+body.dash-collapsed .dash-nav button.active{border-left:0;background:rgba(201,162,39,.2)}
+body.dash-collapsed .dash-nav .nav-lbl,body.dash-collapsed .dash-nav .pill{display:none}
+body.dash-collapsed .dash-nav .nav-ico{width:auto;font-size:18px}
+.dash-side-foot{display:none!important}
 .dash-main{min-width:0;background:#edf1f4;padding:24px 28px;overflow-x:auto}
 .dash-head{
   display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;padding:0;
@@ -384,26 +386,34 @@ body.portal-mode .portal-wrap{margin:0}
 @media(max-width:980px){.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){
   body.portal-mode .topbar-in{padding:0 12px;height:60px}
-  body.portal-mode #accountName{display:none!important}
-  .dash-shell{grid-template-columns:72px minmax(0,1fr);min-height:calc(100vh - 60px)}
-  .dash-sidebar{top:60px;height:calc(100vh - 60px);max-height:calc(100vh - 60px);overflow-y:auto;overflow-x:hidden}
-  .dash-brand{padding:14px 10px;justify-content:center}
-  .dash-brand b,.dash-brand span{display:none}
-  .dash-brand .avatar-sm{width:38px;height:38px}
+  body.portal-mode #accountName{max-width:120px}
+  .dash-shell{--sbw:72px;grid-template-columns:72px minmax(0,1fr);min-height:calc(100vh - 60px)}
+  .dash-sidebar{position:sticky;top:60px;height:calc(100vh - 60px);max-height:calc(100vh - 60px);width:72px;overflow-x:hidden;overflow-y:auto;z-index:50;transition:width .2s ease,box-shadow .2s ease}
+  .dash-brand{padding:12px 8px;justify-content:center}
+  .dash-brand-title{display:none}
   .dash-nav{padding:10px 8px}
-  .dash-nav button{justify-content:center;padding:11px 8px;border-left:0;border-radius:10px}
+  .dash-nav button{justify-content:center;padding:11px 8px;border-left:0;border-radius:10px;gap:12px}
   .dash-nav button.active{border-left:0;background:rgba(201,162,39,.2)}
   .dash-nav .nav-lbl,.dash-nav .pill{display:none}
   .dash-nav .nav-ico{width:auto;font-size:18px}
-  .dash-side-foot{padding:10px 8px}
-  .dash-side-foot .btn{font-size:0;padding:10px 8px;min-width:0}
-  .dash-side-foot .btn.green::before{content:"+";font-size:16px}
-  .dash-side-foot .btn.line::before{content:"\2699";font-size:16px}
   .dash-main{padding:16px 14px}
   .dash-head h2{font-size:20px}
+  /* hover/focus expand on mobile */
+  .dash-sidebar:hover,.dash-sidebar:focus-within{width:240px;box-shadow:4px 0 24px rgba(0,0,0,.25)}
+  .dash-sidebar:hover .dash-brand,.dash-sidebar:focus-within .dash-brand{justify-content:flex-start;padding:12px 14px}
+  .dash-sidebar:hover .dash-brand-title,.dash-sidebar:focus-within .dash-brand-title{display:block}
+  .dash-sidebar:hover .dash-nav,.dash-sidebar:focus-within .dash-nav{padding:10px 10px}
+  .dash-sidebar:hover .dash-nav button,.dash-sidebar:focus-within .dash-nav button{justify-content:flex-start;padding:11px 12px}
+  .dash-sidebar:hover .dash-nav .nav-lbl,.dash-sidebar:focus-within .dash-nav .nav-lbl{display:block}
+  .dash-sidebar:hover .dash-nav .nav-ico,.dash-sidebar:focus-within .dash-nav .nav-ico{width:20px;font-size:15px}
+  /* collapsed state on mobile should still allow hover expand; body.dash-collapsed is desktop intent */
+  body.dash-collapsed .dash-shell{--sbw:72px;grid-template-columns:72px minmax(0,1fr)}
 }
 @media(max-width:560px){
-  .dash-shell{grid-template-columns:64px minmax(0,1fr)}
+  body.portal-mode #accountName{display:none!important}
+  .dash-shell{--sbw:64px;grid-template-columns:64px minmax(0,1fr)}
+  .dash-sidebar,.dash-sidebar{width:64px}
+  .dash-sidebar{width:64px}
   .dash-main{padding:14px 10px}
   .dash-head{flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:14px}
 }
