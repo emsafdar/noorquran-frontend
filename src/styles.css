@@ -35,20 +35,24 @@ nav.mainnav button.active,nav.mainnav button:hover{background:var(--gold);color:
 nav.mainnav{margin-left:0}
 .lang-wrap,.acct-wrap{position:relative}
 .lang-btn{
-  border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;
-  padding:4px 8px;border-radius:999px;cursor:pointer;font-weight:800;font-size:12px;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#e8edf2;
+  padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:600;font-size:12px;white-space:nowrap;
+  transition:background .15s,border-color .15s,color .15s;
 }
-.lang-btn:hover{background:var(--gold);color:var(--dark);border-color:var(--gold)}
+.lang-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+.lang-globe,.lang-caret{width:15px;height:15px;display:block;flex:0 0 auto}
+.lang-caret{width:13px;height:13px;opacity:.8}
 .acct-wrap{display:flex;align-items:center;gap:8px}
 .acct-name{display:none}
 #accountBtn{
-  position:relative;width:30px;height:30px;border-radius:50%;cursor:pointer;
-  border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#fff;
-  display:grid;place-items:center;line-height:1;padding:0;
+  position:relative;width:34px;height:34px;border-radius:10px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#e8edf2;
+  display:grid;place-items:center;line-height:1;padding:0;transition:background .15s,border-color .15s,color .15s;
 }
-#accountBtn:hover{border-color:var(--gold)}
+#accountBtn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
 .acct-icon{pointer-events:none;display:grid;place-items:center}
-.acct-icon svg{width:16px;height:16px;display:block}
+.acct-icon svg{width:18px;height:18px;display:block}
 .acct-dot{
   position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;
   background:#ff5d5d;border:2px solid var(--dark);
@@ -309,8 +313,8 @@ body.portal-mode .brand small{color:#a8b7c4}
 body.portal-mode .brand-mark{background:linear-gradient(135deg,#e8c85a,#b8921d);color:#1a1403}
 body.portal-mode nav.mainnav{display:none!important}
 body.portal-mode .top-actions{margin-left:auto;gap:10px}
-body.portal-mode .lang-btn{background:rgba(255,255,255,.08);color:#e8edf2;border-color:rgba(255,255,255,.18)}
-body.portal-mode .lang-btn:hover{background:rgba(255,255,255,.14)}
+body.portal-mode .lang-btn{background:rgba(255,255,255,.06);color:#e8edf2;border-color:rgba(255,255,255,.18)}
+body.portal-mode .lang-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
 body.portal-mode .top-actions .btn.line{color:#e8edf2;border-color:rgba(255,255,255,.22);background:transparent}
 body.portal-mode .top-actions .btn.line:hover{background:rgba(255,255,255,.08)}
 body.portal-mode #accountName{color:#e8edf2;font-weight:600;font-size:13px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

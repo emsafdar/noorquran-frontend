@@ -2654,11 +2654,11 @@ var UR={
 };
 var UR_REV=null;
 window.toggleLang=function(){ setLang(LANG==="en"?"ur":"en"); };
-function langLabel(l){ return l==="ur"?"🇵🇰 UR ▾":"🇬🇧 EN ▾"; }
+function langLabel(l){ return l==="ur"?"UR":"EN"; }
 function setLang(l){
   LANG=l; try{localStorage.setItem("nq_lang",l);}catch(e){}
   try{document.documentElement.dir=(l==="ur"?"rtl":"ltr");}catch(e){}
-  var b=$("langBtn"); if(b) b.textContent=langLabel(l);
+  var b=$("langLabel"); if(b) b.textContent=langLabel(l); var lb=$("langBtn"); if(lb) lb.setAttribute("title",l==="ur"?"Language: Urdu":"Language: English");
   applyLang();
 }
 function applyLang(){
