@@ -250,7 +250,7 @@
           <div class="row2"><div><label class="f">Account email</label><input id="aFgEmail" placeholder="you@email.com"></div><div><label class="f">Reset code</label><input id="aFgCode" placeholder="6-digit code"></div></div>
           <label class="f">New password</label><input id="aFgPw" type="password" placeholder="New password (min 6 chars)">
           <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn green small" onclick="doRequestReset()">1. Send code</button><button class="btn green small" onclick="doConfirmReset()">2. Set new password</button><span id="aFgMsg" class="muted"></span></div>
-          <p class="muted" style="font-size:12px">Demo: the reset code is shown on screen after step 1. Production: send it via WhatsApp/SMS instead of displaying it.</p>
+          <p class="muted" style="font-size:12px">We email a one-time reset code after step 1. Check your inbox and spam folder; the code expires in 15 minutes.</p>
         </div>
       </div>
       <div id="authLoggedIn" class="hidden">

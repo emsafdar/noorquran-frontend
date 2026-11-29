@@ -1859,6 +1859,7 @@ function friendlyErr(e){
   if(m.indexOf("forbidden")>=0) return "Your role cannot do that.";
   if(m.indexOf("too_many_attempts")>=0) return "Too many attempts — wait a few minutes.";
   if(m.indexOf("bad_code")>=0) return "Wrong or expired reset code.";
+  if(m.indexOf("email_unavailable")>=0) return "Email delivery is not configured yet — please contact the admin.";
   if(m.indexOf("bad_time")>=0) return "Pick a valid date & time (within the next year).";
   if(m.indexOf("slow_down")>=0) return "Please wait a moment before sending again.";
   if(m.indexOf("missing_fields")>=0) return "Please fill all required fields.";
@@ -2088,8 +2089,8 @@ window.doUpdateProfile=async function(){
 window.doRequestReset=async function(){
   var m=$("aFgMsg"); m.textContent="Sending...";
   try{
-    var r=await rpc("requestReset",{email:$("aFgEmail").value.trim()});
-    m.innerHTML=r.demoCode?("Reset code (demo — shown instead of WhatsApp/SMS): <b>"+esc(r.demoCode)+"</b> — copy it above, set a new password, click step 2."):"If the email exists, a reset code was sent.";
+    await rpc("requestReset",{email:$("aFgEmail").value.trim()});
+    m.textContent="If that email has an account, a reset code is on its way. Check your inbox and spam folder — the code expires in 15 minutes.";
   }catch(e){ m.textContent=friendlyErr(e); }
 };
 window.doConfirmReset=async function(){
