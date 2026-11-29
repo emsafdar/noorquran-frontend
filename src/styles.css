@@ -411,3 +411,30 @@ body.portal-mode .portal-wrap{margin:0}
   .dash-head{flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:14px}
 }
 @media(max-width:560px){.dash-stats{grid-template-columns:1fr 1fr}.dash-head{padding:14px}}
+
+
+/* nav group */
+.nav-group{display:block}
+.nav-group-toggle{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;color:#aebbc7;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:500;font-size:13px;transition:background .15s,color .15s;white-space:nowrap}
+.nav-group-toggle:hover,.nav-group:hover .nav-group-toggle{background:rgba(255,255,255,.08);color:#f3f7fa}
+.nav-group.open .nav-group-toggle,.nav-group-toggle.active{background:rgba(255,255,255,.12);color:#fff}
+.nav-group-toggle.active .nav-ico,.nav-group.open .nav-group-toggle .nav-ico{color:#f4c84b}
+.nav-group-toggle .nav-caret{margin-left:auto;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s,transform .15s}
+.nav-group-toggle .nav-caret svg{width:14px;height:14px;display:block}
+.nav-group:hover .nav-group-toggle .nav-caret,.nav-group:focus-within .nav-group-toggle .nav-caret,.nav-group.open .nav-group-toggle .nav-caret{opacity:.85}
+.nav-sub{display:none;padding:2px 0 4px 44px}
+.nav-group:hover .nav-sub,.nav-group:focus-within .nav-sub,.nav-group.open .nav-sub{display:block}
+.nav-sub button{width:100%;display:flex;align-items:center;text-align:left;border:0;background:transparent;color:#95a5b1;padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:500;font-size:12px;transition:background .15s,color .15s}
+.nav-sub button:hover{background:rgba(255,255,255,.07);color:#eef3f7}
+.nav-sub button.active{background:rgba(255,255,255,.12);color:#fff}
+@media (max-width:920px){
+  .dash-nav .nav-group-toggle{justify-content:center;padding:10px 8px;gap:12px}
+  .dash-nav .nav-group-toggle .nav-caret,.dash-nav .nav-group-toggle .nav-lbl{display:none}
+  .dash-nav .nav-sub{padding:4px 6px 6px}
+  .dash-nav .nav-sub button{justify-content:center;padding:8px 6px;font-size:11px}
+  .dash-sidebar:hover .nav-group-toggle,.dash-sidebar:focus-within .nav-group-toggle{justify-content:flex-start;padding:10px 12px}
+  .dash-sidebar:hover .nav-group-toggle .nav-caret,.dash-sidebar:focus-within .nav-group-toggle .nav-lbl{display:inline-flex}
+  .dash-sidebar:hover .nav-group-toggle .nav-lbl,.dash-sidebar:focus-within .nav-group-toggle .nav-lbl{display:block;flex:1}
+  .dash-sidebar:hover .nav-sub,.dash-sidebar:focus-within .nav-sub{padding:2px 0 4px 44px}
+  .dash-sidebar:hover .nav-sub button,.dash-sidebar:focus-within .nav-sub button{justify-content:flex-start;padding:8px 10px;font-size:12px}
+}
