@@ -2279,13 +2279,10 @@ window.loadRequests=async function(){
   }catch(e){ if(box) box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
   try{
     var b=await rpc("listBookings",authPayload({}));
-    if(tb) tb.innerHTML=b.bookings.length?b.bookings.map(function(t){
-      var st=t.status||"open", isOpen=st==="open";
-      var arranged=t.lessonId?("<div class='muted'>Arranged: <b>"+esc(t.lessonTeacher||"teacher TBD — confirm from Classes")+"</b>"+(t.lessonStart?" • "+new Date(t.lessonStart).toLocaleString():"")+" • "+esc(t.lessonId)+"</div>"):"";
-      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'><b>"+esc(t.name)+"</b> <span class='pill "+(isOpen?"pending":"paid")+"'>"+esc(st.toUpperCase())+"</span><br><span class='muted'>"+esc(t.phone)+" • "+esc(t.course||"")+" • "+esc(t.slot||"")+"</span><br><span class='muted'>"+esc(t.id)+" • "+new Date(t.ts).toLocaleString()+" — contact on WhatsApp to confirm trial.</span>"+arranged+
-      (isOpen?"<div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center'><input type='datetime-local' id='tbt_"+t.id+"' value='"+trialDefaultWhen()+"' style='max-width:190px' title='Trial class date & time'><select id='tbd_"+t.id+"' style='max-width:110px' title='Class length'><option value='30'>30 min</option><option value='45'>45 min</option><option value='60'>60 min</option></select><input placeholder='Teacher (auto if empty)' id='tbm_"+t.id+"' style='max-width:170px'><button class='btn green small' onclick=\"decideBookingUI('"+t.id+"',true)\">Approve + arrange class</button><button class='btn line small' onclick=\"decideBookingUI('"+t.id+"',false)\">Reject</button></div>":"")+
-      "</div>";
-    }).join(""):"<span class='muted'>No trial bookings yet.</span>";
+    var openB=(b.bookings||[]).filter(function(x){return (x.status||"open")==="open";});
+    if(tb) tb.innerHTML=openB.length?openB.slice(0,5).map(function(t){
+      return "<div style='padding:8px 0;border-bottom:1px solid #eef2f5;font-size:12px'><div style='font-weight:600;color:#243444'>"+esc(t.name)+"</div><div class='muted'>"+esc(t.course||"")+" · "+esc(t.slot||"")+"</div><div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap'><input type='datetime-local' id='tbt_"+t.id+"' value='"+trialDefaultWhen()+"' style='max-width:170px;padding:5px 7px;font-size:12px'><select id='tbd_"+t.id+"' style='max-width:72px;padding:5px 7px;font-size:12px'><option value='30'>30m</option><option value='45'>45m</option><option value='60'>60m</option></select><button class='btn green small' style='padding:4px 8px;font-size:11px' onclick=\"decideBookingUI('"+t.id+"',true)\">Approve</button><button class='btn line small' style='padding:4px 8px;font-size:11px' onclick=\"decideBookingUI('"+t.id+"',false)\">Reject</button></div></div>";
+    }).join(""):"<span class='muted' style='font-size:13px'>No trial bookings.</span>";
   }catch(e){ if(tb) tb.innerHTML=""; }
 };
 function trialDefaultWhen(){
@@ -2320,7 +2317,7 @@ window.decideRequestUI=async function(id,approve){
 window.loadTodo=async function(){
   var box=$("todoSummary"), msg=$("todoMsg"), feed=$("todoNotifs"), badge=$("todoBadge");
   if(!isAdmin()||!box) return;
-  if(msg) msg.innerHTML="<span class='spin'></span>";
+  if(msg) msg.textContent="";
   var t={req:0,trials:0,teachers:0,profiles:0,feeN:0,feeDue:0,payN:0,payDue:0,comp:0,lessons:0};
   try{ var r=await rpc("listRequests",authPayload({})); t.req=(r.requests||[]).filter(function(x){return x.status==="open";}).length; }catch(e){}
   try{ var b=await rpc("listBookings",authPayload({})); t.trials=((b.bookings||[]).filter(function(x){ return !x.status||x.status==="open"; }).length); }catch(e){}
