@@ -160,6 +160,7 @@ function closeTopMenus(except){
   try{
     if(except!=="acct"){ var a=$("accountMenu"); if(a) a.classList.add("hidden"); var ab=$("accountBtn"); if(ab) ab.setAttribute("aria-expanded","false"); }
     if(except!=="lang"){ var l=$("langMenu"); if(l) l.classList.add("hidden"); var lb=$("langBtn"); if(lb) lb.setAttribute("aria-expanded","false"); }
+    if(except!=="notif"){ var np=$("notifPanel"); if(np) np.classList.add("hidden"); }
   }catch(e){}
 }
 window.closeTopMenus=closeTopMenus;
@@ -294,7 +295,7 @@ window.switchTeacherTab=function(t){
   try{
     var isT=isTeacher();
     if(!isT) return;
-    if(t==="home"){ loadTeacherOverview(); fetchNotifs(); }
+    if(t==="home"){ loadTeacherOverview(); }
     if(t==="students"){ renderTeacherPanel(); }
     if(t==="profile"){ loadMyProfile(); }
     if(t==="availability"){ loadAvailability(); }
@@ -441,7 +442,7 @@ function renderNav(){
       show("register");
       show("account");
       show("classroom");
-    }    if(!currentUser){ var np=$("notifPanel"); if(np) np.classList.add("hidden"); }
+    }    if(!currentUser){ var np=$("notifPanel"); if(np) np.classList.add("hidden"); var bb=$("bellBadge"); if(bb) bb.classList.add("hidden"); }
     try{ var mn=$("mainNav"); if(mn){ var anyVis=false; mn.querySelectorAll("button").forEach(function(b){ if(!b.classList.contains("hidden")) anyVis=true; }); mn.style.display=anyVis?"":"none"; } }catch(e3){}
     
   }catch(e){}
@@ -2063,9 +2064,6 @@ function buildAccountMenu(){
     +"<button class='drop-item' onclick=\"closeTopMenus();showView('account')\">⚙️ Settings</button>"
     +"<button class='drop-item' onclick=\"closeTopMenus();openChangePassword()\">🔒 Change password</button>"
     +"<div class='drop-sep'></div>"
-    +"<div class='drop-sec'>Notifications <a href='javascript:void(0)' onclick=\"markAllRead()\" style='float:right'>Mark all read</a></div>"
-    +"<div class='acct-notifs' id='acctNotifList'><div class='acct-notif muted'>Loading…</div></div>"
-    +"<div class='drop-sep'></div>"
     +"<button class='drop-item' onclick=\"closeTopMenus();doLogout()\">🚪 Logout</button>";
 }
 function renderAuth(){
@@ -2073,9 +2071,10 @@ function renderAuth(){
   renderNav();
   try{ updateTrialVisibility(); }catch(e){}
   try{
-    var aw=$("accountWelcome"), ab=$("accountBtn");
+    var aw=$("accountWelcome"), ab=$("accountBtn"), nb=$("notifBellBtn");
     if(aw){ aw.textContent=currentUser?("Welcome, "+currentUser.name):""; aw.classList.toggle("hidden",!currentUser); }
     if(ab){ ab.classList.toggle("hidden",!!currentUser); }
+    if(nb){ nb.classList.toggle("hidden",!currentUser); }
   }catch(e2){}
   if(currentUser){
     var sp0=$("setupPanel"); if(sp0) sp0.classList.add("hidden");
@@ -2084,7 +2083,7 @@ function renderAuth(){
   try{ document.body.classList.toggle("portal-mode", !!(currentUser && ["parent","student","teacher","admin"].indexOf(currentView)>=0)); }catch(e){}
     try{ var pn=$("aProfName"), pp=$("aProfPhone"), pe=$("aProfEmail"); if(pn) pn.value=currentUser?currentUser.name||"":""; if(pp) pp.value=currentUser?currentUser.phone||"":""; if(pe) pe.value=currentUser?currentUser.email||"":""; }catch(e2){}
     try{ var stw=$("settingsTeacherWrap"); if(stw) stw.classList.toggle("hidden",!(currentUser&&currentUser.role==="teacher")); if(stw&&currentUser&&currentUser.role==="teacher") loadSettingsTeacherProfile(); }catch(e2){}
-    try{ var nc=$("acctNotifCard"); if(nc) nc.classList.toggle("hidden",!currentUser); }catch(e2){}
+  
     if(currentUser) fetchNotifs();
     if(adm) adm.classList.toggle("hidden",!isAdmin());
     if(isAdmin()) loadAdminUsers();
@@ -2092,7 +2091,7 @@ function renderAuth(){
     if(out) out.classList.remove("hidden"); if(inn) inn.classList.add("hidden");
     if(adm) adm.classList.add("hidden");
     var top=$("acctTop"); if(top) top.textContent="Login";
-    try{ var nc2=$("acctNotifCard"); if(nc2) nc2.classList.add("hidden"); }catch(e2){}
+
     try{ var pg1=$("acctPageNotifs"); if(pg1) pg1.innerHTML="<span class='muted'>Login to see notifications.</span>"; }catch(e2){}
   }
   renderTeacherPanel();
@@ -2767,11 +2766,13 @@ function applyLang(){
 
 /* ---------- notifications ---------- */
 var notifTimer=null;
-window.toggleNotifPanel=function(){
-  
+window.toggleNotifPanel=function(e){
+  if(e){ e.preventDefault(); e.stopPropagation(); }
   var p=$("notifPanel"); if(!p) return;
-  p.classList.toggle("hidden");
-  if(!p.classList.contains("hidden")) fetchNotifs();
+  var willOpen=p.classList.contains("hidden");
+  closeTopMenus("notif");
+  if(willOpen){ p.classList.remove("hidden"); fetchNotifs(); }
+  else p.classList.add("hidden");
 };
 window.markAllRead=async function(){
   if(!authToken) return;
@@ -2779,7 +2780,7 @@ window.markAllRead=async function(){
 };
 async function fetchNotifs(){
   var badge=$("bellBadge"), list=$("notifList");
-  if(!authToken){ if(badge) badge.classList.add("hidden"); var al0=$("acctNotifList"); if(al0) al0.innerHTML="<div class='acct-notif muted'>Login to see notifications.</div>"; var pg0=$("acctPageNotifs"); if(pg0) pg0.innerHTML="<span class='muted'>Login to see notifications.</span>"; var th0=$("teacherNotifList"); if(th0) th0.innerHTML="<span class='muted'>Login to see notifications.</span>"; return; }
+  if(!authToken){ if(badge) badge.classList.add("hidden"); if(list) list.innerHTML="<span class='muted' style='padding:10px;display:block'>Login to see notifications.</span>"; return; }
   try{
     var r=await rpc("listNotifications",authPayload({}));
     if(badge){
@@ -2788,29 +2789,10 @@ async function fetchNotifs(){
     }
     if(list){
       list.innerHTML=r.notifications.length?r.notifications.map(function(n){
-        return "<div style='padding:8px;border-bottom:1px solid var(--line);font-size:13px;"+(n.read?"opacity:.65":"")+"'><b>"+esc(n.kind)+"</b> • "+esc(n.text)+"<br><span class='muted'>"+new Date(n.ts).toLocaleString()+"</span> "+(n.read?"":"<button class='btn line small' onclick=\"markOneRead('"+n.id+"')\">✓</button>")+"</div>";
-      }).join(""):"<span class='muted'>No notifications yet.</span>";
-    }
-    var al=$("acctNotifList");
-    if(al){
-      al.innerHTML=r.notifications.length?r.notifications.slice(0,8).map(function(n){
-        return "<div class='acct-notif' style='"+(n.read?"opacity:.6":"")+"'><b>"+esc(n.kind)+"</b> • "+esc(n.text)+"<br><span class='muted'>"+new Date(n.ts).toLocaleString()+"</span> "+(n.read?"":"<button class='btn line small' onclick=\"markOneRead('"+n.id+"')\">✓</button>")+"</div>";
+        return "<div class='acct-notif' style='"+(n.read?"opacity:.65":"")+"'><b>"+esc(n.kind)+"</b> • "+esc(n.text)+"<br><span class='muted'>"+new Date(n.ts).toLocaleString()+"</span> "+(n.read?"":"<button class='btn line small' onclick=\"markOneRead('"+n.id+"')\">✓</button>")+"</div>";
       }).join(""):"<div class='acct-notif muted'>No notifications yet.</div>";
-    }
-    var pg=$("acctPageNotifs");
-    if(pg){
-      pg.innerHTML=r.notifications.length?r.notifications.map(function(n){
-        return "<div class='acct-notif' style='"+(n.read?"opacity:.6":"")+"'><b>"+esc(n.kind)+"</b> • "+esc(n.text)+"<br><span class='muted'>"+new Date(n.ts).toLocaleString()+"</span> "+(n.read?"":"<button class='btn line small' onclick=\"markOneRead('"+n.id+"')\">✓</button>")+"</div>";
-      }).join(""):"<div class='acct-notif muted'>No notifications yet.</div>";
-    }
-    var th=$("teacherNotifList");
-    if(th){
-      th.innerHTML=r.notifications.length?r.notifications.slice(0,8).map(function(n){
-        return "<div style='padding:8px;border-bottom:1px solid var(--line);font-size:13px;"+(n.read?"opacity:.65":"")+"'><b>"+esc(n.kind)+"</b> • "+esc(n.text)+"<br><span class='muted'>"+new Date(n.ts).toLocaleString()+"</span> "+(n.read?"":"<button class='btn line small' onclick=\"markOneRead('"+n.id+"')\">✓</button>")+"</div>";
-      }).join(""):"<span class='muted'>No notifications yet.</span>";
     }
   }catch(e){}
-  try{ if(!$("accountMenu")||$("accountMenu").classList.contains("hidden")) applyLang(); }catch(e2){}
 }
 window.markOneRead=async function(id){
   try{ await rpc("markNotifRead",authPayload({id:id})); fetchNotifs(); }catch(e){}

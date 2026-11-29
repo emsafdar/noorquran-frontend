@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow12">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow13">
 </head>
 <body>
 
@@ -32,6 +32,13 @@
       </div>
       <div class="acct-wrap">
         <span id="accountWelcome" class="acct-welcome hidden"></span>
+        <button id="notifBellBtn" class="notif-bell hidden" onclick="toggleNotifPanel(event)" aria-label="Notifications"><span class="acct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/><path d="M9 17a3 3 0 0 0 6 0"/></svg></span><span id="bellBadge" class="hidden">0</span></button>
+        <div id="notifPanel" class="drop-menu hidden notif-panel" role="menu">
+          <div class="drop-head"><b>Notifications</b><span class="muted">Latest updates</span></div>
+          <div class="drop-sep"></div>
+          <div style="display:flex;gap:8px;padding:8px 10px"><button class="btn line small" onclick="markAllRead()">Mark all read</button><button class="btn line small" onclick="fetchNotifs()">Refresh</button></div>
+          <div id="notifList" class="notif-list"><span class="muted" style="padding:10px;display:block">Login to see notifications.</span></div>
+        </div>
         <button id="accountBtn" class="acct-login-btn hidden" onclick="showView('account')" aria-label="Login"><span class="acct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span></button>
       </div>
     </div>
@@ -42,10 +49,7 @@
   </div>
 </div>
 <div class="wrap">
-  <div id="notifPanel" class="card hidden" style="margin-bottom:12px">
-    <div style="display:flex;gap:8px;align-items:center"><h3 style="margin:0">Notifications</h3><button class="btn line small" onclick="markAllRead()">Mark all read</button></div>
-    <div id="notifList" style="margin-top:8px"><span class="muted">Login to see notifications.</span></div>
-  </div>
+
   <!-- HOME -->
   <section id="view-home">
     <div class="hero">
@@ -298,10 +302,7 @@
         <div id="adminUsers"></div>
       </div>
     </div>
-    <div class="card hidden" id="acctNotifCard" style="margin-top:12px">
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">Notifications</h3><button class="btn line small" onclick="markAllRead()">Mark all read</button></div>
-      <div id="acctPageNotifs" style="margin-top:8px"><span class="muted">Login to see notifications.</span></div>
-    </div>
+
   </section>
 
   <!-- PARENT PORTAL -->
@@ -439,10 +440,6 @@
         <div id="ttab-home" class="dash-pane">
           <div class="card" id="cardTeacherDash" style="padding:14px 16px">
             <div id="tDashStats"><span class="muted">Loading…</span></div>
-          </div>
-          <div class="card" id="cardTeacherNotifs" style="margin-top:12px">
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">Notifications</h3><button class="btn line small" onclick="markAllRead()">Mark all read</button><button class="btn line small" onclick="fetchNotifs()">Refresh</button></div>
-            <div id="teacherNotifList" style="margin-top:8px"><span class="muted">Loading notifications...</span></div>
           </div>
         </div>
         <div id="ttab-availability" class="dash-pane hidden"></div>
@@ -1061,7 +1058,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow12"></script>
-<script src="src/app.js?v=pkgflow12"></script>
+<script src="src/config.js?v=pkgflow13"></script>
+<script src="src/app.js?v=pkgflow13"></script>
 </body>
 </html>
