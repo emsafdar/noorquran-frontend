@@ -2980,16 +2980,21 @@ function avFamilyCard(x){
     "</div>";
 }
 function avTeacherCard(x){
-  var slots=(x.slots||[]).map(function(s){
-    return "<div style='margin:4px 0'><label><input type='checkbox' class='av-ti-"+esc(avNum(x.id))+"' value='"+esc(s.id)+"' "+(s.myInterest?"checked":"")+"> timeslot"+esc(String(s.rank||""))+" — "+esc(new Date(+s.startTs).toLocaleString())+" ("+(+s.durationMin||30)+" min)</label></div>";
+  var slotsArr=x.slots||[];
+  var slots=slotsArr.map(function(s){
+    var checked=s.myInterest?" checked":"";
+    return "<label style='display:flex;gap:8px;align-items:flex-start;margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:"+(s.myInterest?"#f0fdf4":"#fff")+"'>"+
+      "<input type='checkbox' class='av-ti-"+esc(avNum(x.id))+"' value='"+esc(s.id)+"'"+checked+" style='width:18px;height:18px;margin-top:2px;flex:0 0 18px'>"+
+      "<span><b>timeslot"+esc(String(s.rank||""))+"</b><br><span class='muted'>"+esc(new Date(+s.startTs).toLocaleString())+" ("+(+s.durationMin||30)+" min)</span></span></label>";
   }).join("");
   if(!slots) slots="<div class='muted'>No concrete slots available yet.</div>";
-  return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
-    "<b>"+esc(x.studentName)+"</b> <span class='muted'>"+esc(x.studentId)+" • "+esc(x.course)+" • "+(+x.durationMin||30)+" min</span>"+
-    (x.note?"<br><span class='muted'>Note: "+esc(x.note)+"</span>":"")+
-    "<div class='muted' style='margin-top:4px;font-size:12px'>Select the timeslot(s) you can teach. Student/admin will proceed based on selection.</div>"+
-    "<div style='margin-top:6px'>"+slots+"</div>"+
-    "<div style='margin-top:6px'><button class='btn green small' onclick=\"saveAvailabilityInterest('"+esc(x.id)+"')\">Save availability</button></div></div>";
+  var selectedCount=slotsArr.filter(function(s){return !!s.myInterest;}).length;
+  return "<div style='border:1px solid #dbe7d8;border-radius:12px;padding:12px;margin:8px 0;font-size:13px;background:#fbfefb'>"+
+    "<div style='display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap'><b>"+esc(x.studentName)+"</b><span class='pill "+(selectedCount?"paid":"pending")+"'>"+(selectedCount?selectedCount+" slot(s) selected":"Action needed")+"</span></div>"+
+    "<div class='muted' style='margin-top:2px'>"+esc(x.studentId)+" • "+esc(x.course)+" • "+(+x.durationMin||30)+" min</div>"+
+    (x.note?"<div class='muted' style='margin-top:4px'>Note: "+esc(x.note)+"</div>":"")+
+    "<div style='margin-top:8px;padding:10px;border-radius:10px;background:#fff;border:1px solid var(--line)'><b>Student availability - select timeslot(s) you can teach</b><div class='muted' style='font-size:12px;margin-top:2px'>Check one or more timeslots, then save. Admin will see your selected slots.</div><div style='margin-top:6px'>"+slots+"</div></div>"+
+    "<div style='margin-top:8px'><button class='btn green small' onclick=\"saveAvailabilityInterest('"+esc(x.id)+"')\">Save selected timeslot(s)</button></div></div>";
 }
 function avTeacherOptionsHtml(slot, allNames){
   var interested=((slot&&slot.interests)||[]).map(function(i){ return i.teacher; }).filter(Boolean);
