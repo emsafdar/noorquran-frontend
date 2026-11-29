@@ -58,6 +58,7 @@ function cid(v) { return stripId(v, ["CP"]); }
 function pid(v) { return stripId(v, ["PR"]); }
 function nid(v) { return stripId(v, ["n"]); }
 function rid(v) { return stripId(v, ["RQ"]); }
+function crid(v) { return stripId(v, ["CR"]); }
 function mtid(v) { return stripId(v, ["MT"]); }
 function fid(v) { return stripId(v, ["f"]); }
 function sid(v) { return stripId(v, ["s"]); }
@@ -306,6 +307,26 @@ var RPC = {
   },
   cancelLesson: function (o) { return post("/api/lessons/" + lid(o.id) + "/cancel/", {}); },
   listLessons: function (o) { return get("/api/lessons/", o, ["from", "to"]); },
+
+  /* ---- availability → teacher interest → private assignment ---- */
+  createClassRequest: function (o) { return post("/api/class_requests/", o); },
+  listClassRequests: function (o) { return get("/api/class_requests/", o); },
+  expressInterest: function (o) {
+    return post("/api/class_requests/" + crid(o.id) + "/interest/",
+                { slotIds: o.slotIds, note: o.note });
+  },
+  confirmRequestSlot: function (o) {
+    return post("/api/class_requests/" + crid(o.id) + "/confirm_slot/", { slotId: o.slotId });
+  },
+  assignClassRequest: function (o) {
+    return post("/api/class_requests/" + crid(o.id) + "/assign/", {
+      teacher: o.teacher, slotId: o.slotId, force: !!o.force
+    });
+  },
+  cancelClassRequest: function (o) {
+    return post("/api/class_requests/" + crid(o.id) + "/cancel/", {});
+  },
+
   markAttendance: function (o) { return post("/api/lessons/mark_attendance/", o); },
   listLiveRooms: function (o) { return get("/api/lessons/live_rooms/", o); },
 

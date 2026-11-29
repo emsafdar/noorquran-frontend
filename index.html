@@ -124,6 +124,7 @@
         <div class="row2"><div><label class="f">Email (for your login) *</label><input id="rgEmail" placeholder="you@email.com" autocapitalize="off" autocomplete="email"></div><div><label class="f">Password (min 6 chars) *</label><input id="rgPw" type="password" placeholder="Choose a strong password" autocomplete="new-password"></div></div>
         <div class="row2"><div><label class="f">WhatsApp number</label><input id="rgPhone" placeholder="+92 300 1234567"></div><div><label class="f">Age</label><input id="rgAge" placeholder="e.g. 12"></div></div>
         <div class="row2"><div><label class="f">Gender</label><select id="rgGender"><option value="">Select</option><option> Male</option><option>Female</option></select></div><div><label class="f">Course you want to learn</label><select id="rqCourse"></select></div></div>
+        <div class="row2"><div><label class="f">Package (sets class duration)</label><select id="rqPackage"><option value="">— choose later —</option></select></div><div><label class="f">&nbsp;</label><div class="muted" style="font-size:12px">e.g. Starter = 30 min per class. You can change it when requesting a class.</div></div></div>
         <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn green" id="rgBtnSelf" onclick="familySignupUI()">Create my student account</button><span id="rgMsg" class="muted"></span></div>
       </div>
       <div id="regFamily" class="hidden" style="margin-top:10px">
@@ -501,8 +502,9 @@
         <div id="pkgFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
           <div class="row2"><div><label class="f">Package name *</label><input id="pkName" placeholder="e.g. Weekend Hifz"></div><div><label class="f">Price $/month</label><input id="pkPrice" type="number" value="45"></div></div>
           <div class="row2"><div><label class="f">Days per week</label><input id="pkDays" placeholder="e.g. 3 days / week"></div><div><label class="f">Class length</label><input id="pkLen" placeholder="e.g. 45 min class"></div></div>
-          <div class="row2"><div><label class="f">Subjects</label><input id="pkSubj" placeholder="e.g. Hifz / Tajweed"></div><div><label class="f">Reports</label><input id="pkRep" placeholder="e.g. Monthly report + PTM"></div></div>
-          <div class="row2"><div><label class="f">Support</label><input id="pkSup" placeholder="e.g. Priority slots"></div><div><label class="f">Featured</label><div style="margin-top:8px"><label style="font-weight:400;font-size:13px"><input id="pkPop" type="checkbox" style="width:auto"> ★ Most popular</label></div></div></div>
+          <div class="row2"><div><label class="f">Duration per class (min) *</label><input id="pkDur" type="number" min="15" max="180" value="30"></div><div><label class="f">Subjects</label><input id="pkSubj" placeholder="e.g. Hifz / Tajweed"></div></div>
+          <div class="row2"><div><label class="f">Reports</label><input id="pkRep" placeholder="e.g. Monthly report + PTM"></div><div><label class="f">Support</label><input id="pkSup" placeholder="e.g. Priority slots"></div></div>
+          <div class="row2"><div><label class="f">Featured</label><div style="margin-top:8px"><label style="font-weight:400;font-size:13px"><input id="pkPop" type="checkbox" style="width:auto"> ★ Most popular</label></div></div><div><label class="f">&nbsp;</label><div class="muted" style="font-size:12px">This duration is copied into each booked class.</div></div></div>
           <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" id="pkSaveBtn" onclick="savePackageForm()">Add Package</button><button class="btn line small" onclick="cancelPackageEdit()">Cancel edit</button><span id="pkMsg" class="muted"></span></div>
         </div>
       </div>
@@ -692,6 +694,22 @@
           <div id="scMsg" class="muted" style="margin-top:6px"></div>
         </div>
         <div id="schedList" style="margin-top:10px"></div>
+      </div>
+      <div class="card" id="cardAvailability" style="margin-top:12px">
+        <h3 style="margin-top:0">Availability &amp; Teacher Interest</h3>
+        <p class="muted" style="font-size:12px;margin:4px 0 10px">Students send 2–3 preferred times. Teachers mark interest privately. Families confirm a slot; admin assigns the teacher and the class appears in Upcoming.</p>
+        <div id="avFamily" class="hidden">
+          <div class="row2"><div><label class="f">Student</label><select id="avStudent"><option value="">— my student —</option></select></div><div><label class="f">Course</label><select id="avCourse"></select></div></div>
+          <div class="row2"><div><label class="f">Package</label><select id="avPackage" onchange="avPackageUI()"><option value="">— default —</option></select></div><div><label class="f">Teacher preference</label><select id="avPref" onchange="avPrefUI()"><option value="any">Any teacher</option><option value="male">Male teacher</option><option value="female">Female teacher</option><option value="named">Teacher I already know</option></select></div></div>
+          <div id="avNamedWrap" class="hidden" style="margin-top:6px"><label class="f">Known teacher's name (optional)</label><input id="avNamed" placeholder="e.g. Qari Muhammad Imran"></div>
+          <div class="row2" style="margin-top:6px"><div><label class="f">Preferred slot 1 *</label><input id="avSlot1" type="datetime-local"></div><div><label class="f">Preferred slot 2 *</label><input id="avSlot2" type="datetime-local"></div></div>
+          <div class="row2"><div><label class="f">Preferred slot 3 (optional)</label><input id="avSlot3" type="datetime-local"></div><div><label class="f">Class length</label><div id="avDuration" class="muted" style="font-size:13px;margin-top:8px">30 min (from package)</div></div></div>
+          <label class="f">Note for teacher/admin</label><input id="avNote" placeholder="e.g. Beginner, needs extra patience">
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn green small" onclick="submitAvailabilityRequest()">Send availability</button><button class="btn line small" onclick="loadAvailability()">Refresh requests</button><span id="avMsg" class="muted"></span></div>
+        </div>
+        <div id="avTeacher" class="hidden"><p class="muted" style="font-size:12px">Open requests for your assigned courses. Mark the slots you can teach — families never see your name until admin assigns you.</p></div>
+        <div id="avAdmin" class="hidden"><p class="muted" style="font-size:12px">Green = at least one teacher interested. Choose any published teacher — the family only sees the final name.</p></div>
+        <div id="avFamilyList" style="margin-top:10px"></div>
       </div>
       <div class="card" id="cardQuiz">
         <h3 style="margin-top:0">Quizzes</h3>

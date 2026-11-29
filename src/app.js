@@ -31,9 +31,9 @@ var FALLBACK_TEACHERS=[
   {id:"t-fatima",name:"Ustadha Fatima Zahra",spec:"Hifz & Tafseer",exp:"10 years",lang:"English, Urdu, Arabic",tag:"Female • Hafiza",active:true}
 ];
 var FALLBACK_PACKAGES=[
-  {id:"p-starter",name:"Starter",price:30,days:"2 days / week",classLen:"30 min class",subjects:"Qaida / Nazra",reports:"Monthly report",support:"WhatsApp support",popular:false,active:true},
-  {id:"p-standard",name:"Standard",price:45,days:"3 days / week",classLen:"45 min class",subjects:"Hifz / Tajweed",reports:"Monthly report + PTM",support:"Priority slots",popular:true,active:true},
-  {id:"p-intensive",name:"Intensive",price:60,days:"5 days / week",classLen:"60 min class",subjects:"Hifz fast-track",reports:"Weekly report",support:"Dedicated teacher",popular:false,active:true}
+  {id:"p-starter",name:"Starter",price:30,days:"2 days / week",classLen:"30 min class",durationMin:30,subjects:"Qaida / Nazra",reports:"Monthly report",support:"WhatsApp support",popular:false,active:true},
+  {id:"p-standard",name:"Standard",price:45,days:"3 days / week",classLen:"45 min class",durationMin:45,subjects:"Hifz / Tajweed",reports:"Monthly report + PTM",support:"Priority slots",popular:true,active:true},
+  {id:"p-intensive",name:"Intensive",price:60,days:"5 days / week",classLen:"60 min class",durationMin:60,subjects:"Hifz fast-track",reports:"Weekly report",support:"Dedicated teacher",popular:false,active:true}
 ];
 var FALLBACK_REVIEWS=[
   {id:"r-1",name:"Umm Maryam, UK",text:"My 7-year-old finished Noorani Qaida in 4 months. The teacher is patient and the monthly progress report keeps us on track.",stars:5,active:true},
@@ -181,10 +181,10 @@ document.addEventListener("click",function(ev){
   }catch(e){}
 });
 var PORTAL_CARDS={
-  parent:["cardParentKids","cardSched","cardQuiz","cardHw","cardFees","cardCerts","cardInbox","cardComplaint","cardMaterial","cardGroup"],
-  student:["cardSched","cardQuiz","cardHw","cardFees","cardCerts","cardInbox","cardComplaint","cardMaterial","cardGroup"],
-  teacher:["cardTeacher","cardSched","cardQuiz","cardHw","cardMaterial","cardPay","cardInbox","cardComplaint","cardGroup"],
-  admin:["cardAdminUsers","cardManage","cardStudents","cardRequests","cardSched","cardFees","cardCerts","cardPay","cardComplaint","cardMaterial","cardGroup"]
+  parent:["cardParentKids","cardAvailability","cardSched","cardQuiz","cardHw","cardFees","cardCerts","cardInbox","cardComplaint","cardMaterial","cardGroup"],
+  student:["cardAvailability","cardSched","cardQuiz","cardHw","cardFees","cardCerts","cardInbox","cardComplaint","cardMaterial","cardGroup"],
+  teacher:["cardTeacher","cardAvailability","cardSched","cardQuiz","cardHw","cardMaterial","cardPay","cardInbox","cardComplaint","cardGroup"],
+  admin:["cardAdminUsers","cardManage","cardStudents","cardRequests","cardAvailability","cardSched","cardFees","cardCerts","cardPay","cardComplaint","cardMaterial","cardGroup"]
 };
 var PORTAL_ROLE={parent:"parent",student:"student",teacher:"teacher",admin:"admin"};
 function guardPortal(name){
@@ -221,7 +221,7 @@ var ADMIN_PANES={
   students:["cardStudents"],
   finance:["cardFees"],
   salaries:["cardPay"],
-  classes:["cardSched","cardGroup"],
+  classes:["cardAvailability","cardSched","cardGroup"],
   certificates:["cardCerts"],
   materials:["cardMaterial"],
   feedback:["cardComplaint"],
@@ -257,6 +257,7 @@ window.switchAdminTab=function(t){
   if(t==="finance"&&isAdmin()){ loadFees(); }
   if(t==="website"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); fillSettingsForm(); }); }
   if(t==="students"&&isAdmin()){ loadStudents(); }
+  if(t==="classes"&&isAdmin()){ loadSchedule(); loadAvailability(); }
   if(t==="certificates"&&isAdmin()){ loadAdminCerts(); }
   if(t==="feedback"&&isAdmin()) loadComplaints();
 };
@@ -273,7 +274,7 @@ window.switchTeacherTab=function(t){
     if(t==="overview") loadTeacherOverview();
     if(t==="students"){ renderTeacherPanel(); }
     if(t==="profile"){ loadMyProfile(); }
-    if(t==="classes"){ loadSchedule(); }
+    if(t==="classes"){ loadSchedule(); loadAvailability(); }
     if(t==="homework"){ loadHw(); }
     if(t==="quizzes"){ loadQuizzes(); }
     if(t==="salary"){ loadPayrolls(); }
@@ -333,6 +334,7 @@ window.showView=function(name){
   guardPortal(name);
   if(name==="register"){ try{ regKindUI(); }catch(e){} }
   if(name==="classroom"&&currentUser) loadLiveRooms();
+  if((name==="parent"||name==="student")&&currentUser) loadAvailability();
 };
 window.footerGo=function(id){ showView("home"); setTimeout(function(){ try{ var el=document.getElementById(id); if(el) el.scrollIntoView({block:"start"}); }catch(e){} },120); };
 window.goPortal=function(){
@@ -363,6 +365,19 @@ function renderNav(){
 
 /* ---------- render static ---------- */
 function activeCourses(){ return COURSES.filter(function(c){return c.active!==false;}); }
+function activePackages(){ return PACKAGES.filter(function(p){return p.active!==false;}); }
+function packageDuration(p){ return +(((p||{}).durationMin)||30); }
+function fillPackageSelect(sel, includeBlank){
+  if(!sel) return;
+  var keep=sel.value;
+  sel.innerHTML="";
+  if(includeBlank){ var b=document.createElement("option"); b.value=""; b.textContent="— default / no package —"; sel.appendChild(b); }
+  activePackages().forEach(function(p){
+    var o=document.createElement("option"); o.value=p.id||p.slug||p.name;
+    o.textContent=p.name+" — "+packageDuration(p)+" min class"; sel.appendChild(o);
+  });
+  if(keep) sel.value=keep;
+}
 function activeTeachers(){ return TEACHERS.filter(function(t){ return t.active!==false&&(t.courses instanceof Array&&t.courses.length); }); }
 function courseNameById(id){ for(var i=0;i<COURSES.length;i++){ if(COURSES[i].id===id) return COURSES[i].name; } return ""; }
 function teacherCourseNames(t){
@@ -440,6 +455,8 @@ function renderStatic(){
   [tc,rc].forEach(function(sel){ if(!sel) return; sel.innerHTML=""; activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name+" — $"+c.fee+"/mo"; sel.appendChild(o); }); });
   if(tc&&prevTrial) tc.value=prevTrial;
   if(rc&&prevReg) rc.value=prevReg;
+  fillPackageSelect($("rqPackage"), true);
+  fillPackageSelect($("avPackage"), true);
   var mc=$("mtCourse");
   if(mc){ var pm=mc.value; mc.innerHTML=""; activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name; mc.appendChild(o); }); if(pm) mc.value=pm; }
   var ts=$("trialSlotInput");
@@ -1544,7 +1561,7 @@ window.editPackage=function(id){
   var p=PACKAGES.find(function(x){return x.id===id;}); if(!p) return;
   editingPackageId=id;
   var w=$("pkgFormWrap"); if(w) w.classList.remove("hidden");
-  $("pkName").value=p.name||""; $("pkPrice").value=p.price||0; $("pkDays").value=p.days||""; $("pkLen").value=p.classLen||""; $("pkSubj").value=p.subjects||""; $("pkRep").value=p.reports||""; $("pkSup").value=p.support||""; if($("pkPop")) $("pkPop").checked=!!p.popular;
+  $("pkName").value=p.name||""; $("pkPrice").value=p.price||0; $("pkDays").value=p.days||""; $("pkLen").value=p.classLen||""; if($("pkDur")) $("pkDur").value=packageDuration(p); $("pkSubj").value=p.subjects||""; $("pkRep").value=p.reports||""; $("pkSup").value=p.support||""; if($("pkPop")) $("pkPop").checked=!!p.popular;
   $("pkSaveBtn").textContent="Save Changes";
   if(w) w.scrollIntoView();
   if($("pkName")) $("pkName").focus();
@@ -1555,18 +1572,18 @@ window.togglePackageForm=function(){
   w.classList.toggle("hidden",!opening);
   if(opening){ cancelPackageEdit(); if($("pkName")) $("pkName").focus(); w.scrollIntoView(); }
 };
-window.cancelPackageEdit=function(){ editingPackageId=""; $("pkName").value=""; $("pkPrice").value=45; $("pkDays").value=""; $("pkLen").value=""; $("pkSubj").value=""; $("pkRep").value=""; $("pkSup").value=""; if($("pkPop")) $("pkPop").checked=false; $("pkSaveBtn").textContent="Add Package"; var m=$("pkMsg"); if(m) m.textContent=""; };
+window.cancelPackageEdit=function(){ editingPackageId=""; $("pkName").value=""; $("pkPrice").value=45; $("pkDays").value=""; $("pkLen").value=""; if($("pkDur")) $("pkDur").value=30; $("pkSubj").value=""; $("pkRep").value=""; $("pkSup").value=""; if($("pkPop")) $("pkPop").checked=false; $("pkSaveBtn").textContent="Add Package"; var m=$("pkMsg"); if(m) m.textContent=""; };
 window.savePackageForm=async function(){
   var m=$("pkMsg"); m.textContent="Saving...";
   var cur=PACKAGES.find(function(x){return x.id===editingPackageId;});
-  var payload=authPayload({id:editingPackageId||undefined,name:$("pkName").value.trim(),price:+$("pkPrice").value||0,days:$("pkDays").value.trim(),classLen:$("pkLen").value.trim(),subjects:$("pkSubj").value.trim(),reports:$("pkRep").value.trim(),support:$("pkSup").value.trim(),popular:!!($("pkPop")&&$("pkPop").checked),active:cur?cur.active!==false:true});
+  var payload=authPayload({id:editingPackageId||undefined,name:$("pkName").value.trim(),price:+$("pkPrice").value||0,days:$("pkDays").value.trim(),classLen:$("pkLen").value.trim(),durationMin:Math.max(15,Math.min(180,+$("pkDur").value||30)),subjects:$("pkSubj").value.trim(),reports:$("pkRep").value.trim(),support:$("pkSup").value.trim(),popular:!!($("pkPop")&&$("pkPop").checked),active:cur?cur.active!==false:true});
   if(!payload.name){ m.textContent="Name required."; return; }
   try{ await rpc("savePackage",payload); m.textContent="✓ Saved — fee plans updated on Home."; cancelPackageEdit(); await loadCatalog(); toast("Packages updated."); }
   catch(e){ m.textContent="Error: "+e.message; }
 };
 window.togglePackage=async function(id){
   var p=PACKAGES.find(function(x){return x.id===id;}); if(!p) return;
-  try{ await rpc("savePackage",authPayload({id:p.id,name:p.name,price:p.price,days:p.days,classLen:p.classLen,subjects:p.subjects,reports:p.reports,support:p.support,popular:!!p.popular,active:!(p.active!==false)})); await loadCatalog(); }catch(e){ toast("Error: "+e.message); }
+  try{ await rpc("savePackage",authPayload({id:p.id,name:p.name,price:p.price,days:p.days,classLen:p.classLen,durationMin:packageDuration(p),subjects:p.subjects,reports:p.reports,support:p.support,popular:!!p.popular,active:!(p.active!==false)})); await loadCatalog(); }catch(e){ toast("Error: "+e.message); }
 };
 window.delPackage=async function(id){
   if(window.confirm && !confirm("Delete this package? It disappears from the Home fee plans.")) return;
@@ -1966,7 +1983,7 @@ window.regKidsUI=function(){
   var n=Math.max(1,Math.min(6,parseInt(nin.value,10)||1)); nin.value=n;
   var old=[];
   box.querySelectorAll(".kid").forEach(function(k){
-    old.push({name:k.querySelector(".rkn").value,age:k.querySelector(".rka").value,gender:k.querySelector(".rkg").value,course:k.querySelector(".rkc").value,password:k.querySelector(".rkp").value});
+    old.push({name:k.querySelector(".rkn").value,age:k.querySelector(".rka").value,gender:k.querySelector(".rkg").value,course:k.querySelector(".rkc").value,package:k.querySelector(".rkk").value,password:k.querySelector(".rkp").value});
   });
   box.innerHTML="";
   var courses=activeCourses().map(function(c){return c.name;});
@@ -1978,6 +1995,7 @@ window.regKidsUI=function(){
     d.innerHTML="<b>Child "+(i+1)+"</b>"+
       "<div class='row2' style='margin-top:6px'><div><label class='f'>Child's full name *</label><input class='rkn' placeholder='e.g. Fatima Ahmed'></div><div><label class='f'>Age</label><input class='rka' placeholder='e.g. 8'></div></div>"+
       "<div class='row2'><div><label class='f'>Gender</label><select class='rkg'><option value=''>Select</option><option>Male</option><option>Female</option></select></div><div><label class='f'>Course *</label><select class='rkc'></select></div></div>"+
+      "<div class='row2'><div><label class='f'>Package (class duration)</label><select class='rkk'><option value=''>— default —</option></select></div><div><label class='f'>&nbsp;</label><div class='muted' style='font-size:12px'>30 / 45 / 60 min depending on plan.</div></div></div>"+
       "<label class='f'>Child password (min 4 chars) *</label><input class='rkp' type='password' placeholder='For the child\u2019s own login (Student ID + this password)'>";
     box.appendChild(d);
     var sel=d.querySelector(".rkc");
@@ -1985,6 +2003,8 @@ window.regKidsUI=function(){
     d.querySelector(".rkn").value=o.name||"";
     d.querySelector(".rka").value=o.age||"";
     d.querySelector(".rkg").value=o.gender||"";
+    fillPackageSelect(d.querySelector(".rkk"), true);
+    if(o.package) d.querySelector(".rkk").value=o.package;
     if(o.course) sel.value=o.course;
     d.querySelector(".rkp").value=o.password||"";
   }
@@ -1992,7 +2012,7 @@ window.regKidsUI=function(){
 function regKidData(){
   var kids=[];
   document.querySelectorAll("#regKids .kid").forEach(function(k){
-    kids.push({name:k.querySelector(".rkn").value.trim(),age:k.querySelector(".rka").value.trim(),gender:k.querySelector(".rkg").value,course:k.querySelector(".rkc").value,password:k.querySelector(".rkp").value});
+    kids.push({name:k.querySelector(".rkn").value.trim(),age:k.querySelector(".rka").value.trim(),gender:k.querySelector(".rkg").value,course:k.querySelector(".rkc").value,package:k.querySelector(".rkk").value,password:k.querySelector(".rkp").value});
   });
   return kids;
 }
@@ -2007,7 +2027,7 @@ window.familySignupUI=async function(){
     if(!name||!email||!pw){ fail("rgMsg","Please add name + email + password."); return; }
     if(m) m.innerHTML="<span class='spin'></span> Creating your account...";
     try{
-      var r=await rpc("familySignup",{kind:"self",name:name,email:email,phone:$("rgPhone").value.trim(),password:pw,course:$("rqCourse")?$("rqCourse").value:"",age:$("rgAge").value.trim(),gender:$("rgGender").value});
+      var r=await rpc("familySignup",{kind:"self",name:name,email:email,phone:$("rgPhone").value.trim(),password:pw,course:$("rqCourse")?$("rqCourse").value:"",package:$("rqPackage")?$("rqPackage").value:"",age:$("rgAge").value.trim(),gender:$("rgGender").value});
       setAuth(r.token,r.user); if(m) m.textContent="";
       var st=r.students[0];
       showSummary("✓ <b>Welcome, "+esc(r.user.name)+"!</b> Your student account is ready.<br><span class='muted'>Student ID / Room ID: <b>"+esc(st.id)+"</b> • "+esc(st.course)+" — note it down, you join class with it.</span>");
@@ -2034,7 +2054,7 @@ window.familySignupUI=async function(){
     for(var k=0;k<kids.length;k++){
       if(fm) fm.innerHTML="<span class='spin'></span> Creating child "+(k+1)+" of "+kids.length+"...";
       try{
-        var cr=await rpc("addChild",authPayload({name:kids[k].name,age:kids[k].age,gender:kids[k].gender,course:kids[k].course,password:kids[k].password}));
+        var cr=await rpc("addChild",authPayload({name:kids[k].name,age:kids[k].age,gender:kids[k].gender,course:kids[k].course,package:kids[k].package,password:kids[k].password}));
         made.push(cr.student);
       }catch(e){ errs.push(kids[k].name+": "+friendlyErr(e)); }
     }
@@ -2620,6 +2640,173 @@ async function fillTeacherOptions(extra){
     sel.value=keep||"";
   });
 }
+/* ---------- availability → teacher interest → private assignment ---------- */
+function avNum(id){ var s=String(id||""); var p=s.split("-"); return p[p.length-1]; }
+function avSelectedPackage(){
+  var sel=$("avPackage"), id=sel?sel.value:"";
+  if(!id) return null;
+  for(var i=0;i<PACKAGES.length;i++){
+    var p=PACKAGES[i];
+    if(p.id===id||p.slug===id||p.name===id) return p;
+  }
+  return null;
+}
+window.avPrefUI=function(){
+  var w=$("avNamedWrap"), pref=$("avPref");
+  if(w&&pref) w.classList.toggle("hidden",pref.value!=="named");
+};
+window.avPackageUI=function(){
+  var p=avSelectedPackage(), el=$("avDuration");
+  if(el) el.textContent=(p?packageDuration(p):30)+" min (from package)";
+};
+function fillAvForms(regs){
+  var sel=$("avStudent"); if(!sel) return;
+  var keep=sel.value;
+  sel.innerHTML="<option value=''>— select student —</option>";
+  (regs||[]).forEach(function(r){
+    var o=document.createElement("option"); o.value=r.id;
+    o.textContent=r.studentName+" ("+r.id+")"; sel.appendChild(o);
+  });
+  sel.value=keep||((regs&&regs.length)?regs[0].id:"");
+  var row=null;
+  for(var i=0;i<(regs||[]).length;i++){ if(regs[i].id===sel.value){ row=regs[i]; break; } }
+  var cs=$("avCourse");
+  if(cs){
+    var keepC=cs.value; cs.innerHTML="";
+    activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name; cs.appendChild(o); });
+    if(row&&row.course) cs.value=row.course; else if(keepC) cs.value=keepC;
+  }
+  fillPackageSelect($("avPackage"), true);
+  if(row&&row.package&&$("avPackage")) $("avPackage").value=row.package;
+  avPackageUI(); avPrefUI();
+}
+function avSlotRow(x,s){
+  var cr=avNum(x.id), sid=avNum(s.id);
+  var can=x.status==="open"&&s.teacherAvailable;
+  return "<div style='margin:4px 0'>• "+esc(new Date(+s.startTs).toLocaleString())+" ("+(+s.durationMin||30)+" min) "+
+    (can?"<span class='pill paid'>teacher available</span> <button class='btn green small' onclick=\"confirmAvailabilitySlot('"+esc(x.id)+"','"+esc(s.id)+"')\">Confirm this time</button>":"<span class='muted'>waiting for teacher interest</span>")+
+    "</div>";
+}
+function avFamilyCard(x){
+  var status=x.status==="scheduled"?"paid":"pending";
+  var teacher=x.assignedTeacher?("<br><b>Teacher:</b> "+esc(x.assignedTeacher)):(x.status==="scheduled"?"":"<br><span class='muted'>Teacher is assigned privately by admin.</span>");
+  return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+    "<b>"+esc(x.course)+"</b> <span class='pill "+status+"'>"+esc(x.status.toUpperCase())+"</span> <span class='muted'>"+esc(x.studentId)+" • "+(+x.durationMin||30)+" min</span>"+teacher+
+    (x.note?"<br><span class='muted'>Note: "+esc(x.note)+"</span>":"")+
+    "<div style='margin-top:6px'>"+(x.slots||[]).map(function(s){return avSlotRow(x,s);}).join("")+"</div>"+
+    (x.lessonId?"<span class='muted'>Class: "+esc(x.lessonId)+" — see Upcoming in Classes.</span>":"")+
+    (x.status==="open"||x.status==="ready"?"<button class='btn line small' onclick=\"cancelAvailabilityRequest('"+esc(x.id)+"')\">Cancel request</button>":"")+
+    "</div>";
+}
+function avTeacherCard(x){
+  var cr=avNum(x.id);
+  var slots=(x.slots||[]).map(function(s){
+    var sid=avNum(s.id);
+    return "<div style='margin:4px 0'>• "+esc(new Date(+s.startTs).toLocaleString())+" ("+(+s.durationMin||30)+" min) "+
+      (s.myInterest?"<span class='pill paid'>✓ You offered this slot</span>":"<button class='btn green small' onclick=\"expressAvailabilityInterest('"+esc(x.id)+"','"+esc(s.id)+"')\">I can teach this</button>")+
+      "</div>";
+  }).join("");
+  return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+    "<b>"+esc(x.studentName)+"</b> <span class='muted'>"+esc(x.studentId)+" • "+esc(x.course)+" • "+(+x.durationMin||30)+" min</span>"+
+    (x.note?"<br><span class='muted'>Note: "+esc(x.note)+"</span>":"")+"<div style='margin-top:6px'>"+slots+"</div></div>";
+}
+function avAdminCard(x,names){
+  var cr=avNum(x.id);
+  var slotSelId="avSlot_"+cr, teacherSelId="avTeacher_"+cr;
+  var options=(names||[]).map(function(n){ return "<option value='"+esc(n)+"'>"+esc(n)+"</option>"; }).join("");
+  var slots=(x.slots||[]).map(function(s){
+    var sid=avNum(s.id);
+    var interested=(s.interests||[]).map(function(i){return esc(i.teacher);}).join(", ");
+    return "<div style='margin:4px 0'>• "+esc(new Date(+s.startTs).toLocaleString())+" ("+(+s.durationMin||30)+" min) "+
+      (interested?"<span class='pill paid'>Interested: "+interested+"</span>":"<span class='muted'>no interest yet</span>")+"</div>";
+  }).join("");
+  var slotOpts=(x.slots||[]).map(function(s){
+    return "<option value='"+esc(s.id)+"'"+(s.id===x.selectedSlotId?" selected":"")+">"+esc(new Date(+s.startTs).toLocaleString())+"</option>";
+  }).join("");
+  return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+    "<b>"+esc(x.studentName)+"</b> <span class='muted'>"+esc(x.studentId)+" • "+esc(x.course)+" • "+(+x.durationMin||30)+" min • preference: "+esc(x.preference)+"</span>"+
+    (x.note?"<br><span class='muted'>Note: "+esc(x.note)+"</span>":"")+
+    "<div style='margin-top:6px'>"+slots+"</div>"+
+    "<div class='row2' style='margin-top:6px'><div><label class='f'>Slot</label><select id='"+slotSelId+"'>"+slotOpts+"</select></div><div><label class='f'>Assign teacher (any published)</label><select id='"+teacherSelId+"'><option value=''>— least busy —</option>"+options+"</select></div></div>"+
+    "<div style='margin-top:6px'><button class='btn green small' onclick=\"assignAvailabilityRequest('"+esc(x.id)+"','"+teacherSelId+"','"+slotSelId+"')\">Assign &amp; schedule</button> <button class='btn line small' onclick=\"cancelAvailabilityRequest('"+esc(x.id)+"')\">Cancel</button></div>"+
+    "</div>";
+}
+window.loadAvailability=async function(){
+  if(!currentUser) return;
+  var box=$("avFamilyList"); if(!box) return;
+  var fam=$("avFamily"), teach=$("avTeacher"), admin=$("avAdmin");
+  var staff=currentUser.role==="admin"||currentUser.role==="teacher";
+  if(fam) fam.classList.toggle("hidden",staff);
+  if(teach) teach.classList.toggle("hidden",currentUser.role!=="teacher");
+  if(admin) admin.classList.toggle("hidden",currentUser.role!=="admin");
+  box.innerHTML="<span class='spin'></span> Loading availability...";
+  try{
+    var regs=[];
+    if(currentUser.role!=="teacher") regs=await myRegList();
+    if(!staff) fillAvForms(regs);
+    var r=await rpc("listClassRequests",authPayload({}));
+    var items=r.requests||[];
+    if(!items.length){ box.innerHTML="<span class='muted'>No availability requests yet.</span>"; return; }
+    if(currentUser.role==="teacher"){ box.innerHTML=items.map(avTeacherCard).join(""); return; }
+    if(currentUser.role==="admin"){
+      var names=await fetchTeacherNames();
+      box.innerHTML=items.map(function(x){return avAdminCard(x,names);}).join("");
+      return;
+    }
+    box.innerHTML=items.map(avFamilyCard).join("");
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+};
+window.submitAvailabilityRequest=async function(){
+  var m=$("avMsg"); if(!m) return;
+  var slots=[];
+  ["avSlot1","avSlot2","avSlot3"].forEach(function(id){ var el=$(id); if(el&&el.value) slots.push(new Date(el.value).getTime()); });
+  if(slots.length<2){ m.textContent="Choose at least 2 preferred times."; return; }
+  var pref=($("avPref")||{}).value||"any";
+  var named=($("avNamed")||{}).value.trim()||"";
+  if(pref==="named"&&!named){ m.textContent="Enter the teacher's name or choose Any teacher."; return; }
+  m.textContent="Sending...";
+  try{
+    await rpc("createClassRequest",authPayload({
+      studentId:($("avStudent")||{}).value||undefined,
+      course:($("avCourse")||{}).value||undefined,
+      package:($("avPackage")||{}).value||undefined,
+      preference:pref, preferredTeacher:named, note:($("avNote")||{}).value.trim(),
+      slots:slots
+    }));
+    m.textContent="✓ Sent. Teachers are being notified.";
+    ["avSlot1","avSlot2","avSlot3","avNote","avNamed"].forEach(function(id){ var el=$(id); if(el) el.value=""; });
+    toast("Availability sent — 2–3 slots saved.");
+    loadAvailability();
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+window.expressAvailabilityInterest=async function(id,sid){
+  try{
+    await rpc("expressInterest",authPayload({id:id,slotIds:[sid]}));
+    toast("Interest recorded. The family is notified without your name.");
+    loadAvailability();
+  }catch(e){ toast(friendlyErr(e)); }
+};
+window.confirmAvailabilitySlot=async function(id,sid){
+  try{
+    await rpc("confirmRequestSlot",authPayload({id:id,slotId:sid}));
+    toast("Time confirmed — admin will assign your teacher.");
+    loadAvailability();
+  }catch(e){ toast(friendlyErr(e)); }
+};
+window.assignAvailabilityRequest=async function(id,teacherSelId,slotSelId){
+  try{
+    var teacher=$(teacherSelId)?$(teacherSelId).value:"";
+    var slot=$(slotSelId)?$(slotSelId).value:"";
+    await rpc("assignClassRequest",authPayload({id:id,teacher:teacher||undefined,slotId:slot||undefined}));
+    toast("Teacher assigned — class is now Upcoming for both sides.");
+    loadAvailability(); loadSchedule();
+  }catch(e){ toast(friendlyErr(e)); }
+};
+window.cancelAvailabilityRequest=async function(id){
+  if(window.confirm&&!confirm("Cancel this availability request?")) return;
+  try{ await rpc("cancelClassRequest",authPayload({id:id})); toast("Request cancelled."); loadAvailability(); }
+  catch(e){ toast(friendlyErr(e)); }
+};
 function fillSchedForms(regs){
   var sc=$("scStudent"), hw=$("hwStudent"), cf=$("cfStudent"), qs=$("qzStudent"), fs=$("feeStudent");
   var keep={};
