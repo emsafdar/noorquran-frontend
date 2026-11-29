@@ -12,9 +12,11 @@
 
 <div class="topbar">
   <div class="topbar-in">
-    <div class="brand" onclick="showView('home')" title="Home" role="link" tabindex="0" onkeydown="if(event.key==='Enter')showView('home')"><div class="brand-mark">ٱ</div><div><span id="brandName">Noor-E-Quran</span><small id="brandTagline">Learn Quran Online</small></div></div>
+    <div class="brand" onclick="showView('home')" title="Home" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}"><div class="brand-mark">ٱ</div><div><span id="brandName">Noor-E-Quran</span><small id="brandTagline">Learn Quran Online</small></div></div>
     <nav class="mainnav" id="mainNav">
       <button data-view="classroom">Classroom</button>
+      <button data-view="register">Register</button>
+      <button data-view="account">Login</button>
       <button data-view="parent">Parent</button>
       <button data-view="student">Student</button>
       <button data-view="teacher">Teacher</button>
@@ -22,7 +24,7 @@
     </nav>
     <div class="top-actions">
       <div class="lang-wrap">
-        <button class="lang-btn" id="langBtn" onclick="toggleLangMenu(event)" title="Language" aria-haspopup="true">🇬🇧 EN ▾</button>
+        <button class="lang-btn" id="langBtn" onclick="toggleLangMenu(event)" title="Language" aria-haspopup="true" aria-expanded="false">🇬🇧 EN ▾</button>
         <div id="langMenu" class="drop-menu hidden" role="menu">
           <button class="drop-item" onclick="setLangUI('en')"><span>🇬🇧 English</span><span class="drop-code">EN</span></button>
           <button class="drop-item" onclick="setLangUI('ur')"><span>🇵🇰 اردو</span><span class="drop-code">UR</span></button>
@@ -30,7 +32,7 @@
       </div>
       <div class="acct-wrap">
         <span id="accountName" class="acct-name hidden"></span>
-        <button id="accountBtn" onclick="toggleAccountMenu(event)" aria-label="Account" aria-haspopup="true"><span class="acct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span id="acctDot" class="acct-dot off" title="logged out"></span><span id="bellBadge" class="hidden"></span></button>
+        <button id="accountBtn" onclick="toggleAccountMenu(event)" aria-label="Account" aria-haspopup="true" aria-expanded="false"><span class="acct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span id="acctDot" class="acct-dot off" title="logged out"></span><span id="bellBadge" class="hidden"></span></button>
         <div id="accountMenu" class="drop-menu acct-menu hidden" role="menu"></div>
       </div>
     </div>
@@ -167,6 +169,7 @@
         <div><label class="f">&nbsp;</label><div style="display:flex;gap:8px"><button class="btn green" id="joinBtn" onclick="joinClass()">Join Class</button><button class="btn line" id="leaveBtn" onclick="leaveClass()" disabled>Leave</button></div></div>
       </div>
       <div id="roomStatus" class="muted" style="margin-top:8px">Not connected. Practice mode works with camera only if server offline.</div>
+      <div class="muted" style="margin-top:4px"><span id="connDot" class="acct-dot off" title="connection status"></span> <span id="connTxt">offline</span></div>
     </div>
     <div class="card" style="margin-top:12px">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">Live now — observe a class</h3><button class="btn line small" onclick="loadLiveRooms()">Refresh</button></div>
@@ -211,8 +214,8 @@
           <label class="f">Sabaq (today's lesson)</label><input id="prSabaq" placeholder="e.g. Surah Al-Fatiha ayah 1-3">
           <label class="f">Sabqi (revision)</label><input id="prSabqi" placeholder="e.g. Last 3 lessons">
           <label class="f">Manzil (memorized revision)</label><input id="prManzil" placeholder="e.g. Juz 30, Surah Ikhlas">
-          <label class="f">Teacher note</label><textarea id="prNote" rows="2" placeholder="MashaAllah, good Makharij. Practice noon sakinah."></textarea>
-          <div style="margin-top:8px"><button class="btn green small" onclick="saveProgress()">Save Progress</button> <span id="prMsg" class="muted"></span></div>
+          <label class="f">Teacher note</label><textarea id="progressNote" rows="2" placeholder="MashaAllah, good Makharij. Practice noon sakinah."></textarea>
+          <div style="margin-top:8px"><button class="btn green small" onclick="saveProgress()">Save Progress</button> <span id="progressMsg" class="muted"></span></div>
         </div>
       </div>
       <div class="card">
@@ -236,13 +239,6 @@
   <section id="view-account" class="hidden">
     <div class="card" id="accountCard">
       <h3 style="margin-top:0">Login to your account</h3>
-      <div id="setupPanel" class="hidden" style="border:2px dashed var(--gold);border-radius:12px;padding:12px;margin-bottom:12px">
-        <h4 style="margin-top:0">First setup — create the admin login</h4>
-        <p class="muted" style="font-size:12px">No accounts exist yet. Create the academy admin account here. Afterwards, only the admin creates logins (approved from account requests).</p>
-        <div class="row2"><div><label class="f">Admin full name</label><input id="suName" placeholder="e.g. Academy Admin"></div><div><label class="f">Admin email</label><input id="suEmail" placeholder="admin@example.com"></div></div>
-        <label class="f">Password (min 6 chars)</label><input id="suPw" type="password" placeholder="Choose a strong password">
-        <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn green" onclick="setupAdminUI()">Create admin account</button><span id="suMsg" class="muted"></span></div>
-      </div>
       <div id="authLoggedOut">
         <div class="tabs"><button data-atab="login" class="active" onclick="switchAuthTab('login')">Login</button><button data-atab="forgot" onclick="switchAuthTab('forgot')">Forgot password</button></div>
         <div id="atab-login">
@@ -793,8 +789,8 @@
       <div id="payAuth" class="muted" style="font-size:13px">Login to see salary records.</div>
       <div id="payForm" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">
         <div class="row2"><div><label class="f">Teacher</label><select id="prTeacher"></select></div><div><label class="f">Amount $</label><input id="prAmount" type="number" min="1" value="200"></div></div>
-        <div class="row2"><div><label class="f">Period</label><input id="prPeriod" placeholder="e.g. November 2026"></div><div><label class="f">Note</label><input id="prNote" placeholder="e.g. 40 classes"></div></div>
-        <div style="margin-top:8px"><button class="btn green small" onclick="savePayrollUI()">Add salary</button> <span id="prMsg" class="muted"></span></div>
+        <div class="row2"><div><label class="f">Period</label><input id="prPeriod" placeholder="e.g. November 2026"></div><div><label class="f">Note</label><input id="payrollNote" placeholder="e.g. 40 classes"></div></div>
+        <div style="margin-top:8px"><button class="btn green small" onclick="savePayrollUI()">Add salary</button> <span id="payrollMsg" class="muted"></span></div>
       </div>
       <div id="payTotal" style="font-size:14px;margin-bottom:6px"></div>
       <div id="payList"></div>
@@ -848,7 +844,7 @@
   </div>
 </footer>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="trialWidget">
   <div id="trialPopup" class="trial-popup hidden">
     <div style="display:flex;align-items:center;gap:8px">
@@ -883,7 +879,7 @@
     <div id="fbPaneReview" class="hidden">
       <div class="row2"><div><label class="f">Your name *</label><input id="prName" placeholder="e.g. Umm Maryam, UK"></div><div><label class="f">Stars</label><select id="prStars"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select></div></div>
       <div><label class="f">Your review * (min 10 characters)</label><textarea id="prText" rows="3" placeholder="e.g. My son finished Qaida in 4 months..."></textarea></div>
-      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green" onclick="submitReviewUI()">Submit Review</button><span id="prMsg" class="muted"></span></div>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green" onclick="submitReviewUI()">Submit Review</button><span id="reviewMsg" class="muted"></span></div>
       <p class="muted" style="font-size:12px">Appears on Home after admin approval.</p>
     </div>
     <div id="fbPaneFeedback" class="hidden">

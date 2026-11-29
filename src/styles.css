@@ -151,6 +151,7 @@ input,select,textarea{
   width:100%;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;background:#fff;color:var(--ink);
 }
 input:focus,select:focus,textarea:focus{outline:2px solid var(--green2);border-color:var(--green2)}
+:focus-visible{outline:3px solid var(--green2);outline-offset:2px;border-radius:6px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:700px){.row2{grid-template-columns:1fr}}
 .paybox{border:2px dashed var(--green2);border-radius:14px;padding:14px;background:#f0faf5}
@@ -244,8 +245,9 @@ summary{font-weight:800;cursor:pointer}
 .modal-box{background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(10,46,35,.35);padding:16px;width:min(480px,calc(100vw - 32px));max-height:86vh;overflow:auto;color:var(--ink);text-align:left}
 .modal-box h3{color:var(--ink)}
 #fbTabs .btn.active{background:var(--green);color:#fff;border-color:var(--green)}
-@media (prefers-reduced-motion:reduce){#trialBubble{animation:none}}
-@media (prefers-reduced-motion:reduce){.marquee-track{animation:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
 #courseGrid .card,#teacherGrid .card,#reviewTrack .card{transition:transform .25s ease,box-shadow .25s ease}
 #courseGrid .card:hover,#teacherGrid .card:hover,#reviewTrack .card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(11,107,79,.16)}
 .btn{transition:transform .15s ease,box-shadow .15s ease}

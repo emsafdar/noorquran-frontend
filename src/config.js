@@ -151,7 +151,6 @@ function wrap(key, p) {
 
 var RPC = {
   /* ---- session ---- */
-  signup: function (o) { return post("/api/auth/signup/", o); },
   login: function (o) { return post("/api/auth/login/", o); },
   me: function (o) { return get("/api/auth/me/", o); },
   logout: function (o) { return post("/api/auth/logout/", o); },
@@ -346,6 +345,9 @@ var RPC = {
   payInvoice: function (o) {
     return post("/api/invoices/" + o.id + "/pay/", { method: o.method });
   },
+  requestCashInvoice: function (o) {
+    return post("/api/invoices/" + o.id + "/request_cash/", {});
+  },
   deleteInvoice: function (o) {
     return del("/api/invoices/" + o.id + "/").then(function () { return { ok: true }; });
   },
@@ -400,7 +402,7 @@ function NQSocket() {
   this._queue = [];
   this._ws = null;
   this._fails = 0;
-  this._everOpen = false;
+  this._room = "lobby";
   this.binaryType = "arraybuffer";
   var self = this;
   var rpcProxy = new Proxy({}, {
@@ -418,12 +420,10 @@ function NQSocket() {
     }
   });
   this.rpc = rpcProxy;
-  this.opened = new Promise(function (resolve) { self._resolveOpened = resolve; });
-  /* HTTP is ready immediately; the WS connects lazily on first send(). */
-  setTimeout(function () {
-    self._resolveOpened();
-    self._emit("open", {});
-  }, 0);
+  /* RPCs are plain HTTP and need no WebSocket; resolve immediately. Real
+   * open/close events are emitted only from the actual WebSocket below. */
+  this.opened = Promise.resolve();
+  void self;
 }
 
 NQSocket.prototype._emit = function (type, ev) {
@@ -443,62 +443,63 @@ NQSocket.prototype.removeEventListener = function (type, cb) {
   if (i >= 0) list.splice(i, 1);
 };
 
+/* Ignore events from a socket that has already been replaced by a room switch. */
+NQSocket.prototype._from = function (ws, type, ev) {
+  if (this._ws !== ws) return;
+  this._emit(type, ev);
+};
+
 NQSocket.prototype._connect = function () {
   var self = this;
-  if (self._ws) return;
-  var url;
+  if (self._ws && (self._ws.readyState === 0 || self._ws.readyState === 1)) return;
+  var ws;
   try {
-    var room = "";
-    for (var i = 0; i < self._queue.length; i++) {
-      try {
-        var m = JSON.parse(self._queue[i]);
-        if (m && m.room) { room = m.room; break; }
-      } catch (e) {}
-    }
-    url = wsBase() + "/ws/class/" + encodeURIComponent(room || "lobby") + "/";
-    var tok = getToken({});
-    if (tok) url += "?token=" + encodeURIComponent(tok);
-    self._ws = new WebSocket(url);
+    /* No token in the URL: the classroom consumer does not use it and URLs
+     * end up in proxy logs. Chat/signalling is scoped by the room id. */
+    var url = wsBase() + "/ws/class/" + encodeURIComponent(self._room || "lobby") + "/";
+    ws = new WebSocket(url);
   } catch (e) {
-    self._ws = null;
     return;
   }
-  /* Re-join the right room after (re)connect: swap URL via fresh socket. */
-  self._ws.addEventListener("open", function () {
+  self._ws = ws;
+  ws.addEventListener("open", function () {
+    if (self._ws !== ws) return;
     self._fails = 0;
-    self._everOpen = true;
     var q = self._queue;
     self._queue = [];
     for (var i = 0; i < q.length; i++) {
-      try { self._ws.send(q[i]); } catch (e) {}
+      try { ws.send(q[i]); } catch (e) { self._queue.push(q[i]); }
     }
+    self._emit("open", {});
   });
-  self._ws.addEventListener("message", function (ev) {
-    self._emit("message", { data: ev.data });
+  ws.addEventListener("message", function (ev) {
+    self._from(ws, "message", { data: ev.data });
   });
-  var retry = function () {
-    var muertos = self._ws;
+  ws.addEventListener("error", function (ev) {
+    self._from(ws, "error", ev || {});
+  });
+  ws.addEventListener("close", function (ev) {
+    if (self._ws !== ws) return;
     self._ws = null;
+    self._emit("close", ev || {});
     if (self._fails < 8) {
       self._fails++;
       setTimeout(function () { self._connect(); }, Math.min(15000, 1000 * self._fails));
     }
-    void muertos;
-  };
-  self._ws.addEventListener("close", retry);
-  self._ws.addEventListener("error", function () { /* retried on close */ });
+  });
 };
 
 NQSocket.prototype.send = function (data) {
   var s = typeof data === "string" ? data : String(data);
-  /* If this send names a different room than the open socket, reconnect. */
-  try {
-    var m = JSON.parse(s);
-    if (m && m.room && this._ws && this._ws.url.indexOf("/ws/class/" + encodeURIComponent(m.room) + "/") < 0) {
+  var m = null;
+  try { m = JSON.parse(s); } catch (e) {}
+  if (m && m.room && m.room !== this._room) {
+    this._room = m.room;
+    if (this._ws) {
       try { this._ws.close(); } catch (e) {}
       this._ws = null;
     }
-  } catch (e) {}
+  }
   if (!this._ws || this._ws.readyState !== 1) {
     this._queue.push(s);
     this._connect();

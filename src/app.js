@@ -85,6 +85,12 @@ function authPayload(extra){
   var o={}; if(extra) for(var k in extra) o[k]=extra[k];
   if(authToken) o.token=authToken; return o;
 }
+function safeUrl(u){
+  try{
+    var p=new URL(String(u||""),location.href);
+    return (p.protocol==="http:"||p.protocol==="https:")?p.href:"";
+  }catch(e){ return ""; }
+}
 function setAuth(token,user){
   authToken=token||"";
   currentUser=user||null;
@@ -145,8 +151,8 @@ function pad3(n){ n=String(n); while(n.length<3) n="0"+n; return n; }
 window.toggleMobileNav=function(){ /* hamburger removed — nav is always visible */ };
 function closeTopMenus(except){
   try{
-    if(except!=="acct"){ var a=$("accountMenu"); if(a) a.classList.add("hidden"); }
-    if(except!=="lang"){ var l=$("langMenu"); if(l) l.classList.add("hidden"); }
+    if(except!=="acct"){ var a=$("accountMenu"); if(a) a.classList.add("hidden"); var ab=$("accountBtn"); if(ab) ab.setAttribute("aria-expanded","false"); }
+    if(except!=="lang"){ var l=$("langMenu"); if(l) l.classList.add("hidden"); var lb=$("langBtn"); if(lb) lb.setAttribute("aria-expanded","false"); }
   }catch(e){}
 }
 window.closeTopMenus=closeTopMenus;
@@ -155,15 +161,16 @@ window.toggleAccountMenu=function(ev){
   var m=$("accountMenu"); if(!m) return;
   var willOpen=m.classList.contains("hidden");
   closeTopMenus("acct");
-  if(willOpen){ buildAccountMenu(); m.classList.remove("hidden"); if(currentUser) fetchNotifs(); }
-  else m.classList.add("hidden");
+  if(willOpen){ buildAccountMenu(); m.classList.remove("hidden"); var ab=$("accountBtn"); if(ab) ab.setAttribute("aria-expanded","true"); if(currentUser) fetchNotifs(); }
+  else { m.classList.add("hidden"); var ab2=$("accountBtn"); if(ab2) ab2.setAttribute("aria-expanded","false"); }
 };
 window.toggleLangMenu=function(ev){
   try{ if(ev&&ev.stopPropagation) ev.stopPropagation(); }catch(e){}
   var m=$("langMenu"); if(!m) return;
   var willOpen=m.classList.contains("hidden");
   closeTopMenus("lang");
-  if(willOpen) m.classList.remove("hidden"); else m.classList.add("hidden");
+  if(willOpen){ m.classList.remove("hidden"); var lb2=$("langBtn"); if(lb2) lb2.setAttribute("aria-expanded","true"); }
+  else { m.classList.add("hidden"); var lb3=$("langBtn"); if(lb3) lb3.setAttribute("aria-expanded","false"); }
 };
 window.setLangUI=function(l){ try{ closeTopMenus(); }catch(e){} setLang(l); };
 document.addEventListener("click",function(ev){
@@ -337,15 +344,16 @@ function renderNav(){
   try{
     var map={};
     document.querySelectorAll("#mainNav button").forEach(function(b){ map[b.getAttribute("data-view")]=b; });
-    ["parent","student","teacher","admin"].forEach(function(v){ if(map[v]) map[v].classList.add("hidden"); });
+    Object.keys(map).forEach(function(k){ map[k].classList.add("hidden"); });
+    var show=function(v){ if(map[v]) map[v].classList.remove("hidden"); };
+    show("classroom");
     if(currentUser){
-      Object.keys(map).forEach(function(k){ if(map[k]) map[k].classList.add("hidden"); });
+      var role=currentUser.role;
+      show(role==="admin"||role==="teacher"||role==="student"||role==="parent"?role:"parent");
     }else{
-      if(map.register) map.register.classList.remove("hidden");
-      if(map.account) map.account.classList.remove("hidden");
-      if(map.classroom) map.classroom.classList.add("hidden");
+      show("register");
+      show("account");
     }
-    var bell=$("bellBtn"); if(bell) bell.classList.toggle("hidden",!currentUser);
     if(!currentUser){ var np=$("notifPanel"); if(np) np.classList.add("hidden"); }
     try{ var mn=$("mainNav"); if(mn){ var anyVis=false; mn.querySelectorAll("button").forEach(function(b){ if(!b.classList.contains("hidden")) anyVis=true; }); mn.style.display=anyVis?"":"none"; } }catch(e3){}
     try{ var an=$("accountName"); if(an&&currentUser){ an.textContent=currentUser.name; an.classList.remove("hidden"); } else if(an){ an.textContent=""; an.classList.add("hidden"); } }catch(e2){}
@@ -849,11 +857,8 @@ function ensureSocket(){
     var reason=""; try{ reason=ev.reason||""; }catch(e){}
     if(ev.code===4403){ toast("Server only works on perchance.org — practice mode with your own camera."); return; }
     if(ev.code===4429){ toast("Server busy, retry soon. "+reason); return; }
-    socket=null;
-    if(wantRoom && reconnects<6){
-      reconnects++;
-      setTimeout(function(){ wantRoom=wantRoom; ensureSocket(); }, Math.min(8000,1000*reconnects));
-    }
+    /* The adapter reconnects and emits `open`; our open handler rejoins the
+     * stored room. Do not create a second socket here. */
   });
   socket.addEventListener("error",function(){});
   return socket;
@@ -1046,7 +1051,7 @@ window.joinClass=async function(){
     var wait=0;
     var iv=setInterval(function(){
       wait++;
-      if(socketOpen){ clearInterval(iv); doJoinSend(); $("roomStatus").textContent=currentRole==="observer"?("Observing "+room+". Everyone in the room sees you as observer."):("Live in room "+room+". Share this Room ID — all group students join the same room."); $("leaveBtn").disabled=false; $("joinBtn").disabled=true; try{ rpc("markAttendance",authPayload({room:room,role:currentRole,name:name,studentId:currentRole==="teacher"?"":takePendingSid()})).then(function(a){ if(a&&a.matched&&currentRole!=="observer") toast("✓ Attendance marked: "+(a.lesson.course||"class")); }); }catch(e){} }
+      if(socketOpen){ clearInterval(iv); doJoinSend(); $("roomStatus").textContent=currentRole==="observer"?("Observing "+room+". Everyone in the room sees you as observer."):("Live in room "+room+". Share this Room ID — all group students join the same room."); $("leaveBtn").disabled=false; $("joinBtn").disabled=true; try{ rpc("markAttendance",authPayload({room:room,role:currentRole,name:name,studentId:currentRole==="teacher"?"":takePendingSid()})).then(function(a){ if(a&&a.matched&&currentRole!=="observer") toast("✓ Attendance marked: "+(a.lesson.course||"class")); }).catch(function(){}); }catch(e){} }
       else if(wait>25){ clearInterval(iv); $("roomStatus").textContent="Server offline — practice mode (only your camera). Try again after save/deploy."; $("leaveBtn").disabled=false; }
     },200);
   }else{
@@ -1212,10 +1217,10 @@ window.loadProgress=async function(){
   }catch(e){ if(box) box.textContent="Offline: "+e.message; }
 };
 window.saveProgress=async function(){
-  var m=$("prMsg"); m.textContent="Saving...";
+  var m=$("progressMsg"); m.textContent="Saving...";
   if(!isTeacher()){ m.textContent="Only teaching staff can save progress — ask your teacher to update it."; return; }
   try{
-    await rpc("updateProgress",authPayload({studentId:$("prStudent").value.trim(),sabaq:$("prSabaq").value,sabqi:$("prSabqi").value,manzil:$("prManzil").value,attendance:+$("prAtt").value||0,note:$("prNote").value}));
+    await rpc("updateProgress",authPayload({studentId:$("prStudent").value.trim(),sabaq:$("prSabaq").value,sabqi:$("prSabqi").value,manzil:$("prManzil").value,attendance:+$("prAtt").value||0,note:$("progressNote").value}));
     m.textContent="✓ Saved."; toast("Progress saved.");
   }catch(e){ m.textContent="Error: "+e.message; }
 };
@@ -1327,16 +1332,6 @@ window.loadTeacherOverview=async function(){
       +"</div>";
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
 };
-window.printCert=function(){
-  try{
-    var n=$("certName")?$("certName").value.trim():"Student Name";
-    if($("certStudent")) $("certStudent").textContent=n||"Student Name";
-    if($("certCourse")) $("certCourse").textContent="has successfully completed the course with good Tajweed — "+new Date().toLocaleDateString();
-    if($("certBox")) $("certBox").classList.remove("hidden");
-    setTimeout(function(){ try{window.print();}catch(e){} },300);
-  }catch(e){}
-};
-
 /* ---------- manage teachers & courses (server-stored, live for all) ---------- */
 function renderMgr(){
   var mt=$("mgrTeachers");
@@ -1623,7 +1618,7 @@ window.delReview=async function(id){
 };
 /* public review form on Home — pending until admin publishes */
 window.submitReviewUI=async function(){
-  var m=$("prMsg"); if(m) m.textContent="Sending...";
+  var m=$("reviewMsg"); if(m) m.textContent="Sending...";
   var name=$("prName").value.trim(), text=$("prText").value.trim(), stars=+$("prStars").value||5;
   if(name.length<2){ if(m) m.textContent="Please add your name."; return; }
   if(text.length<10){ if(m) m.textContent="Please write a little more (min 10 characters)."; return; }
@@ -1903,7 +1898,7 @@ function buildAccountMenu(){
     +"<button class='drop-item' onclick=\"closeTopMenus();doLogout()\">🚪 Logout</button>";
 }
 function renderAuth(){
-  var out=$("authLoggedOut"), inn=$("authLoggedIn"), who=$("authWho"), adm=$("adminUsersWrap"), top=$("authTopBtn");
+  var out=$("authLoggedOut"), inn=$("authLoggedIn"), who=$("authWho"), adm=$("adminUsersWrap");
   renderNav();
   try{ updateTrialVisibility(); }catch(e){}
   try{ var d0=$("acctDot"); if(d0){ d0.classList.toggle("on",!!currentUser); d0.classList.toggle("off",!currentUser); d0.title=currentUser?"logged in":"logged out"; } }catch(e2){}
@@ -1911,7 +1906,6 @@ function renderAuth(){
     var sp0=$("setupPanel"); if(sp0) sp0.classList.add("hidden");
     if(out) out.classList.add("hidden"); if(inn) inn.classList.remove("hidden");
     if(who) who.innerHTML="Logged in as <b>"+esc(currentUser.name)+"</b> <span class='pill "+(currentUser.role==="admin"?"paid":"pending")+"'>"+esc(currentUser.role.toUpperCase())+"</span><br><span class='muted'>"+esc(currentUser.email)+"</span>";
-    if(top) top.textContent=currentUser.name;
     try{ var an0=$("accountName"); if(an0){ an0.textContent=currentUser.name; an0.classList.remove("hidden"); } }catch(e){}
     try{ var pn=$("aProfName"), pp=$("aProfPhone"), pe=$("aProfEmail"); if(pn) pn.value=currentUser?currentUser.name||"":""; if(pp) pp.value=currentUser?currentUser.phone||"":""; if(pe) pe.value=currentUser?currentUser.email||"":""; }catch(e2){}
     try{ var stw=$("settingsTeacherWrap"); if(stw) stw.classList.toggle("hidden",!(currentUser&&currentUser.role==="teacher")); if(stw&&currentUser&&currentUser.role==="teacher") loadSettingsTeacherProfile(); }catch(e2){}
@@ -1954,7 +1948,6 @@ function renderAuth(){
   if($("payAuth")) $("payAuth").textContent=hasAuth?(admin?"Add monthly salaries; mark paid when transferred.":"Your salary records are below."):"Login to see salary records.";
   if($("payForm")) $("payForm").classList.toggle("hidden",!admin);
   if(hasAuth){ loadSchedule(); loadQuizzes(); loadHw(); loadMyCerts(); loadFees(); loadInbox(); loadComplaints(); loadMaterials(); loadPayrolls(); loadStudentSelf(); if(currentUser&&currentUser.role==="teacher"){ loadTeacherOverview(); } if(isAdmin()){ loadRequests(); loadTodo(); loadTeacherPending(); loadStudents(); } fetchNotifs(); }
-  else checkSetup();
   applyLang();
 }
 window.doSignup=async function(){
@@ -2059,22 +2052,6 @@ window.familySignupUI=async function(){
     toast(made.length+" child account(s) created.");
   }catch(e){ fail("rgFamMsg",friendlyErr(e)); }
 };
-window.setupAdminUI=async function(){
-  var m=$("suMsg"); m.textContent="Creating...";
-  try{
-    var r=await rpc("signup",{name:$("suName").value.trim(),email:$("suEmail").value.trim(),password:$("suPw").value,role:"admin"});
-    if(r.token){ var sp=$("setupPanel"); if(sp) sp.classList.add("hidden"); $("suName").value=""; $("suEmail").value=""; $("suPw").value=""; setAuth(r.token,r.user); m.textContent=""; toast("Admin ready — welcome, "+r.user.name+"!"); goPortal(); }
-    else m.textContent="Account created — please login.";
-  }catch(e){ m.textContent=friendlyErr(e); }
-};
-async function checkSetup(){
-  var p=$("setupPanel"); if(!p) return;
-  if(currentUser){ p.classList.add("hidden"); return; }
-  try{
-    var r=await rpc("setupNeeded",{});
-    p.classList.toggle("hidden",!r.needed);
-  }catch(e){}
-}
 window.doLogin=async function(){
   var m=$("aLoginMsg"); m.textContent="Logging in...";
   try{
@@ -2472,7 +2449,7 @@ window.loadSeedUsers=async function(){
   }catch(e){ if(m) m.textContent=friendlyErr(e); }
 };
 async function restoreSession(){
-  if(!authToken) { renderAuth(); checkSetup(); return; }
+  if(!authToken) { renderAuth(); return; }
   try{
     var r=await rpc("me",{token:authToken});
     currentUser=r.user;
@@ -2481,7 +2458,7 @@ async function restoreSession(){
   if(currentUser){
     var h=""; try{ h=location.hash; }catch(e){}
     if(!h||h==="#/"||h==="#/home"||h.indexOf("account")>=0||h.indexOf("dashboard")>=0||h.indexOf("register")>=0||h.indexOf("legal")>=0) goPortal();
-  }else checkSetup();
+  }
 }
 
 /* ---------- language (EN/UR) ---------- */
@@ -2502,7 +2479,7 @@ var UR={
 "Teacher Panel":"اساتذہ پینل","Parent Panel — My Children":"والدین پینل — میرے بچے",
 "Class Schedule":"کلاس شیڈول","Quizzes":"کوئز","Homework":"ہوم ورک","Certificates":"اسناد",
 "Send":"بھیجیں","Load quizzes":"کوئز لوڈ کریں","Save quiz":"کوئز محفوظ کریں",
-"Fees & Dues":"فیس و واجبات","Create invoice":"انوائس بنائیں","Pay now (demo)":"ابھی ادا کریں (ڈیمو)","Listen":"سنیں",
+"Fees & Dues":"فیس و واجبات","Create invoice":"انوائس بنائیں","Pay cash — notify admin":"نقد ادائیگی — منتظم کو مطلع کریں","Listen":"سنیں",
 "Messages — Parent ↔ Teacher":"پیغامات — والدین و اساتذہ","Group Classes":"گروپ کلاسز",
 "Parent":"والدین","Student":"طالب علم","Teacher":"استاد","Admin":"ایڈمن","Account":"اکاؤنٹ","Classroom":"کلاس روم","Register":"رجسٹریشن","Send request":"درخواست بھیجیں","Login to your account":"اپنے اکاؤنٹ میں لاگ اِن کریں","What Families Say":"خاندان کیا کہتے ہیں",
 "Parent Portal":"والدین پورٹل","Student Portal":"طالب علم پورٹل","Teacher Portal":"استاد پورٹل","Admin Portal":"ایڈمن پورٹل",
@@ -2897,11 +2874,18 @@ window.gradeHwUI=async function(id){
 function courseFeeByName(n){ if(!n) return null; for(var i=0;i<COURSES.length;i++){ if(COURSES[i].name===n) return COURSES[i].fee; } return null; }
 function invoiceLine(v,teach){
   var over=v.status!=="paid"&&v.dueTs<Date.now();
+  var pending=v.status==="pending_cash";
+  var label=v.status==="paid"?"PAID":(pending?"CASH REQUESTED":v.status.toUpperCase());
+  var payControl=v.status==="paid"
+    ?("<span class='muted'>Paid "+(v.paidAt?new Date(v.paidAt).toLocaleDateString():"")+"</span> ")
+    :(pending
+      ?"<span class='muted'>Cash requested — awaiting staff confirmation. </span>"
+      :"<button class='btn green small' onclick=\"requestCashUI('"+v.id+"')\">Pay cash — notify admin</button> ");
   return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
-    "<b>"+esc(v.title)+"</b> <span class='pill "+(v.status==="paid"?"paid":"pending")+"'>"+esc(v.status.toUpperCase())+"</span>"+(over?" <span class='pill pending'>OVERDUE</span>":"")+"<br>"+
+    "<b>"+esc(v.title)+"</b> <span class='pill "+(v.status==="paid"?"paid":"pending")+"'>"+esc(label)+"</span>"+(over?" <span class='pill pending'>OVERDUE</span>":"")+"<br>"+
     "<span class='muted'>"+esc(v.id)+" • $"+v.amount+" • due "+new Date(v.dueTs).toLocaleDateString()+(v.method?" • via "+esc(v.method):"")+"</span><br>"+
-    (v.status!=="paid"?"<button class='btn green small' onclick=\"payInvoiceUI('"+v.id+"')\">Pay now (demo)</button> ":"<span class='muted'>Paid "+(v.paidAt?new Date(v.paidAt).toLocaleDateString():"")+"</span> ")+
-    (teach&&(v.status!=="paid")?"<button class='btn line small' onclick=\"markPaidUI('"+v.id+"')\">Mark cash received</button> ":"")+
+    payControl+
+    (teach&&v.status!=="paid"?"<button class='btn line small' onclick=\"markPaidUI('"+v.id+"')\">Confirm cash received</button> ":"")+
     (isAdmin()?iconBtn("delInvoiceUI('"+v.id+"')",ICON_TRASH,"Delete invoice",true):"")+
     "</div>";
 }
@@ -2969,12 +2953,12 @@ window.loadFees=async function(){
     box.innerHTML=r.invoices.map(function(v){ return invoiceLine(v,teach); }).join("");
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
 };
-window.payInvoiceUI=async function(id){
-  try{ await rpc("payInvoice",authPayload({id:id,method:"demo-card"})); loadFees(); toast("Fee paid (demo). Receipt saved."); }
+window.requestCashUI=async function(id){
+  try{ await rpc("requestCashInvoice",authPayload({id:id})); loadFees(); toast("Cash payment requested — staff will confirm receipt."); }
   catch(e){ toast(friendlyErr(e)); }
 };
 window.markPaidUI=async function(id){
-  try{ await rpc("payInvoice",authPayload({id:id,method:"cash"})); loadFees(); toast("Marked as paid."); }
+  try{ await rpc("payInvoice",authPayload({id:id,method:"cash"})); loadFees(); toast("Cash payment confirmed. Receipt saved."); }
   catch(e){ toast(friendlyErr(e)); }
 };
 window.delInvoiceUI=async function(id){
@@ -3129,7 +3113,8 @@ window.loadMaterials=async function(){
     var r=await rpc("listMaterials",authPayload({}));
     if(!r.materials.length){ box.innerHTML="<span class='muted'>No materials yet."+(isTeacher()?" Publish the first one above.":" Your teacher will publish Qaida pages here.")+"</span>"; return; }
     box.innerHTML=r.materials.map(function(mt){
-      var link=(mt.kind!=="text"&&mt.url)?("<div style='margin-top:4px'><a class='btn line small' href='"+esc(mt.url)+"' target='_blank' rel='noopener'>Open "+esc(mt.kind)+"</a></div>"):"";
+      var href=(mt.kind!=="text")?safeUrl(mt.url):"";
+      var link=href?("<div style='margin-top:4px'><a class='btn line small' href='"+esc(href)+"' target='_blank' rel='noopener noreferrer'>Open "+esc(mt.kind)+"</a></div>"):"";
       return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
         "<b>"+esc(mt.title)+"</b> <span class='tag'>"+esc(mt.kind)+"</span> "+(mt.course?"<span class='tag'>"+esc(mt.course)+"</span>":"")+"<br>"+
         (mt.body?"<div style='white-space:pre-wrap;margin-top:4px'>"+esc(mt.body)+"</div>":"")+link+
@@ -3146,9 +3131,9 @@ window.delMaterialUI=async function(id){
 
 /* ---------- payroll ---------- */
 window.savePayrollUI=async function(){
-  var m=$("prMsg"); m.textContent="Saving...";
+  var m=$("payrollMsg"); m.textContent="Saving...";
   try{
-    await rpc("savePayroll",authPayload({teacherUid:$("prTeacher").value,amount:+$("prAmount").value||0,period:$("prPeriod").value.trim()||"Monthly",note:$("prNote").value.trim()}));
+    await rpc("savePayroll",authPayload({teacherUid:$("prTeacher").value,amount:+$("prAmount").value||0,period:$("prPeriod").value.trim()||"Monthly",note:$("payrollNote").value.trim()}));
     m.textContent="✓ Added."; loadPayrolls(); toast("Salary added.");
   }catch(e){ m.textContent=friendlyErr(e); }
 };

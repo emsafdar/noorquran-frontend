@@ -62,7 +62,7 @@ offline Quran reader) but logins and saving do not work.
 - HTTPS is required for camera/mic (Cloudflare gives it free).
 - The Quran text reader loads full surahs from api.alquran.cloud when
   online; 7 short surahs + Ayatul Kursi work offline.
-- Password-reset codes are demo codes returned on screen; wire a real
-  SMS/WhatsApp sender on the backend before production.
-- Invoice payment is a demo button; plug in JazzCash/Stripe on the backend
-  before taking money.
+- Password-reset codes are still demo codes returned on screen; wire a real
+  SMS/WhatsApp sender on the backend before relying on self-service reset.
+- Invoices are paid manually: parents request cash payment, staff confirms
+  receipt from the Fees & Dues panel. No gateway is involved.
