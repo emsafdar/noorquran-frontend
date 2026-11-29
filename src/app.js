@@ -1,0 +1,3397 @@
+/* Noor-E-Quran client */
+(function(){
+"use strict";
+function $(id){ return document.getElementById(id); }
+function toast(msg){
+  var t=$("toast"); if(!t) return;
+  var d=document.createElement("div"); d.textContent=msg; t.appendChild(d);
+  setTimeout(function(){ d.style.opacity="0"; setTimeout(function(){ d.remove(); },400); },4200);
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+// Action icons (pencil = edit, eye/eye-off = show/hide, bin = delete)
+var ICON_EDIT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+var ICON_EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+var ICON_EYEOFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 4.24A9.12 9.12 0 0 1 12 4c7 0 10 8 10 8a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 8 10 8a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
+var ICON_TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
+var ICON_VIDEO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m22 8-6 4 6 4V8Z"/></svg>';
+function iconBtn(call,icon,label,danger,cls){ return "<button type='button' class='btn line small icon-btn"+(danger?" danger":"")+(cls?" "+cls:"")+"' title='"+label+"' aria-label='"+label+"' onclick=\""+call+"\">"+icon+"</button>"; }
+
+var FALLBACK_COURSES=[
+  {id:"c-qaida",name:"Noorani Qaida",desc:"Arabic letters, Makharij, Harakat for kids & beginners.",fee:30,dur:"3-4 months",level:"Beginner",active:true},
+  {id:"c-nazra",name:"Nazra Quran",desc:"Fluent Quran reading with basic Tajweed.",fee:40,dur:"6-8 months",level:"Beginner+",active:true},
+  {id:"c-hifz",name:"Hifz Program",desc:"Memorization with Sabaq / Sabqi / Manzil system.",fee:50,dur:"2-4 years",level:"Intermediate",active:true},
+  {id:"c-tajweed",name:"Tajweed Mastery",desc:"Makharij, Sifaat, Madd, Waqf — recite like a Qari.",fee:45,dur:"8-12 months",level:"Advanced",active:true},
+  {id:"c-tafseer",name:"Tafseer & Islamic Studies",desc:"Translation, duas, salah, seerah and akhlaq.",fee:35,dur:"Ongoing",level:"All ages",active:true},
+  {id:"c-ijazah",name:"Ijazah Program",desc:"Sanad with Qiraat — recite full Quran to a Sheikh.",fee:60,dur:"12-18 months",level:"Advanced",active:true}
+];
+var FALLBACK_TEACHERS=[
+  {id:"t-imran",name:"Qari Muhammad Imran",spec:"Tajweed & Hifz",exp:"12 years",lang:"English, Urdu, Arabic",tag:"Male • Qari",active:true},
+  {id:"t-maryam",name:"Ustadha Maryam Siddiqui",spec:"Qaida & Nazra (Kids & Sisters)",exp:"8 years",lang:"English, Urdu",tag:"Female • Kids specialist",active:true},
+  {id:"t-noor",name:"Sheikh Abdullah Noor",spec:"Ijazah & Qiraat",exp:"15 years",lang:"Arabic, English",tag:"Male • Sheikh",active:true},
+  {id:"t-fatima",name:"Ustadha Fatima Zahra",spec:"Hifz & Tafseer",exp:"10 years",lang:"English, Urdu, Arabic",tag:"Female • Hafiza",active:true}
+];
+var FALLBACK_PACKAGES=[
+  {id:"p-starter",name:"Starter",price:30,days:"2 days / week",classLen:"30 min class",subjects:"Qaida / Nazra",reports:"Monthly report",support:"WhatsApp support",popular:false,active:true},
+  {id:"p-standard",name:"Standard",price:45,days:"3 days / week",classLen:"45 min class",subjects:"Hifz / Tajweed",reports:"Monthly report + PTM",support:"Priority slots",popular:true,active:true},
+  {id:"p-intensive",name:"Intensive",price:60,days:"5 days / week",classLen:"60 min class",subjects:"Hifz fast-track",reports:"Weekly report",support:"Dedicated teacher",popular:false,active:true}
+];
+var FALLBACK_REVIEWS=[
+  {id:"r-1",name:"Umm Maryam, UK",text:"My 7-year-old finished Noorani Qaida in 4 months. The teacher is patient and the monthly progress report keeps us on track.",stars:5,active:true},
+  {id:"r-2",name:"Bilal H., USA",text:"I memorized 5 juz with the Sabaq / Sabqi / Manzil system. Classes fit around my work schedule, even from the US.",stars:5,active:true},
+  {id:"r-3",name:"Fatima S., UAE",text:"As a sister I wanted a female teacher. Ustadha corrects my Tajweed every class. My recitation has completely changed.",stars:5,active:true},
+  {id:"r-4",name:"Abu Hamza, Canada",text:"My son waits for his class every day. The teacher makes Qaida fun and I get an update after each lesson.",stars:5,active:true},
+  {id:"r-5",name:"Ayesha R., Australia",text:"Punctual, affordable and professional. We moved two kids here from another academy and never looked back.",stars:5,active:true},
+  {id:"r-6",name:"Danish K., Germany",text:"I completed Tajweed Mastery in 9 months. The correction in every ayah made all the difference.",stars:5,active:true}
+];
+var FALLBACK_SETTINGS={
+  contact:{whatsapp:"+923000000000",display:"+92 300 0000000",facebook:"",youtube:"",instagram:""},
+  fees:{admissionFee:10,admissionWaived:true,familyDiscountPct:20,familyDiscountMinKids:3},
+  trial:{days:3,confirmHours:24},
+  hero:{title:"Learn Quran Online with",highlight:"Certified Qaris & Ustadhas",sub:"1-on-1 live video classes for kids & adults. Noorani Qaida, Nazra, Hifz, Tajweed and Ijazah — with parent reports, attendance and memorization tracking.",badges:["✓ Male & Female Teachers","✓ 24/7 Flexible Timings","✓ Monthly Progress Reports","✓ Affordable Family Plans"]},
+  site:{brand:"Noor-E-Quran",tagline:"Learn Quran Online",newsLabel:"✦ Daily Dua",footerNote:"Jazakum Allahu Khairan"},
+  kpis:{students:"",teachers:"",rating:"",countries:"15+"}
+};
+var FALLBACK_FAQS=[
+  {id:"f-1",q:"What do we need for online class?",a:"A phone/laptop, internet, and this website. No app install. Use Chrome. Allow camera + mic when joining classroom.",active:true},
+  {id:"f-2",q:"How do we pay fees?",a:"Monthly fee invoices appear inside your Parent/Student portal with due dates. No payment is taken on this page — the admin confirms everything on WhatsApp.",active:true},
+  {id:"f-3",q:"Can I choose male/female teacher?",a:"Yes — mention your preference in the account request. Female teachers available for kids & sisters.",active:true},
+  {id:"f-4",q:"How do parents monitor progress?",a:"The Parent portal shows Sabaq, Sabqi, Manzil, attendance and teacher notes, updated after every class.",active:true}
+];
+var FALLBACK_STEPS=[
+  {id:"h-1",text:"Register in seconds — parent and student logins work instantly, no approval wait.",active:true},
+  {id:"h-2",text:"Request a free trial class — the admin arranges a teacher + time within 24 hours.",active:true},
+  {id:"h-3",text:"Student joins Live Classroom with Room ID — video, Quran reader, whiteboard & chat.",active:true},
+  {id:"h-4",text:"Parents track attendance, Sabaq/Sabqi/Manzil in their portal.",active:true}
+];
+function mergeSettings(s){
+  var d=JSON.parse(JSON.stringify(FALLBACK_SETTINGS));
+  if(!s||typeof s!=="object") return d;
+  ["contact","fees","trial","hero","site","kpis"].forEach(function(k){
+    if(s[k]&&typeof s[k]==="object") for(var p in s[k]) d[k][p]=s[k][p];
+  });
+  if(!(d.hero.badges instanceof Array)||!d.hero.badges.length) d.hero.badges=FALLBACK_SETTINGS.hero.badges.slice();
+  return d;
+}
+var FALLBACK_NEWS=[
+  {id:"n-1",title:"Rabbishrah li sadri...",detail:"'My Lord, expand for me my chest' — Ta-Ha 25. Recite before class.",active:true},
+  {id:"n-2",title:"Allahumma infa'ni bima 'allamtani...",detail:"'O Allah, benefit me with what You taught me.' — Tirmidhi.",active:true}
+];
+var COURSES=FALLBACK_COURSES.slice(), TEACHERS=FALLBACK_TEACHERS.slice(), PACKAGES=FALLBACK_PACKAGES.slice(), REVIEWS=FALLBACK_REVIEWS.slice();
+var SETTINGS=mergeSettings(null), FAQS=FALLBACK_FAQS.slice(), SLOTLIST=[], STEPS=FALLBACK_STEPS.slice(), NEWS=FALLBACK_NEWS.slice(), PAGES=[], KPIS={students:"",teachers:"",rating:"4.9",countries:"15+"};
+var editingTeacherId="", editingCourseId="", editingPackageId="", editingReviewId="", editingFaqId="", editingSlotId="", editingStepId="", editingNewsId="";
+var authToken="", currentUser=null, currentView="home";
+try{ authToken=localStorage.getItem("nq_token")||""; }catch(e){}
+function authPayload(extra){
+  var o={}; if(extra) for(var k in extra) o[k]=extra[k];
+  if(authToken) o.token=authToken; return o;
+}
+function setAuth(token,user){
+  authToken=token||"";
+  currentUser=user||null;
+  try{ if(authToken) localStorage.setItem("nq_token",authToken); else localStorage.removeItem("nq_token"); }catch(e){}
+  renderAuth();
+}
+function isAdmin(){ return !!(currentUser&&(currentUser.role==="admin"||currentUser.dev)); }
+function isTeacher(){ return !!(currentUser&&(currentUser.role==="teacher"||currentUser.role==="admin"||currentUser.dev)); }
+var SLOTS=["Mon–Thu • 4–6pm PKT","Mon–Thu • 6–8pm PKT","Mon–Fri • 7–9am PKT","Sat–Sun • 10am–12pm PKT","Sat–Sun • 7–9pm PKT","Flexible / Night (USA/UK)"];
+SLOTLIST=SLOTS.map(function(s,i){return {id:"s-"+(i+1),label:s,active:true};});
+var SURAHS=[
+  {id:"fatiha",name:"Al-Fatiha (1)",tip:"Tajweed: clear Madd on ‘ٱلضَّآلِّينَ’ (6 counts). Ghunnah on noon-mushaddad.",verses:[
+    {ar:"بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",en:"In the name of Allah, the Most Merciful, the Especially Merciful."},
+    {ar:"ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",en:"All praise is for Allah, Lord of the worlds."},
+    {ar:"ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",en:"The Most Merciful, the Especially Merciful."},
+    {ar:"مَٰلِكِ يَوْمِ ٱلدِّينِ",en:"Master of the Day of Judgment."},
+    {ar:"إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",en:"You alone we worship, and You alone we ask for help."},
+    {ar:"ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ",en:"Guide us along the Straight Path."},
+    {ar:"صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ",en:"The path of those You blessed, not of those who earned anger, nor the astray."}]},
+  {id:"ikhlas",name:"Al-Ikhlas (112)",tip:"Tajweed: Qalqalah on ‘أَحَدٌ’ and ‘ٱلصَّمَدُ’. Ghunnah practice.",verses:[
+    {ar:"قُلْ هُوَ ٱللَّهُ أَحَدٌ",en:"Say: He is Allah, the One."},
+    {ar:"ٱللَّهُ ٱلصَّمَدُ",en:"Allah, the Eternal Refuge."},
+    {ar:"لَمْ يَلِدْ وَلَمْ يُولَدْ",en:"He neither begets nor is born."},
+    {ar:"وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ",en:"And there is none comparable to Him."}]},
+  {id:"kausar",name:"Al-Kausar (108)",tip:"Short surah — perfect first Hifz Sabaq for kids.",verses:[
+    {ar:"إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ",en:"Indeed, We have granted you Al-Kausar."},
+    {ar:"فَصَلِّ لِرَبِّكَ وَٱنْحَرْ",en:"So pray to your Lord and sacrifice."},
+    {ar:"إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ",en:"Indeed, your enemy is the one cut off."}]},
+  {id:"asr",name:"Al-Asr (103)",tip:"Practice Waqf (stopping) at end of each ayah.",verses:[
+    {ar:"وَٱلْعَصْرِ",en:"By time."},
+    {ar:"إِنَّ ٱلْإِنسَٰنَ لَفِى خُسْرٍ",en:"Indeed, mankind is in loss."},
+    {ar:"إِلَّا ٱلَّذِينَ ءَامَنُوا۟ وَعَمِلُوا۟ ٱلصَّٰلِحَٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ",en:"Except those who believe, do righteous deeds, and advise each other to truth and patience."}]},
+  {id:"falaq",name:"Al-Falaq (113)",tip:"Qalqalah on ‘ٱلْفَلَقِ’. Morning adhkar surah.",verses:[
+    {ar:"قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ",en:"Say: I seek refuge with the Lord of daybreak."},
+    {ar:"مِن شَرِّ مَا خَلَقَ",en:"From the evil of what He created."},
+    {ar:"وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ",en:"And from the evil of darkness when it settles."},
+    {ar:"وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ",en:"And from the evil of the blowers in knots."},
+    {ar:"وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",en:"And from the evil of an envier when he envies."}]},
+  {id:"nas",name:"An-Nas (114)",tip:"Ghunnah on ‘ٱلنَّاسِ’ — hold 2 counts.",verses:[
+    {ar:"قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ",en:"Say: I seek refuge with the Lord of mankind."},
+    {ar:"مَلِكِ ٱلنَّاسِ",en:"The King of mankind."},
+    {ar:"إِلَٰهِ ٱلنَّاسِ",en:"The God of mankind."},
+    {ar:"مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ",en:"From the evil of the retreating whisperer."},
+    {ar:"ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ",en:"Who whispers into the chests of mankind."},
+    {ar:"مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",en:"From among jinn and mankind."}]},
+  {id:"kursi",name:"Ayatul Kursi (2:255)",tip:"Best ayah for protection — after every salah.",verses:[
+    {ar:"ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌۭ وَلَا نَوْمٌۭ ۚ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍۢ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",en:"Allah — none worthy of worship but He, the Ever-Living, the Sustainer... (2:255). His Kursi extends over the heavens and the earth."}]}
+];
+
+var SURA_META=[[1,"Al-Fatiha",7,"Makki"],[2,"Al-Baqarah",286,"Madani"],[3,"Aal-e-Imran",200,"Madani"],[4,"An-Nisa",176,"Madani"],[5,"Al-Maidah",120,"Madani"],[6,"Al-Anam",165,"Makki"],[7,"Al-Araf",206,"Makki"],[8,"Al-Anfal",75,"Madani"],[9,"At-Tawbah",129,"Madani"],[10,"Yunus",109,"Makki"],[11,"Hud",123,"Makki"],[12,"Yusuf",111,"Makki"],[13,"Ar-Rad",43,"Madani"],[14,"Ibrahim",52,"Makki"],[15,"Al-Hijr",99,"Makki"],[16,"An-Nahl",128,"Makki"],[17,"Al-Isra",111,"Makki"],[18,"Al-Kahf",110,"Makki"],[19,"Maryam",98,"Makki"],[20,"Ta-Ha",135,"Makki"],[21,"Al-Anbiya",112,"Makki"],[22,"Al-Hajj",78,"Madani"],[23,"Al-Muminun",118,"Makki"],[24,"An-Nur",64,"Madani"],[25,"Al-Furqan",77,"Makki"],[26,"Ash-Shuara",227,"Makki"],[27,"An-Naml",93,"Makki"],[28,"Al-Qasas",88,"Makki"],[29,"Al-Ankabut",69,"Makki"],[30,"Ar-Rum",60,"Makki"],[31,"Luqman",34,"Makki"],[32,"As-Sajdah",30,"Makki"],[33,"Al-Ahzab",73,"Madani"],[34,"Saba",54,"Makki"],[35,"Fatir",45,"Makki"],[36,"Ya-Sin",83,"Makki"],[37,"As-Saffat",182,"Makki"],[38,"Sad",88,"Makki"],[39,"Az-Zumar",75,"Makki"],[40,"Ghafir",85,"Makki"],[41,"Fussilat",54,"Makki"],[42,"Ash-Shura",53,"Makki"],[43,"Az-Zukhruf",89,"Makki"],[44,"Ad-Dukhan",59,"Makki"],[45,"Al-Jasiyah",37,"Makki"],[46,"Al-Ahqaf",35,"Makki"],[47,"Muhammad",38,"Madani"],[48,"Al-Fath",29,"Madani"],[49,"Al-Hujurat",18,"Madani"],[50,"Qaf",45,"Makki"],[51,"Az-Zariyat",60,"Makki"],[52,"At-Tur",49,"Makki"],[53,"An-Najm",62,"Makki"],[54,"Al-Qamar",55,"Makki"],[55,"Ar-Rahman",78,"Madani"],[56,"Al-Waqiah",96,"Makki"],[57,"Al-Hadid",29,"Madani"],[58,"Al-Mujadila",22,"Madani"],[59,"Al-Hashr",24,"Madani"],[60,"Al-Mumtahanah",13,"Madani"],[61,"As-Saff",14,"Madani"],[62,"Al-Jumuah",11,"Madani"],[63,"Al-Munafiqun",11,"Madani"],[64,"At-Taghabun",18,"Madani"],[65,"At-Talaq",12,"Madani"],[66,"At-Tahrim",12,"Madani"],[67,"Al-Mulk",30,"Makki"],[68,"Al-Qalam",52,"Makki"],[69,"Al-Haqqah",52,"Makki"],[70,"Al-Maarij",44,"Makki"],[71,"Nuh",28,"Makki"],[72,"Al-Jinn",28,"Makki"],[73,"Al-Muzzammil",20,"Makki"],[74,"Al-Muddaththir",56,"Makki"],[75,"Al-Qiyamah",40,"Makki"],[76,"Al-Insan",31,"Madani"],[77,"Al-Mursalat",50,"Makki"],[78,"An-Naba",40,"Makki"],[79,"An-Naziat",46,"Makki"],[80,"Abasa",42,"Makki"],[81,"At-Takwir",29,"Makki"],[82,"Al-Infitar",19,"Makki"],[83,"Al-Mutaffifin",36,"Makki"],[84,"Al-Inshiqaq",25,"Makki"],[85,"Al-Buruj",22,"Makki"],[86,"At-Tariq",17,"Makki"],[87,"Al-Ala",19,"Makki"],[88,"Al-Ghashiyah",26,"Makki"],[89,"Al-Fajr",30,"Makki"],[90,"Al-Balad",20,"Makki"],[91,"Ash-Shams",15,"Makki"],[92,"Al-Layl",21,"Makki"],[93,"Ad-Duha",11,"Makki"],[94,"Ash-Sharh",8,"Makki"],[95,"At-Tin",8,"Makki"],[96,"Al-Alaq",19,"Makki"],[97,"Al-Qadr",5,"Makki"],[98,"Al-Bayyinah",8,"Madani"],[99,"Az-Zalzalah",8,"Madani"],[100,"Al-Adiyat",11,"Makki"],[101,"Al-Qariah",11,"Makki"],[102,"At-Takathur",8,"Makki"],[103,"Al-Asr",3,"Makki"],[104,"Al-Humazah",9,"Makki"],[105,"Al-Fil",5,"Makki"],[106,"Quraysh",4,"Makki"],[107,"Al-Maun",7,"Makki"],[108,"Al-Kausar",3,"Makki"],[109,"Al-Kafirun",6,"Makki"],[110,"An-Nasr",3,"Madani"],[111,"Al-Masad",5,"Makki"],[112,"Al-Ikhlas",4,"Makki"],[113,"Al-Falaq",5,"Makki"],[114,"An-Nas",6,"Makki"]].map(function(x){return {n:x[0],name:x[1]+" ("+x[0]+")",verses:x[2],type:x[3]};});
+var OFFLINE_SURAH={1:0,112:1,108:2,103:3,113:4,114:5};
+var readerSurah=1, ayahIdx=0, readerVerses=null, readerLoading=false;
+var surahIdx=0;
+var surahCache={};
+function pad3(n){ n=String(n); while(n.length<3) n="0"+n; return n; }
+
+/* ---------- views ---------- */
+window.toggleMobileNav=function(){ /* hamburger removed — nav is always visible */ };
+function closeTopMenus(except){
+  try{
+    if(except!=="acct"){ var a=$("accountMenu"); if(a) a.classList.add("hidden"); }
+    if(except!=="lang"){ var l=$("langMenu"); if(l) l.classList.add("hidden"); }
+  }catch(e){}
+}
+window.closeTopMenus=closeTopMenus;
+window.toggleAccountMenu=function(ev){
+  try{ if(ev&&ev.stopPropagation) ev.stopPropagation(); }catch(e){}
+  var m=$("accountMenu"); if(!m) return;
+  var willOpen=m.classList.contains("hidden");
+  closeTopMenus("acct");
+  if(willOpen){ buildAccountMenu(); m.classList.remove("hidden"); if(currentUser) fetchNotifs(); }
+  else m.classList.add("hidden");
+};
+window.toggleLangMenu=function(ev){
+  try{ if(ev&&ev.stopPropagation) ev.stopPropagation(); }catch(e){}
+  var m=$("langMenu"); if(!m) return;
+  var willOpen=m.classList.contains("hidden");
+  closeTopMenus("lang");
+  if(willOpen) m.classList.remove("hidden"); else m.classList.add("hidden");
+};
+window.setLangUI=function(l){ try{ closeTopMenus(); }catch(e){} setLang(l); };
+document.addEventListener("click",function(ev){
+  try{
+    if(ev.target&&ev.target.closest&&ev.target.closest(".lang-wrap")) return;
+    if(ev.target&&ev.target.closest&&ev.target.closest(".acct-wrap")) return;
+    closeTopMenus();
+  }catch(e){}
+});
+var PORTAL_CARDS={
+  parent:["cardParentKids","cardSched","cardQuiz","cardHw","cardFees","cardCerts","cardInbox","cardComplaint","cardMaterial","cardGroup"],
+  student:["cardSched","cardQuiz","cardHw","cardFees","cardCerts","cardInbox","cardComplaint","cardMaterial","cardGroup"],
+  teacher:["cardTeacher","cardSched","cardQuiz","cardHw","cardMaterial","cardPay","cardInbox","cardComplaint","cardGroup"],
+  admin:["cardAdminUsers","cardManage","cardStudents","cardRequests","cardCreateUser","cardSched","cardFees","cardCerts","cardPay","cardComplaint","cardMaterial","cardGroup"]
+};
+var PORTAL_ROLE={parent:"parent",student:"student",teacher:"teacher",admin:"admin"};
+function guardPortal(name){
+  try{
+    var need=PORTAL_ROLE[name]; if(!need) return;
+    var host=(name==="teacher"||name==="admin")?($("view-"+name)):($("cards_"+name)||$("view-"+name)); if(!host) return;
+    var old=document.getElementById("portalGuard"); if(old&&old.parentNode) old.parentNode.removeChild(old);
+    if(!currentUser){
+      if(need==="teacher"||need==="admin"){
+        var d=document.createElement("div"); d.id="portalGuard"; d.className="card";
+        d.innerHTML="<b>"+need.charAt(0).toUpperCase()+need.slice(1)+" Portal</b> — <span class='muted'>login first to use these tools.</span> <button class='btn green small' onclick=\"showView('account')\">Go to login</button>";
+        host.insertBefore(d,host.firstChild);
+      }
+      return;
+    }
+    var r=currentUser.role;
+    if(r==="admin") return;
+    if(r!==need){
+      var d2=document.createElement("div"); d2.id="portalGuard"; d2.className="card";
+      d2.style.borderColor="var(--gold)";
+      d2.innerHTML="<span class='muted'>You are logged in as <b>"+esc(currentUser.name)+"</b> ("+esc(r)+") viewing the <b>"+esc(need)+"</b> portal. Your tools live in:</span> <button class='btn green small' onclick=\"goPortal()\">Go to my "+esc(r)+" portal</button>";
+      host.insertBefore(d2,host.firstChild);
+    }
+  }catch(e){}
+}
+var portalMoved=false;
+var ADMIN_PANES={
+  todo:["cardTodo","cardRequests"],
+  teachers:["cardTeacherMgmt"],
+  users:["cardAdminUsers"],
+  courses:["cardManage"],
+  packages:["cardPackages"],
+  reviews:["cardReviews"],
+  students:["cardStudents","cardCreateUser"],
+  finance:["cardFees"],
+  salaries:["cardPay"],
+  classes:["cardSched","cardGroup","cardCerts"],
+  materials:["cardMaterial"],
+  feedback:["cardComplaint"],
+  website:["cardSiteContact","cardSiteBrand","cardSiteHero","cardSitePolicy","cardSiteNews","cardSiteSteps","cardSiteFaq","cardSiteSlots","cardSitePages"]
+};
+var TEACHER_PANES={
+  overview:["cardTeacherDash"],
+  students:["cardTeacher"],
+  classes:["cardSched","cardGroup","cardCerts"],
+  homework:["cardHw"],
+  quizzes:["cardQuiz"],
+  fees:["cardFees"],
+  salary:["cardPay"],
+  inbox:["cardInbox"],
+  feedback:["cardComplaint"],
+  materials:["cardMaterial"],
+  profile:["cardTeacherProfile"]
+};
+var currentAdminTab="todo";
+var currentTeacherTab="overview";
+window.switchAdminTab=function(t){
+  if(!ADMIN_PANES[t]) t="todo";
+  currentAdminTab=t;
+  Object.keys(ADMIN_PANES).forEach(function(k){ var el=$("atab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
+  document.querySelectorAll("[data-adtab]").forEach(function(b){
+    b.classList.toggle("active",b.getAttribute("data-adtab")===t);
+  });
+  if(t==="todo"&&isAdmin()){ loadTodo(); loadRequests(); }
+  if(t==="teachers"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); }); loadTeacherPending(); }
+  if(t==="users"&&isAdmin()) loadAdminUsers();
+  if(t==="courses"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); }); }
+  if(t==="packages"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); }); }
+  if(t==="reviews"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); }); }
+  if(t==="finance"&&isAdmin()){ loadFees(); }
+  if(t==="website"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); fillSettingsForm(); }); }
+  if(t==="students"&&isAdmin()){ loadStudents(); }
+  if(t==="feedback"&&isAdmin()) loadComplaints();
+};
+window.switchTeacherTab=function(t){
+  if(!TEACHER_PANES[t]) t="overview";
+  currentTeacherTab=t;
+  Object.keys(TEACHER_PANES).forEach(function(k){ var el=$("ttab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
+  document.querySelectorAll("[data-ttab]").forEach(function(b){
+    b.classList.toggle("active",b.getAttribute("data-ttab")===t);
+  });
+  try{
+    var isT=isTeacher();
+    if(!isT) return;
+    if(t==="overview") loadTeacherOverview();
+    if(t==="students"){ renderTeacherPanel(); }
+    if(t==="profile"){ loadMyProfile(); }
+    if(t==="classes"){ loadSchedule(); }
+    if(t==="homework"){ loadHw(); }
+    if(t==="quizzes"){ loadQuizzes(); }
+    if(t==="fees"){ loadFees(); }
+    if(t==="salary"){ loadPayrolls(); }
+    if(t==="inbox"){ loadInbox(); }
+    if(t==="feedback"){ loadComplaints(); }
+    if(t==="materials"){ loadMaterials(); }
+  }catch(e){}
+};
+window.scrollTodo=function(id){ var el=document.getElementById(id); if(el) el.scrollIntoView(); };
+function layoutPortal(name){
+  if(!portalMoved){
+    portalMoved=true;
+    var au=$("adminUsersWrap"), sa=$("slotAdminUsers"); if(au&&sa) sa.appendChild(au);
+    var mw=$("manageWrap"), sm=$("slotManage"); if(mw&&sm) sm.appendChild(mw);
+  }
+  if(name==="admin"){
+    try{
+      Object.keys(ADMIN_PANES).forEach(function(p){
+        var pane=$("atab-"+p); if(!pane) return;
+        ADMIN_PANES[p].forEach(function(id){ var el=document.getElementById(id); if(el) pane.appendChild(el); });
+      });
+      switchAdminTab(currentAdminTab);
+    }catch(e){}
+    return;
+  }
+  if(name==="teacher"){
+    try{
+      Object.keys(TEACHER_PANES).forEach(function(p){
+        var pane=$("ttab-"+p); if(!pane) return;
+        TEACHER_PANES[p].forEach(function(id){ var el=document.getElementById(id); if(el) pane.appendChild(el); });
+      });
+      switchTeacherTab(currentTeacherTab);
+    }catch(e){}
+    return;
+  }
+  var c=$("cards_"+name); if(!c||!PORTAL_CARDS[name]) return;
+  PORTAL_CARDS[name].forEach(function(id){ var el=document.getElementById(id); if(el) c.appendChild(el); });
+}
+window.showView=function(name){
+  if(name==="dashboard") name="account";
+  if(!currentUser&&["parent","student","teacher","admin","classroom"].indexOf(name)>=0){
+    name="account";
+    toast("Login to continue — your portal opens after login.");
+  }
+  ["home","register","tregister","classroom","parent","student","teacher","admin","account","legal"].forEach(function(v){
+    var el=$("view-"+v); if(el) el.classList.toggle("hidden", v!==name);
+  });
+  document.querySelectorAll("#mainNav button").forEach(function(b){
+    b.classList.toggle("active", b.getAttribute("data-view")===name);
+  });
+  var n=$("mainNav"); if(n) n.classList.remove("open");
+  currentView=name;
+  try{ updateTrialVisibility(); }catch(e){}
+  try{ location.hash="#/"+name; }catch(e){}
+  window.scrollTo(0,0);
+  if(PORTAL_CARDS[name]) layoutPortal(name);
+  guardPortal(name);
+  if(name==="register"){ try{ regKindUI(); }catch(e){} }
+  if(name==="classroom"&&currentUser) loadLiveRooms();
+};
+window.footerGo=function(id){ showView("home"); setTimeout(function(){ try{ var el=document.getElementById(id); if(el) el.scrollIntoView({block:"start"}); }catch(e){} },120); };
+window.goPortal=function(){
+  if(!currentUser){ showView("account"); return; }
+  var r=currentUser.role;
+  showView(r==="admin"?"admin":r==="teacher"?"teacher":r==="student"?"student":"parent");
+};
+function renderNav(){
+  try{
+    var map={};
+    document.querySelectorAll("#mainNav button").forEach(function(b){ map[b.getAttribute("data-view")]=b; });
+    ["parent","student","teacher","admin"].forEach(function(v){ if(map[v]) map[v].classList.add("hidden"); });
+    if(currentUser){
+      Object.keys(map).forEach(function(k){ if(map[k]) map[k].classList.add("hidden"); });
+    }else{
+      if(map.register) map.register.classList.remove("hidden");
+      if(map.account) map.account.classList.remove("hidden");
+      if(map.classroom) map.classroom.classList.add("hidden");
+    }
+    var bell=$("bellBtn"); if(bell) bell.classList.toggle("hidden",!currentUser);
+    if(!currentUser){ var np=$("notifPanel"); if(np) np.classList.add("hidden"); }
+    try{ var mn=$("mainNav"); if(mn){ var anyVis=false; mn.querySelectorAll("button").forEach(function(b){ if(!b.classList.contains("hidden")) anyVis=true; }); mn.style.display=anyVis?"":"none"; } }catch(e3){}
+    try{ var an=$("accountName"); if(an&&currentUser){ an.textContent=currentUser.name; an.classList.remove("hidden"); } else if(an){ an.textContent=""; an.classList.add("hidden"); } }catch(e2){}
+  }catch(e){}
+}
+/* frontpage has no role modes; portals are chosen by login role. */
+
+/* ---------- render static ---------- */
+function activeCourses(){ return COURSES.filter(function(c){return c.active!==false;}); }
+function activeTeachers(){ return TEACHERS.filter(function(t){ return t.active!==false&&(t.courses instanceof Array&&t.courses.length); }); }
+function courseNameById(id){ for(var i=0;i<COURSES.length;i++){ if(COURSES[i].id===id) return COURSES[i].name; } return ""; }
+function teacherCourseNames(t){
+  if(!(t.courses instanceof Array)||!t.courses.length) return "";
+  var ns=[]; for(var i=0;i<t.courses.length;i++){ var n=courseNameById(t.courses[i]); if(n) ns.push(n); }
+  return ns.join(", ");
+}
+async function loadCatalog(){
+  try{
+    var t=await rpc("listTeachers",{});
+    if(t&&t.teachers&&t.teachers.length){ TEACHERS=t.teachers; }
+    var c=await rpc("listCourses",{});
+    if(c&&c.courses&&c.courses.length){ COURSES=c.courses; }
+    var pk=await rpc("listPackages",{});
+    if(pk&&pk.packages&&pk.packages.length){ PACKAGES=pk.packages; }
+    var rv=await rpc("listReviews",{});
+    if(rv&&rv.reviews&&rv.reviews.length){ REVIEWS=rv.reviews; }
+    var ct=await rpc("getContent",{});
+    if(ct){
+      if(ct.settings) SETTINGS=mergeSettings(ct.settings);
+      if(ct.faqs&&ct.faqs.length){ FAQS=ct.faqs; }
+      if(ct.slots&&ct.slots.length){ SLOTLIST=ct.slots; }
+      if(ct.steps&&ct.steps.length){ STEPS=ct.steps; }
+      if(ct.news&&ct.news.length){ NEWS=ct.news; }
+      if(ct.pages instanceof Array){ PAGES=ct.pages; }
+      if(ct.kpis) KPIS=ct.kpis;
+    }
+  }catch(e){ /* offline: keep fallback */ }
+  renderStatic();
+  renderMgr();
+}
+function renderStatic(){
+  var cg=$("courseGrid");
+  if(cg){ cg.innerHTML=""; activeCourses().forEach(function(c){
+    var d=document.createElement("div"); d.className="card course-card";
+    d.innerHTML="<span class='tag'>"+esc(c.level||"")+"</span> <span class='tag'>"+esc(c.dur||"")+"</span><h3>"+esc(c.name)+"</h3><div class='muted'>"+esc(c.desc||"")+"</div><div class='price' style='margin:8px 0'>$"+esc(String(c.fee))+ " / month</div><button class='btn line small'>Choose "+esc(c.name)+"</button>";
+    d.querySelector("button").onclick=function(){ showView("register"); var s=$("rqCourse"); if(s) s.value=c.name; };
+    cg.appendChild(d);
+  });}
+  var tg=$("teacherGrid");
+  if(tg){ tg.innerHTML=""; activeTeachers().forEach(function(t){
+    var initials=String(t.name||"?").split(" ").map(function(w){return w[0];}).join("").slice(0,2);
+    var d=document.createElement("div"); d.className="card teacher-card";
+    var tc=teacherCourseNames(t);
+    d.innerHTML="<div class='avatar'>"+esc(initials)+"</div><h4 style='margin:8px 0 2px'>"+esc(t.name)+"</h4><div><span class='tag'>"+esc(t.tag||"")+"</span>"+(t.gender?" <span class='tag'>"+esc(t.gender)+"</span>":"")+"</div><div class='muted' style='font-size:12px;margin-top:6px'>"+esc(t.spec||"")+"<br>"+esc(t.exp||"")+" • "+esc(t.lang||"")+(tc?"<br>Teaches: "+esc(tc):"")+"</div>";
+    tg.appendChild(d);
+  }); if(!tg.children.length){ tg.innerHTML="<div class='card teacher-card'><div class='muted' style='font-size:13px'>Our teachers will appear here once assigned to courses.</div></div>"; } else tg.innerHTML+=tg.innerHTML; }
+  var pg=$("pricingGrid");
+  if(pg){
+    var plans=(PACKAGES.filter(function(p){return p.active!==false;}).length?PACKAGES.filter(function(p){return p.active!==false;}):FALLBACK_PACKAGES).map(function(p){
+      return {n:p.name,p:"$"+p.price,pop:!!p.popular,f:[p.days||"",p.classLen||"",p.subjects||"",p.reports||"",p.support||""]};
+    });
+    var rows=[["Days",0],["Class length",1],["Subjects",2],["Reports",3],["Support",4]];
+    var h="<div class='plan-scroll'><table class='plan-table'><thead><tr><th></th>"+plans.map(function(pl){
+      return "<th class='"+(pl.pop?"pop":"")+"'>"+esc(pl.n)+"<br><span class='plan-price'>"+esc(pl.p)+"</span><span class='muted'> /mo</span>"+(pl.pop?"<br><span class='tag'>★ Most popular</span>":"")+"</th>";
+    }).join("")+"</tr></thead><tbody>";
+    h+=rows.map(function(r){
+      return "<tr><td>"+esc(r[0])+"</td>"+plans.map(function(pl){ return "<td class='"+(pl.pop?"pop":"")+"'>"+esc(pl.f[r[1]])+"</td>"; }).join("")+"</tr>";
+    }).join("");
+    h+="</tbody><tfoot><tr><td></td>"+plans.map(function(pl){ return "<td class='"+(pl.pop?"pop":"")+"'><button class='btn "+(pl.pop?"green":"line")+" small' data-plan='"+esc(pl.n)+"'>Register</button></td>"; }).join("")+"</tr></tfoot></table></div>";
+    pg.innerHTML=h;
+    pg.querySelectorAll("button[data-plan]").forEach(function(b){ b.onclick=function(){ showView("register"); }; });
+  }
+  var rt=$("reviewTrack");
+  if(rt){
+    var revs=(REVIEWS.filter(function(r){return r.active!==false;}).length?REVIEWS.filter(function(r){return r.active!==false;}):FALLBACK_REVIEWS);
+    rt.innerHTML=revs.map(function(r){
+      var st=""; for(var i=0;i<(r.stars||5);i++) st+="★";
+      return "<div class='card rev-card'><div style='color:var(--gold);font-weight:800'>"+esc(st)+"</div><p style='font-size:13px'>\""+esc(r.text)+"\"</p><div class='muted' style='font-size:12px'>— "+esc(r.name)+"</div></div>";
+    }).join("");
+    if(rt.children.length) rt.innerHTML+=rt.innerHTML;
+  }
+  var tc=$("trialCourseInput"), rc=$("rqCourse");
+  var prevTrial=tc?tc.value:"", prevReg=rc?rc.value:"";
+  [tc,rc].forEach(function(sel){ if(!sel) return; sel.innerHTML=""; activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name+" — $"+c.fee+"/mo"; sel.appendChild(o); }); });
+  if(tc&&prevTrial) tc.value=prevTrial;
+  if(rc&&prevReg) rc.value=prevReg;
+  var mc=$("mtCourse");
+  if(mc){ var pm=mc.value; mc.innerHTML=""; activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name; mc.appendChild(o); }); if(pm) mc.value=pm; }
+  var ts=$("trialSlotInput");
+  [ts].forEach(function(sel){ if(!sel) return; sel.innerHTML=""; activeSlots().forEach(function(s){ var o=document.createElement("option"); o.textContent=s.label; sel.appendChild(o); }); });
+  var nt=$("newsTrack");
+  if(nt){ var items=activeNews().map(function(n){ return esc(n.title+(n.detail?" — "+n.detail:"")); }); var half=items.join(" &nbsp;&nbsp;✦&nbsp;&nbsp; ")+" &nbsp;&nbsp;✦&nbsp;&nbsp; "; nt.innerHTML=half+half; }
+  renderSite();
+  buildSurahSel("");
+  var ssearch=$("surahSearch");
+  if(ssearch) ssearch.oninput=function(){ buildSurahSel(ssearch.value); };
+  setSurah(readerSurah,0);
+}
+
+/* ---------- dynamic site content (settings/faqs/slots/steps/pages) ---------- */
+function activeSlots(){ var a=SLOTLIST.filter(function(s){return s.active!==false;}); return a.length?a:SLOTS.map(function(s,i){return {id:"s-"+(i+1),label:s,active:true};}); }
+function activeNews(){ var a=NEWS.filter(function(n){return n.active!==false;}); return a.length?a:FALLBACK_NEWS; }
+function activeFaqs(){ var a=FAQS.filter(function(f){return f.active!==false;}); return a.length?a:FALLBACK_FAQS; }
+function activeSteps(){ var a=STEPS.filter(function(s){return s.active!==false;}); return a.length?a:FALLBACK_STEPS; }
+function pageBodyHTML(body){
+  return String(body||"").split(/\n\s*\n/).map(function(par){
+    return "<p style='font-size:14px;line-height:1.8;margin:0 0 10px'>"+esc(par).replace(/\n/g,"<br>")+"</p>";
+  }).join("");
+}
+function renderSite(){
+  var days=+SETTINGS.trial.days||3, hrs=+SETTINGS.trial.confirmHours||24;
+  var ht=$("heroTitle"); if(ht) ht.textContent=SETTINGS.hero.title||"";
+  var hh=$("heroHl"); if(hh) hh.textContent=SETTINGS.hero.highlight||"";
+  var hs=$("heroSub"); if(hs) hs.textContent=SETTINGS.hero.sub||"";
+  var hb=$("heroBadges"); if(hb) hb.innerHTML=(SETTINGS.hero.badges||[]).map(function(b){ return "<span class='badge'>"+esc(b)+"</span>"; }).join("");
+  var htb=$("heroTrialBtn"); if(htb) htb.textContent="Free "+days+"-Day Trial";
+  var st0=SETTINGS.site||{};
+  var bn=$("brandName"); if(bn&&(st0.brand||"").trim()) bn.textContent=st0.brand;
+  var bt=$("brandTagline"); if(bt&&(st0.tagline||"").trim()) bt.textContent=st0.tagline;
+  var nl=$("newsLabel"); if(nl&&(st0.newsLabel||"").trim()) nl.textContent=st0.newsLabel;
+  var fb=$("footBrand"); if(fb&&(st0.brand||"").trim()) fb.textContent=st0.brand;
+  var ft=$("footTag"); if(ft) ft.textContent=st0.tagline||"";
+  var fn2=$("footNote"); if(fn2) fn2.textContent=st0.footerNote||"";
+  try{ if((st0.brand||"").trim()) document.title=st0.brand+((st0.tagline||"").trim()?" — "+st0.tagline:""); }catch(e){}
+  var kr=$("kpiRow");
+  if(kr){
+    var kv=[{v:KPIS.students,l:"Students worldwide"},{v:KPIS.teachers,l:"Certified teachers"},{v:KPIS.rating+"★",l:"Parent rating"},{v:KPIS.countries,l:"Countries served"}];
+    kr.innerHTML=kv.map(function(k){ return "<div class='card'><b>"+esc(String(k.v||"—"))+"</b><span class='muted'>"+esc(k.l)+"</span></div>"; }).join("");
+  }
+  var fn=$("feeNote");
+  if(fn){
+    var f=SETTINGS.fees, parts=[];
+    if(+f.admissionFee>0) parts.push("Admission fee: $"+Math.floor(+f.admissionFee)+" one-time"+(f.admissionWaived?" (waived this month)":"")+".");
+    if(+f.familyDiscountPct>0) parts.push("Family discount: "+Math.floor(+f.familyDiscountPct)+"% off for "+Math.max(2,Math.floor(+f.familyDiscountMinKids||3))+"+ kids.");
+    parts.push("Female teachers available for sisters & kids.");
+    fn.textContent=parts.join(" ");
+  }
+  var st=$("howSteps");
+  if(st) st.innerHTML=activeSteps().map(function(s){ return "<li>"+esc(s.text)+"</li>"; }).join("");
+  var fq=$("faqBox");
+  if(fq) fq.innerHTML=activeFaqs().map(function(x,i){ return "<details"+(i===0?" open":"")+"><summary>"+esc(x.q)+"</summary><div class='muted'>"+esc(x.a)+"</div></details>"; }).join("");
+  PAGES.forEach(function(p){
+    if(!p.custom) return;
+    var map={terms:"legalTerms",privacy:"legalPrivacy",refund:"legalRefund"};
+    var host=$(map[p.id]); if(!host) return;
+    host.innerHTML="<h2 style='margin-top:0'>"+esc(p.title||"")+"</h2>"+pageBodyHTML(p.body);
+  });
+  var c=SETTINGS.contact||{};
+  var digits=String(c.whatsapp||"").replace(/\D/g,"");
+  var wl=$("footWaLink"); if(wl&&digits) wl.href="https://wa.me/"+digits;
+  var wt=$("footWaTxt"); if(wt) wt.textContent="WhatsApp: "+(c.display||c.whatsapp||"");
+  [["socFb",c.facebook],["socYt",c.youtube],["socIg",c.instagram]].forEach(function(pair){
+    var el=$(pair[0]); if(!el) return;
+    if(pair[1]){ el.href=pair[1]; el.removeAttribute("onclick"); el.target="_blank"; el.rel="noopener"; }
+  });
+  var td=$("trialDesc"); if(td) td.textContent="No payment needed for trial ("+days+"-day free). We call you to confirm timing.";
+  var tb2=$("trialBtn"); if(tb2) tb2.textContent="Get Free Trial";
+  try{ var prn=$("prName"); if(prn&&!prn.value&&currentUser&&currentUser.name) prn.value=currentUser.name; }catch(e){}
+}
+
+/* ---------- frontpage carousels ---------- */
+window.slideTrack=function(id,dir){
+  var el=$(id); if(!el) return;
+  try{ el.scrollBy({left:dir*Math.min(560,el.clientWidth*0.8),behavior:"smooth"}); }
+  catch(e){ el.scrollLeft+=dir*280; }
+};
+/* ---------- trial popup (bubble stays, form hidden until clicked) ---------- */
+/* Free trial is for newcomers (logged out) and registered students only — never staff/admin. */
+function trialAllowed(){ return !currentUser||currentUser.role==="student"; }
+function updateTrialVisibility(){
+  var ok=trialAllowed()&&currentView!=="classroom";
+  ["heroTrialBtn","howTrialBtn"].forEach(function(id){ var el=document.getElementById(id); if(el) el.hidden=!trialAllowed(); });
+  var tw=$("trialWidget"); if(tw) tw.classList.toggle("hidden",!ok);
+  if(!ok) toggleTrialPopup(false);
+}
+window.toggleTrialPopup=function(open){
+  var p=$("trialPopup"), b=$("trialBubble"); if(!p||!b) return;
+  if(open){ p.classList.remove("hidden"); b.classList.add("hidden"); }
+  else{ p.classList.add("hidden"); b.classList.remove("hidden"); b.classList.remove("fall"); void b.offsetWidth; b.classList.add("fall"); }
+};
+window.openTrialPopup=function(){ if(!trialAllowed()){ toast("Free trial is for new visitors and students."); return; } var tw=$("trialWidget"); if(tw) tw.classList.remove("hidden"); toggleTrialPopup(true); };
+/* ---------- draggable + auto-moving carousels ---------- */
+var mqRiders=[];
+function mqHalf(st){ try{ return st.t.scrollWidth/2; }catch(e){ return 0; } }
+function mqWrap(st){
+  var half=mqHalf(st); if(!(half>0)) return;
+  var l=st.m.scrollLeft;
+  if(l>=half) st.m.scrollLeft=l-half;
+  else if(l<=0&&(st.last||0)>10) st.m.scrollLeft=l+half;
+  st.last=st.m.scrollLeft;
+}
+function dragScroll(el,onAct){
+  var sx=0,sl=0,down=false;
+  el.addEventListener("pointerdown",function(e){
+    if(e.pointerType!=null&&e.pointerType!=="mouse") return;
+    down=true; sx=e.clientX; sl=el.scrollLeft; el.classList.add("grabbing");
+    try{ el.setPointerCapture(e.pointerId); }catch(x){}
+  });
+  el.addEventListener("pointermove",function(e){
+    if(!down) return;
+    var dx=e.clientX-sx;
+    if(Math.abs(dx)>4){ el.scrollLeft=sl-dx; if(onAct) onAct(); }
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+    el.addEventListener(ev,function(){ if(down){down=false; el.classList.remove("grabbing"); if(onAct) onAct();} });
+  });
+}
+function wheelToH(el,onAct){
+  el.addEventListener("wheel",function(e){
+    if(e.shiftKey) return;
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
+    var max=el.scrollWidth-el.clientWidth;
+    if(max<8) return;
+    var l=el.scrollLeft;
+    if((e.deltaY>0&&l<max-2)||(e.deltaY<0&&l>2)){ e.preventDefault(); el.scrollLeft=l+e.deltaY; if(onAct) onAct(); }
+  },{passive:false});
+}
+function initMarquees(){
+  try{
+    document.querySelectorAll(".marquee").forEach(function(m){
+      var t=m.querySelector(".marquee-track"); if(!t||m.dataset.mqInit) return;
+      m.dataset.mqInit="1";
+      t.style.animation="none";
+      var st={m:m,t:t,paused:false,lastAct:0,last:0};
+      mqRiders.push(st);
+      m.addEventListener("mouseenter",function(){ st.paused=true; });
+      m.addEventListener("mouseleave",function(){ st.paused=false; });
+      var act=function(){ st.lastAct=Date.now(); };
+      dragScroll(m,act);
+      wheelToH(m,act);
+      m.addEventListener("touchstart",act,{passive:true});
+      m.addEventListener("touchend",act,{passive:true});
+      m.addEventListener("scroll",function(){ mqWrap(st); },{passive:true});
+    });
+    document.querySelectorAll(".hcar-track").forEach(function(el){
+      if(el.dataset.mqInit) return; el.dataset.mqInit="1";
+      dragScroll(el,null);
+      wheelToH(el,null);
+    });
+    if(!window.__mqRAF){ window.__mqRAF=true; mqTick(); }
+  }catch(e){}
+}
+function mqTick(){
+  try{
+    var reduce=false; try{ reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+    if(!reduce){
+      var now=Date.now();
+      mqRiders.forEach(function(st){
+        if(st.paused) return;
+        if(now-st.lastAct<3000) return;
+        if(!st.m.isConnected) return;
+        st.m.scrollLeft+=0.6;
+      });
+    }
+  }catch(e){}
+  requestAnimationFrame(mqTick);
+}
+
+/* ---------- quran reader (full 114 surahs, lazy-loaded) ---------- */
+function surahMeta(n){ for(var i=0;i<SURA_META.length;i++) if(SURA_META[i].n===n) return SURA_META[i]; return null; }
+function buildSurahSel(filter){
+  var ss=$("surahSel"); if(!ss) return;
+  var keep=ss.value;
+  var f=String(filter||"").trim().toLowerCase();
+  ss.innerHTML="";
+  SURA_META.forEach(function(m){
+    if(f && m.name.toLowerCase().indexOf(f)<0 && String(m.n)!==f) return;
+    var o=document.createElement("option"); o.value=String(m.n); o.textContent=m.n+". "+m.name+" — "+m.verses+" ayat";
+    ss.appendChild(o);
+  });
+  var ko=document.createElement("option"); ko.value="kursi"; ko.textContent="Ayatul Kursi (2:255) — offline"; ss.appendChild(ko);
+  ss.value=keep&&Array.prototype.some.call(ss.options,function(op){return op.value===keep;})?keep:String(readerSurah);
+  ss.onchange=function(){ if(ss.value==="kursi") setKursi(); else setSurah(+ss.value,0); };
+}
+function offlineVerses(n){
+  var idx=OFFLINE_SURAH[n];
+  if(idx===undefined) return null;
+  return {list:SURAHS[idx].verses, tip:SURAHS[idx].tip, name:SURAHS[idx].name};
+}
+function setKursi(){
+  readerSurah="kursi"; ayahIdx=0;
+  readerVerses=[SURAHS[6].verses[0]];
+  renderQuran(SURAHS[6].name, SURAHS[6].tip);
+  var ss=$("surahSel"); if(ss) ss.value="kursi";
+  var st=$("quranStatus"); if(st) st.textContent="Offline copy • Ayatul Kursi";
+}
+async function setSurah(n, ayah){
+  readerSurah=n; ayahIdx=ayah||0;
+  var ss=$("surahSel"); if(ss) ss.value=String(n);
+  var off=offlineVerses(n);
+  var cached=surahCache[n];
+  if(cached){ readerVerses=cached.list; renderQuran(cached.name, cached.tip, "Saved copy • "+cached.list.length+" ayat"); return; }
+  if(off && !navigator.onLine){ readerVerses=off.list; renderQuran(off.name, off.tip, "Offline copy"); return; }
+  if(off){ readerVerses=off.list; renderQuran(off.name, off.tip, "Offline copy — full text loads when online expands"); }
+  else { readerVerses=null; renderQuran((surahMeta(n)||{}).name||("Surah "+n), "", "loading"); }
+  if(!navigator.onLine && !off){ var st0=$("quranStatus"); if(st0) st0.textContent="Offline — short surahs above work without internet. Connect to load Surah "+n+"."; return; }
+  readerLoading=true;
+  var st=$("quranStatus"); if(st&&!off) st.textContent="Loading Surah "+n+" (Arabic + translation)...";
+  try{
+    var r=await fetch("https://api.alquran.cloud/v1/surah/"+n+"/editions/quran-uthmani,en.asad");
+    var j=await r.json();
+    var ar=j.data[0].ayahs, en=j.data[1].ayahs;
+    var list=ar.map(function(a,i){ return {ar:a.text, en:(en[i]&&en[i].text)||""}; });
+    var m=surahMeta(n);
+    surahCache[n]={list:list, name:m.n+". "+m.name, tip:m.type+" • "+m.verses+" ayat • Juz "+((j.data[0].ayahs[0]&&j.data[0].ayahs[0].juz)||"")};
+    try{ localStorage.setItem("nq_surah_"+n, JSON.stringify(list.slice(0,300))); }catch(e){}
+    if(readerSurah===n){ readerVerses=list; if(ayahIdx>=list.length) ayahIdx=0; renderQuran(surahCache[n].name, defaultTip(n), "Arabic + translation • "+list.length+" ayat"); }
+  }catch(e){
+    try{
+      var raw=null; try{ raw=localStorage.getItem("nq_surah_"+n); }catch(x){}
+      if(raw && readerSurah===n){ var L=JSON.parse(raw); readerVerses=L; renderQuran("Surah "+n, "", "Saved copy (offline)"); }
+      else if(off && readerSurah===n){ readerVerses=off.list; renderQuran(off.name, off.tip, "Offline copy (couldn't reach text server)"); }
+      else if(st) st.textContent="Couldn't load Surah "+n+" — check internet and retry. Short surahs (Fatiha, Ikhlas, Kausar, Asr, Falaq, Nas) always work offline.";
+    }catch(x){}
+  }
+  readerLoading=false;
+}
+function defaultTip(n){
+  var m=surahMeta(n);
+  if(!m) return "";
+  if(n===1) return SURAHS[0].tip;
+  if(n===112||n===113||n===114) return "Morning & evening adhkar — recite 3x after Fajr/Maghrib.";
+  if(n===36) return "Heart of the Quran — popular for memorization.";
+  if(n===67) return "Protection from the punishment of the grave — recite nightly.";
+  if(n===18) return "Recite on Fridays — light between the two Fridays.";
+  return (m.type||"")+" surah • "+m.verses+" ayat • take it 3–5 ayat per Sabaq.";
+}
+function renderQuran(name, tip, status){
+  var box=$("quranBox"), tr=$("quranTrans"), tp=$("tajweedTip"), st=$("quranStatus"), si=$("surahInfo");
+  var list=readerVerses;
+  if(!box) return;
+  if(!list){ if(st&&status) st.textContent=status; box.innerHTML=""; if(tr) tr.textContent=""; return; }
+  if(st&&status) st.textContent=status;
+  if(si){
+    var m=typeof readerSurah==="number"?surahMeta(readerSurah):null;
+    si.textContent=(m?("Surah "+m.n+" • "+m.verses+" ayat • "+m.type):"Ayatul Kursi")+" • ayah "+(ayahIdx+1)+"/"+list.length;
+  }
+  box.innerHTML="";
+  var start=Math.max(0, Math.min(list.length-8, ayahIdx-3));
+  var end=Math.min(list.length, start+8);
+  if(list.length<=10){ start=0; end=list.length; }
+  list.slice(start,end).forEach(function(v,i){
+    var gi=start+i;
+    var d=document.createElement("div"); d.className="ayah"+(gi===ayahIdx?" active":"");
+    d.textContent=(gi+1)+". "+v.ar;
+    d.onclick=function(){ selectAyah(gi,true); };
+    box.appendChild(d);
+  });
+  var showTr=$("showTrans"); var on=!showTr||showTr.checked;
+  if(tr) tr.textContent=on?((ayahIdx+1)+"/"+list.length+" — "+(list[ayahIdx].en||"")):"";
+  if(tp) tp.textContent="Tajweed tip: "+(tip||defaultTip(readerSurah));
+  var ss=$("surahSel"); if(ss&&typeof readerSurah==="number") ss.value=String(readerSurah);
+  stopAyahAudio();
+}
+window.prevAyah=function(){ if(!readerVerses) return; selectAyah((ayahIdx-1+readerVerses.length)%readerVerses.length,true); };
+window.nextAyah=function(){ if(!readerVerses) return; selectAyah((ayahIdx+1)%readerVerses.length,true); };
+window.selectAyah=function(i,emit){
+  if(!readerVerses||i<0||i>=readerVerses.length) return;
+  ayahIdx=i; renderQuran();
+  if(emit&&currentRole!=="observer"&&currentRoom&&socketOpen) sendSync({kind:"highlight",surah:readerSurah,ayah:ayahIdx});
+  if(emit){ var ap=$("autoPlayChk"); if(!ap||ap.checked) playAyahAudio(true); }
+};
+window.syncAyah=function(){
+  sendSync({kind:"ayah",surah:readerSurah,ayah:ayahIdx});
+  if(currentRoom&&socketOpen) sendSync({kind:"highlight",surah:readerSurah,ayah:ayahIdx});
+  toast("Ayah synced to peer: Surah "+readerSurah+" ayah "+(ayahIdx+1));
+};
+window.setSurah=function(n,a){ setSurah(n,a==null?0:a); };
+function stopAyahAudio(){ try{ var a=$("ayahAudio"); if(a){ a.pause(); } var b=$("ayahAudioBtn"); if(b) b.textContent="▶ Listen"; }catch(e){} }
+function reciterFolder(){ var s=$("reciterSel"); return (s&&s.value)||"Alafasy_128kbps"; }
+function playSpeed(){ var s=$("speedSel"); return (s&&+s.value)||1; }
+window.playAyahAudio=function(quiet){
+  var a=$("ayahAudio"); if(!a||!readerVerses||typeof readerSurah!=="number") { if(!quiet) toast("Audio needs a numbered surah (online)."); return; }
+  var url="https://everyayah.com/data/"+reciterFolder()+"/"+pad3(readerSurah)+pad3(ayahIdx+1)+".mp3";
+  var btn=$("ayahAudioBtn");
+  if(!a.paused&&!a.ended&&a.src&&a.src.indexOf(pad3(readerSurah)+pad3(ayahIdx+1))>=0){ a.pause(); if(btn) btn.textContent="▶ Listen"; setVoiceStatus("Recitation paused — ayah "+(ayahIdx+1)+"."); return; }
+  if(a.src!==url) a.src=url;
+  a.playbackRate=playSpeed();
+  a.play().then(function(){ if(btn) btn.textContent="⏸ Playing "+(ayahIdx+1)+"..."; setVoiceStatus("🔊 Reciting ayah "+(ayahIdx+1)+" ("+reciterName()+", "+playSpeed()+"x)."); }).catch(function(){ if(!quiet) toast("Audio blocked or offline — recite aloud instead."); });
+  a.onended=function(){
+    if(btn) btn.textContent="▶ Listen";
+    var lp=$("loopAyahChk");
+    if(lp&&lp.checked){ try{ a.currentTime=0; a.playbackRate=playSpeed(); a.play(); if(btn) btn.textContent="⏸ Playing "+(ayahIdx+1)+"..."; }catch(e){} return; }
+    var ap=$("autoPlayChk");
+    if(ap&&ap.checked&&readerVerses&&ayahIdx<readerVerses.length-1){ selectAyah(ayahIdx+1,false); playAyahAudio(true); }
+  };
+  a.onerror=function(){ if(!quiet) toast("Recitation audio unavailable — check internet or try another reciter."); };
+};
+function reciterName(){ var s=$("reciterSel"); if(!s) return "Alafasy"; return s.options[s.selectedIndex]?s.options[s.selectedIndex].text:"Alafasy"; }
+function setVoiceStatus(t){ var v=$("voiceStatus"); if(v) v.textContent=t; }
+window.speakTranslation=function(){
+  try{
+    if(!("speechSynthesis" in window)){ toast("Translation voice not supported in this browser."); return; }
+    if(window.speechSynthesis.speaking){ window.speechSynthesis.cancel(); setVoiceStatus("🔊 Translation voice stopped."); return; }
+    var txt=($("quranTrans")&&$("quranTrans").textContent)||"";
+    if(!txt.trim()){ toast("No translation loaded for this ayah."); return; }
+    var u=new SpeechSynthesisUtterance(txt.replace(/^\d+\/\d+\s*[—-]\s*/,""));
+    u.lang="en-US"; u.rate=0.95;
+    u.onend=function(){ setVoiceStatus("🎙 Teacher voice is live through the mic (unmute to speak). Recitation voice plays the current ayah."); };
+    window.speechSynthesis.speak(u);
+    setVoiceStatus("🔊 Reading translation aloud — ayah "+(ayahIdx+1)+". Click again to stop.");
+  }catch(e){ toast("Voice unavailable."); }
+};
+/* ---------- book page + pointer highlighter ---------- */
+var ptrOn=false, lastPtrSend=0, peerPtrTimer=null;
+window.toggleBookPage=function(){
+  var w=$("bookWrap"); if(!w) return;
+  w.classList.toggle("bookpage");
+  var on=w.classList.contains("bookpage");
+  var b=$("bookPageBtn"); if(b) b.textContent=on?"📖 Book page: on":"📖 Book page: off";
+  toast(on?"Book page view — like a Mushaf page.":"Normal reader view.");
+};
+window.togglePointer=function(){
+  ptrOn=!ptrOn;
+  var b=$("ptrBtn"); if(b) b.textContent=ptrOn?"👆 Pointer: on":"👆 Pointer: off";
+  var o=$("ownPointer"); if(o) o.classList.toggle("hidden",!ptrOn);
+  toast(ptrOn?(currentRole==="teacher"?"Pointer ON — students see where you point on the book page.":"Pointer ON — move over the book page; the teacher sees it."):"Pointer off.");
+};
+function initBookPointer(){
+  var w=$("bookWrap"); if(!w||w._ptrInit) return; w._ptrInit=true;
+  if(currentRole==="teacher"&&!ptrOn){ try{ togglePointer(); }catch(e){} }
+  function move(x,y){
+    var o=$("ownPointer");
+    if(o&&ptrOn){ o.style.left=(x*100)+"%"; o.style.top=(y*100)+"%"; o.classList.remove("hidden"); }
+    var t=Date.now(); if(t-lastPtrSend<70) return; lastPtrSend=t;
+    if(ptrOn&&currentRoom&&socketOpen&&currentRole!=="observer") sendSync({kind:"pointer",x:Math.round(x*1000)/1000,y:Math.round(y*1000)/1000,name:($("cName")&&$("cName").value)||currentRole});
+  }
+  function pos(e){
+    var r=w.getBoundingClientRect();
+    var cx=(e.touches&&e.touches[0]?e.touches[0].clientX:e.clientX), cy=(e.touches&&e.touches[0]?e.touches[0].clientY:e.clientY);
+    return {x:Math.min(1,Math.max(0,(cx-r.left)/r.width)), y:Math.min(1,Math.max(0,(cy-r.top)/r.height))};
+  }
+  w.addEventListener("mousemove",function(e){ if(!ptrOn) return; var p=pos(e); move(p.x,p.y); });
+  w.addEventListener("touchmove",function(e){ if(!ptrOn) return; var p=pos(e); move(p.x,p.y); e.preventDefault(); },{passive:false});
+}
+function showPeerPointer(d){
+  var p=$("peerPointer"); if(!p) return;
+  p.style.left=(Math.min(1,Math.max(0,+d.x||0))*100)+"%";
+  p.style.top=(Math.min(1,Math.max(0,+d.y||0))*100)+"%";
+  p.classList.remove("hidden");
+  var lb=p.querySelector(".plabel"); if(lb) lb.textContent=(d.name||"teacher")+" 👆";
+  if(peerPtrTimer) clearTimeout(peerPtrTimer);
+  peerPtrTimer=setTimeout(function(){ var q=$("peerPointer"); if(q) q.classList.add("hidden"); },4000);
+}
+function flashTeacherHl(){
+  try{
+    var box=$("quranBox"); if(!box) return;
+    var act=box.querySelector(".ayah.active"); if(!act) return;
+    act.classList.remove("teacher-hl"); void act.offsetWidth; act.classList.add("teacher-hl");
+    try{ act.scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(e){}
+  }catch(e){}
+}
+function applyRemoteHighlight(d){
+  if(d.surah==="kursi"){ setKursi(); }
+  else if(typeof d.surah==="number"){ setSurah(d.surah, d.ayah||0); }
+  else return;
+  flashTeacherHl(); setTimeout(flashTeacherHl,1200);
+  toast("👆 Pointing at ayah "+((d.ayah||0)+1));
+}
+
+/* ---------- tabs ---------- */
+window.switchTab=function(t){
+  ["quran","board","progress"].forEach(function(k){
+    var el=$("tab-"+k); if(el) el.classList.toggle("hidden",k!==t);
+  });
+  document.querySelectorAll(".tabs button").forEach(function(b){
+    b.classList.toggle("active",b.getAttribute("data-tab")===t);
+  });
+};
+
+/* ---------- socket ---------- */
+function getFactory(){
+  try{
+    var r=(window.root||globalThis.root||window);
+    if(r&&(r.createServerSocket)) return r.createServerSocket;
+  }catch(e){}
+  try{ if(window.createServerSocket) return window.createServerSocket; }catch(e){}
+  return null;
+}
+var socket=null, socketOpen=false, myId="c"+Math.random().toString(36).slice(2,10);
+var reconnects=0, wantRoom=null;
+
+function setConn(on,txt){
+  var od=$("connDot"), t=$("connTxt");
+  if(od) od.classList.toggle("on",!!on);
+  if(t) t.textContent=txt||(on?"live":"offline");
+}
+function ensureSocket(){
+  var f=getFactory();
+  if(!f){ setConn(false,"demo mode"); return null; }
+  if(socket) return socket;
+  try{ socket=f(); }catch(e){ setConn(false,"demo mode"); return null; }
+  socket.binaryType="arraybuffer";
+  socket.addEventListener("open",function(){
+    socketOpen=true; reconnects=0; setConn(true,"live");
+    if(wantRoom) doJoinSend();
+  });
+  socket.addEventListener("message",function(ev){ onServerMsg(ev.data); });
+  socket.addEventListener("close",function(ev){
+    socketOpen=false; setConn(false,"offline");
+    var reason=""; try{ reason=ev.reason||""; }catch(e){}
+    if(ev.code===4403){ toast("Server only works on perchance.org — practice mode with your own camera."); return; }
+    if(ev.code===4429){ toast("Server busy, retry soon. "+reason); return; }
+    socket=null;
+    if(wantRoom && reconnects<6){
+      reconnects++;
+      setTimeout(function(){ wantRoom=wantRoom; ensureSocket(); }, Math.min(8000,1000*reconnects));
+    }
+  });
+  socket.addEventListener("error",function(){});
+  return socket;
+}
+async function rpc(method,obj){
+  var s=ensureSocket();
+  if(!s) throw new Error("Server offline (demo mode). Your data is saved on this device only.");
+  if(!socketOpen){ try{ await s.opened; }catch(e){ throw new Error("Cannot reach classroom server."); } }
+  var res=await s.rpc[method](JSON.stringify(obj||{}));
+  var txt=typeof res==="string"?res:new TextDecoder().decode(res);
+  return JSON.parse(txt);
+}
+
+/* ---------- registration + trial ---------- */
+window.bookTrial=async function(){
+  if(!trialAllowed()){ toast("Free trial is for new visitors and students."); return; }
+  var m=$("trialMsg"); if(m) m.innerHTML="<span class='spin'></span> Sending...";
+  var name=$("trialNameInput").value.trim(), phone=$("trialPhoneInput").value.trim();
+  if(!name||!phone){ if(m) m.textContent="Please add name + WhatsApp."; return; }
+  try{
+    var r=await rpc("bookTrial",{name:name,phone:phone,course:$("trialCourseInput").value,slot:$("trialSlotInput").value});
+    if(m) m.innerHTML="✓ Trial requested! ID <b>"+esc(r.id)+"</b> — we confirm on WhatsApp within "+(+SETTINGS.trial.confirmHours||24)+"h.";
+    toast("Trial booked: "+r.id);
+  }catch(e){ if(m) m.textContent="Saved locally (server offline). We will call you: "+phone; }
+};
+/* ---------- classroom WebRTC ---------- */
+var localStream=null, peers={}, currentRoom="", currentRole="student", micOn=true, camOn=true;
+
+function addChat(who,text){
+  var box=$("chatBox"); if(!box) return;
+  if(box.querySelector(".muted")&&box.children.length===1) box.innerHTML="";
+  var d=document.createElement("div"); d.className="chatmsg";
+  d.innerHTML="<b>"+esc(who)+":</b> "+esc(text);
+  box.appendChild(d); box.scrollTop=box.scrollHeight;
+}
+window.sendChat=function(){
+  var inp=$("chatInput"); var t=inp.value.trim(); if(!t) return;
+  inp.value="";
+  addChat("You",t);
+  var s=ensureSocket();
+  if(s&&socketOpen&&currentRoom){ try{ s.send(JSON.stringify({t:"chat",room:currentRoom,fromName:$("cName").value||"Guest",fromId:myId,text:t})); }catch(e){} }
+};
+function sendSync(data){
+  var s=ensureSocket();
+  if(s&&socketOpen&&currentRoom){ try{ s.send(JSON.stringify({t:"sync",room:currentRoom,fromId:myId,data:data})); }catch(e){} }
+}
+function onServerMsg(raw){
+  var m=null; try{ m=JSON.parse(typeof raw==="string"?raw:new TextDecoder().decode(raw)); }catch(e){ return; }
+  if(!m||!m.kind) return;
+  if(m.kind==="roster"){
+    (m.members||[]).forEach(function(p){ if(p&&p.id) peerNames[p.id]=((p.name||"Peer")+" ("+(p.role||"")+")"); });
+    updatePeers(m.members||[]);
+    m.members.forEach(function(p){
+      if(p.id&&p.id!==myId&&myId>p.id) createOffer(p.id);
+    });
+  }else if(m.kind==="presence"){
+    if(m.event==="join"){
+      if(m.clientId) peerNames[m.clientId]=((m.name||"Peer")+" ("+(m.role||"")+")");
+      toast((m.name||"Peer")+" joined ("+(m.role||"")+")");
+      addChat("System",(m.name||"Peer")+" joined.");
+      if(m.clientId&&m.clientId!==myId&&myId>m.clientId) createOffer(m.clientId);
+      refreshPeerCount();
+    }else if(m.event==="leave"){
+      if(m.clientId&&peers[m.clientId]){ try{peers[m.clientId].close();}catch(e){} delete peers[m.clientId]; }
+      removeTile(m.clientId); delete peerNames[m.clientId||""];
+      refreshPeerCount(); addChat("System",(m.name||"Peer")+" left.");
+    }
+  }else if(m.kind==="signal"){
+    if(m.to&&m.to!==myId) return;
+    handleSignal(m.from,m.payload);
+  }else if(m.kind==="chat"){
+    if(m.fromId===myId) return;
+    addChat(m.fromName||"Peer",m.text||"");
+  }else if(m.kind==="sync"){
+    if(m.fromId===myId) return;
+    var d=m.data||{};
+    if(d.kind==="ayah"&&(typeof d.surah==="number"||d.surah==="kursi")){ if(d.surah==="kursi"){ setKursi(); } else { setSurah(d.surah, d.ayah||0); } toast("Teacher synced ayah "+((d.ayah||0)+1)); }
+    if(d.kind==="highlight"&&(typeof d.surah==="number"||d.surah==="kursi")){ applyRemoteHighlight(d); }
+    if(d.kind==="pointer"){ d.name=d.name||m.fromName||"teacher"; showPeerPointer(d); }
+    if(d.kind==="draw"){ drawRemote(d); }
+    if(d.kind==="clear"){ clearBoard(false); }
+  }
+}
+function updatePeers(members){ refreshPeerCount(members); }
+var peerNames={};
+function peerTile(pid,role){
+  var t=document.getElementById("tile-"+pid);
+  if(t){ if(role==="teacher") t.classList.add("teacher"); return t; }
+  var wrap=$("remoteTiles"); if(!wrap) return null;
+  t=document.createElement("div"); t.className="video-tile"+(role==="teacher"?" teacher":""); t.id="tile-"+pid;
+  t.innerHTML="<video autoplay playsinline></video><div class='nm'>Peer</div>";
+  wrap.appendChild(t); return t;
+}
+function removeTile(pid){ if(!pid) return; var t=document.getElementById("tile-"+pid); if(t) t.remove(); }
+function waitTile(id,text){
+  var t=document.getElementById(id);
+  if(t){ t.textContent=text; return t; }
+  var wrap=$("remoteTiles"); if(!wrap) return null;
+  t=document.createElement("div"); t.className="video-tile placeholder"; t.id=id; t.textContent=text;
+  wrap.appendChild(t); return t;
+}
+function dropWaitTile(id){ var t=document.getElementById(id); if(t) t.remove(); }
+function refreshPeerCount(members){
+  var keys=Object.keys(peers);
+  var el=$("peerStatus");
+  if(el) el.textContent="Peers connected: "+keys.length+(keys.length===0?" (share the Room ID — works for 1-on-1 and groups)":" — group-ready mesh");
+  if(members&&members.length){ members.forEach(function(p){ if(p&&p.id) peerNames[p.id]=((p.name||"Peer")+" ("+(p.role||"")+")"); }); }
+  var pl=$("peerList");
+  if(pl){ var names=keys.map(function(k){ return peerNames[k]||"Peer"; }); pl.textContent=names.length?("In class: "+names.join(", ")):""; }
+  keys.forEach(function(k){ var t=document.getElementById("tile-"+k); if(t){ var nm=t.querySelector(".nm"); if(nm) nm.textContent=peerNames[k]||"Peer"; if((peerNames[k]||"").indexOf("(teacher)")>=0) t.classList.add("teacher"); } });
+  var roleOf=function(n){ var m=/\((teacher|student|parent|observer)\)/.exec(n||""); return m?m[1]:""; };
+  var hasTeacher=currentRole==="teacher"||keys.some(function(k){return roleOf(peerNames[k])==="teacher";});
+  var nStudent=(currentRole==="student"?1:0)+keys.filter(function(k){return roleOf(peerNames[k])==="student";}).length;
+  var cs=$("camStatus");
+  if(cs){
+    if(currentRole==="observer") cs.textContent="Observing — your camera stays off. Teacher camera: "+(hasTeacher?"ON":"waiting")+" • Student camera(s): "+nStudent;
+    else cs.textContent="Teacher camera: "+(hasTeacher?"ON ✓":"waiting…")+" • Student camera(s): "+(nStudent?nStudent+" ON ✓":"waiting…");
+  }
+  if(currentRole==="observer"){ dropWaitTile("tile-wait-teacher"); dropWaitTile("tile-wait-student"); return; }
+  if(currentRole==="teacher"){
+    if(nStudent===0) waitTile("tile-wait-student","Waiting for student camera…\nShare the Room ID with your student.");
+    else dropWaitTile("tile-wait-student");
+    dropWaitTile("tile-wait-teacher");
+  }else{
+    if(!hasTeacher) waitTile("tile-wait-teacher","Waiting for teacher camera…\nYour camera is on — the teacher joins this Room ID.");
+    else dropWaitTile("tile-wait-teacher");
+    dropWaitTile("tile-wait-student");
+  }
+}
+window.classDebug={onServerMsg:onServerMsg,showPeerPointer:showPeerPointer,applyRemoteHighlight:applyRemoteHighlight,refreshPeerCount:refreshPeerCount};
+function doJoinSend(){
+  try{ socket.send(JSON.stringify({t:"join",room:currentRoom,clientId:myId,name:$("cName").value||"Guest",role:currentRole})); }catch(e){}
+}
+/* ---------- live rooms: observe a class ---------- */
+window.loadLiveRooms=async function(){
+  var box=$("liveList"); if(!box||!currentUser) return;
+  box.innerHTML="<span class='spin'></span> Looking for live classes...";
+  try{
+    var r=await rpc("listLiveRooms",authPayload({}));
+    if(!r.rooms.length){ box.innerHTML="<span class='muted'>No live classes right now. One starts here the moment teacher and student join the same Room ID.</span>"; return; }
+    box.innerHTML=r.rooms.map(function(x){
+      var who=x.members.map(function(m){return esc(m.name)+" ("+esc(m.role)+")";}).join(", ");
+      var ago=x.since?(" • live "+Math.max(1,Math.round((Date.now()-x.since)/60000))+" min"):"";
+      var title=x.course||"Live class";
+      var sub=x.student||x.teacher||x.short;
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<b>"+esc(title)+"</b>"+(x.auto?" <span class='pill paid'>🔴 STARTED</span>":"")+"<br><span class='muted'>"+esc(sub)+ago+(x.auto?"<br>Teacher reserved, class started automatically — join now.":"<br>Inside now: "+who)+"</span><br>"+
+        "<div style='margin-top:6px'>"+(x.auto?"<button class='btn green small' onclick=\"joinRoom('"+esc(x.short)+"')\">Join class</button> ":"")+"<button class='btn line small' onclick=\"observeRoom('"+esc(x.short)+"')\">Observe / Join</button></div></div>";
+    }).join("");
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+};
+window.observeRoom=function(roomShort){
+  leaveClass();
+  var cr=$("cRoom"); if(cr) cr.value=roomShort;
+  var role=$("cRole"); if(role) role.value="observer";
+  if($("cName")&&!$("cName").value&&currentUser) $("cName").value=currentUser.name;
+  joinClass();
+};
+window.joinClass=async function(){
+  var room=$("cRoom").value.trim(), name=$("cName").value.trim()||"Guest";
+  if(!room){ toast("Enter a Room ID."); return; }
+  currentRoom=room; currentRole=$("cRole").value; wantRoom=room;
+  if($("cName")&&!$("cName").value.trim()&&typeof currentUser!=="undefined"&&currentUser&&currentUser.name) $("cName").value=currentUser.name;
+  try{ initBookPointer(); }catch(e){}
+  if(currentRole==="teacher"&&!ptrOn){ try{ togglePointer(); }catch(e){} }
+  peerNames={}; var __rt=$("remoteTiles"); if(__rt) __rt.innerHTML="";
+  $("roomStatus").textContent="Joining "+room+" as "+name+" ("+currentRole+")...";
+  ensureSocket();
+  if(currentRole==="observer"){
+    localStream=null;
+    $("localVideo").srcObject=null;
+    $("localName").textContent=name+" (observer, camera off)";
+    $("roomStatus").textContent="Observing "+room+" — camera off, no attendance marked. Everyone in the room sees you joined as observer.";
+  }else
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw {name:"NoCamera",message:"no camera API"};
+    var gum=navigator.mediaDevices.getUserMedia({video:{width:{ideal:640}},audio:true});
+    var cto=new Promise(function(_,rej){ setTimeout(function(){ rej({name:"TimeoutError",message:"camera timed out"}); },10000); });
+    localStream=await Promise.race([gum,cto]);
+    $("localVideo").srcObject=localStream;
+    $("localName").textContent=name+" (you • "+currentRole+")";
+    try{ var __lt=$("localVideo"); if(__lt&&__lt.parentElement) __lt.parentElement.classList.toggle("teacher",currentRole==="teacher"); }catch(e){}
+    try{ refreshPeerCount(); }catch(e){}
+    $("roomStatus").textContent="Camera OK ("+currentRole+"). Room: "+room+" — waiting for peer with same Room ID...";
+  }catch(e){
+    $("roomStatus").textContent="Camera blocked: "+(e.name||e.message)+". You can still chat + use Quran reader.";
+    toast("Allow camera/mic for video. Chat still works.");
+  }
+  if(socket){
+    var wait=0;
+    var iv=setInterval(function(){
+      wait++;
+      if(socketOpen){ clearInterval(iv); doJoinSend(); $("roomStatus").textContent=currentRole==="observer"?("Observing "+room+". Everyone in the room sees you as observer."):("Live in room "+room+". Share this Room ID — all group students join the same room."); $("leaveBtn").disabled=false; $("joinBtn").disabled=true; try{ rpc("markAttendance",authPayload({room:room,role:currentRole,name:name,studentId:currentRole==="teacher"?"":takePendingSid()})).then(function(a){ if(a&&a.matched&&currentRole!=="observer") toast("✓ Attendance marked: "+(a.lesson.course||"class")); }); }catch(e){} }
+      else if(wait>25){ clearInterval(iv); $("roomStatus").textContent="Server offline — practice mode (only your camera). Try again after save/deploy."; $("leaveBtn").disabled=false; }
+    },200);
+  }else{
+    $("roomStatus").textContent="Demo mode — only your camera. Save + deploy for 2-person video.";
+    $("leaveBtn").disabled=false;
+  }
+  try{ var arr=JSON.parse(localStorage.getItem("nq_rooms")||"[]"); if(arr.indexOf(room)<0){arr.push(room); localStorage.setItem("nq_rooms",JSON.stringify(arr));} }catch(e){}
+};
+window.leaveClass=function(){
+  wantRoom=null;
+  try{ if(socket&&socketOpen&&currentRoom) socket.send(JSON.stringify({t:"leave",room:currentRoom})); }catch(e){}
+  Object.keys(peers).forEach(function(k){ try{peers[k].close();}catch(e){} });
+  peers={};
+  if(localStream){ localStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}}); localStream=null; }
+  $("localVideo").srcObject=null; var __rt2=$("remoteTiles"); if(__rt2) __rt2.innerHTML=""; peerNames={};
+  try{ dropWaitTile("tile-wait-teacher"); dropWaitTile("tile-wait-student"); }catch(e){}
+  $("joinBtn").disabled=false; $("leaveBtn").disabled=true;
+  $("roomStatus").textContent="Left. Enter Room ID to re-join.";
+  refreshPeerCount();
+};
+function makePeer(peerId){
+  if(peers[peerId]) return peers[peerId];
+  var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+  peers[peerId]=pc;
+  if(localStream){ localStream.getTracks().forEach(function(tr){ pc.addTrack(tr,localStream); }); }
+  pc.onicecandidate=function(ev){
+    if(ev.candidate&&socket&&socketOpen){ try{ socket.send(JSON.stringify({t:"signal",room:currentRoom,to:peerId,from:myId,payload:{type:"candidate",candidate:ev.candidate}})); }catch(e){} }
+  };
+  pc.ontrack=function(ev){
+    var tile=peerTile(peerId,(peerNames[peerId]||"").indexOf("(teacher)")>=0?"teacher":"");
+    if(tile&&ev.streams&&ev.streams[0]){ var v=tile.querySelector("video"); if(v) v.srcObject=ev.streams[0]; var nm=tile.querySelector(".nm"); if(nm) nm.textContent=peerNames[peerId]||"Peer"; }
+    refreshPeerCount();
+  };
+  pc.onconnectionstatechange=function(){ refreshPeerCount(); };
+  return pc;
+}
+async function createOffer(peerId){
+  try{
+    var pc=makePeer(peerId);
+    var off=await pc.createOffer();
+    await pc.setLocalDescription(off);
+    if(socket&&socketOpen) socket.send(JSON.stringify({t:"signal",room:currentRoom,to:peerId,from:myId,payload:{type:"offer",sdp:off.sdp}}));
+  }catch(e){ console.warn("offer failed",e); }
+}
+async function handleSignal(from,payload){
+  if(!payload||!from||from===myId) return;
+  try{
+    if(payload.type==="offer"){
+      var pc=makePeer(from);
+      await pc.setRemoteDescription({type:"offer",sdp:payload.sdp});
+      var ans=await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      if(socket&&socketOpen) socket.send(JSON.stringify({t:"signal",room:currentRoom,to:from,from:myId,payload:{type:"answer",sdp:ans.sdp}}));
+    }else if(payload.type==="answer"){
+      var pc2=peers[from]; if(!pc2) return;
+      await pc2.setRemoteDescription({type:"answer",sdp:payload.sdp});
+    }else if(payload.type==="candidate"&&payload.candidate){
+      var pc3=peers[from]; if(!pc3) return;
+      try{ await pc3.addIceCandidate(payload.candidate); }catch(e){}
+    }
+  }catch(e){ console.warn("signal failed",e); }
+}
+window.toggleMute=function(){
+  micOn=!micOn;
+  if(localStream) localStream.getAudioTracks().forEach(function(t){t.enabled=micOn;});
+  $("muteBtn").textContent=micOn?"Mute Mic":"Unmute Mic";
+};
+window.toggleCam=function(){
+  if(!localStream&&currentRole!=="observer"){ toast("Re-starting camera..."); try{ joinClass(); }catch(e){} return; }
+  camOn=!camOn;
+  if(localStream) localStream.getVideoTracks().forEach(function(t){t.enabled=camOn;});
+  $("camBtn").textContent=camOn?"Stop Camera":"Start Camera";
+};
+window.shareScreen=async function(){
+  try{
+    var s=await navigator.mediaDevices.getDisplayMedia({video:true});
+    var track=s.getVideoTracks()[0];
+    Object.values(peers).forEach(function(pc){
+      try{ var sender=pc.getSenders().find(function(x){return x.track&&x.track.kind==="video";}); if(sender) sender.replaceTrack(track); }catch(e){}
+    });
+    var lv=$("localVideo"); if(lv) lv.srcObject=s;
+    track.onended=function(){
+      Object.values(peers).forEach(function(pc){
+        try{ var sender=pc.getSenders().find(function(x){return true;}); if(sender&&localStream) sender.replaceTrack(localStream.getVideoTracks()[0]); }catch(e){}
+      });
+      if(localStream&&lv) lv.srcObject=localStream;
+    };
+    toast("Screen sharing to peer.");
+  }catch(e){ toast("Screen share cancelled."); }
+};
+
+/* ---------- whiteboard ---------- */
+var bctx=null, drawing=false, lastPt=null, lastSend=0;
+function initBoard(){
+  var c=$("whiteboard"); if(!c) return;
+  bctx=c.getContext("2d"); bctx.lineWidth=3; bctx.lineCap="round"; bctx.strokeStyle="#0b6b4f";
+  function pos(e){ var r=c.getBoundingClientRect(); var x=(e.touches&&e.touches[0]?e.touches[0].clientX:e.clientX)-r.left; var y=(e.touches&&e.touches[0]?e.touches[0].clientY:e.clientY)-r.top; return {x:x*(c.width/r.width),y:y*(c.height/r.height)}; }
+  c.addEventListener("mousedown",function(e){drawing=true;lastPt=pos(e);});
+  c.addEventListener("mousemove",function(e){
+    if(!drawing) return; var p=pos(e);
+    stroke(lastPt,p,$("penColor")?$("penColor").value:"#0b6b4f",true); lastPt=p;
+  });
+  window.addEventListener("mouseup",function(){drawing=false;});
+  c.addEventListener("touchstart",function(e){drawing=true;lastPt=pos(e);e.preventDefault();},{passive:false});
+  c.addEventListener("touchmove",function(e){if(!drawing)return;var p=pos(e);stroke(lastPt,p,$("penColor").value,true);lastPt=p;e.preventDefault();},{passive:false});
+  c.addEventListener("touchend",function(){drawing=false;});
+}
+function stroke(a,b,color,emit){
+  if(!bctx||!a||!b) return;
+  bctx.strokeStyle=color||"#0b6b4f"; bctx.beginPath(); bctx.moveTo(a.x,a.y); bctx.lineTo(b.x,b.y); bctx.stroke();
+  if(emit){
+    var t=Date.now(); if(t-lastSend<40) return; lastSend=t;
+    sendSync({kind:"draw",x0:Math.round(a.x),y0:Math.round(a.y),x1:Math.round(b.x),y1:Math.round(b.y),color:color});
+  }
+}
+function drawRemote(d){
+  if(!bctx) return;
+  bctx.strokeStyle=d.color||"#0b6b4f"; bctx.beginPath(); bctx.moveTo(d.x0,d.y0); bctx.lineTo(d.x1,d.y1); bctx.stroke();
+}
+window.clearBoard=function(emit){
+  var c=$("whiteboard"); if(!c) return;
+  bctx.clearRect(0,0,c.width,c.height);
+  if(emit) sendSync({kind:"clear"});
+};
+
+/* ---------- dashboards ---------- */
+window.loadMyRegs=async function(){
+  var box=$("myRegs");
+  if(authToken){
+    box.innerHTML="<span class='spin'></span> Loading my admissions...";
+    try{
+      var r0=await rpc("myRegs",authPayload({}));
+      if(!r0.regs.length){ box.innerHTML="<span class='muted'>No admissions on this account yet. Register above.</span>"; return; }
+      box.innerHTML=r0.regs.map(function(x){
+        return "<div style='border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0'><b>"+esc(x.studentName)+"</b> <span class='pill paid'>PAID</span><br><span class='muted'>"+esc(x.id)+" • "+esc(x.course)+" • "+esc(x.slot||"")+"</span><br><button class='btn line small' onclick=\"document.getElementById('dStudent').value='"+esc(x.id)+"';loadProgress()\">View progress</button> <button class='btn line small' onclick=\"document.getElementById('cRoom').value='"+esc(x.id)+"';showView('classroom')\">Join class</button></div>";
+      }).join("");
+      return;
+    }catch(e){ box.innerHTML="<span class='muted'>"+esc(String(e.message||e))+"</span>"; return; }
+  }
+  var ph=$("dPhone").value.trim();
+  if(!ph){ box.innerHTML="<span class='muted'>Login above, or enter WhatsApp to look up as guest.</span>"; return; }
+  box.innerHTML="<span class='spin'></span> Loading...";
+  try{
+    var r=await rpc("myRegs",{phone:ph});
+    if(!r.regs.length){ box.innerHTML="<span class='muted'>No admissions for this number yet. Register above.</span>"; return; }
+    box.innerHTML=r.regs.map(function(x){
+      return "<div style='border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0'><b>"+esc(x.studentName)+"</b> <span class='pill paid'>PAID</span><br><span class='muted'>"+esc(x.id)+" • "+esc(x.course)+" • "+esc(x.slot||"")+"</span><br><button class='btn line small' onclick=\"document.getElementById('dStudent').value='"+esc(x.id)+"';loadProgress()\">View progress</button> <button class='btn line small' onclick=\"document.getElementById('cRoom').value='"+esc(x.id)+"';showView('classroom')\">Join class</button></div>";
+    }).join("");
+  }catch(e){
+    var local=[]; try{ local=JSON.parse(localStorage.getItem("nq_regs")||"[]").filter(function(x){return x.phone===ph;}); }catch(e2){}
+    box.innerHTML=local.length?local.map(function(x){return "<div style='border:1px solid var(--line);border-radius:12px;padding:10px'>"+esc(x.student)+" — "+esc(x.id)+"</div>";}).join(""):"<span class='muted'>Server offline. "+esc(String(e.message||e))+"</span>";
+  }
+};
+window.loadProgress=async function(){
+  var sid=$("dStudent").value.trim()||$("prStudent").value.trim();
+  var box=$("progBox");
+  if(!sid){ if(box)box.textContent="Enter Student ID."; return; }
+  if(box) box.innerHTML="<span class='spin'></span> Loading...";
+  try{
+    var r=await rpc("getProgress",{studentId:sid});
+    var p=r.progress;
+    if(box) box.innerHTML=p?("<b>Sabaq:</b> "+esc(p.sabaq||"—")+"<br><b>Sabqi:</b> "+esc(p.sabqi||"—")+"<br><b>Manzil:</b> "+esc(p.manzil||"—")+"<br><b>Classes:</b> "+esc(String(p.attendance||0))+"<br><b>Note:</b> "+esc(p.note||"")):"<span class='muted'>No progress yet — teacher updates after first class.</span>";
+  }catch(e){ if(box) box.textContent="Offline: "+e.message; }
+};
+window.saveProgress=async function(){
+  var m=$("prMsg"); m.textContent="Saving...";
+  if(!isTeacher()){ m.textContent="Only teaching staff can save progress — ask your teacher to update it."; return; }
+  try{
+    await rpc("updateProgress",authPayload({studentId:$("prStudent").value.trim(),sabaq:$("prSabaq").value,sabqi:$("prSabqi").value,manzil:$("prManzil").value,attendance:+$("prAtt").value||0,note:$("prNote").value}));
+    m.textContent="✓ Saved."; toast("Progress saved.");
+  }catch(e){ m.textContent="Error: "+e.message; }
+};
+window.unlockTeacher=function(){
+  renderTeacherPanel();
+};
+function renderTeacherPanel(){
+  var panel=$("teacherPanel");
+  if(!isTeacher()){ if(panel) panel.classList.add("hidden"); return; }
+  if(panel) panel.classList.remove("hidden");
+  if(currentUser&&currentUser.role==="teacher"){ loadMyProfile(); loadSettingsTeacherProfile(); }
+  refreshTeacher();
+  if(isAdmin()) renderMgr();
+}
+function teacherRowActions(x){
+  return iconBtn("teacherUpdateFor('"+esc(x.id)+"')",ICON_EDIT,"Update progress")+" "+
+    "<button class='btn line small' onclick=\"document.getElementById('prStudent').value='"+esc(x.id)+"';switchTab('progress');showView('classroom')\">Teach</button>";
+}
+window.teacherUpdateFor=function(sid){
+  var sel=$("tpStudent"); if(sel) sel.value=sid;
+  loadTeacherProgressUI();
+  try{ var el=$("teacherProgressWrap"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){}
+  try{ switchTeacherTab('students'); }catch(e){}
+};
+window.refreshTeacher=async function(){
+  var box=$("allRegs"); if(!box) return;
+  if(!isTeacher()){ box.innerHTML="<span class='muted'>Login as teacher/admin.</span>"; return; }
+  box.innerHTML="<span class='spin'></span> Loading admissions...";
+  try{
+    var r=await rpc("listRegs",authPayload({limit:80}));
+    var rows=r.regs;
+    if(currentUser&&currentUser.role==="teacher"){
+      var myName=null;
+      for(var i=0;i<TEACHERS.length;i++){ if(TEACHERS[i].ownerUid===currentUser.id||TEACHERS[i].name===currentUser.name){ myName=TEACHERS[i].name; break; } }
+      if(myName) rows=rows.filter(function(x){return x.teacher===myName;});
+    }
+    var sel=$("tpStudent");
+    if(sel){
+      var pv=sel.value;
+      sel.innerHTML="<option value=''>— select —</option>"+rows.map(function(x){ return "<option value='"+esc(x.id)+"'>"+esc(x.studentName)+" ("+esc(x.id)+")</option>"; }).join("");
+      if(pv) sel.value=pv;
+    }
+    box.innerHTML="<div class='muted'>Showing "+rows.length+" of "+r.total+" admissions.</div><div class='table-scroll'><table class='table'><tr><th>Student</th><th>Course</th><th>Slot</th><th>Action</th></tr>"+rows.map(function(x){
+      return "<tr><td><b>"+esc(x.studentName)+"</b><br><span class='muted'>"+esc(x.id)+"</span></td><td>"+esc(x.course)+"<br><span class='muted'>"+esc(x.teacher||"")+"</span></td><td>"+esc(x.slot||"")+"</td><td>"+teacherRowActions(x)+"</td></tr>";
+    }).join("")+"</table></div>";
+  }catch(e){ box.textContent="Error: "+e.message; }
+};
+window.loadTeacherProgressUI=async function(){
+  var sid=$("tpStudent")?$("tpStudent").value.trim():"";
+  var m=$("tpMsg"); if(m) m.textContent=sid?"Loading...":"Select a student first.";
+  if(!sid) return;
+  try{
+    var r=await rpc("getProgress",{studentId:sid});
+    var p=r.progress||{};
+    if($("tpSabaq")) $("tpSabaq").value=p.sabaq||"";
+    if($("tpSabqi")) $("tpSabqi").value=p.sabqi||"";
+    if($("tpManzil")) $("tpManzil").value=p.manzil||"";
+    if($("tpAtt")) $("tpAtt").value=p.attendance||0;
+    if($("tpNote")) $("tpNote").value=p.note||"";
+    if(m) m.textContent=r.progress?"Loaded.":"No progress yet — add the first entry.";
+  }catch(e){ if(m) m.textContent=friendlyErr(e); }
+};
+window.saveTeacherProgressUI=async function(){
+  var m=$("tpMsg"); if(m) m.textContent="Saving...";
+  if(!isTeacher()){ if(m) m.textContent="Only teaching staff can save progress."; return; }
+  var sid=$("tpStudent")?$("tpStudent").value.trim():"";
+  if(!sid){ if(m) m.textContent="Select a student first."; return; }
+  try{
+    await rpc("updateProgress",authPayload({studentId:sid,sabaq:$("tpSabaq").value,sabqi:$("tpSabqi").value,manzil:$("tpManzil").value,attendance:+$("tpAtt").value||0,note:$("tpNote").value}));
+    if(m) m.textContent="✓ Saved — parents see it instantly.";
+    toast("Progress saved.");
+    loadTeacherOverview();
+  }catch(e){ if(m) m.textContent=friendlyErr(e); }
+};
+window.loadTeacherOverview=async function(){
+  var box=$("tDashStats"); if(!box||!isTeacher()) return;
+  box.innerHTML="<span class='spin'></span> Loading overview...";
+  var badge=$("tTodoBadge");
+  try{
+    var regs=await rpc("listRegs",authPayload({limit:80}));
+    var rows=regs.regs||[];
+    if(currentUser&&currentUser.role==="teacher"){
+      var myName=null;
+      for(var i=0;i<TEACHERS.length;i++){ if(TEACHERS[i].ownerUid===currentUser.id||TEACHERS[i].name===currentUser.name){ myName=TEACHERS[i].name; break; } }
+      if(myName) rows=rows.filter(function(x){return x.teacher===myName;});
+    }
+    var hwN=0, hwPend=0;
+    try{ var hw=await rpc("listAssignments",authPayload({})); hwN=(hw.assignments||[]).length; hwPend=(hw.assignments||[]).filter(function(a){return a.status==="submitted";}).length; }catch(e){}
+    var lesN=0, lesReq=0;
+    try{ var ls=await rpc("listLessons",authPayload({from:Date.now()-7*86400000,to:Date.now()+30*86400000})); lesN=(ls.lessons||[]).length; lesReq=(ls.lessons||[]).filter(function(L){return L.status==="requested";}).length; }catch(e){}
+    var unread=0;
+    try{ var nt=await rpc("listNotifications",authPayload({})); unread=nt.unread||0; }catch(e){}
+    var payPend=0, payDue=0;
+    try{ var pr=await rpc("listPayrolls",authPayload({})); (pr.payrolls||[]).forEach(function(p){ if(p.status!=="paid"){ payPend++; payDue+=+p.amount||0; } }); }catch(e){}
+    var myT=null;
+    try{ var mp=await rpc("myTeacherProfile",authPayload({})); myT=mp.teacher; }catch(e){}
+    var profOk=!!(myT&&(myT.spec||myT.subjects));
+    var total=hwPend+lesReq+(profOk?0:1);
+    if(badge){ if(total>0){ badge.textContent=String(Math.min(99,total)); badge.classList.remove("hidden"); } else { badge.textContent=""; badge.classList.add("hidden"); } }
+    box.innerHTML="<div class='grid2' style='gap:10px'>"
+      +"<div style='border:1px solid var(--line);border-radius:12px;padding:10px'><b style='font-size:22px'>"+rows.length+"</b><br><span class='muted'>My students</span><br><button class='btn line small' style='margin-top:6px' onclick=\"switchTeacherTab('students')\">Open</button></div>"
+      +"<div style='border:1px solid var(--line);border-radius:12px;padding:10px'><b style='font-size:22px'>"+lesN+"</b><br><span class='muted'>Classes (30 days)"+(lesReq?" • "+lesReq+" to confirm":"")+"</span><br><button class='btn line small' style='margin-top:6px' onclick=\"switchTeacherTab('classes')\">Open</button></div>"
+      +"<div style='border:1px solid var(--line);border-radius:12px;padding:10px'><b style='font-size:22px'>"+hwPend+"</b><br><span class='muted'>Homework to grade ("+hwN+" total)</span><br><button class='btn line small' style='margin-top:6px' onclick=\"switchTeacherTab('homework')\">Open</button></div>"
+      +"<div style='border:1px solid var(--line);border-radius:12px;padding:10px'><b style='font-size:22px'>"+(payPend?("$"+payDue):"✓")+"</b><br><span class='muted'>Salary pending ("+payPend+")</span><br><button class='btn line small' style='margin-top:6px' onclick=\"switchTeacherTab('salary')\">Open</button></div>"
+      +"</div>"
+      +"<div style='margin-top:8px;font-size:13px'>"
+      +"<div>🔔 Unread notifications: <b>"+unread+"</b></div>"
+      +"<div>👤 Profile: "+(profOk?"<span class='pill paid'>COMPLETE</span> "+esc(myT.spec||""):"<span class='pill pending'>INCOMPLETE — add specialty</span> <button class='btn green small' onclick=\"switchTeacherTab('profile')\">Complete profile</button>")+"</div>"
+      +"</div>";
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+};
+window.printCert=function(){
+  try{
+    var n=$("certName")?$("certName").value.trim():"Student Name";
+    if($("certStudent")) $("certStudent").textContent=n||"Student Name";
+    if($("certCourse")) $("certCourse").textContent="has successfully completed the course with good Tajweed — "+new Date().toLocaleDateString();
+    if($("certBox")) $("certBox").classList.remove("hidden");
+    setTimeout(function(){ try{window.print();}catch(e){} },300);
+  }catch(e){}
+};
+
+/* ---------- manage teachers & courses (server-stored, live for all) ---------- */
+function renderMgr(){
+  var mt=$("mgrTeachers");
+  if(mt){
+    var hasCourses=function(t){ return (t.courses instanceof Array&&t.courses.length); };
+    var pillFor=function(t){
+      if(t.active===false) return "<span class='pill pending'>HIDDEN</span>";
+      if(hasCourses(t)) return "<span class='pill paid'>ACTIVE STAFF</span>";
+      if(t.ownerUid) return "<span class='pill pending'>WAITING LIST</span>";
+      return "<span class='muted'>SAMPLE LISTING</span>";
+    };
+    var card=function(t){
+      var tc=teacherCourseNames(t);
+      var boxes=activeCourses().map(function(c){
+        var on=(t.courses instanceof Array&&t.courses.indexOf(c.id)>=0)?" checked":"";
+        return "<label style='display:block;font-size:13px;padding:2px 0'><input type='checkbox' data-tcourse='"+t.id+"' value='"+c.id+"' style='width:auto'"+on+"> "+esc(c.name)+"</label>";
+      }).join("")||"<span class='muted'>No courses yet.</span>";
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<b>"+esc(t.name)+"</b> "+pillFor(t)+
+        "<br><span class='muted'>"+esc(t.spec||"")+" • "+esc(t.exp||"")+" • "+esc(t.lang||"")+(t.gender?" • "+esc(t.gender):"")+(tc?"<br>Teaches: "+esc(tc):"")+"</span><br>"+
+        iconBtn("editTeacher('"+t.id+"')",ICON_EDIT,"Edit teacher")+" "+
+        iconBtn("toggleTeacher('"+t.id+"')",(t.active===false?ICON_EYEOFF:ICON_EYE),(t.active===false?"Show teacher":"Hide teacher"))+" "+
+        iconBtn("delTeacher('"+t.id+"')",ICON_TRASH,"Delete teacher",true)+" "+
+        "<button class='btn line small' onclick=\"toggleTeacherCourses('"+t.id+"')\">Assign courses ("+((t.courses instanceof Array)?t.courses.length:0)+")</button>"+
+        "<div id='tc_"+t.id+"' class='hidden' style='border:1px dashed var(--line);border-radius:10px;padding:8px;margin-top:6px'>"+boxes+"<div style='margin-top:6px'><button class='btn green small' onclick=\"saveTeacherCoursesUI('"+t.id+"')\">Save courses</button></div></div></div>";
+    };
+    var staff=TEACHERS.filter(function(t){ return t.active!==false&&hasCourses(t); });
+    var waiting=TEACHERS.filter(function(t){ return !(t.active!==false&&hasCourses(t)); });
+    mt.innerHTML="<h4 style='margin:10px 0 4px'>Active staff ("+staff.length+")</h4>"+
+      (staff.map(card).join("")||"<span class='muted'>No active staff yet — assign courses to a teacher below.</span>")+
+      "<h4 style='margin:12px 0 4px'>Waiting list ("+waiting.length+")</h4>"+
+      (waiting.map(card).join("")||"<span class='muted'>Waiting list is empty.</span>");
+  }
+  var mc=$("mgrCourses");
+  if(mc){
+    mc.innerHTML=COURSES.map(function(c){
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<b>"+esc(c.name)+"</b> — $"+esc(String(c.fee))+"/mo "+(c.active===false?"<span class='pill pending'>HIDDEN</span>":"")+
+        "<br><span class='muted'>"+esc(c.desc||"")+"</span><br>"+
+        iconBtn("editCourse('"+c.id+"')",ICON_EDIT,"Edit course")+" "+
+        iconBtn("toggleCourse('"+c.id+"')",(c.active===false?ICON_EYEOFF:ICON_EYE),(c.active===false?"Show course":"Hide course"))+" "+
+        iconBtn("delCourse('"+c.id+"')",ICON_TRASH,"Delete course",true)+"</div>";
+    }).join("");
+  }
+  var mp=$("mgrPackages");
+  if(mp){
+    if(!PACKAGES.length) mp.innerHTML="<span class='muted'>No packages yet — add the first one above.</span>";
+    else mp.innerHTML=PACKAGES.map(function(p){
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>"+
+        "<b>"+esc(p.name)+"</b> — $"+esc(String(p.price))+"/mo "+(p.popular?"<span class='tag'>★ Most popular</span> ":"")+(p.active===false?"<span class='pill pending'>HIDDEN</span>":"")+
+        "</div><div style='display:flex;gap:5px;flex-shrink:0'>"+
+        iconBtn("editPackage('"+p.id+"')",ICON_EDIT,"Edit package",false,"sm")+
+        iconBtn("togglePackage('"+p.id+"')",(p.active===false?ICON_EYEOFF:ICON_EYE),(p.active===false?"Show package":"Hide package"),false,"sm")+
+        iconBtn("delPackage('"+p.id+"')",ICON_TRASH,"Delete package",true,"sm")+"</div></div>"+
+        "<div class='muted'>"+esc([p.days,p.classLen,p.subjects].filter(function(x){return x;}).join(" • "))+(p.reports?"<br>"+esc(p.reports):"")+(p.support?" • "+esc(p.support):"")+"</div></div>";
+    }).join("");
+  }
+  var mr=$("mgrReviews");
+  if(mr){
+    if(!REVIEWS.length) mr.innerHTML="<span class='muted'>No reviews yet — add the first one above.</span>";
+    else mr.innerHTML=REVIEWS.map(function(r){
+      var st=""; for(var i=0;i<(r.stars||5);i++) st+="★";
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>"+
+        "<span style='color:var(--gold);font-weight:800'>"+esc(st)+"</span> <b>"+esc(r.name)+"</b> "+(r.active===false?"<span class='pill pending'>HIDDEN</span>":"")+
+        "</div><div style='display:flex;gap:5px;flex-shrink:0'>"+
+        iconBtn("editReview('"+r.id+"')",ICON_EDIT,"Edit review",false,"sm")+
+        iconBtn("toggleReview('"+r.id+"')",(r.active===false?ICON_EYEOFF:ICON_EYE),(r.active===false?"Show review":"Hide review"),false,"sm")+
+        iconBtn("delReview('"+r.id+"')",ICON_TRASH,"Delete review",true,"sm")+"</div></div>"+
+        "<div class='muted'>\""+esc(r.text)+"\"</div></div>";
+    }).join("");
+  }
+  var mf=$("mgrFaqs");
+  if(mf){
+    if(!FAQS.length) mf.innerHTML="<span class='muted'>No FAQs yet — add the first one above.</span>";
+    else mf.innerHTML=FAQS.map(function(f){
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>"+
+        "<b>"+esc(f.q)+"</b> "+(f.active===false?"<span class='pill pending'>HIDDEN</span>":"")+
+        "</div><div style='display:flex;gap:5px;flex-shrink:0'>"+
+        iconBtn("editFaq('"+f.id+"')",ICON_EDIT,"Edit FAQ",false,"sm")+
+        iconBtn("toggleFaq('"+f.id+"')",(f.active===false?ICON_EYEOFF:ICON_EYE),(f.active===false?"Show FAQ":"Hide FAQ"),false,"sm")+
+        iconBtn("delFaq('"+f.id+"')",ICON_TRASH,"Delete FAQ",true,"sm")+"</div></div>"+
+        "<div class='muted'>"+esc(f.a)+"</div></div>";
+    }).join("");
+  }
+  var ms=$("mgrSlots");
+  if(ms){
+    if(!SLOTLIST.length) ms.innerHTML="<span class='muted'>No slots yet — add the first one above.</span>";
+    else ms.innerHTML=SLOTLIST.map(function(s){
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<div style='display:flex;gap:8px;align-items:center'><div style='flex:1;min-width:0'>"+
+        "<b>"+esc(s.label)+"</b> "+(s.active===false?"<span class='pill pending'>HIDDEN</span>":"")+
+        "</div><div style='display:flex;gap:5px;flex-shrink:0'>"+
+        iconBtn("editSlot('"+s.id+"')",ICON_EDIT,"Edit slot",false,"sm")+
+        iconBtn("toggleSlot('"+s.id+"')",(s.active===false?ICON_EYEOFF:ICON_EYE),(s.active===false?"Show slot":"Hide slot"),false,"sm")+
+        iconBtn("delSlot('"+s.id+"')",ICON_TRASH,"Delete slot",true,"sm")+"</div></div></div>";
+    }).join("");
+  }
+  var mh=$("mgrSteps");
+  if(mh){
+    if(!STEPS.length) mh.innerHTML="<span class='muted'>No steps yet — add the first one above.</span>";
+    else mh.innerHTML=STEPS.map(function(s,i){
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>"+
+        "<b>Step "+(i+1)+".</b> "+esc(s.text)+" "+(s.active===false?"<span class='pill pending'>HIDDEN</span>":"")+
+        "</div><div style='display:flex;gap:5px;flex-shrink:0'>"+
+        iconBtn("editStep('"+s.id+"')",ICON_EDIT,"Edit step",false,"sm")+
+        iconBtn("toggleStep('"+s.id+"')",(s.active===false?ICON_EYEOFF:ICON_EYE),(s.active===false?"Show step":"Hide step"),false,"sm")+
+        iconBtn("delStep('"+s.id+"')",ICON_TRASH,"Delete step",true,"sm")+"</div></div></div>";
+    }).join("");
+  }
+  var mn=$("mgrNews");
+  if(mn){
+    if(!NEWS.length) mn.innerHTML="<span class='muted'>No news yet — add the first one above.</span>";
+    else mn.innerHTML=NEWS.map(function(n){
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>"+
+        "<b>"+esc(n.title)+"</b> "+(n.active===false?"<span class='pill pending'>HIDDEN</span>":"")+
+        "</div><div style='display:flex;gap:5px;flex-shrink:0'>"+
+        iconBtn("editNews('"+n.id+"')",ICON_EDIT,"Edit news",false,"sm")+
+        iconBtn("toggleNews('"+n.id+"')",(n.active===false?ICON_EYEOFF:ICON_EYE),(n.active===false?"Show news":"Hide news"),false,"sm")+
+        iconBtn("delNews('"+n.id+"')",ICON_TRASH,"Delete news",true,"sm")+"</div></div>"+
+        (n.detail?"<div class='muted'>"+esc(n.detail)+"</div>":"")+"</div>";
+    }).join("");
+  }
+}
+window.toggleBackupForm=function(){
+  var w=$("userBackupWrap"); if(!w) return;
+  var opening=w.classList.contains("hidden");
+  w.classList.toggle("hidden",!opening);
+  if(opening) w.scrollIntoView();
+};
+window.toggleTeacherForm=function(){
+  var w=$("teacherFormWrap"); if(!w) return;
+  var opening=w.classList.contains("hidden");
+  if(opening){ editingTeacherId=""; cancelTeacherEditSilent(); w.classList.remove("hidden"); }
+  else w.classList.add("hidden");
+  if(opening&&$("mtName")) $("mtName").focus();
+  if(opening) w.scrollIntoView();
+};
+function cancelTeacherEditSilent(){
+  editingTeacherId="";
+  ["mtName","mtSpec","mtExp","mtLang","mtTag","mtGender"].forEach(function(id){ var el=$(id); if(el) el.value=""; });
+  if($("mtSaveBtn")) $("mtSaveBtn").textContent="Add Teacher";
+  var m=$("mtMsg"); if(m) m.textContent="";
+}
+window.editTeacher=function(id){
+  var t=TEACHERS.find(function(x){return x.id===id;}); if(!t) return;
+  editingTeacherId=id;
+  $("mtName").value=t.name||""; $("mtSpec").value=t.spec||""; $("mtExp").value=t.exp||""; $("mtLang").value=t.lang||""; $("mtTag").value=t.tag||""; if($("mtGender")) $("mtGender").value=t.gender||"";
+  $("mtSaveBtn").textContent="Save Changes";
+  var w=$("teacherFormWrap"); if(w){ w.classList.remove("hidden"); w.scrollIntoView(); }
+};
+window.cancelTeacherEdit=function(){ cancelTeacherEditSilent(); var w=$("teacherFormWrap"); if(w) w.classList.add("hidden"); };
+window.saveTeacherForm=async function(){
+  var m=$("mtMsg"); m.textContent="Saving...";
+  var payload=authPayload({id:editingTeacherId||undefined,name:$("mtName").value.trim(),spec:$("mtSpec").value.trim(),exp:$("mtExp").value.trim(),lang:$("mtLang").value.trim(),tag:$("mtTag").value.trim(),gender:$("mtGender")?$("mtGender").value:"",active:true});
+  var keepActive=TEACHERS.find(function(x){return x.id===editingTeacherId;});
+  if(keepActive&&keepActive.active===false) payload.active=false;
+  if(!payload.name){ m.textContent="Name required."; return; }
+  try{
+    await rpc("saveTeacher",payload);
+    m.textContent="✓ Saved — live for all visitors.";
+    cancelTeacherEdit(); await loadCatalog(); loadTeacherPending(); toast("Teacher list updated.");
+  }catch(e){ m.textContent="Error: "+e.message; }
+};
+window.toggleTeacher=async function(id){
+  var t=TEACHERS.find(function(x){return x.id===id;}); if(!t) return;
+  try{ await rpc("saveTeacher",authPayload({id:t.id,name:t.name,spec:t.spec||"",exp:t.exp||"",lang:t.lang||"",tag:t.tag||"",gender:t.gender||"",subjects:t.subjects||"",active:!(t.active!==false)})); await loadCatalog(); }catch(e){ toast("Error: "+e.message); }
+};
+window.toggleTeacherCourses=function(id){
+  var w=$("tc_"+id); if(w) w.classList.toggle("hidden");
+};
+window.saveTeacherCoursesUI=async function(id){
+  try{
+    var sel=document.querySelectorAll("[data-tcourse='"+id+"']:checked");
+    var ids=[]; for(var i=0;i<sel.length;i++) ids.push(sel[i].value);
+    var r=await rpc("adminSetTeacherCourses",authPayload({id:id,courses:ids}));
+    toast(ids.length?("Courses assigned — "+((TEACHERS.find(function(x){return x.id===id;})||{}).name||"teacher")+" is now visible on Home."):("Courses cleared — profile hidden from Home."));
+    await loadCatalog(); renderMgr(); loadTodo();
+  }catch(e){ toast(friendlyErr(e)); }
+};
+window.delTeacher=async function(id){
+  if(window.confirm && !confirm("Delete this teacher? Parents will no longer see them.")) return;
+  try{ await rpc("deleteTeacher",authPayload({id:id})); await loadCatalog(); toast("Teacher deleted."); }catch(e){ toast("Error: "+e.message); }
+};
+window.editCourse=function(id){
+  var c=COURSES.find(function(x){return x.id===id;}); if(!c) return;
+  editingCourseId=id;
+  var w=$("courseFormWrap"); if(w) w.classList.remove("hidden");
+  $("mcName").value=c.name||""; $("mcFee").value=c.fee||0; $("mcDur").value=c.dur||""; $("mcLevel").value=c.level||""; $("mcDesc").value=c.desc||"";
+  $("mcSaveBtn").textContent="Save Changes";
+  if(w) w.scrollIntoView();
+  if($("mcName")) $("mcName").focus();
+};
+window.toggleCourseForm=function(){
+  var w=$("courseFormWrap"); if(!w) return;
+  var opening=w.classList.contains("hidden");
+  w.classList.toggle("hidden",!opening);
+  if(opening){ cancelCourseEdit(); if($("mcName")) $("mcName").focus(); w.scrollIntoView(); }
+};
+window.cancelCourseEdit=function(){ editingCourseId=""; $("mcName").value=""; $("mcFee").value=40; $("mcDur").value=""; $("mcLevel").value=""; $("mcDesc").value=""; $("mcSaveBtn").textContent="Add Course"; var m=$("mcMsg"); if(m) m.textContent=""; };
+window.saveCourseForm=async function(){
+  var m=$("mcMsg"); m.textContent="Saving...";
+  var cur=COURSES.find(function(x){return x.id===editingCourseId;});
+  var payload=authPayload({id:editingCourseId||undefined,name:$("mcName").value.trim(),fee:+$("mcFee").value||0,dur:$("mcDur").value.trim(),level:$("mcLevel").value.trim(),desc:$("mcDesc").value.trim(),active:cur?cur.active!==false:true});
+  if(!payload.name){ m.textContent="Name required."; return; }
+  try{ await rpc("saveCourse",payload); m.textContent="✓ Saved — live for all visitors."; cancelCourseEdit(); await loadCatalog(); toast("Courses updated."); }
+  catch(e){ m.textContent="Error: "+e.message; }
+};
+window.toggleCourse=async function(id){
+  var c=COURSES.find(function(x){return x.id===id;}); if(!c) return;
+  try{ await rpc("saveCourse",authPayload({id:c.id,name:c.name,fee:c.fee,dur:c.dur,level:c.level,desc:c.desc,active:!(c.active!==false)})); await loadCatalog(); }catch(e){ toast("Error: "+e.message); }
+};
+window.delCourse=async function(id){
+  if(window.confirm && !confirm("Delete this course? It disappears from Home + Registration.")) return;
+  try{ await rpc("deleteCourse",authPayload({id:id})); await loadCatalog(); toast("Course deleted."); }catch(e){ toast("Error: "+e.message); }
+};
+window.editPackage=function(id){
+  var p=PACKAGES.find(function(x){return x.id===id;}); if(!p) return;
+  editingPackageId=id;
+  var w=$("pkgFormWrap"); if(w) w.classList.remove("hidden");
+  $("pkName").value=p.name||""; $("pkPrice").value=p.price||0; $("pkDays").value=p.days||""; $("pkLen").value=p.classLen||""; $("pkSubj").value=p.subjects||""; $("pkRep").value=p.reports||""; $("pkSup").value=p.support||""; if($("pkPop")) $("pkPop").checked=!!p.popular;
+  $("pkSaveBtn").textContent="Save Changes";
+  if(w) w.scrollIntoView();
+  if($("pkName")) $("pkName").focus();
+};
+window.togglePackageForm=function(){
+  var w=$("pkgFormWrap"); if(!w) return;
+  var opening=w.classList.contains("hidden");
+  w.classList.toggle("hidden",!opening);
+  if(opening){ cancelPackageEdit(); if($("pkName")) $("pkName").focus(); w.scrollIntoView(); }
+};
+window.cancelPackageEdit=function(){ editingPackageId=""; $("pkName").value=""; $("pkPrice").value=45; $("pkDays").value=""; $("pkLen").value=""; $("pkSubj").value=""; $("pkRep").value=""; $("pkSup").value=""; if($("pkPop")) $("pkPop").checked=false; $("pkSaveBtn").textContent="Add Package"; var m=$("pkMsg"); if(m) m.textContent=""; };
+window.savePackageForm=async function(){
+  var m=$("pkMsg"); m.textContent="Saving...";
+  var cur=PACKAGES.find(function(x){return x.id===editingPackageId;});
+  var payload=authPayload({id:editingPackageId||undefined,name:$("pkName").value.trim(),price:+$("pkPrice").value||0,days:$("pkDays").value.trim(),classLen:$("pkLen").value.trim(),subjects:$("pkSubj").value.trim(),reports:$("pkRep").value.trim(),support:$("pkSup").value.trim(),popular:!!($("pkPop")&&$("pkPop").checked),active:cur?cur.active!==false:true});
+  if(!payload.name){ m.textContent="Name required."; return; }
+  try{ await rpc("savePackage",payload); m.textContent="✓ Saved — fee plans updated on Home."; cancelPackageEdit(); await loadCatalog(); toast("Packages updated."); }
+  catch(e){ m.textContent="Error: "+e.message; }
+};
+window.togglePackage=async function(id){
+  var p=PACKAGES.find(function(x){return x.id===id;}); if(!p) return;
+  try{ await rpc("savePackage",authPayload({id:p.id,name:p.name,price:p.price,days:p.days,classLen:p.classLen,subjects:p.subjects,reports:p.reports,support:p.support,popular:!!p.popular,active:!(p.active!==false)})); await loadCatalog(); }catch(e){ toast("Error: "+e.message); }
+};
+window.delPackage=async function(id){
+  if(window.confirm && !confirm("Delete this package? It disappears from the Home fee plans.")) return;
+  try{ await rpc("deletePackage",authPayload({id:id})); await loadCatalog(); toast("Package deleted."); }catch(e){ toast("Error: "+e.message); }
+};
+window.editReview=function(id){
+  var r=REVIEWS.find(function(x){return x.id===id;}); if(!r) return;
+  editingReviewId=id;
+  var w=$("rvFormWrap"); if(w) w.classList.remove("hidden");
+  $("rvName").value=r.name||""; $("rvText").value=r.text||""; if($("rvStars")) $("rvStars").value=String(r.stars||5);
+  $("rvSaveBtn").textContent="Save Changes";
+  if(w) w.scrollIntoView();
+  if($("rvName")) $("rvName").focus();
+};
+window.toggleReviewForm=function(){
+  var w=$("rvFormWrap"); if(!w) return;
+  var opening=w.classList.contains("hidden");
+  w.classList.toggle("hidden",!opening);
+  if(opening){ cancelReviewEdit(); if($("rvName")) $("rvName").focus(); w.scrollIntoView(); }
+};
+window.cancelReviewEdit=function(){ editingReviewId=""; $("rvName").value=""; $("rvText").value=""; if($("rvStars")) $("rvStars").value="5"; $("rvSaveBtn").textContent="Add Review"; var m=$("rvMsg"); if(m) m.textContent=""; };
+window.saveReviewForm=async function(){
+  var m=$("rvMsg"); m.textContent="Saving...";
+  var cur=REVIEWS.find(function(x){return x.id===editingReviewId;});
+  var payload=authPayload({id:editingReviewId||undefined,name:$("rvName").value.trim(),text:$("rvText").value.trim(),stars:+$("rvStars").value||5,active:cur?cur.active!==false:true});
+  if(!payload.name||!payload.text){ m.textContent="Name + review text required."; return; }
+  try{ await rpc("saveReview",payload); m.textContent="✓ Saved — Home reviews updated."; cancelReviewEdit(); await loadCatalog(); toast("Reviews updated."); }
+  catch(e){ m.textContent="Error: "+e.message; }
+};
+window.toggleReview=async function(id){
+  var r=REVIEWS.find(function(x){return x.id===id;}); if(!r) return;
+  try{ await rpc("saveReview",authPayload({id:r.id,name:r.name,text:r.text,stars:r.stars||5,active:!(r.active!==false)})); await loadCatalog(); }catch(e){ toast("Error: "+e.message); }
+};
+window.delReview=async function(id){
+  if(window.confirm && !confirm("Delete this review? It disappears from Home.")) return;
+  try{ await rpc("deleteReview",authPayload({id:id})); await loadCatalog(); toast("Review deleted."); }catch(e){ toast("Error: "+e.message); }
+};
+/* public review form on Home — pending until admin publishes */
+window.submitReviewUI=async function(){
+  var m=$("prMsg"); if(m) m.textContent="Sending...";
+  var name=$("prName").value.trim(), text=$("prText").value.trim(), stars=+$("prStars").value||5;
+  if(name.length<2){ if(m) m.textContent="Please add your name."; return; }
+  if(text.length<10){ if(m) m.textContent="Please write a little more (min 10 characters)."; return; }
+  try{
+    await rpc("submitReview",authPayload({name:name,text:text,stars:stars}));
+    $("prText").value="";
+    if(m) m.textContent="✓ Jazakum Allahu Khairan! Your review will appear after admin approval.";
+    toast("Review submitted for approval.");
+  }catch(e){ if(m) m.textContent=friendlyErr(e); }
+};
+/* ---------- review + feedback modal (parents & students only) ---------- */
+function fbAllowed(){ return !!(currentUser&&(currentUser.role==="parent"||currentUser.role==="student")); }
+window.fbTab=function(t){
+  var r=$("fbPaneReview"), f=$("fbPaneFeedback");
+  if(r) r.classList.toggle("hidden",t!=="review");
+  if(f) f.classList.toggle("hidden",t!=="feedback");
+  var br=$("fbTabReview"), bf=$("fbTabFeedback");
+  if(br) br.classList.toggle("active",t==="review");
+  if(bf) bf.classList.toggle("active",t==="feedback");
+};
+window.openFbModal=function(tab){
+  var ov=$("fbModal"); if(!ov) return;
+  var login=$("fbPaneLogin"), deny=$("fbPaneDeny"), tabs=$("fbTabs");
+  var ok=fbAllowed();
+  if(login) login.classList.toggle("hidden",!!currentUser);
+  if(deny) deny.classList.toggle("hidden",!(currentUser&&!ok));
+  if(tabs) tabs.classList.toggle("hidden",!ok);
+  if(ok){ fbTab(tab==="feedback"?"feedback":"review"); try{ var pn=$("prName"); if(pn&&!pn.value&&currentUser&&currentUser.name) pn.value=currentUser.name; }catch(e){} }
+  else{
+    var r=$("fbPaneReview"); if(r) r.classList.add("hidden");
+    var f=$("fbPaneFeedback"); if(f) f.classList.add("hidden");
+  }
+  ov.classList.remove("hidden");
+};
+window.closeFbModal=function(){ var ov=$("fbModal"); if(ov) ov.classList.add("hidden"); };
+window.fileFeedbackUI=async function(){
+  var m=$("fbMsg"); if(m) m.textContent="Sending...";
+  var t=$("fbText").value.trim();
+  if(!t){ if(m) m.textContent="Write your message first."; return; }
+  try{
+    await rpc("fileComplaint",authPayload({kind:$("fbKind").value,againstUid:"",text:t}));
+    $("fbText").value="";
+    if(m) m.textContent="✓ Sent. Admin will review and reply in your portal under Feedback.";
+    loadComplaints(); toast("Sent to admin.");
+  }catch(e){ if(m) m.textContent=friendlyErr(e); }
+};
+/* ----- website content: faqs ----- */
+window.editFaq=function(id){
+  var f=FAQS.find(function(x){return x.id===id;}); if(!f) return;
+  editingFaqId=id;
+  var w=$("fqFormWrap"); if(w) w.classList.remove("hidden");
+  $("fqQ").value=f.q||""; $("fqA").value=f.a||"";
+  $("fqSaveBtn").textContent="Save Changes";
+  if(w) w.scrollIntoView();
+};
+window.toggleFaqForm=function(){
+  var w=$("fqFormWrap"); if(!w) return;
+  var opening=w.classList.contains("hidden");
+  w.classList.toggle("hidden",!opening);
+  if(opening){ cancelFaqEdit(); w.scrollIntoView(); }
+};
+window.cancelFaqEdit=function(){ editingFaqId=""; $("fqQ").value=""; $("fqA").value=""; $("fqSaveBtn").textContent="Add FAQ"; var m=$("fqMsg"); if(m) m.textContent=""; };
+window.saveFaqForm=async function(){
+  var m=$("fqMsg"); m.textContent="Saving...";
+  var cur=FAQS.find(function(x){return x.id===editingFaqId;});
+  var payload=authPayload({id:editingFaqId||undefined,q:$("fqQ").value.trim(),a:$("fqA").value.trim(),active:cur?cur.active!==false:true});
+  if(!payload.q||!payload.a){ m.textContent="Question + answer required."; return; }
+  try{ await rpc("saveFaq",payload); m.textContent="✓ Saved — FAQs updated on Home."; cancelFaqEdit(); await loadCatalog(); toast("FAQs updated."); }
+  catch(e){ m.textContent="Error: "+e.message; }
+};
+window.toggleFaq=async function(id){
+  var f=FAQS.find(function(x){return x.id===id;}); if(!f) return;
+  try{ await rpc("saveFaq",authPayload({id:f.id,q:f.q,a:f.a,active:!(f.active!==false)})); await loadCatalog(); }catch(e){ toast("Error: "+e.message); }
+};
+window.delFaq=async function(id){
+  if(window.confirm && !confirm("Delete this FAQ? It disappears from Home.")) return;
+  try{ await rpc("deleteFaq",authPayload({id:id})); await loadCatalog(); toast("FAQ deleted."); }catch(e){ toast("Error: "+e.message); }
+};
+/* ----- website content: slots ----- */
+window.editSlot=function(id){
+  var s=SLOTLIST.find(function(x){return x.id===id;}); if(!s) return;
+  editingSlotId=id;
+  var w=$("slFormWrap"); if(w) w.classList.remove("hidden");
+  $("slLabel").value=s.label||"";
+  $("slSaveBtn").textContent="Save Changes";
+  if(w) w.scrollIntoView();
+};
+window.toggleSlotForm=function(){
+  var w=$("slFormWrap"); if(!w) return;
+  var opening=w.classList.contains("hidden");
+  w.classList.toggle("hidden",!opening);
+  if(opening){ cancelSlotEdit(); w.scrollIntoView(); }
+};
+window.cancelSlotEdit=function(){ editingSlotId=""; $("slLabel").value=""; $("slSaveBtn").textContent="Add Slot"; var m=$("slMsg"); if(m) m.textContent=""; };
+window.saveSlotForm=async function(){
+  var m=$("slMsg"); m.textContent="Saving...";
+  var cur=SLOTLIST.find(function(x){return x.id===editingSlotId;});
+  var payload=authPayload({id:editingSlotId||undefined,label:$("slLabel").value.trim(),active:cur?cur.active!==false:true});
+  if(!payload.label){ m.textContent="Slot label required."; return; }
+  try{ await rpc("saveSlot",payload); m.textContent="✓ Saved — time slots updated everywhere."; cancelSlotEdit(); await loadCatalog(); toast("Slots updated."); }
+  catch(e){ m.textContent="Error: "+e.message; }
+};
+window.toggleSlot=async function(id){
+  var s=SLOTLIST.find(function(x){return x.id===id;}); if(!s) return;
+  try{ await rpc("saveSlot",authPayload({id:s.id,label:s.label,active:!(s.active!==false)})); await loadCatalog(); }catch(e){ toast("Error: "+e.message); }
+};
+window.delSlot=async function(id){
+  if(window.confirm && !confirm("Delete this time slot?")) return;
+  try{ await rpc("deleteSlot",authPayload({id:id})); await loadCatalog(); toast("Slot deleted."); }catch(e){ toast("Error: "+e.message); }
+};
+/* ----- website content: how-it-works steps ----- */
+window.editStep=function(id){
+  var s=STEPS.find(function(x){return x.id===id;}); if(!s) return;
+  editingStepId=id;
+  var w=$("hsFormWrap"); if(w) w.classList.remove("hidden");
+  $("hsText").value=s.text||"";
+  $("hsSaveBtn").textContent="Save Changes";
+  if(w) w.scrollIntoView();
+};
+window.toggleStepForm=function(){
+  var w=$("hsFormWrap"); if(!w) return;
+  var opening=w.classList.contains("hidden");
+  w.classList.toggle("hidden",!opening);
+  if(opening){ cancelStepEdit(); w.scrollIntoView(); }
+};
+window.cancelStepEdit=function(){ editingStepId=""; $("hsText").value=""; $("hsSaveBtn").textContent="Add Step"; var m=$("hsMsg"); if(m) m.textContent=""; };
+window.saveStepForm=async function(){
+  var m=$("hsMsg"); m.textContent="Saving...";
+  var cur=STEPS.find(function(x){return x.id===editingStepId;});
+  var payload=authPayload({id:editingStepId||undefined,text:$("hsText").value.trim(),active:cur?cur.active!==false:true});
+  if(!payload.text){ m.textContent="Step text required."; return; }
+  try{ await rpc("saveStep",payload); m.textContent="✓ Saved — How it works updated on Home."; cancelStepEdit(); await loadCatalog(); toast("Steps updated."); }
+  catch(e){ m.textContent="Error: "+e.message; }
+};
+window.toggleStep=async function(id){
+  var s=STEPS.find(function(x){return x.id===id;}); if(!s) return;
+  try{ await rpc("saveStep",authPayload({id:s.id,text:s.text,active:!(s.active!==false)})); await loadCatalog(); }catch(e){ toast("Error: "+e.message); }
+};
+window.delStep=async function(id){
+  if(window.confirm && !confirm("Delete this step?")) return;
+  try{ await rpc("deleteStep",authPayload({id:id})); await loadCatalog(); toast("Step deleted."); }catch(e){ toast("Error: "+e.message); }
+};
+/* ----- website content: news ticker ----- */
+window.editNews=function(id){
+  var n=NEWS.find(function(x){return x.id===id;}); if(!n) return;
+  editingNewsId=id;
+  var w=$("nwFormWrap"); if(w) w.classList.remove("hidden");
+  $("nwTitle").value=n.title||""; $("nwDetail").value=n.detail||"";
+  $("nwSaveBtn").textContent="Save Changes";
+  if(w) w.scrollIntoView();
+};
+window.toggleNewsForm=function(){
+  var w=$("nwFormWrap"); if(!w) return;
+  var opening=w.classList.contains("hidden");
+  w.classList.toggle("hidden",!opening);
+  if(opening){ cancelNewsEdit(); w.scrollIntoView(); }
+};
+window.cancelNewsEdit=function(){ editingNewsId=""; $("nwTitle").value=""; $("nwDetail").value=""; $("nwSaveBtn").textContent="Add News"; var m=$("nwMsg"); if(m) m.textContent=""; };
+window.saveNewsForm=async function(){
+  var m=$("nwMsg"); m.textContent="Saving...";
+  var cur=NEWS.find(function(x){return x.id===editingNewsId;});
+  var payload=authPayload({id:editingNewsId||undefined,title:$("nwTitle").value.trim(),detail:$("nwDetail").value.trim(),active:cur?cur.active!==false:true});
+  if(!payload.title){ m.textContent="Headline required."; return; }
+  try{ await rpc("saveNews",payload); m.textContent="✓ Saved — news ticker updated on Home."; cancelNewsEdit(); await loadCatalog(); toast("News updated."); }
+  catch(e){ m.textContent="Error: "+e.message; }
+};
+window.toggleNews=async function(id){
+  var n=NEWS.find(function(x){return x.id===id;}); if(!n) return;
+  try{ await rpc("saveNews",authPayload({id:n.id,title:n.title,detail:n.detail,active:!(n.active!==false)})); await loadCatalog(); }catch(e){ toast("Error: "+e.message); }
+};
+window.delNews=async function(id){
+  if(window.confirm && !confirm("Delete this news item? It disappears from the ticker.")) return;
+  try{ await rpc("deleteNews",authPayload({id:id})); await loadCatalog(); toast("News deleted."); }catch(e){ toast("Error: "+e.message); }
+};
+/* ----- website content: settings + legal pages ----- */
+window.fillSettingsForm=function(){
+  var c=SETTINGS.contact||{}, f=SETTINGS.fees||{}, t=SETTINGS.trial||{}, h=SETTINGS.hero||{}, k=SETTINGS.kpis||{}, st=SETTINGS.site||{};
+  function set(id,v){ var el=$(id); if(el) el.value=v; }
+  set("wsWa",c.whatsapp||""); set("wsWaDisplay",c.display||""); set("wsFb",c.facebook||""); set("wsYt",c.youtube||""); set("wsIg",c.instagram||"");
+  set("wsBrand",st.brand||""); set("wsTagline",st.tagline||""); set("wsNewsLabel",st.newsLabel||""); set("wsFooterNote",st.footerNote||"");
+  set("wsHeroTitle",h.title||""); set("wsHeroHl",h.highlight||""); set("wsHeroSub",h.sub||"");
+  var bg=$("wsBadges"); if(bg) bg.value=(h.badges||[]).join("\n");
+  set("wsKpiS",k.students||""); set("wsKpiT",k.teachers||""); set("wsKpiR",k.rating||""); set("wsKpiC",k.countries||"");
+  set("wsAdmFee",f.admissionFee!=null?f.admissionFee:10);
+  var aw=$("wsAdmWaived"); if(aw) aw.checked=!!f.admissionWaived;
+  set("wsDiscPct",f.familyDiscountPct!=null?f.familyDiscountPct:20); set("wsDiscKids",f.familyDiscountMinKids!=null?f.familyDiscountMinKids:3);
+  set("wsTrialDays",t.days||3); set("wsTrialHours",t.confirmHours||24);
+  var pg=$("pgSelect");
+  if(pg&&!pg.options.length){
+    pg.innerHTML="";
+    [["terms","Terms & Conditions"],["privacy","Privacy Policy"],["refund","Fee & Refund Policy"]].forEach(function(p){ var o=document.createElement("option"); o.value=p[0]; o.textContent=p[1]; pg.appendChild(o); });
+  }
+  fillPageForm();
+};
+window.fillPageForm=function(){
+  var id=($("pgSelect")&&$("pgSelect").value)||"terms";
+  var p=PAGES.find(function(x){return x.id===id;});
+  if($("pgTitle")) $("pgTitle").value=p?(p.title||""):"";
+  if($("pgBody")) $("pgBody").value=p?(p.body||""):"";
+  var m=$("pgMsg"); if(m) m.textContent=p&&p.custom?"Edited by admin — live on the Legal page.":"Default text — save to customize.";
+};
+window.saveSettingsUI=async function(){
+  var m=$("wsMsg")||$("wsMsgBrand"), m2=$("wsMsgBrand");
+  if(m) m.textContent="Saving..."; if(m2&&m2!==m) m2.textContent="Saving...";
+  var badges=$("wsBadges").value.split("\n").map(function(s){return s.trim();}).filter(function(s){return s;});
+  var site={brand:$("wsBrand").value.trim(),tagline:$("wsTagline").value.trim(),newsLabel:$("wsNewsLabel").value.trim(),footerNote:$("wsFooterNote").value.trim()};
+  if(!site.brand){ if(m) m.textContent="Site name required."; if(m2&&m2!==m) m2.textContent="Site name required."; return; }
+  var payload=authPayload({
+    contact:{whatsapp:$("wsWa").value.trim(),display:$("wsWaDisplay").value.trim(),facebook:$("wsFb").value.trim(),youtube:$("wsYt").value.trim(),instagram:$("wsIg").value.trim()},
+    site:site,
+    fees:{admissionFee:+$("wsAdmFee").value||0,admissionWaived:!!($("wsAdmWaived")&&$("wsAdmWaived").checked),familyDiscountPct:+$("wsDiscPct").value||0,familyDiscountMinKids:+$("wsDiscKids").value||3},
+    trial:{days:+$("wsTrialDays").value||3,confirmHours:+$("wsTrialHours").value||24},
+    hero:{title:$("wsHeroTitle").value.trim(),highlight:$("wsHeroHl").value.trim(),sub:$("wsHeroSub").value.trim(),badges:badges},
+    kpis:{students:$("wsKpiS").value.trim(),teachers:$("wsKpiT").value.trim(),rating:$("wsKpiR").value.trim(),countries:$("wsKpiC").value.trim()}
+  });
+  try{ var r=await rpc("saveSettings",payload); SETTINGS=mergeSettings(r.settings); var ok="✓ Saved — website updated for all visitors."; if(m) m.textContent=ok; if(m2&&m2!==m) m2.textContent=ok; await loadCatalog(); fillSettingsForm(); toast("Website settings saved."); }
+  catch(e){ if(m) m.textContent="Error: "+e.message; if(m2&&m2!==m) m2.textContent="Error: "+e.message; }
+};
+window.savePageUI=async function(){
+  var m=$("pgMsg"); m.textContent="Saving...";
+  var id=($("pgSelect")&&$("pgSelect").value)||"terms";
+  try{ var r=await rpc("savePage",authPayload({id:id,title:$("pgTitle").value.trim(),body:$("pgBody").value})); m.textContent="✓ Saved — Legal page is live."; await loadCatalog(); fillPageForm(); toast("Legal page saved."); }
+  catch(e){ m.textContent="Error: "+e.message; }
+};
+
+/* ---------- accounts ---------- */
+function friendlyErr(e){
+  var m=String((e&&e.message)||e||"error");
+  if(m.indexOf("email_taken")>=0) return "This email already has an account — try login.";
+  if(m.indexOf("bad_login")>=0) return "Wrong email or password.";
+  if(m.indexOf("weak_password")>=0) return "Password must be at least 6 characters.";
+  if(m.indexOf("bad_email")>=0) return "Enter a valid email.";
+  if(m.indexOf("request_only")>=0) return "Accounts are created by the admin — please send an account request instead.";
+  if(m.indexOf("setup_first")>=0) return "The academy admin account must be created first — please try again in a moment.";
+  if(m.indexOf("pending_approval")>=0) return "Teacher account pending admin approval.";
+  if(m.indexOf("disabled")>=0) return "Account disabled — contact admin.";
+  if(m.indexOf("auth_required")>=0) return "Please login first.";
+  if(m.indexOf("forbidden")>=0) return "Your role cannot do that.";
+  if(m.indexOf("too_many_attempts")>=0) return "Too many attempts — wait a few minutes.";
+  if(m.indexOf("bad_code")>=0) return "Wrong or expired reset code.";
+  if(m.indexOf("bad_time")>=0) return "Pick a valid date & time (within the next year).";
+  if(m.indexOf("slow_down")>=0) return "Please wait a moment before sending again.";
+  if(m.indexOf("missing_fields")>=0) return "Please fill all required fields.";
+  if(m.indexOf("Server offline")>=0) return m;
+  return "Error: "+m;
+}
+window.switchAuthTab=function(t){
+  ["login","signup","forgot"].forEach(function(k){
+    var el=$("atab-"+k); if(el) el.classList.toggle("hidden",k!==t);
+  });
+  document.querySelectorAll("[data-atab]").forEach(function(b){
+    b.classList.toggle("active",b.getAttribute("data-atab")===t);
+  });
+};
+window.showAccount=function(){ showView("account"); };
+function buildAccountMenu(){
+  var m=$("accountMenu"); if(!m) return;
+  if(!currentUser){
+    m.innerHTML=""
+      +"<div class='drop-head'><b>Assalamu alaikum</b><span class='muted'>Login to open your portal</span></div>"
+      +"<div class='drop-sep'></div>"
+      +"<button class='drop-item' onclick=\"closeTopMenus();showView('account')\">🔑 Login</button>"
+      +"<button class='drop-item' onclick=\"closeTopMenus();showView('register')\">📝 Register</button>";
+    return;
+  }
+  m.innerHTML=""
+    +"<div class='drop-head'><b>"+esc(currentUser.name)+"</b><span class='muted'>"+esc(currentUser.email||"")+"</span></div>"
+    +"<div class='drop-sep'></div>"
+    +"<button class='drop-item' onclick=\"closeTopMenus();goPortal()\">🏠 My Portal</button>"
+    +"<button class='drop-item' onclick=\"closeTopMenus();showView('classroom')\">🎥 Live Classroom</button>"
+    +"<button class='drop-item' onclick=\"closeTopMenus();showView('account')\">⚙️ Settings</button>"
+    +"<button class='drop-item' onclick=\"closeTopMenus();openChangePassword()\">🔒 Change password</button>"
+    +"<div class='drop-sep'></div>"
+    +"<div class='drop-sec'>Notifications <a href='javascript:void(0)' onclick=\"markAllRead()\" style='float:right'>Mark all read</a></div>"
+    +"<div class='acct-notifs' id='acctNotifList'><div class='acct-notif muted'>Loading…</div></div>"
+    +"<div class='drop-sep'></div>"
+    +"<button class='drop-item' onclick=\"closeTopMenus();doLogout()\">🚪 Logout</button>";
+}
+function renderAuth(){
+  var out=$("authLoggedOut"), inn=$("authLoggedIn"), who=$("authWho"), adm=$("adminUsersWrap"), top=$("authTopBtn");
+  renderNav();
+  try{ updateTrialVisibility(); }catch(e){}
+  try{ var d0=$("acctDot"); if(d0){ d0.classList.toggle("on",!!currentUser); d0.classList.toggle("off",!currentUser); d0.title=currentUser?"logged in":"logged out"; } }catch(e2){}
+  if(currentUser){
+    var sp0=$("setupPanel"); if(sp0) sp0.classList.add("hidden");
+    if(out) out.classList.add("hidden"); if(inn) inn.classList.remove("hidden");
+    if(who) who.innerHTML="Logged in as <b>"+esc(currentUser.name)+"</b> <span class='pill "+(currentUser.role==="admin"?"paid":"pending")+"'>"+esc(currentUser.role.toUpperCase())+"</span><br><span class='muted'>"+esc(currentUser.email)+"</span>";
+    if(top) top.textContent=currentUser.name;
+    try{ var an0=$("accountName"); if(an0){ an0.textContent=currentUser.name; an0.classList.remove("hidden"); } }catch(e){}
+    try{ var pn=$("aProfName"), pp=$("aProfPhone"), pe=$("aProfEmail"); if(pn) pn.value=currentUser?currentUser.name||"":""; if(pp) pp.value=currentUser?currentUser.phone||"":""; if(pe) pe.value=currentUser?currentUser.email||"":""; }catch(e2){}
+    try{ var stw=$("settingsTeacherWrap"); if(stw) stw.classList.toggle("hidden",!(currentUser&&currentUser.role==="teacher")); if(stw&&currentUser&&currentUser.role==="teacher") loadSettingsTeacherProfile(); }catch(e2){}
+    try{ var nc=$("acctNotifCard"); if(nc) nc.classList.toggle("hidden",!currentUser||(currentUser&&currentUser.role==="teacher")); }catch(e2){}
+    if(currentUser) fetchNotifs();
+    buildAccountMenu();
+    if(adm) adm.classList.toggle("hidden",!isAdmin());
+    if(isAdmin()) loadAdminUsers();
+  }else{
+    if(out) out.classList.remove("hidden"); if(inn) inn.classList.add("hidden");
+    if(adm) adm.classList.add("hidden");
+    if(top) top.textContent="Login";
+    try{ var an1=$("accountName"); if(an1){ an1.textContent=""; an1.classList.add("hidden"); } }catch(e){}
+    try{ var nc2=$("acctNotifCard"); if(nc2) nc2.classList.add("hidden"); }catch(e2){}
+    try{ var pg1=$("acctPageNotifs"); if(pg1) pg1.innerHTML="<span class='muted'>Login to see notifications.</span>"; }catch(e2){}
+    buildAccountMenu();
+  }
+  renderTeacherPanel();
+  if(currentUser&&$("myRegs")) loadMyRegs();
+  var hasAuth=!!currentUser, teach=isTeacher(), admin=isAdmin();
+  ["schedForm","hwForm","certForm","feeForm"].forEach(function(id){
+    var el=$(id); if(el) el.classList.toggle("hidden",!(teach||(id==="schedForm"&&hasAuth)));
+  });
+  if($("quizBuilder")) $("quizBuilder").classList.toggle("hidden",!teach);
+  if($("scReqBtn")) $("scReqBtn").classList.toggle("hidden",!teach);
+  try{ scTypeUI(); }catch(e){}
+  if($("schedAuth")) $("schedAuth").textContent=hasAuth?(teach?"Schedule classes, confirm parent requests, join from here.":"Your upcoming classes are below."):"Login to see your schedule.";
+  if($("quizAuth")) $("quizAuth").textContent=hasAuth?(teach?"Create quizzes above; students take them below.":"Take your quizzes below."):"Login to see quizzes.";
+  if($("hwAuth")) $("hwAuth").textContent=hasAuth?(teach?"Assign homework, review submitted work, grade it.":"Your homework is below. Submit completed work here."):"Login to see homework.";
+  if($("certAuth")) $("certAuth").textContent=hasAuth?(teach?"Issue completion certificates with a verifiable code. Verify any code on Home.":"Your completion certificates appear here."):"Login to see certificates.";
+  if($("feeAuth")) $("feeAuth").textContent=hasAuth?(teach?"Create monthly fee invoices; parents pay below (demo).":"Your fee invoices and receipts are below."):"Login to see fee invoices.";
+  if($("admFeeBtn")) $("admFeeBtn").classList.toggle("hidden",!admin);
+  if($("inboxAuth")) $("inboxAuth").textContent=hasAuth?"Private messages with your academy contacts.":"Login to send and receive messages.";
+  if($("inboxBox")) $("inboxBox").classList.toggle("hidden",!hasAuth);
+  if($("compAuth")) $("compAuth").textContent=!hasAuth?"Login to send feedback.":(isAdmin()?"Messages from families — reply or resolve below.":"Send feedback — the academy office reads everything and replies below.");
+  if($("compForm")) $("compForm").classList.toggle("hidden",!(hasAuth&&currentUser&&currentUser.role==="teacher"));
+  if($("compModalBtns")) $("compModalBtns").classList.toggle("hidden",!(currentUser&&(currentUser.role==="parent"||currentUser.role==="student")));
+  if($("matAuth")) $("matAuth").textContent=hasAuth?(teach?"Publish Qaida pages, revision sheets and links for your students.":"Your study materials are below."):"Login to see Qaida pages, revision sheets and links.";
+  if($("matForm")) $("matForm").classList.toggle("hidden",!teach);
+  if($("payAuth")) $("payAuth").textContent=hasAuth?(admin?"Add monthly salaries; mark paid when transferred.":"Your salary records are below."):"Login to see salary records.";
+  if($("payForm")) $("payForm").classList.toggle("hidden",!admin);
+  if(hasAuth){ loadSchedule(); loadQuizzes(); loadHw(); loadMyCerts(); loadFees(); loadInbox(); loadComplaints(); loadMaterials(); loadPayrolls(); loadStudentSelf(); if(currentUser&&currentUser.role==="teacher"){ loadTeacherOverview(); } if(isAdmin()){ loadRequests(); loadTodo(); loadTeacherPending(); loadStudents(); } fetchNotifs(); }
+  else checkSetup();
+  applyLang();
+}
+window.doSignup=async function(){
+  showView("register");
+};
+function regKind(){ var el=document.querySelector('input[name="rgKind"]:checked'); return el?el.value:"self"; }
+window.regKindUI=function(){
+  var kind=regKind();
+  var s=$("regSelf"), f=$("regFamily"); if(!s||!f) return;
+  s.classList.toggle("hidden",kind!=="self"); f.classList.toggle("hidden",kind!=="family");
+  if(kind==="family"){
+    var attached=currentUser&&currentUser.role==="parent";
+    var pf=$("regParentFields"), an=$("regAttachNote");
+    if(pf) pf.classList.toggle("hidden",!!attached);
+    if(an){ an.classList.toggle("hidden",!attached); if(attached) an.textContent="Adding to your parent account ("+(currentUser.email||currentUser.name)+") — your login stays the same."; }
+    regKidsUI();
+  }
+  var d=$("rgDone"); if(d) d.classList.add("hidden");
+};
+window.regKidsUI=function(){
+  var box=$("regKids"), nin=$("rgKidN"); if(!box||!nin) return;
+  var n=Math.max(1,Math.min(6,parseInt(nin.value,10)||1)); nin.value=n;
+  var old=[];
+  box.querySelectorAll(".kid").forEach(function(k){
+    old.push({name:k.querySelector(".rkn").value,age:k.querySelector(".rka").value,gender:k.querySelector(".rkg").value,course:k.querySelector(".rkc").value,password:k.querySelector(".rkp").value});
+  });
+  box.innerHTML="";
+  var courses=activeCourses().map(function(c){return c.name;});
+  if(!courses.length) courses=["Noorani Qaida"];
+  for(var i=0;i<n;i++){
+    var o=old[i]||{};
+    var d=document.createElement("div");
+    d.className="kid"; d.style.cssText="border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0";
+    d.innerHTML="<b>Child "+(i+1)+"</b>"+
+      "<div class='row2' style='margin-top:6px'><div><label class='f'>Child's full name *</label><input class='rkn' placeholder='e.g. Fatima Ahmed'></div><div><label class='f'>Age</label><input class='rka' placeholder='e.g. 8'></div></div>"+
+      "<div class='row2'><div><label class='f'>Gender</label><select class='rkg'><option value=''>Select</option><option>Male</option><option>Female</option></select></div><div><label class='f'>Course *</label><select class='rkc'></select></div></div>"+
+      "<label class='f'>Child password (min 4 chars) *</label><input class='rkp' type='password' placeholder='For the child\u2019s own login (Student ID + this password)'>";
+    box.appendChild(d);
+    var sel=d.querySelector(".rkc");
+    courses.forEach(function(c){ var op=document.createElement("option"); op.value=c; op.textContent=c; sel.appendChild(op); });
+    d.querySelector(".rkn").value=o.name||"";
+    d.querySelector(".rka").value=o.age||"";
+    d.querySelector(".rkg").value=o.gender||"";
+    if(o.course) sel.value=o.course;
+    d.querySelector(".rkp").value=o.password||"";
+  }
+};
+function regKidData(){
+  var kids=[];
+  document.querySelectorAll("#regKids .kid").forEach(function(k){
+    kids.push({name:k.querySelector(".rkn").value.trim(),age:k.querySelector(".rka").value.trim(),gender:k.querySelector(".rkg").value,course:k.querySelector(".rkc").value,password:k.querySelector(".rkp").value});
+  });
+  return kids;
+}
+window.familySignupUI=async function(){
+  var kind=regKind();
+  var done=$("rgDone");
+  function fail(msgId,msg){ var m=$(msgId); if(m) m.textContent=msg; toast(msg); }
+  function showSummary(html){ if(!done) return; done.classList.remove("hidden"); done.innerHTML=html+"<div style='margin-top:10px'><button class='btn green' onclick=\"document.getElementById('rgDone').classList.add('hidden');goPortal()\">Continue to my portal</button></div>"; done.scrollIntoView({block:"nearest"}); }
+  if(kind==="self"){
+    var m=$("rgMsg");
+    var name=$("rgName").value.trim(), email=$("rgEmail").value.trim(), pw=$("rgPw").value;
+    if(!name||!email||!pw){ fail("rgMsg","Please add name + email + password."); return; }
+    if(m) m.innerHTML="<span class='spin'></span> Creating your account...";
+    try{
+      var r=await rpc("familySignup",{kind:"self",name:name,email:email,phone:$("rgPhone").value.trim(),password:pw,course:$("rqCourse")?$("rqCourse").value:"",age:$("rgAge").value.trim(),gender:$("rgGender").value});
+      setAuth(r.token,r.user); if(m) m.textContent="";
+      var st=r.students[0];
+      showSummary("✓ <b>Welcome, "+esc(r.user.name)+"!</b> Your student account is ready.<br><span class='muted'>Student ID / Room ID: <b>"+esc(st.id)+"</b> • "+esc(st.course)+" — note it down, you join class with it.</span>");
+      toast("Account created — Assalamu alaikum!");
+    }catch(e){ fail("rgMsg",friendlyErr(e)); }
+    return;
+  }
+  var kids=regKidData();
+  if(!kids.length){ fail("rgFamMsg","Add at least one child."); return; }
+  for(var i=0;i<kids.length;i++){
+    if(!kids[i].name||!kids[i].course){ fail("rgFamMsg","Child "+(i+1)+": name + course required."); return; }
+    if(!kids[i].password||kids[i].password.length<4){ fail("rgFamMsg","Child "+(i+1)+": password needs min 4 chars."); return; }
+  }
+  var fm=$("rgFamMsg");
+  try{
+    if(!(currentUser&&currentUser.role==="parent")){
+      var pname=$("rgPName").value.trim(), pemail=$("rgPEmail").value.trim(), ppw=$("rgPPw").value;
+      if(!pname||!pemail||!ppw){ fail("rgFamMsg","Please add parent name + email + password."); return; }
+      if(fm) fm.innerHTML="<span class='spin'></span> Creating parent account...";
+      var pr=await rpc("familySignup",{kind:"family",name:pname,email:pemail,phone:$("rgPPhone").value.trim(),password:ppw});
+      setAuth(pr.token,pr.user);
+    }
+    var made=[], errs=[];
+    for(var k=0;k<kids.length;k++){
+      if(fm) fm.innerHTML="<span class='spin'></span> Creating child "+(k+1)+" of "+kids.length+"...";
+      try{
+        var cr=await rpc("addChild",authPayload({name:kids[k].name,age:kids[k].age,gender:kids[k].gender,course:kids[k].course,password:kids[k].password}));
+        made.push(cr.student);
+      }catch(e){ errs.push(kids[k].name+": "+friendlyErr(e)); }
+    }
+    if(fm) fm.textContent="";
+    if(!made.length){ fail("rgFamMsg",errs[0]||"Could not create children."); return; }
+    showSummary("✓ <b>Family accounts ready!</b> You are logged in as parent ("+esc(currentUser.email||currentUser.name)+") — fees and invoices come to this account.<br>"+
+      made.map(function(s){ return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'><b>"+esc(s.name)+"</b> <span class='muted'>"+esc(s.course)+"</span><br><span class='muted'>Student ID / Room ID: <b>"+esc(s.id)+"</b> — "+esc(s.name)+" logs in with this ID + the password you set.</span></div>"; }).join("")+
+      (errs.length?"<span class='muted'>Not created: "+esc(errs.join("; "))+"</span>":""));
+    toast(made.length+" child account(s) created.");
+  }catch(e){ fail("rgFamMsg",friendlyErr(e)); }
+};
+window.setupAdminUI=async function(){
+  var m=$("suMsg"); m.textContent="Creating...";
+  try{
+    var r=await rpc("signup",{name:$("suName").value.trim(),email:$("suEmail").value.trim(),password:$("suPw").value,role:"admin"});
+    if(r.token){ var sp=$("setupPanel"); if(sp) sp.classList.add("hidden"); $("suName").value=""; $("suEmail").value=""; $("suPw").value=""; setAuth(r.token,r.user); m.textContent=""; toast("Admin ready — welcome, "+r.user.name+"!"); goPortal(); }
+    else m.textContent="Account created — please login.";
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+async function checkSetup(){
+  var p=$("setupPanel"); if(!p) return;
+  if(currentUser){ p.classList.add("hidden"); return; }
+  try{
+    var r=await rpc("setupNeeded",{});
+    p.classList.toggle("hidden",!r.needed);
+  }catch(e){}
+}
+window.doLogin=async function(){
+  var m=$("aLoginMsg"); m.textContent="Logging in...";
+  try{
+    var r=await rpc("login",{email:$("aLoginEmail").value.trim(),password:$("aLoginPw").value});
+    setAuth(r.token,r.user); m.textContent=""; toast("Assalamu alaikum, "+r.user.name+"!");
+    goPortal();
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+window.doLogout=async function(){
+  try{ await rpc("logout",authPayload({})); }catch(e){}
+  setAuth(""); toast("Logged out."); showView("home");
+};
+window.doChangePassword=async function(){
+  var m=$("aChMsg"); m.textContent="Saving...";
+  try{
+    var r=await rpc("changePassword",authPayload({oldPassword:$("aChOld").value,newPassword:$("aChNew").value}));
+    setAuth(r.token,currentUser); m.textContent="✓ Password changed.";
+    $("aChOld").value=""; $("aChNew").value="";
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+window.doUpdateProfile=async function(){
+  var m=$("aProfMsg"); m.textContent="Saving...";
+  var keep={};
+  ["spSpec","spExp","spEdu","spLang","spTag","spGender","spSubjects","mpSpec","mpExp","mpEdu","mpLang","mpTag","mpGender","mpSubjects"].forEach(function(id){ var el=$(id); if(el) keep[id]=el.value; });
+  _skipTeacherLoad=true;
+  try{
+    var r=await rpc("updateProfile",authPayload({name:$("aProfName").value.trim(),phone:$("aProfPhone").value.trim()}));
+    currentUser=r.user; renderAuth();
+    Object.keys(keep).forEach(function(id){ var el=$(id); if(el&&keep[id]!==undefined) el.value=keep[id]; });
+    var mm=$("aProfMsg"); if(mm) mm.textContent="✓ Profile saved.";
+  }catch(e){ var mm2=$("aProfMsg"); if(mm2) mm2.textContent=friendlyErr(e); }
+  _skipTeacherLoad=false;
+};
+window.doRequestReset=async function(){
+  var m=$("aFgMsg"); m.textContent="Sending...";
+  try{
+    var r=await rpc("requestReset",{email:$("aFgEmail").value.trim()});
+    m.innerHTML=r.demoCode?("Reset code (demo — shown instead of WhatsApp/SMS): <b>"+esc(r.demoCode)+"</b> — copy it above, set a new password, click step 2."):"If the email exists, a reset code was sent.";
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+window.doConfirmReset=async function(){
+  var m=$("aFgMsg"); m.textContent="Verifying...";
+  try{
+    var r=await rpc("confirmReset",{email:$("aFgEmail").value.trim(),code:$("aFgCode").value.trim(),newPassword:$("aFgPw").value});
+    setAuth(r.token,r.user); m.textContent=""; toast("Password reset — logged in.");
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+/* ---------- teacher self-registration ---------- */
+window.teacherSignupUI=async function(){
+  var m=$("trMsg"); if(m) m.textContent="Creating your teacher login...";
+  var email=$("trEmail")?$("trEmail").value.trim():"", pw=$("trPw")?$("trPw").value:"";
+  if(!email||!pw){ if(m) m.textContent="Please add your email + password."; return; }
+  try{
+    var r=await rpc("teacherSignup",{email:email,password:pw});
+    setAuth(r.token,r.user);
+    if(m) m.textContent="";
+    if($("trEmail")) $("trEmail").value=""; if($("trPw")) $("trPw").value="";
+    toast("Welcome! Now complete your teaching profile below.");
+    showView("account");
+    setTimeout(function(){
+      try{ if($("aProfName")) $("aProfName").focus(); }catch(e){}
+      try{ var ap=$("authLoggedIn"); if(ap) ap.scrollIntoView(); }catch(e2){}
+    },400);
+  }catch(e){ if(m) m.textContent=friendlyErr(e); }
+};
+/* ---------- admin: account requests + create logins ---------- */
+window.loadRequests=async function(){
+  var box=$("reqList"), tb=$("trialList");
+  if(!isAdmin()) return;
+  if(box) box.innerHTML="<span class='spin'></span> Loading requests...";
+  try{
+    var r=await rpc("listRequests",authPayload({}));
+    var open=r.requests.filter(function(x){return x.status==="open";});
+    var m=$("rqAdminMsg"); if(m) m.textContent=r.total+" total • "+open.length+" open";
+    if(box){
+      if(!r.requests.length){ box.innerHTML="<span class='muted'>No account requests yet. Share the Home page link so people can request access.</span>"; }
+      else box.innerHTML=r.requests.map(function(x){
+        var isOpen=x.status==="open";
+        return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+          "<b>"+esc(x.name)+"</b> <span class='pill "+(isOpen?"pending":"paid")+"'>"+esc(x.status.toUpperCase())+"</span><br>"+
+          "<span class='muted'>"+esc(x.phone)+(x.email?" • "+esc(x.email):"")+(x.course?" • wants "+esc(x.course):"")+" • "+new Date(x.ts).toLocaleString()+"</span>"+
+          (x.note?"<div style='margin-top:4px'>"+esc(x.note)+"</div>":"")+
+          (x.studentId?"<div class='muted'>Student ID: <b>"+esc(x.studentId)+"</b></div>":"")+
+          (isOpen?"<div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center'><input placeholder='login email' id='rqe_"+x.id+"' value='"+esc(x.email||"")+"' style='max-width:190px'><select id='rqr_"+x.id+"' style='max-width:130px'><option value='student'>Student</option><option value='parent'>Parent</option><option value='teacher'>Teacher</option><option value='admin'>Admin</option></select><input placeholder='temp password' id='rqp_"+x.id+"' style='max-width:150px'><button class='btn green small' onclick=\"decideRequestUI('"+x.id+"',true)\">Approve + create login</button><button class='btn line small' onclick=\"decideRequestUI('"+x.id+"',false)\">Reject</button></div>":"")+
+          "</div>";
+      }).join("");
+    }
+  }catch(e){ if(box) box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+  try{
+    var b=await rpc("listBookings",authPayload({}));
+    if(tb) tb.innerHTML=b.bookings.length?b.bookings.map(function(t){
+      var st=t.status||"open", isOpen=st==="open";
+      var arranged=t.lessonId?("<div class='muted'>Arranged: <b>"+esc(t.lessonTeacher||"teacher TBD — confirm from Classes")+"</b>"+(t.lessonStart?" • "+new Date(t.lessonStart).toLocaleString():"")+" • "+esc(t.lessonId)+"</div>"):"";
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'><b>"+esc(t.name)+"</b> <span class='pill "+(isOpen?"pending":"paid")+"'>"+esc(st.toUpperCase())+"</span><br><span class='muted'>"+esc(t.phone)+" • "+esc(t.course||"")+" • "+esc(t.slot||"")+"</span><br><span class='muted'>"+esc(t.id)+" • "+new Date(t.ts).toLocaleString()+" — contact on WhatsApp to confirm trial.</span>"+arranged+
+      (isOpen?"<div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center'><input type='datetime-local' id='tbt_"+t.id+"' value='"+trialDefaultWhen()+"' style='max-width:190px' title='Trial class date & time'><select id='tbd_"+t.id+"' style='max-width:110px' title='Class length'><option value='30'>30 min</option><option value='45'>45 min</option><option value='60'>60 min</option></select><input placeholder='Teacher (auto if empty)' id='tbm_"+t.id+"' style='max-width:170px'><button class='btn green small' onclick=\"decideBookingUI('"+t.id+"',true)\">Approve + arrange class</button><button class='btn line small' onclick=\"decideBookingUI('"+t.id+"',false)\">Reject</button></div>":"")+
+      "</div>";
+    }).join(""):"<span class='muted'>No trial bookings yet.</span>";
+  }catch(e){ if(tb) tb.innerHTML=""; }
+};
+function trialDefaultWhen(){
+  var d=new Date(Date.now()+86400000); d.setHours(16,0,0,0);
+  function p(n){ n=String(n); return n.length<2?"0"+n:n; }
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());
+}
+window.decideBookingUI=async function(id,approve){
+  try{
+    var payload={id:id,approve:approve};
+    if(approve){
+      var w=$("tbt_"+id);
+      if(!w||!w.value){ toast("Pick date & time for the trial class first."); if(w) w.focus(); return; }
+      payload.startTs=new Date(w.value).getTime();
+      var d=$("tbd_"+id); if(d) payload.durMin=+d.value||30;
+      var m=$("tbm_"+id); if(m&&m.value.trim()) payload.teacher=m.value.trim();
+    } else if(window.confirm && !confirm("Reject this trial request?")) return;
+    var r=await rpc("decideBooking",authPayload(payload));
+    toast(approve?("Trial arranged"+((r.booking&&r.booking.lessonTeacher)?(" with "+r.booking.lessonTeacher):" — no teacher free, assign one from Classes")+"."):"Trial request rejected.");
+    loadRequests(); loadTodo(); loadSchedule();
+  }catch(e){ toast(friendlyErr(e)); }
+};
+window.decideRequestUI=async function(id,approve){
+  var em=$("rqe_"+id), ro=$("rqr_"+id), pw=$("rqp_"+id);
+  try{
+    await rpc("decideRequest",authPayload({id:id,approve:approve,role:ro?ro.value:"student",email:em?em.value:"",password:pw?pw.value:""}));
+    toast(approve?"Login created — share email + password.":"Request rejected.");
+    loadRequests(); loadTeacherPending(); loadTodo(); if(approve){ loadAdminUsers(); loadCatalog(); }
+  }catch(e){ toast(friendlyErr(e)); }
+};
+window.createUserUI=async function(){
+  var m=$("cuMsg"); m.textContent="Creating...";
+  try{
+    var r=await rpc("adminCreateUser",authPayload({name:$("cuName").value.trim(),email:$("cuEmail").value.trim(),phone:$("cuPhone").value.trim(),role:$("cuRole").value,password:$("cuPw").value}));
+    m.innerHTML="✓ Login created for <b>"+esc(r.user.name)+"</b>. Share the email + password with them.";
+    $("cuName").value=""; $("cuEmail").value=""; $("cuPhone").value=""; $("cuPw").value="";
+    loadAdminUsers(); loadCatalog(); toast("Login created.");
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+/* ---------- admin to-do frontpage ---------- */
+window.loadTodo=async function(){
+  var box=$("todoSummary"), msg=$("todoMsg"), feed=$("todoNotifs"), badge=$("todoBadge");
+  if(!isAdmin()||!box) return;
+  if(msg) msg.innerHTML="<span class='spin'></span>";
+  var t={req:0,trials:0,teachers:0,profiles:0,feeN:0,feeDue:0,payN:0,payDue:0,comp:0,lessons:0};
+  try{ var r=await rpc("listRequests",authPayload({})); t.req=(r.requests||[]).filter(function(x){return x.status==="open";}).length; }catch(e){}
+  try{ var b=await rpc("listBookings",authPayload({})); t.trials=((b.bookings||[]).filter(function(x){ return !x.status||x.status==="open"; }).length); }catch(e){}
+  try{ var u=await rpc("adminListUsers",authPayload({})); t.teachers=(u.users||[]).filter(function(x){return x.active===false;}).length; }catch(e){}
+  try{ var lt=await rpc("listTeachers",{}); t.profiles=((lt.teachers||[]).filter(function(x){return x.ownerUid&&!(x.courses instanceof Array&&x.courses.length)&&x.active!==false;})).length; }catch(e){}
+  try{ var iv=await rpc("listInvoices",authPayload({})); (iv.invoices||[]).forEach(function(v){ if(v.status!=="paid"){ t.feeN++; t.feeDue+=+v.amount||0; } }); }catch(e){}
+  try{ var pr=await rpc("listPayrolls",authPayload({})); (pr.payrolls||[]).forEach(function(p){ if(p.status!=="paid"){ t.payN++; t.payDue+=+p.amount||0; } }); }catch(e){}
+  try{ var c=await rpc("listComplaints",authPayload({})); t.comp=(c.complaints||[]).filter(function(x){return x.status!=="resolved";}).length; }catch(e){}
+  try{ var l=await rpc("listLessons",authPayload({from:Date.now()-86400000,to:Date.now()+90*86400000})); t.lessons=(l.lessons||[]).filter(function(x){return x.status==="requested";}).length; }catch(e){}
+  var rows=[];
+  if(t.req) rows.push({t:"Account requests",d:t.req+" waiting for review",act:"scrollTodo('cardRequests')",b:"Review"});
+  if(t.trials) rows.push({t:"Trial bookings",d:t.trials+" waiting — approve + arrange class",act:"scrollTodo('cardRequests')",b:"View"});
+  if(t.teachers) rows.push({t:"Teacher approvals",d:t.teachers+" waiting",act:"switchAdminTab('teachers')",b:"Review"});
+  if(t.profiles) rows.push({t:"Teacher profiles need courses",d:t.profiles+" registered — assign courses to publish on Home",act:"switchAdminTab('teachers')",b:"Assign"});
+  if(t.lessons) rows.push({t:"Class requests",d:t.lessons+" to confirm",act:"switchAdminTab('classes')",b:"Open"});
+  if(t.feeN) rows.push({t:"Unpaid student fees",d:"$"+t.feeDue+" across "+t.feeN+" invoice(s)",act:"switchAdminTab('finance')",b:"Open"});
+  if(t.payN) rows.push({t:"Unpaid teacher salaries",d:"$"+t.payDue+" across "+t.payN+" record(s)",act:"switchAdminTab('salaries')",b:"Open"});
+  if(t.comp) rows.push({t:"Complaints & feedback",d:t.comp+" open",act:"switchAdminTab('feedback')",b:"Read"});
+  box.innerHTML=rows.length?rows.map(function(x){
+    return "<div style='display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px'><b style='flex:1'>"+esc(x.t)+"<br><span class='muted' style='font-weight:400'>"+esc(x.d)+"</span></b><button class='btn green small' onclick=\""+x.act+"\">"+esc(x.b)+"</button></div>";
+  }).join(""):"<div class='muted'>✓ All clear — nothing needs action right now.</div>";
+  var total=t.req+t.trials+t.teachers+t.profiles+t.feeN+t.payN+t.comp+t.lessons;
+  if(badge){ if(total>0){ badge.textContent=String(Math.min(99,total)); badge.classList.remove("hidden"); } else { badge.textContent=""; badge.classList.add("hidden"); } }
+  if(msg) msg.textContent="";
+  if(feed){
+    try{
+      var n=await rpc("listNotifications",authPayload({}));
+      feed.innerHTML=n.notifications.length?n.notifications.slice(0,8).map(function(x){
+        return "<div style='padding:7px 2px;border-bottom:1px solid var(--line);font-size:13px;"+(x.read?"opacity:.6":"")+"'><b>"+esc(x.kind)+"</b> • "+esc(x.text)+"<br><span class='muted'>"+new Date(x.ts).toLocaleString()+"</span> "+(x.read?"":"<button class='btn line small' onclick=\"todoRead('"+x.id+"')\">✓</button>")+"</div>";
+      }).join(""):"<span class='muted'>No notifications yet.</span>";
+    }catch(e){ feed.innerHTML="<span class='muted'>Couldn't load notifications.</span>"; }
+  }
+};
+window.todoRead=async function(id){
+  try{ await rpc("markNotifRead",authPayload({id:id})); }catch(e){}
+  fetchNotifs(); loadTodo();
+};
+window.todoReadAll=async function(){
+  try{ await rpc("markNotifRead",authPayload({id:"all"})); fetchNotifs(); }catch(e){ toast(friendlyErr(e)); }
+  loadTodo();
+};
+/* ---------- teachers tab: pending logins + teacher self-profile ---------- */
+window.loadTeacherPending=async function(){
+  var box=$("teacherPending"); if(!box||!isAdmin()) return;
+  try{
+    var r=await rpc("adminListUsers",authPayload({}));
+    var pend=r.users.filter(function(u){return u.active===false;});
+    if(!pend.length){ box.innerHTML="<div class='muted'>No logins waiting for approval.</div>"; return; }
+    box.innerHTML="<div class='muted' style='margin:6px 0'>"+pend.length+" login(s) waiting — activate first, then assign the teacher role in Users below.</div>"+pend.map(function(u){
+      return "<div style='display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px;flex-wrap:wrap'><b style='flex:1;min-width:160px'>"+esc(u.name)+"<br><span class='muted' style='font-weight:400'>"+esc(u.email)+(u.phone?" • "+esc(u.phone):"")+"</span></b><button class='btn line small' onclick=\"adminActivate('"+u.id+"')\">Activate login</button><button class='btn green small' onclick=\"adminApprove('"+u.id+"')\">Approve as teacher</button></div>";
+    }).join("");
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+};
+window.adminActivate=async function(id){
+  try{ await rpc("adminSetUser",authPayload({id:id,active:true})); toast("Login activated — now assign the role in Users below."); loadAdminUsers(); loadTeacherPending(); loadTodo(); }
+  catch(e){ toast(friendlyErr(e)); }
+};
+/* ---------- teacher course assignment (admin) ---------- */
+window.loadMyProfile=async function(){
+  if(typeof _skipTeacherLoad!=="undefined"&&_skipTeacherLoad) return;
+  var m=$("mpMsg");
+  if(m) m.textContent="Loading...";
+  try{
+    var r=await rpc("myTeacherProfile",authPayload({}));
+    var t=r.teacher;
+    if($("mpSpec")) $("mpSpec").value=t?(t.spec||""):"";
+    if($("mpExp")) $("mpExp").value=t?(t.exp||""):"";
+    if($("mpEdu")) $("mpEdu").value=t?(t.edu||""):"";
+    if($("mpLang")) $("mpLang").value=t?(t.lang||""):"";
+    if($("mpTag")) $("mpTag").value=t?(t.tag||""):"";
+    if($("mpGender")) $("mpGender").value=t?(t.gender||""):"";
+    if($("mpSubjects")) $("mpSubjects").value=t?(t.subjects||""):"";
+    if($("spSpec")) $("spSpec").value=t?(t.spec||""):"";
+    if($("spExp")) $("spExp").value=t?(t.exp||""):"";
+    if($("spEdu")) $("spEdu").value=t?(t.edu||""):"";
+    if($("spLang")) $("spLang").value=t?(t.lang||""):"";
+    if($("spTag")) $("spTag").value=t?(t.tag||""):"";
+    if($("spGender")) $("spGender").value=t?(t.gender||""):"";
+    if($("spSubjects")) $("spSubjects").value=t?(t.subjects||""):"";
+    var st=$("tpProfStatus");
+    if(st) st.innerHTML=t?("Public listing: <b>"+esc(t.name)+"</b>"+(t.courses&&t.courses.length?" • <span class='pill paid'>ACTIVE STAFF</span> — visible on Home":" • <span class='pill pending'>WAITING LIST</span> — admin assigns courses to activate you")):"";
+    if(m) m.textContent=t?"":"No public profile yet — saving creates one.";
+    var sm=$("spMsg"); if(sm) sm.textContent=t?"":"No public profile yet — saving creates one.";
+  }catch(e){ if(m) m.textContent=friendlyErr(e); }
+};
+window.saveMyProfileUI=async function(){
+  var m=$("mpMsg"); if(m) m.textContent="Saving...";
+  try{
+    await rpc("saveMyTeacherProfile",authPayload({spec:$("mpSpec").value,exp:$("mpExp").value,edu:$("mpEdu")?$("mpEdu").value:"",lang:$("mpLang").value,tag:$("mpTag").value,gender:$("mpGender")?$("mpGender").value:"",subjects:$("mpSubjects")?$("mpSubjects").value:""}));
+    if(m) m.textContent="✓ Saved — visible on Home once the admin assigns your courses.";
+    await loadCatalog(); loadSettingsTeacherProfile(); toast("Profile updated.");
+    loadTeacherOverview();
+  }catch(e){ if(m) m.textContent=friendlyErr(e); }
+};
+var _skipTeacherLoad=false;
+window.loadSettingsTeacherProfile=async function(){
+  if(_skipTeacherLoad) return;
+  if(!currentUser||currentUser.role!=="teacher") return;
+  try{
+    var r=await rpc("myTeacherProfile",authPayload({}));
+    var t=r.teacher;
+    if($("spSpec")) $("spSpec").value=t?(t.spec||""):"";
+    if($("spExp")) $("spExp").value=t?(t.exp||""):"";
+    if($("spEdu")) $("spEdu").value=t?(t.edu||""):"";
+    if($("spLang")) $("spLang").value=t?(t.lang||""):"";
+    if($("spTag")) $("spTag").value=t?(t.tag||""):"";
+    if($("spGender")) $("spGender").value=t?(t.gender||""):"";
+    if($("spSubjects")) $("spSubjects").value=t?(t.subjects||""):"";
+  }catch(e){}
+};
+window.saveSettingsTeacherProfileUI=async function(){
+  var m=$("spMsg"); if(m) m.textContent="Saving...";
+  try{
+    await rpc("saveMyTeacherProfile",authPayload({spec:$("spSpec").value,exp:$("spExp").value,edu:$("spEdu")?$("spEdu").value:"",lang:$("spLang").value,tag:$("spTag").value,gender:$("spGender")?$("spGender").value:"",subjects:$("spSubjects")?$("spSubjects").value:""}));
+    if(m) m.textContent="✓ Teaching profile saved.";
+    if($("mpSpec")) $("mpSpec").value=$("spSpec").value;
+    if($("mpExp")) $("mpExp").value=$("spExp").value;
+    if($("mpEdu")&&$("spEdu")) $("mpEdu").value=$("spEdu").value;
+    if($("mpLang")) $("mpLang").value=$("spLang").value;
+    if($("mpTag")) $("mpTag").value=$("spTag").value;
+    if($("mpGender")&&$("spGender")) $("mpGender").value=$("spGender").value;
+    if($("mpSubjects")&&$("spSubjects")) $("mpSubjects").value=$("spSubjects").value;
+    await loadCatalog(); toast("Teaching profile updated.");
+  }catch(e){ if(m) m.textContent=friendlyErr(e); }
+};
+window.saveTeacherFullProfileUI=async function(){
+  var m=$("spFullMsg"); if(m) m.textContent="Saving...";
+  var nm=$("aProfName")?$("aProfName").value.trim():"";
+  if(!nm){ if(m) m.textContent="Please add your full name first."; return; }
+  _skipTeacherLoad=true;
+  try{
+    var r=await rpc("updateProfile",authPayload({name:nm,phone:$("aProfPhone")?$("aProfPhone").value.trim():""}));
+    currentUser=r.user;
+    await rpc("saveMyTeacherProfile",authPayload({spec:$("spSpec")?$("spSpec").value:"",exp:$("spExp")?$("spExp").value:"",edu:$("spEdu")?$("spEdu").value:"",lang:$("spLang")?$("spLang").value:"",tag:$("spTag")?$("spTag").value:"",gender:$("spGender")?$("spGender").value:"",subjects:$("spSubjects")?$("spSubjects").value:""}));
+    renderAuth();
+    _skipTeacherLoad=false;
+    if(m) m.textContent="✓ Complete profile saved — visible on Home once the admin assigns your courses.";
+    ["mpSpec","mpExp","mpEdu","mpLang","mpTag","mpGender","mpSubjects"].forEach(function(id){ var a=$(id), b=$("s"+id.slice(1)); if(a&&b) a.value=b.value; });
+    await loadCatalog(); loadMyProfile(); loadTeacherOverview();
+    toast("Profile saved.");
+  }catch(e){ _skipTeacherLoad=false; if(m) m.textContent=friendlyErr(e); }
+};
+window.togglePwForm=function(){
+  var w=$("pwFormWrap"), link=$("pwToggleLink");
+  if(!w) return;
+  var opening=w.classList.contains("hidden");
+  w.classList.toggle("hidden",!opening);
+  if(link) link.textContent=opening?"Change password ‹":"Change password ›";
+  if(opening&&$("aChOld")) $("aChOld").focus();
+};
+window.openChangePassword=function(){
+  showView("account");
+  setTimeout(function(){
+    var w=$("pwFormWrap"), link=$("pwToggleLink");
+    if(w&&w.classList.contains("hidden")){ w.classList.remove("hidden"); if(link) link.textContent="Change password ‹"; }
+    try{ var el=$("pwFormWrap"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){}
+    try{ if($("aChOld")) $("aChOld").focus(); }catch(e2){}
+  },150);
+};
+window.loadAdminUsers=async function(){
+  var box=$("adminUsers"); if(!box||!isAdmin()) return;
+  box.innerHTML="<span class='spin'></span> Loading users...";
+  try{
+    var r=await rpc("adminListUsers",authPayload({}));
+    var m=$("aAdminMsg"); if(m) m.textContent=r.total+" accounts";
+    var byId={}; r.users.forEach(function(u){ byId[u.id]=u.name; });
+    box.innerHTML="<div class='table-scroll'><table class='table'><tr><th>Name / Email</th><th>Role</th><th>Status</th><th>Actions</th></tr>"+r.users.map(function(u){
+      return "<tr><td><b>"+esc(u.name)+"</b>"+(u.parentUid?" <span class='pill pending'>SUB of "+esc(byId[u.parentUid]||"parent")+"</span>":"")+"<br><span class='muted'>"+(esc(u.email)||("login: Student ID "+esc(u.studentId||"—")))+"</span></td>"+
+      "<td><select data-urole='"+u.id+"'><option value='parent'"+(u.role==="parent"?" selected":"")+">parent</option><option value='student'"+(u.role==="student"?" selected":"")+">student</option><option value='teacher'"+(u.role==="teacher"?" selected":"")+">teacher</option><option value='admin'"+(u.role==="admin"?" selected":"")+">admin</option></select></td>"+
+      "<td>"+(u.active===false?"<span class='pill pending'>PENDING/DISABLED</span>":"<span class='pill paid'>ACTIVE</span>")+"</td>"+
+      "<td><button class='btn line small' onclick=\"adminSaveUser('"+u.id+"')\">Save</button> "+
+      (u.active===false?"<button class='btn green small' onclick=\"adminApprove('"+u.id+"')\">Approve</button> ":"")+
+      "<button class='btn line small' onclick=\"adminPwReset('"+u.id+"')\">Reset pw</button></td></tr>";
+    }).join("")+"</table></div>";
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+};
+window.adminSaveUser=async function(id){
+  var sel=document.querySelector("[data-urole='"+id+"']");
+  var role=sel?sel.value:"parent";
+  try{ await rpc("adminSetUser",authPayload({id:id,role:role})); toast("Role saved."); loadAdminUsers(); loadTeacherPending(); loadTodo(); await loadCatalog(); }
+  catch(e){ toast(friendlyErr(e)); }
+};
+window.adminApprove=async function(id){
+  try{ await rpc("adminApproveTeacher",authPayload({id:id})); toast("Teacher approved + profile created."); loadAdminUsers(); loadTeacherPending(); loadTodo(); await loadCatalog(); }
+  catch(e){ toast(friendlyErr(e)); }
+};
+window.adminPwReset=async function(id){
+  if(!window.prompt){ toast("Password reset needs a browser prompt — open in Chrome."); return; }
+  var np=prompt("New temporary password for this user (min 6 chars):");
+  if(!np) return;
+  try{ await rpc("adminResetPassword",authPayload({id:id,newPassword:np})); toast("Password reset. Share it with the user securely."); }
+  catch(e){ toast(friendlyErr(e)); }
+};
+function usersFileName(){ var d=new Date(); function p(n){ return (n<10?"0":"")+n; } return "noor-users-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+".json"; }
+function downloadJson(obj,name){
+  var blob=new Blob([JSON.stringify(obj)],{type:"application/json"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} a.remove(); },2000);
+}
+window.exportUsersFile=async function(){
+  var m=$("aAdminMsg");
+  try{
+    var r=await rpc("exportUsers",authPayload({}));
+    downloadJson({app:"noor-e-quran-users",version:1,exportedAt:new Date().toISOString(),users:r.users},usersFileName());
+    if(m) m.textContent="Exported "+r.users.length+" of "+r.total+" accounts"+(r.truncated?" (truncated)":"")+".";
+    toast("Users file downloaded — keep it to restore after a refresh.");
+  }catch(e){ if(m) m.textContent=friendlyErr(e); else toast(friendlyErr(e)); }
+};
+async function importUsersData(arr,pw){
+  // One user per RPC: each password hash costs ~1500 SHA-256 rounds, and the
+  // server allows only ~50ms per call — batching users in one call times out.
+  var created=0, skipped=0, errs=[];
+  for(var i=0;i<arr.length;i++){
+    var pm=$("impMsg");
+    if(pm&&arr.length>1) pm.innerHTML="<span class='spin'></span> Restoring "+(i+1)+"/"+arr.length+"...";
+    try{
+      var r=await rpc("importUsers",authPayload({users:[arr[i]],password:pw}));
+      created+=r.created; skipped+=r.skipped;
+      if(r.errors&&r.errors.length) errs=errs.concat(r.errors);
+    }catch(e){ errs.push({email:(arr[i]&&arr[i].email)||"",error:String((e&&e.message)||e)}); }
+  }
+  return {ok:true,created:created,skipped:skipped,errors:errs.slice(0,20)};
+}
+window.importUsersFile=async function(){
+  var f=$("impFile")&&$("impFile").files[0];
+  var pw=$("impPw")?$("impPw").value:"";
+  var m=$("impMsg");
+  if(!f){ if(m) m.textContent="Choose a users file first."; return; }
+  if(!pw||pw.length<6){ if(m) m.textContent="Set a temp password (min 6 chars) — it applies to all restored logins."; return; }
+  if(m) m.innerHTML="<span class='spin'></span> Restoring...";
+  try{
+    var obj=JSON.parse(await f.text());
+    var arr=obj.users||obj;
+    if(!(arr instanceof Array)) throw new Error("bad_file");
+    var r=await importUsersData(arr,pw);
+    if(m) m.textContent="Restored "+r.created+", skipped "+r.skipped+" (already exist).";
+    if($("impPw")) $("impPw").value="";
+    loadAdminUsers(); loadCatalog();
+  }catch(e){ if(m) m.textContent=friendlyErr(e); }
+};
+window.loadSeedUsers=async function(){
+  var pw=$("impPw")?$("impPw").value:"";
+  var m=$("impMsg");
+  if(!pw||pw.length<6){ if(m) m.textContent="Set a temp password first (min 6 chars) — it applies to all restored logins."; return; }
+  if(m) m.innerHTML="<span class='spin'></span> Loading seed file...";
+  try{
+    var res=await fetch("src/seed-users.json");
+    if(!res.ok) throw new Error("no_seed_file");
+    var obj=await res.json();
+    var r=await importUsersData(obj.users||[],pw);
+    if(m) m.textContent="Seed file: restored "+r.created+", skipped "+r.skipped+".";
+    loadAdminUsers(); loadCatalog();
+  }catch(e){ if(m) m.textContent=friendlyErr(e); }
+};
+async function restoreSession(){
+  if(!authToken) { renderAuth(); checkSetup(); return; }
+  try{
+    var r=await rpc("me",{token:authToken});
+    currentUser=r.user;
+  }catch(e){ authToken=""; currentUser=null; try{localStorage.removeItem("nq_token");}catch(x){} }
+  renderAuth();
+  if(currentUser){
+    var h=""; try{ h=location.hash; }catch(e){}
+    if(!h||h==="#/"||h==="#/home"||h.indexOf("account")>=0||h.indexOf("dashboard")>=0||h.indexOf("register")>=0||h.indexOf("legal")>=0) goPortal();
+  }else checkSetup();
+}
+
+/* ---------- language (EN/UR) ---------- */
+var LANG="en"; try{ LANG=localStorage.getItem("nq_lang")||"en"; }catch(e){}
+var UR={
+"Home":"ہوم","Register & Pay":"رجسٹریشن و ادائیگی","Live Classroom":"لائیو کلاس روم","Dashboard":"ڈیش بورڈ",
+"Login":"لاگ اِن","Logout":"لاگ آؤٹ","Notifications":"اطلاعات","Mark all read":"سب پڑھی ہوئی قرار دیں",
+"Learn Quran Online with":"آن لائن قرآن سیکھیں","Certified Qaris & Ustadhas":"مستند قاری اور استانیوں کے ساتھ",
+"Free 3-Day Trial":"مفت 3 روزہ ٹرائل","Join Live Class":"لائیو کلاس میں شامل ہوں",
+"Courses":"کورسز","How it works":"طریقہ کار","Free Trial Class":"مفت ٹرائل کلاس",
+"Our Teachers":"ہمارے اساتذہ","Monthly Fee Plans":"ماہانہ فیس پلان","FAQs":"اکثر پوچھے گئے سوالات",
+"Verify Certificate":"سند کی تصدیق","Verify":"تصدیق کریں","✦ Daily Dua":"✦ روزانہ دعا",
+"Parent Registration & Payment":"والدین کی رجسٹریشن و ادائیگی","Payment (demo checkout)":"ادائیگی (ڈیمو)",
+"Pay & Register":"ادائیگی و رجسٹر کریں","Live Video Classroom":"لائیو ویڈیو کلاس روم",
+"Join Class":"کلاس میں شامل ہوں","Leave":"چھوڑیں","Class Chat":"کلاس چیٹ","Class checklist":"کلاس چیک لسٹ",
+"Mushaf Reader":"مصحف ریڈر","Whiteboard":"وائٹ بورڈ","Lesson / Progress":"سبق / پیش رفت",
+"Account — login, roles, password reset":"اکاؤنٹ — لاگ اِن، کردار، پاس ورڈ ری سیٹ",
+"Teacher Panel":"اساتذہ پینل","Parent Panel — My Children":"والدین پینل — میرے بچے",
+"Class Schedule":"کلاس شیڈول","Quizzes":"کوئز","Homework":"ہوم ورک","Certificates":"اسناد",
+"Send":"بھیجیں","Load quizzes":"کوئز لوڈ کریں","Save quiz":"کوئز محفوظ کریں",
+"Fees & Dues":"فیس و واجبات","Create invoice":"انوائس بنائیں","Pay now (demo)":"ابھی ادا کریں (ڈیمو)","Listen":"سنیں",
+"Messages — Parent ↔ Teacher":"پیغامات — والدین و اساتذہ","Group Classes":"گروپ کلاسز",
+"Parent":"والدین","Student":"طالب علم","Teacher":"استاد","Admin":"ایڈمن","Account":"اکاؤنٹ","Classroom":"کلاس روم","Register":"رجسٹریشن","Send request":"درخواست بھیجیں","Login to your account":"اپنے اکاؤنٹ میں لاگ اِن کریں","What Families Say":"خاندان کیا کہتے ہیں",
+"Parent Portal":"والدین پورٹل","Student Portal":"طالب علم پورٹل","Teacher Portal":"استاد پورٹل","Admin Portal":"ایڈمن پورٹل",
+"Feedback & Complaints":"آراء و شکایات","Teaching Materials":"تدریسی مواد","Teacher Salaries":"اساتذہ کی تنخواہیں",
+"Change password":"پاس ورڈ تبدیل کریں","Create account":"اکاؤنٹ بنائیں",
+"Edit profile":"پروفائل میں ترمیم کریں","Full name":"پورا نام","Save profile":"پروفائل محفوظ کریں",
+"Schedule class":"کلاس شیڈول کریں","Request class":"کلاس کی درخواست",
+"Issue certificate":"سند جاری کریں","Assign homework":"ہوم ورک دیں",
+"Refresh admissions":"داخلے ریفریش کریں","Open Classroom":"کلاس روم کھولیں",
+"Start Registration":"رجسٹریشن شروع کریں","Get Free Trial":"مفت ٹرائل حاصل کریں",
+"Teacher Registration":"اساتذہ کی رجسٹریشن","Join as a Teacher":"استاد کے طور پر شامل ہوں",
+"★ Join as a Teacher":"★ استاد کے طور پر شامل ہوں",
+"Explore":"مزید دیکھیں","Policies":"پالیسیاں","Follow Us":"ہمیں فالو کریں",
+"Terms & Conditions":"شرائط و ضوابط","Privacy Policy":"پرائیویسی پالیسی","Fee & Refund Policy":"فیس و ریفنڈ پالیسی",
+"Register as Teacher":"استاد کے طور پر رجسٹر کریں","Already have a login?":"پہلے سے لاگ اِن موجود ہے؟",
+"Login here":"یہاں لاگ اِن کریں","What they can teach (subjects)":"وہ کیا پڑھا سکتے ہیں (مضامین)",
+"Assign courses":"کورسز تفویض کریں",
+"Packages":"پیکجز",
+  "Reviews":"آراء",
+  "Website":"ویب سائٹ",
+"Sign up":"سائن اپ","Forgot password":"پاس ورڈ بھول گئے","Mute Mic":"مائیک بند کریں","Stop Camera":"کیمرہ بند کریں",
+"Share Screen":"اسکرین شیئر کریں","Prev":"پچھلی","Next":"اگلی","Check":"چیک کریں","Load":"لوڈ کریں",
+"Free Trial":"مفت ٹرائل","No payment needed for trial. We call you to confirm timing.":"ٹرائل کے لیے ادائیگی نہیں۔ ہم وقت کی تصدیق کے لیے کال کریں گے۔",
+"Parent / Student name":"والد / طالب علم کا نام","Preferred time":"پسندیدہ وقت","WhatsApp":"واٹس ایپ",
+"Who is this registration for?":"یہ رجسٹریشن کس کے لیے ہے؟","Myself — I'm the student":"خود — میں طالب علم ہوں","My children — I'm the parent":"میرے بچے — میں والد/والدہ ہوں",
+"Create my student account":"میرا طالب علم اکاؤنٹ بنائیں","Create family accounts":"فیملی اکاؤنٹس بنائیں","Continue to my portal":"میرے پورٹل پر جائیں",
+"How many children?":"کتنے بچے؟","Child password (min 4 chars)":"بچے کا پاس ورڈ (کم از کم 4 حروف)",
+"Adding to your parent account — your login stays the same.":"آپ کے والدین اکاؤنٹ میں شامل کیا جا رہا ہے — آپ کا لاگ اِن وہی رہے گا۔",
+"Each child gets their own sub-account + Student ID, and logs in with Student ID + this password.":"ہر بچے کو اپنا ذیلی اکاؤنٹ اور طالب علم آئی ڈی ملے گی، اور وہ طالب علم آئی ڈی + اس پاس ورڈ سے لاگ اِن کرے گا۔",
+"No waiting for approval — your login works instantly.":"منظوری کا انتظار نہیں — آپ کا لاگ اِن فوری کام کرے گا۔",
+"My children & monthly course fees":"میرے بچے اور ماہانہ کورس فیس",
+"Our teachers will appear here once assigned to courses.":"اساتذہ کورسز سے منسلک ہونے کے بعد یہاں نظر آئیں گے۔",
+"Email or Student ID":"ای میل یا طالب علم آئی ڈی",
+"Class type":"کلاس کی قسم","Student (individual class)":"طالب علم (انفرادی کلاس)",
+"Teacher (empty = auto-reserve)":"استاد (خالی = خودکار)",
+"Room ID (auto if empty — shared with class)":"روم آئی ڈی (خالی = خودکار — کلاس کے ساتھ مشترک)",
+"Same Room ID joins teacher + all students.":"ایک ہی روم آئی ڈی استاد اور تمام طلبہ کو جوڑتی ہے۔",
+"Book individual class":"انفرادی کلاس بک کریں","Schedule group class":"گروپ کلاس شیڈول کریں",
+"Book seat":"سیٹ بک کریں","Leave group":"گروپ چھوڑیں","Join class":"کلاس میں شامل ہوں","Observe / Join":"مشاہدہ / شامل",
+"Seat booked.":"سیٹ بک ہو گئی۔","Left the group.":"گروپ چھوڑ دیا۔",
+"Pick date & time.":"تاریخ و وقت منتخب کریں۔","Select a student first.":"پہلے طالب علم منتخب کریں۔",
+"Students book seats in the open groups below.":"طلبہ نیچے کھلے گروپوں میں سیٹیں بک کریں۔",
+"Teacher reserved, class started automatically — join now.":"استاد مختص، کلاس خودکار شروع — ابھی شامل ہوں۔"
+};
+var UR_REV=null;
+window.toggleLang=function(){ setLang(LANG==="en"?"ur":"en"); };
+function langLabel(l){ return l==="ur"?"🇵🇰 UR ▾":"🇬🇧 EN ▾"; }
+function setLang(l){
+  LANG=l; try{localStorage.setItem("nq_lang",l);}catch(e){}
+  try{document.documentElement.dir=(l==="ur"?"rtl":"ltr");}catch(e){}
+  var b=$("langBtn"); if(b) b.textContent=langLabel(l);
+  applyLang();
+}
+function applyLang(){
+  if(!UR_REV){ UR_REV={}; for(var k in UR) UR_REV[UR[k]]=k; }
+  var map=(LANG==="ur")?UR:UR_REV;
+  var skip=function(el){
+    if(!el||!el.closest) return true;
+    if(el.closest("script")||el.closest("style")||el.closest("select")||el.closest("#chatBox")||el.closest(".quran-ar")||el.closest("#whiteboard")) return true;
+    if(el.closest("#langBtn")||el.closest("#accountName")||el.closest("#bellBadge")||el.closest("#acctDot")||el.closest("#accountBtn")) return true;
+    return false;
+  };
+  var walker=document.createTreeWalker(document.querySelector(".wrap")||document.body,NodeFilter.SHOW_TEXT);
+  var nodes=[];
+  while(walker.nextNode()) nodes.push(walker.currentNode);
+  ["topbar","trialWidget","site-footer"].forEach(function(cls){
+    var root=document.querySelector("."+cls)||document.getElementById(cls);
+    if(!root) return;
+    var w2=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    while(w2.nextNode()) nodes.push(w2.currentNode);
+  });
+  for(var i=0;i<nodes.length;i++){
+    var n=nodes[i]; if(skip(n.parentElement)) continue;
+    var v=n.nodeValue; if(!v||!v.trim()) continue;
+    var key=v.trim();
+    if(map[key]&&n.nodeValue===v) n.nodeValue=v.replace(key,map[key]);
+  }
+}
+
+/* ---------- notifications ---------- */
+var notifTimer=null;
+window.toggleNotifPanel=function(){
+  var am=$("accountMenu");
+  if(am){ window.toggleAccountMenu(); return; }
+  var p=$("notifPanel"); if(!p) return;
+  p.classList.toggle("hidden");
+  if(!p.classList.contains("hidden")) fetchNotifs();
+};
+window.markAllRead=async function(){
+  if(!authToken) return;
+  try{ await rpc("markNotifRead",authPayload({id:"all"})); fetchNotifs(); }catch(e){ toast(friendlyErr(e)); }
+};
+async function fetchNotifs(){
+  var badge=$("bellBadge"), list=$("notifList");
+  if(!authToken){ if(badge) badge.classList.add("hidden"); var al0=$("acctNotifList"); if(al0) al0.innerHTML="<div class='acct-notif muted'>Login to see notifications.</div>"; var pg0=$("acctPageNotifs"); if(pg0) pg0.innerHTML="<span class='muted'>Login to see notifications.</span>"; return; }
+  try{
+    var r=await rpc("listNotifications",authPayload({}));
+    if(badge){
+      if(r.unread>0){ badge.textContent=String(Math.min(99,r.unread)); badge.classList.remove("hidden"); }
+      else badge.classList.add("hidden");
+    }
+    if(list){
+      list.innerHTML=r.notifications.length?r.notifications.map(function(n){
+        return "<div style='padding:8px;border-bottom:1px solid var(--line);font-size:13px;"+(n.read?"opacity:.65":"")+"'><b>"+esc(n.kind)+"</b> • "+esc(n.text)+"<br><span class='muted'>"+new Date(n.ts).toLocaleString()+"</span> "+(n.read?"":"<button class='btn line small' onclick=\"markOneRead('"+n.id+"')\">✓</button>")+"</div>";
+      }).join(""):"<span class='muted'>No notifications yet.</span>";
+    }
+    var al=$("acctNotifList");
+    if(al){
+      al.innerHTML=r.notifications.length?r.notifications.slice(0,8).map(function(n){
+        return "<div class='acct-notif' style='"+(n.read?"opacity:.6":"")+"'><b>"+esc(n.kind)+"</b> • "+esc(n.text)+"<br><span class='muted'>"+new Date(n.ts).toLocaleString()+"</span> "+(n.read?"":"<button class='btn line small' onclick=\"markOneRead('"+n.id+"')\">✓</button>")+"</div>";
+      }).join(""):"<div class='acct-notif muted'>No notifications yet.</div>";
+    }
+    var pg=$("acctPageNotifs");
+    if(pg){
+      pg.innerHTML=r.notifications.length?r.notifications.map(function(n){
+        return "<div class='acct-notif' style='"+(n.read?"opacity:.6":"")+"'><b>"+esc(n.kind)+"</b> • "+esc(n.text)+"<br><span class='muted'>"+new Date(n.ts).toLocaleString()+"</span> "+(n.read?"":"<button class='btn line small' onclick=\"markOneRead('"+n.id+"')\">✓</button>")+"</div>";
+      }).join(""):"<div class='acct-notif muted'>No notifications yet.</div>";
+    }
+  }catch(e){}
+  try{ if(!$("accountMenu")||$("accountMenu").classList.contains("hidden")) applyLang(); }catch(e2){}
+}
+window.markOneRead=async function(id){
+  try{ await rpc("markNotifRead",authPayload({id:id})); fetchNotifs(); }catch(e){}
+};
+function startNotifPoll(){
+  if(notifTimer) return;
+  notifTimer=setInterval(function(){ if(authToken) fetchNotifs(); },20000);
+  setInterval(function(){ pollInbox(); },15000);
+  setInterval(function(){ if(currentUser&&!$("view-classroom").classList.contains("hidden")) loadLiveRooms(); },20000);
+  setInterval(function(){ try{ if(currentUser&&typeof currentView!=="undefined"&&currentView!=="classroom"&&$("schedList")) loadSchedule(); }catch(e){} },60000);
+}
+
+/* ---------- schedule ---------- */
+function fillSchedForms(regs){
+  var sc=$("scStudent"), hw=$("hwStudent"), cf=$("cfStudent"), qs=$("qzStudent"), fs=$("feeStudent");
+  var keep={};
+  [sc,hw,cf,qs,fs].forEach(function(sel){ if(sel) keep[sel.id]=sel.value; });
+  [sc,hw,cf,qs,fs].forEach(function(sel){ if(sel) sel.innerHTML="<option value=''>— select —</option>"; });
+  (regs||[]).forEach(function(r){
+    [sc,hw,cf,qs,fs].forEach(function(sel){
+      if(!sel) return;
+      var o=document.createElement("option"); o.value=r.id; o.textContent=r.studentName+" ("+r.id+")"; sel.appendChild(o);
+    });
+  });
+  [sc,hw,cf,qs,fs].forEach(function(sel){ if(sel&&keep[sel.id]) sel.value=keep[sel.id]; });
+  var cc=$("scCourse"), qc=$("qzCourse"), fc=$("cfCourse");
+  [cc,qc,fc].forEach(function(sel){
+    if(!sel) return; var prev=sel.value; sel.innerHTML="";
+    activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name; sel.appendChild(o); });
+    if(prev) sel.value=prev;
+  });
+}
+window.scTypeUI=function(){
+  var t=($("scType")||{}).value||"individual";
+  var ind=t!=="group";
+  if($("scIndRow")) $("scIndRow").classList.toggle("hidden",!ind);
+  if($("scGrpRow")) $("scGrpRow").classList.toggle("hidden",ind);
+  if($("scIndHint")) $("scIndHint").classList.toggle("hidden",!ind);
+  if($("scGrpHint")) $("scGrpHint").classList.toggle("hidden",ind);
+  var staff=isTeacher();
+  if($("scCreateBtn")) $("scCreateBtn").textContent=staff?(ind?"Schedule class":"Schedule group class"):(ind?"Book individual class":"Schedule class");
+  if($("scReqBtn")) $("scReqBtn").classList.toggle("hidden",!staff&&!ind);
+};
+window.createLesson=async function(){
+  var m=$("scMsg"); m.textContent="Saving...";
+  var when=$("scWhen").value;
+  if(!when){ m.textContent="Pick date & time."; return; }
+  var type=(($("scType")||{}).value)||"individual";
+  var staff=isTeacher();
+  if(!staff&&type!=="individual"){ m.textContent="Students book seats in the open groups below."; return; }
+  if(!staff){ requestLessonUI(); return; }
+  try{
+    var teacherPick=(type==="group"?($("scTeacherG")||{}).value:($("scTeacher")||{}).value)||"";
+    teacherPick=(teacherPick||"").trim()||undefined;
+    var seatsEl=$("scSeats"), titleEl=$("scTitle");
+    var r=await rpc("scheduleLesson",authPayload({type:type,teacher:teacherPick,studentId:type==="individual"?$("scStudent").value:"",course:$("scCourse").value,title:type==="group"?(titleEl?titleEl.value.trim():""):"",seats:type==="group"?(seatsEl?+seatsEl.value:5):2,startTs:new Date(when).getTime(),durMin:+$("scDur").value||30,room:$("scRoom").value.trim()}));
+    m.textContent="✓ Scheduled. Room: "+r.lesson.room;
+    loadSchedule(); toast(type==="group"?"Group class scheduled.":"Class scheduled.");
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+window.requestLessonUI=async function(){
+  var m=$("scMsg"); m.textContent="Sending request...";
+  var when=$("scWhen").value;
+  if(!when){ m.textContent="Pick date & time."; return; }
+  if(!($("scStudent")&&$("scStudent").value)&&!(await myRegList()).length){ m.textContent="Select a student first."; return; }
+  try{
+    var r=await rpc("requestLesson",authPayload({studentId:$("scStudent").value,course:$("scCourse").value,startTs:new Date(when).getTime(),durMin:+$("scDur").value||30}));
+    var L=r.lesson;
+    m.textContent=L.teacher?("✓ Booked: "+L.course+" with "+L.teacher+" at "+new Date(L.startTs).toLocaleString()+". Room: "+L.room):"✓ Request sent ("+L.id+"). No teacher free for that slot — staff will assign one.";
+    loadSchedule(); toast(L.teacher?"Individual class booked.":"Request sent — staff will assign a teacher.");
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+window.loadSchedule=async function(){
+  var box=$("schedList"); if(!box) return;
+  if(!currentUser){ box.innerHTML=""; return; }
+  box.innerHTML="<span class='spin'></span> Loading schedule...";
+  try{
+    var r=await rpc("listLessons",authPayload({from:Date.now()-7*86400000,to:Date.now()+90*86400000}));
+    var myRegs=await myRegList();
+    fillSchedForms(myRegs);
+    var myIds={}; myRegs.forEach(function(g){ myIds[g.id]=1; });
+    if(!r.lessons.length){ box.innerHTML="<span class='muted'>No classes scheduled.</span>"; return; }
+    r.lessons.sort(function(a,b){return a.startTs-b.startTs;});
+    box.innerHTML=r.lessons.map(function(L){
+      var dt=new Date(L.startTs).toLocaleString();
+      var staff=isTeacher();
+      var seats=+L.seats||2;
+      var isGroup=L.type==="group"||seats>2||!!L.title;
+      var roster=(L.students instanceof Array)?L.students:[];
+      var enrolled=roster.some(function(x){ return myIds[x.studentId]; });
+      var mine=L.studentUid===currentUser.id||enrolled;
+      var liveNow=!!L.live||L.status==="live";
+      var statusPill=liveNow?"<span class='pill paid'>🔴 LIVE</span>":("<span class='pill "+(L.status==="cancelled"||L.status==="ended"?"pending":"paid")+"'>"+esc((L.status||"").toUpperCase())+"</span>");
+      var seatsLeft=seats-roster.length;
+      var who=staff?((roster.map(function(x){ return esc(x.name||x.studentId); }).join(", ")||esc(L.studentId||"—"))):(isGroup?"":esc((roster[0]&&(roster[0].name||roster[0].studentId))||L.studentId||"—"));
+      var canCancel=staff||(L.studentUid===currentUser.id);
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<b>"+esc(L.title||L.course)+"</b> "+(isGroup?"<span class='tag'>👥 GROUP • "+roster.length+"/"+seats+" seats</span> ":"<span class='tag'>👤 INDIVIDUAL</span> ")+statusPill+(L.auto&&staff?" <span class='tag'>auto-teacher</span>":"")+"<br>"+
+        "<span class='muted'>"+dt+" • "+L.durMin+" min • "+esc(L.teacher||"TBD")+" • Room <code>"+esc(L.room)+"</code>"+(L.title?" • "+esc(L.course):"")+"</span><br>"+
+        "<span class='muted'>"+(isGroup?(staff?("Students: "+(who||"—")):("Enrolled: "+roster.length+"/"+seats+(seatsLeft>0?" • "+seatsLeft+" left":" • FULL"))):("Student: "+(who||"—")))+"</span><br>"+
+        (L.tIn?"<span class='tag'>Teacher joined ✓</span> ":"")+(L.sIn?"<span class='tag'>Student joined ✓</span>":"")+"<br>"+
+        "<button class='btn green small' onclick=\"joinRoom('"+esc(L.room)+"','"+esc(roster.length===1?roster[0].studentId:(L.studentId||""))+"')\">Join</button> "+
+        (isGroup&&L.status==="scheduled"&&!enrolled&&seatsLeft>0&&(currentUser.role==="parent"||currentUser.role==="student")?"<button class='btn line small' onclick=\"enrollGroupUI('"+L.id+"')\">Book seat</button> ":"")+
+        (isGroup&&enrolled&&L.status==="scheduled"?"<button class='btn line small' onclick=\"leaveGroupUI('"+L.id+"')\">Leave group</button> ":"")+
+        (canCancel&&L.status!=="cancelled"&&L.status!=="ended"?"<button class='btn line small' onclick=\"cancelLessonUI('"+L.id+"')\">Cancel</button> ":"")+
+        (staff&&L.status==="requested"?"<button class='btn line small' onclick=\"confirmLessonUI('"+L.id+"')\">Confirm</button>":"")+
+        "</div>";
+    }).join("");
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+  applyLang();
+};
+window.enrollGroupUI=async function(id){
+  try{
+    var sel=$("scStudent");
+    var sid=sel&&sel.value?sel.value:"";
+    var regs=await myRegList();
+    if(!sid&&regs.length===1) sid=regs[0].id;
+    if(!sid&&regs.length>1){ toast("Pick which student (Student dropdown above), then Book seat."); if(sel) sel.focus(); return; }
+    await rpc("joinGroup",authPayload({groupId:id,studentId:sid}));
+    loadSchedule(); toast("Seat booked.");
+  }catch(e){ toast(friendlyErr(e)); }
+};
+window.leaveGroupUI=async function(id){
+  try{
+    var regs=await myRegList();
+    var L=null;
+    try{ var rl=await rpc("listLessons",authPayload({from:Date.now()-7*86400000,to:Date.now()+90*86400000})); for(var i=0;i<rl.lessons.length;i++){ if(rl.lessons[i].id===id) L=rl.lessons[i]; } }catch(e){}
+    var sid="";
+    if(L&&L.students){ var myIds={}; regs.forEach(function(g){ myIds[g.id]=1; }); for(var k=0;k<L.students.length;k++){ if(myIds[L.students[k].studentId]){ sid=L.students[k].studentId; break; } } }
+    if(!sid){ toast("Not enrolled."); return; }
+    await rpc("leaveGroup",authPayload({groupId:id,studentId:sid}));
+    loadSchedule(); toast("Left the group.");
+  }catch(e){ toast(friendlyErr(e)); }
+};
+async function myRegList(){
+  try{
+    if(currentUser&&(currentUser.role==="parent"||currentUser.role==="student")){
+      var r=await rpc("myRegs",authPayload({}));
+      return r.regs;
+    }
+    if(isTeacher()){
+      var r2=await rpc("listRegs",authPayload({limit:80}));
+      return r2.regs;
+    }
+  }catch(e){}
+  return [];
+}
+var pendingStudentId="";
+function takePendingSid(){ var s=(typeof pendingStudentId==="string"&&pendingStudentId)||(($("dStudent")&&$("dStudent").value.trim())||($("stSid")&&$("stSid").value.trim())||""); pendingStudentId=""; return s; }
+window.joinRoom=function(room,studentId,roleHint){
+  var clean=String(room).replace(/^class:/,"");
+  pendingStudentId=studentId||"";
+  var roleEl=$("cRole");
+  var hint=roleHint||"";
+  if(!hint&&typeof currentUser!=="undefined"&&currentUser){
+    if(currentUser.role==="teacher") hint="teacher";
+    else if(currentUser.role==="student"||currentUser.role==="parent") hint="student";
+    else if(currentUser.role==="admin") hint="observer";
+  }
+  if(hint&&roleEl) roleEl.value=hint;
+  if($("cName")&&!$("cName").value.trim()&&typeof currentUser!=="undefined"&&currentUser&&currentUser.name) $("cName").value=currentUser.name;
+  $("cRoom").value=clean; showView("classroom"); joinClass();
+};
+window.confirmLessonUI=async function(id){
+  try{ await rpc("confirmLesson",authPayload({id:id})); loadSchedule(); toast("Confirmed."); }catch(e){ toast(friendlyErr(e)); }
+};
+window.cancelLessonUI=async function(id){
+  if(window.confirm && !confirm("Cancel this class?")) return;
+  try{ await rpc("cancelLesson",authPayload({id:id})); loadSchedule(); }catch(e){ toast(friendlyErr(e)); }
+};
+
+/* ---------- quizzes ---------- */
+window.addQuizQ=function(){
+  var box=$("qzQs"); if(!box) return;
+  var d=document.createElement("div");
+  d.style.cssText="border:1px dashed var(--line);border-radius:10px;padding:8px;margin:6px 0";
+  d.innerHTML="<label class='f'>Question</label><input class='qq' placeholder='e.g. Makhraj of ق is?'>"+
+    "<div class='row2'><div><label class='f'>Choice A</label><input class='qc0'></div><div><label class='f'>Choice B</label><input class='qc1'></div></div>"+
+    "<div class='row2'><div><label class='f'>Choice C</label><input class='qc2'></div><div><label class='f'>Correct</label><select class='qa'><option value='0'>A</option><option value='1'>B</option><option value='2'>C</option></select></div></div>";
+  box.appendChild(d);
+};
+window.saveQuizUI=async function(){
+  var m=$("qzMsg"); m.textContent="Saving...";
+  var qs=[];
+  document.querySelectorAll("#qzQs > div").forEach(function(d){
+    var qtext=d.querySelector(".qq").value.trim();
+    if(!qtext) return;
+    qs.push({q:qtext,choices:[d.querySelector(".qc0").value,d.querySelector(".qc1").value,d.querySelector(".qc2").value].filter(function(x){return x&&x.trim();}),answer:+d.querySelector(".qa").value||0});
+  });
+  if(!qs.length){ m.textContent="Add at least one question."; return; }
+  try{
+    await rpc("saveQuiz",authPayload({title:$("qzTitle").value.trim(),course:$("qzCourse").value,questions:qs}));
+    m.textContent="✓ Saved."; $("qzTitle").value=""; $("qzQs").innerHTML=""; addQuizQ(); loadQuizzes(); toast("Quiz published.");
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+window.loadQuizzes=async function(){
+  var box=$("quizList"); if(!box) return;
+  if(!currentUser){ box.innerHTML="<span class='muted'>Login first.</span>"; return; }
+  box.innerHTML="<span class='spin'></span> Loading...";
+  try{
+    var r=await rpc("listQuizzes",authPayload({}));
+    if(!r.quizzes.length){ box.innerHTML="<span class='muted'>No quizzes yet.</span>"; return; }
+    box.innerHTML=r.quizzes.map(function(q){
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0'><b>"+esc(q.title)+"</b> <span class='tag'>"+esc(q.course||"")+"</span> <span class='muted'>"+q.questions.length+" questions</span>"+
+      "<div class='qztake' data-qid='"+q.id+"'>"+q.questions.map(function(item,i){
+        return "<div style='margin:6px 0'><b>"+(i+1)+". "+esc(item.q)+"</b><br>"+item.choices.map(function(c,ci){
+          return "<label style='font-weight:400'><input type='radio' name='"+q.id+"_"+i+"' value='"+ci+"' style='width:auto'> "+esc(c)+"</label><br>";
+        }).join("")+"</div>";
+      }).join("")+"<button class='btn green small' onclick=\"submitQuizUI('"+q.id+"')\">Submit answers</button> <span class='qzscore muted'></span></div></div>";
+    }).join("");
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+  applyLang();
+};
+window.submitQuizUI=async function(qid){
+  var sid=$("qzStudent").value;
+  if(!sid){ toast("Select the student first."); return; }
+  var wrap=document.querySelector(".qztake[data-qid='"+qid+"']");
+  if(!wrap){ toast("Quiz not found — reload quizzes."); return; }
+  var n=wrap.querySelectorAll(":scope > div").length;
+  var ans=[];
+  for(var i=0;i<n;i++){
+    var sel=wrap.querySelector("input[name='"+qid+"_"+i+"']:checked");
+    ans.push(sel?+sel.value:-1);
+  }
+  try{
+    var r=await rpc("submitQuiz",authPayload({quizId:qid,studentId:sid,answers:ans}));
+    wrap.querySelector(".qzscore").textContent="Score: "+r.score+"/"+r.total+" ("+(r.total?Math.round(r.score/r.total*100):0)+"%)";
+    toast("Quiz submitted: "+r.score+"/"+r.total);
+  }catch(e){ toast(friendlyErr(e)); }
+};
+
+/* ---------- homework ---------- */
+window.createAssignment=async function(){
+  var m=$("hwMsg"); m.textContent="Assigning...";
+  try{
+    await rpc("saveAssignment",authPayload({studentId:$("hwStudent").value,title:$("hwTitle").value.trim(),desc:$("hwDesc").value.trim()}));
+    m.textContent="✓ Assigned."; $("hwTitle").value=""; $("hwDesc").value=""; loadHw(); toast("Homework assigned.");
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+window.loadHw=async function(){
+  var box=$("hwList"); if(!box) return;
+  if(!currentUser){ box.innerHTML=""; return; }
+  box.innerHTML="<span class='spin'></span> Loading...";
+  try{
+    var r=await rpc("listAssignments",authPayload({}));
+    if(!r.assignments.length){ box.innerHTML="<span class='muted'>No homework.</span>"; return; }
+    box.innerHTML=r.assignments.map(function(a){
+      var canGrade=isTeacher();
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<b>"+esc(a.title)+"</b> <span class='pill "+(a.status==="graded"?"paid":"pending")+"'>"+esc(a.status.toUpperCase())+"</span>"+(a.grade?" <b>Grade: "+esc(a.grade)+"</b>":"")+"<br>"+
+        "<span class='muted'>"+esc(a.desc||"")+"</span><br>"+
+        (a.work?"<div style='background:#f6fbf8;border-radius:8px;padding:6px;margin:4px 0'><b>Student work:</b> "+esc(a.work)+"</div>":"")+
+        (a.feedback?"<div><b>Feedback:</b> "+esc(a.feedback)+"</div>":"")+
+        (!canGrade&&a.status!=="submitted"&&a.status!=="graded"?"<div style='display:flex;gap:6px;margin-top:6px'><input placeholder='Write completed work...' id='hwk_"+a.id+"'><button class='btn green small' onclick=\"submitHwUI('"+a.id+"')\">Submit</button></div>":"")+
+        (canGrade?"<div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap'><input placeholder='Grade (A/B/C)' id='grd_"+a.id+"' style='max-width:130px' value='"+esc(a.grade||"")+"'><input placeholder='Feedback' id='fdb_"+a.id+"' value='"+esc(a.feedback||"")+"'><button class='btn line small' onclick=\"gradeHwUI('"+a.id+"')\">Grade</button></div>":"")+
+        "</div>";
+    }).join("");
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+  applyLang();
+};
+window.submitHwUI=async function(id){
+  var el=$("hwk_"+id);
+  try{ await rpc("submitAssignment",authPayload({id:id,work:el?el.value:""})); loadHw(); toast("Homework submitted."); }
+  catch(e){ toast(friendlyErr(e)); }
+};
+window.gradeHwUI=async function(id){
+  try{ await rpc("gradeAssignment",authPayload({id:id,grade:$("grd_"+id).value,feedback:$("fdb_"+id).value})); loadHw(); toast("Graded."); }
+  catch(e){ toast(friendlyErr(e)); }
+};
+
+/* ---------- fees ---------- */
+function courseFeeByName(n){ if(!n) return null; for(var i=0;i<COURSES.length;i++){ if(COURSES[i].name===n) return COURSES[i].fee; } return null; }
+function invoiceLine(v,teach){
+  var over=v.status!=="paid"&&v.dueTs<Date.now();
+  return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+    "<b>"+esc(v.title)+"</b> <span class='pill "+(v.status==="paid"?"paid":"pending")+"'>"+esc(v.status.toUpperCase())+"</span>"+(over?" <span class='pill pending'>OVERDUE</span>":"")+"<br>"+
+    "<span class='muted'>"+esc(v.id)+" • $"+v.amount+" • due "+new Date(v.dueTs).toLocaleDateString()+(v.method?" • via "+esc(v.method):"")+"</span><br>"+
+    (v.status!=="paid"?"<button class='btn green small' onclick=\"payInvoiceUI('"+v.id+"')\">Pay now (demo)</button> ":"<span class='muted'>Paid "+(v.paidAt?new Date(v.paidAt).toLocaleDateString():"")+"</span> ")+
+    (teach&&(v.status!=="paid")?"<button class='btn line small' onclick=\"markPaidUI('"+v.id+"')\">Mark cash received</button> ":"")+
+    (isAdmin()?iconBtn("delInvoiceUI('"+v.id+"')",ICON_TRASH,"Delete invoice",true):"")+
+    "</div>";
+}
+window.createInvoiceUI=async function(){
+  var m=$("feeMsg"); m.textContent="Creating...";
+  var sid=$("feeStudent").value;
+  if(!sid){ m.textContent="Select a student."; return; }
+  var dueV=$("feeDue").value;
+  try{
+    var r=await rpc("saveInvoice",authPayload({studentId:sid,title:$("feeTitle").value.trim()||"Monthly fee",amount:+$("feeAmount").value||0,dueTs:dueV?new Date(dueV+"T12:00:00").getTime():Date.now()+7*86400000}));
+    m.textContent="✓ Invoice "+r.invoice.id+" created"+(r.invoice.discountPct?(" — family discount "+r.invoice.discountPct+"% applied ($"+r.invoice.amount+")"):"")+".";
+    loadFees(); toast("Invoice created.");
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+window.admissionFeeUI=async function(){
+  var m=$("feeMsg");
+  var sid=$("feeStudent").value;
+  if(!sid){ m.textContent="Select a student."; return; }
+  var f=SETTINGS.fees||{};
+  if(f.admissionWaived){ m.textContent="Admission fee is currently waived — nothing to charge."; return; }
+  var amt=Math.max(1,Math.floor(+f.admissionFee||0));
+  if(!amt){ m.textContent="Admission fee is $0 in Website settings."; return; }
+  m.textContent="Creating...";
+  try{
+    var r=await rpc("saveInvoice",authPayload({studentId:sid,title:"Admission fee (one-time)",amount:amt,admission:true,dueTs:Date.now()+7*86400000}));
+    m.textContent="✓ Admission fee invoice "+r.invoice.id+" created ($"+r.invoice.amount+").";
+    loadFees(); toast("Admission fee charged.");
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+window.loadFees=async function(){
+  var box=$("feeList"), tot=$("feeTotal");
+  if(!box||!currentUser) return;
+  box.innerHTML="<span class='spin'></span> Loading fees...";
+  try{
+    var regs=await myRegList();
+    var fs=$("feeStudent");
+    if(fs){ var pv=fs.value; fs.innerHTML="<option value=''>— select —</option>"; regs.forEach(function(r){ var o=document.createElement("option"); o.value=r.id; o.textContent=r.studentName+" ("+r.id+")"; fs.appendChild(o); }); if(pv) fs.value=pv; }
+    var r=await rpc("listInvoices",authPayload({}));
+    var teach=isTeacher();
+    if(currentUser.role==="parent"&&regs.length){
+      var kidsHead="<div style='border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px'><b>My children & monthly course fees</b>"+
+        regs.map(function(g){
+          var fee=courseFeeByName(g.course);
+          return "<div style='font-size:13px;margin-top:6px'>👧🧒 <b>"+esc(g.studentName)+"</b> <span class='muted'>"+esc(g.id)+" • "+esc(g.course)+(fee!=null?" • $"+esc(String(fee))+"/mo":"")+"</span></div>";
+        }).join("")+"</div>";
+      if(!r.invoices.length){ if(tot) tot.textContent=""; box.innerHTML=kidsHead+"<span class='muted'>No invoices yet."+(teach?" Create the first monthly fee above.":" Your teacher will add the monthly fee here.")+"</span>"; return; }
+      var byId={}; r.invoices.forEach(function(v){ (byId[v.studentId]=byId[v.studentId]||[]).push(v); });
+      var used={};
+      box.innerHTML=kidsHead+
+        regs.map(function(g){
+          var list=byId[g.id]||[]; list.forEach(function(v){ used[v.id]=1; });
+          return "<h4 style='margin:10px 0 4px'>"+esc(g.studentName)+" <span class='muted'>"+esc(g.id)+"</span></h4>"+
+            (list.map(function(v){ return invoiceLine(v,teach); }).join("")||"<span class='muted'>No invoices yet.</span>");
+        }).join("")+
+        (r.invoices.filter(function(v){ return !used[v.id]; }).map(function(v){ return invoiceLine(v,teach); }).join("")) ;
+      var dueP=r.invoices.filter(function(v){return v.status!=="paid";}).reduce(function(s,v){return s+v.amount;},0);
+      var paidP=r.invoices.filter(function(v){return v.status==="paid";}).reduce(function(s,v){return s+v.amount;},0);
+      if(tot) tot.innerHTML="Unpaid: <b style='color:#a00'>$"+dueP+"</b> • Paid: <b style='color:var(--green)'>$"+paidP+"</b> • "+r.invoices.length+" invoices";
+      return;
+    }
+    if(!r.invoices.length){ box.innerHTML="<span class='muted'>No invoices yet."+(teach?" Create the first monthly fee above.":" Your teacher will add the monthly fee here.")+"</span>"; if(tot) tot.textContent=""; return; }
+    var due=r.invoices.filter(function(v){return v.status!=="paid";}).reduce(function(s,v){return s+v.amount;},0);
+    var paid=r.invoices.filter(function(v){return v.status==="paid";}).reduce(function(s,v){return s+v.amount;},0);
+    if(tot) tot.innerHTML="Unpaid: <b style='color:#a00'>$"+due+"</b> • Paid: <b style='color:var(--green)'>$"+paid+"</b> • "+r.invoices.length+" invoices";
+    box.innerHTML=r.invoices.map(function(v){ return invoiceLine(v,teach); }).join("");
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+};
+window.payInvoiceUI=async function(id){
+  try{ await rpc("payInvoice",authPayload({id:id,method:"demo-card"})); loadFees(); toast("Fee paid (demo). Receipt saved."); }
+  catch(e){ toast(friendlyErr(e)); }
+};
+window.markPaidUI=async function(id){
+  try{ await rpc("payInvoice",authPayload({id:id,method:"cash"})); loadFees(); toast("Marked as paid."); }
+  catch(e){ toast(friendlyErr(e)); }
+};
+window.delInvoiceUI=async function(id){
+  if(window.confirm && !confirm("Delete this invoice?")) return;
+  try{ await rpc("deleteInvoice",authPayload({id:id})); loadFees(); }catch(e){ toast(friendlyErr(e)); }
+};
+
+/* ---------- inbox (parent <-> teacher) ---------- */
+var inboxOther="";
+window.loadInbox=async function(){
+  if(!currentUser) return;
+  try{
+    var c=await rpc("listContacts",authPayload({}));
+    var sel=$("inContact");
+    if(sel){
+      var pv=sel.value||inboxOther;
+      sel.innerHTML=c.contacts.length?"":"<option value=''>— no contacts yet —</option>";
+      c.contacts.forEach(function(u){ var o=document.createElement("option"); o.value=u.id; o.textContent=u.name+(isAdmin()?" ("+u.role+")":""); sel.appendChild(o); });
+      if(pv) sel.value=pv;
+      if(!sel.value&&c.contacts.length) sel.value=c.contacts[0].id;
+      inboxOther=sel.value||"";
+    }
+    await refreshThreads();
+    if(inboxOther) await openThread(inboxOther,true);
+    else if($("msgBox")) $("msgBox").innerHTML="<div class='muted'>No contacts yet — the admin links your contacts after setup.</div>";
+  }catch(e){ if($("inboxMsg")) $("inboxMsg").textContent=friendlyErr(e); }
+};
+async function refreshThreads(){
+  if(!currentUser) return 0;
+  try{
+    var th=await rpc("listThreads",authPayload({}));
+    var total=0, box=$("threadList");
+    th.threads.forEach(function(t){ total+=t.unread|0; });
+    var badge=$("inboxUnread");
+    if(badge){ if(total>0){ badge.textContent=total; badge.classList.remove("hidden"); } else badge.classList.add("hidden"); }
+    if(box){
+      box.innerHTML=th.threads.length?th.threads.map(function(t){
+        return "<button class='btn line small' style='margin:0 6px 6px 0' onclick=\"openThread('"+t.withUid+"')\">"+esc(t.withName||"User")+(t.unread?" ("+t.unread+")":"")+"<br><span class='muted' style='font-weight:400'>"+esc(String(t.lastText||"").slice(0,40))+"</span></button>";
+      }).join(""):"<span class='muted'>No conversations yet. Pick someone above and say Assalamu alaikum!</span>";
+    }
+    return total;
+  }catch(e){ return 0; }
+}
+window.openThread=async function(uid,quiet){
+  inboxOther=uid;
+  var sel=$("inContact"); if(sel) sel.value=uid;
+  var box=$("msgBox");
+  if(!quiet&&box) box.innerHTML="<span class='spin'></span> Loading...";
+  try{
+    var r=await rpc("listMessages",authPayload({withUid:uid}));
+    if(box){
+      box.innerHTML=r.messages.length?r.messages.map(function(m){
+        var mine=m.from===(currentUser&&currentUser.id);
+        return "<div class='chatmsg' style='text-align:"+(mine?"right":"left")+"'><span style='display:inline-block;background:"+(mine?"#e7f6ee":"#fff")+"border:1px solid var(--line);border-radius:10px;padding:6px 10px;max-width:90%'><b>"+esc(mine?"You":m.fromName)+":</b> "+esc(m.text)+"<br><span class='muted' style='font-size:11px'>"+new Date(m.ts).toLocaleString()+"</span></span></div>";
+      }).join(""):"<div class='muted'>No messages yet — say Assalamu alaikum!</div>";
+      box.scrollTop=box.scrollHeight;
+    }
+    refreshThreads();
+  }catch(e){ if(!quiet) toast(friendlyErr(e)); }
+};
+window.sendMsgUI=async function(){
+  var inp=$("msgInput"); if(!inp) return;
+  var t=inp.value.trim();
+  var sel=$("inContact");
+  var to=inboxOther||(sel?sel.value:"");
+  if(!to){ toast("Pick someone to message first."); return; }
+  if(!t) return;
+  inp.value="";
+  try{
+    await rpc("sendMessage",authPayload({to:to,text:t}));
+    await openThread(to,true);
+    if($("inboxMsg")) $("inboxMsg").textContent="";
+  }catch(e){ inp.value=t; if($("inboxMsg")) $("inboxMsg").textContent=friendlyErr(e); }
+};
+async function pollInbox(){
+  if(!authToken||!currentUser) return;
+  if(!$("inboxBox")||$("inboxBox").classList.contains("hidden")) return;
+  try{
+    var th=await rpc("listThreads",authPayload({}));
+    var total=0; th.threads.forEach(function(t){ total+=t.unread|0; });
+    var badge=$("inboxUnread");
+    if(badge){ if(total>0){ badge.textContent=total; badge.classList.remove("hidden"); } else badge.classList.add("hidden"); }
+    if(inboxOther){
+      var r=await rpc("listMessages",authPayload({withUid:inboxOther}));
+      var box=$("msgBox");
+      if(box&&r.messages.length){
+        var last=r.messages[r.messages.length-1];
+        if(box.getAttribute("data-last")!==last.id){
+          box.setAttribute("data-last",last.id);
+          await openThread(inboxOther,true);
+        }
+      }
+    }
+  }catch(e){}
+}
+
+/* ---------- complaints & feedback ---------- */
+window.fileComplaintUI=async function(){
+  var m=$("cpMsg"); m.textContent="Sending...";
+  var t=$("cpText").value.trim();
+  if(!t){ m.textContent="Write your message first."; return; }
+  try{
+    await rpc("fileComplaint",authPayload({kind:$("cpKind").value,againstUid:$("cpAgainst").value,text:t}));
+    m.textContent="✓ Sent. Admin will review and reply here.";
+    $("cpText").value=""; loadComplaints(); toast("Sent to admin.");
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+window.loadComplaints=async function(){
+  var box=$("compList"); if(!box||!currentUser) return;
+  try{
+    var ct=await rpc("listContacts",authPayload({}));
+    var sel=$("cpAgainst");
+    if(sel){ var pv=sel.value; sel.innerHTML="<option value=''>General</option>"; ct.contacts.forEach(function(u){ if(u.role==="teacher"||u.role==="admin"){ var o=document.createElement("option"); o.value=u.id; o.textContent=u.name; sel.appendChild(o); } }); if(pv) sel.value=pv; }
+    var r=await rpc("listComplaints",authPayload({}));
+    if(!r.complaints.length){ box.innerHTML="<span class='muted'>Nothing here yet.</span>"; return; }
+    var me=currentUser, admin=isAdmin();
+    box.innerHTML=r.complaints.map(function(c){
+      var canReply=admin||(c.againstUid===me.id);
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<b>"+esc(c.kind==="feedback"?"Feedback":"Complaint")+"</b> <span class='pill "+(c.status==="resolved"?"paid":"pending")+"'>"+esc(c.status.toUpperCase())+"</span><br>"+
+        "<span class='muted'>From "+esc(c.fromName)+(c.againstName?" • about "+esc(c.againstName):"")+" • "+new Date(c.ts).toLocaleString()+"</span><br>"+
+        "<div style='margin:4px 0'>"+esc(c.text)+"</div>"+
+        (c.reply?"<div style='background:#f6fbf8;border-radius:8px;padding:6px'><b>Reply:</b> "+esc(c.reply)+"</div>":"")+
+        (canReply?"<div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap'><input placeholder='Write reply...' id='rpl_"+c.id+"' value='"+esc(c.reply||"")+"'><button class='btn line small' onclick=\"respondComplaintUI('"+c.id+"',false)\">Reply</button>"+(admin?"<button class='btn green small' onclick=\"respondComplaintUI('"+c.id+"',true)\">Resolve</button>":"")+"</div>":"")+
+        "</div>";
+    }).join("");
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+};
+window.respondComplaintUI=async function(id,resolve){
+  try{
+    var el=$("rpl_"+id);
+    await rpc("respondComplaint",authPayload({id:id,reply:el?el.value:"",resolve:resolve}));
+    loadComplaints(); toast(resolve?"Resolved.":"Reply sent.");
+  }catch(e){ toast(friendlyErr(e)); }
+};
+
+/* ---------- teaching materials ---------- */
+window.saveMaterialUI=async function(){
+  var m=$("mtMsg2"); m.textContent="Publishing...";
+  var title=$("mtTitle2").value.trim();
+  if(!title){ m.textContent="Title required."; return; }
+  try{
+    await rpc("saveMaterial",authPayload({title:title,course:$("mtCourse").value,kind:$("mtKind").value,body:$("mtBody").value,url:$("mtUrl").value.trim()}));
+    m.textContent="✓ Published."; $("mtTitle2").value=""; $("mtBody").value=""; $("mtUrl").value="";
+    loadMaterials(); toast("Material published.");
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+window.loadMaterials=async function(){
+  var box=$("matList"); if(!box||!currentUser) return;
+  box.innerHTML="<span class='spin'></span> Loading...";
+  try{
+    var r=await rpc("listMaterials",authPayload({}));
+    if(!r.materials.length){ box.innerHTML="<span class='muted'>No materials yet."+(isTeacher()?" Publish the first one above.":" Your teacher will publish Qaida pages here.")+"</span>"; return; }
+    box.innerHTML=r.materials.map(function(mt){
+      var link=(mt.kind!=="text"&&mt.url)?("<div style='margin-top:4px'><a class='btn line small' href='"+esc(mt.url)+"' target='_blank' rel='noopener'>Open "+esc(mt.kind)+"</a></div>"):"";
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<b>"+esc(mt.title)+"</b> <span class='tag'>"+esc(mt.kind)+"</span> "+(mt.course?"<span class='tag'>"+esc(mt.course)+"</span>":"")+"<br>"+
+        (mt.body?"<div style='white-space:pre-wrap;margin-top:4px'>"+esc(mt.body)+"</div>":"")+link+
+        "<div class='muted' style='font-size:11px;margin-top:4px'>by "+esc(mt.by||"")+"</div>"+
+        (isAdmin()?"<div style='margin-top:4px'>"+iconBtn("delMaterialUI('"+mt.id+"')",ICON_TRASH,"Delete material",true)+"</div>":"")+
+        "</div>";
+    }).join("");
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+};
+window.delMaterialUI=async function(id){
+  if(window.confirm && !confirm("Delete this material?")) return;
+  try{ await rpc("deleteMaterial",authPayload({id:id})); loadMaterials(); }catch(e){ toast(friendlyErr(e)); }
+};
+
+/* ---------- payroll ---------- */
+window.savePayrollUI=async function(){
+  var m=$("prMsg"); m.textContent="Saving...";
+  try{
+    await rpc("savePayroll",authPayload({teacherUid:$("prTeacher").value,amount:+$("prAmount").value||0,period:$("prPeriod").value.trim()||"Monthly",note:$("prNote").value.trim()}));
+    m.textContent="✓ Added."; loadPayrolls(); toast("Salary added.");
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+window.loadPayrolls=async function(){
+  var box=$("payList"), tot=$("payTotal");
+  if(!box||!currentUser) return;
+  try{
+    if(isAdmin()){
+      var ct=await rpc("listContacts",authPayload({}));
+      var sel=$("prTeacher");
+      if(sel){ var pv=sel.value; sel.innerHTML=""; ct.contacts.forEach(function(u){ if(u.role==="teacher"){ var o=document.createElement("option"); o.value=u.id; o.textContent=u.name; sel.appendChild(o); } }); if(pv) sel.value=pv; }
+    }
+    var r=await rpc("listPayrolls",authPayload({}));
+    if(!r.payrolls.length){ box.innerHTML="<span class='muted'>No salary records yet."+(isAdmin()?" Add the first one above.":" Admin adds your salary here each month.")+"</span>"; if(tot) tot.textContent=""; return; }
+    var pend=r.payrolls.filter(function(p){return p.status!=="paid";}).reduce(function(s,p){return s+p.amount;},0);
+    var paid=r.payrolls.filter(function(p){return p.status==="paid";}).reduce(function(s,p){return s+p.amount;},0);
+    if(tot) tot.innerHTML="Pending: <b style='color:#a00'>$"+pend+"</b> • Paid: <b style='color:var(--green)'>$"+paid+"</b>";
+    var admin=isAdmin();
+    box.innerHTML=r.payrolls.map(function(p){
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+        "<b>$"+p.amount+"</b> — "+esc(p.teacherName)+" <span class='pill "+(p.status==="paid"?"paid":"pending")+"'>"+esc(p.status.toUpperCase())+"</span><br>"+
+        "<span class='muted'>"+esc(p.period)+(p.note?" • "+esc(p.note):"")+(p.paidAt?" • paid "+new Date(p.paidAt).toLocaleDateString():"")+"</span><br>"+
+        (admin&&p.status!=="paid"?"<button class='btn green small' onclick=\"payPayrollUI('"+p.id+"')\">Mark paid</button> ":"")+
+        (admin?iconBtn("delPayrollUI('"+p.id+"')",ICON_TRASH,"Delete salary record",true):"")+
+        "</div>";
+    }).join("");
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+};
+window.payPayrollUI=async function(id){
+  try{ await rpc("payPayroll",authPayload({id:id})); loadPayrolls(); toast("Salary marked paid."); }
+  catch(e){ toast(friendlyErr(e)); }
+};
+window.delPayrollUI=async function(id){
+  if(window.confirm && !confirm("Delete this salary record?")) return;
+  try{ await rpc("deletePayroll",authPayload({id:id})); loadPayrolls(); }catch(e){ toast(friendlyErr(e)); }
+};
+
+/* ---------- admin observe ---------- */
+var lastStudentRegs=[], editingStudentId="";
+window.loadStudents=async function(){
+  var box=$("studentList"); if(!box||!isAdmin()) return;
+  var sc=$("nsCourse");
+  if(sc){ var pv=sc.value; sc.innerHTML="<option value=''>— select —</option>"; activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name; sc.appendChild(o); }); if(pv) sc.value=pv; }
+  box.innerHTML="<span class='spin'></span> Loading students...";
+  try{
+    var r=await rpc("listRegs",authPayload({limit:80}));
+    lastStudentRegs=r.regs||[];
+    renderStudentRows();
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+};
+window.renderStudentRows=function(){
+  var box=$("studentList"); if(!box) return;
+  var q=(($("studentSearch")&&$("studentSearch").value)||"").trim().toLowerCase();
+  var rows=lastStudentRegs.filter(function(x){
+    if(!q) return true;
+    return ((x.studentName||"")+" "+(x.id||"")+" "+(x.course||"")+" "+(x.teacher||"")+" "+(x.parentName||"")+" "+(x.phone||"")).toLowerCase().indexOf(q)>=0;
+  });
+  var cc=$("studentCount"); if(cc) cc.textContent="("+lastStudentRegs.length+" total)";
+  if(!rows.length){ box.innerHTML="<span class='muted'>No students found.</span>"; return; }
+  box.innerHTML=rows.map(function(x){
+    return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+      "<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>"+
+      "<b>"+esc(x.studentName||"—")+"</b> <span class='muted'>"+esc(x.id||"")+"</span>"+
+      "</div><div style='display:flex;gap:5px;flex-shrink:0'>"+
+      iconBtn("viewStudent('"+esc(x.id)+"')",ICON_EYE,"View details",false,"sm")+
+      iconBtn("editStudent('"+esc(x.id)+"')",ICON_EDIT,"Edit student",false,"sm")+
+      iconBtn("teachStudent('"+esc(x.id)+"')",ICON_VIDEO,"Join class",false,"sm")+
+      iconBtn("delStudent('"+esc(x.id)+"')",ICON_TRASH,"Delete student",true,"sm")+"</div></div>"+
+      "<div class='muted'>"+esc(x.course||"—")+(x.teacher?" • "+esc(x.teacher):"")+(x.slot?" • "+esc(x.slot):"")+"</div></div>";
+  }).join("");
+};
+window.toggleStudentForm=function(){
+  var w=$("studentFormWrap"); if(!w) return;
+  var opening=w.classList.contains("hidden");
+  w.classList.toggle("hidden",!opening);
+  if(opening){ cancelStudentEdit(); if($("nsName")) $("nsName").focus(); w.scrollIntoView(); }
+};
+window.cancelStudentEdit=function(){ editingStudentId=""; ["nsName","nsParent","nsPhone","nsTeacher","nsSlot","nsAge"].forEach(function(id){ var el=$(id); if(el) el.value=""; }); if($("nsCourse")) $("nsCourse").value=""; if($("nsGender")) $("nsGender").value=""; $("nsSaveBtn").textContent="Add Student"; var m=$("nsMsg"); if(m) m.textContent=""; };
+window.editStudent=function(id){
+  var x=null; for(var i=0;i<lastStudentRegs.length;i++){ if(lastStudentRegs[i].id===id){ x=lastStudentRegs[i]; break; } }
+  if(!x) return;
+  editingStudentId=id;
+  var w=$("studentFormWrap"); if(w) w.classList.remove("hidden");
+  $("nsName").value=x.studentName||""; $("nsParent").value=x.parentName||""; $("nsPhone").value=x.phone||"";
+  if($("nsCourse")) $("nsCourse").value=x.course||"";
+  $("nsTeacher").value=x.teacher||""; $("nsSlot").value=x.slot||""; $("nsAge").value=x.age||"";
+  if($("nsGender")) $("nsGender").value=x.gender||"";
+  $("nsSaveBtn").textContent="Save Changes";
+  if(w) w.scrollIntoView();
+  if($("nsName")) $("nsName").focus();
+};
+window.saveStudentForm=async function(){
+  var m=$("nsMsg"); m.textContent="Saving...";
+  var payload=authPayload({id:editingStudentId||undefined,studentName:$("nsName").value.trim(),parentName:$("nsParent").value.trim(),phone:$("nsPhone").value.trim(),course:$("nsCourse").value,teacher:$("nsTeacher").value.trim(),slot:$("nsSlot").value.trim(),age:$("nsAge").value.trim(),gender:$("nsGender")?$("nsGender").value:""});
+  if(!payload.studentName||!payload.course){ m.textContent="Student name + course required."; return; }
+  try{ var r=await rpc("saveReg",payload); m.textContent="✓ Saved — Student ID "+r.id; cancelStudentEdit(); await loadStudents(); toast("Student saved."); }
+  catch(e){ m.textContent=friendlyErr(e); }
+};
+window.delStudent=async function(id){
+  if(window.confirm && !confirm("Delete this student admission? Progress linked to this ID is removed too.")) return;
+  try{ await rpc("deleteReg",authPayload({id:id})); closeStudentDetail(); await loadStudents(); toast("Student deleted."); }catch(e){ toast(friendlyErr(e)); }
+};
+window.teachStudent=function(id){
+  if($("cRoom")) $("cRoom").value=id;
+  if($("cName")&&!$("cName").value.trim()&&currentUser) $("cName").value=currentUser.name;
+  showView("classroom"); toast("Room set to "+id+" — pick your role and Join.");
+};
+window.closeStudentDetail=function(){ var d=$("studentDetail"); if(d){ d.classList.add("hidden"); d.innerHTML=""; } };
+window.viewStudent=async function(sid){
+  var d=$("studentDetail"); if(!d) return;
+  d.classList.remove("hidden");
+  d.innerHTML="<span class='spin'></span> Gathering..."; d.scrollIntoView();
+  try{
+    var x=null; for(var i=0;i<lastStudentRegs.length;i++){ if(lastStudentRegs[i].id===sid){ x=lastStudentRegs[i]; break; } }
+    var pro=await rpc("getProgress",{studentId:sid});
+    var att={attempts:[]}, inv={invoices:[]}, les={lessons:[]};
+    try{ att=await rpc("myAttempts",authPayload({studentId:sid})); }catch(e){}
+    try{ inv=await rpc("listInvoices",authPayload({})); }catch(e){}
+    try{ les=await rpc("listLessons",authPayload({from:Date.now()-90*86400000,to:Date.now()+90*86400000})); }catch(e){}
+    var p=pro.progress||{};
+    var myInv=(inv.invoices||[]).filter(function(v){return v.studentId===sid;});
+    var due=myInv.filter(function(v){return v.status!=="paid";}).length;
+    var myLes=(les.lessons||[]).filter(function(L){return L.studentId===sid||((L.students instanceof Array)&&L.students.some(function(s){return s.studentId===sid;}));});
+    var attN=myLes.filter(function(L){return L.sIn;}).length;
+    var atts=att.attempts||[];
+    d.innerHTML="<div style='display:flex;gap:8px;align-items:center'><b style='flex:1'>"+esc((x&&x.studentName)||sid)+"</b> <span class='muted'>"+esc(sid)+"</span><button class='btn line small' onclick=\"closeStudentDetail()\">Close</button></div>"+
+      "<div style='font-size:13px;margin:6px 0'><b>Progress:</b> Sabaq "+esc(p.sabaq||"—")+" • Sabqi "+esc(p.sabqi||"—")+" • Manzil "+esc(p.manzil||"—")+(p.note?" • note: "+esc(p.note):"")+"<br>"+
+      "<b>Attendance:</b> "+attN+"/"+myLes.length+" recent classes joined<br>"+
+      "<b>Quizzes:</b> "+atts.length+(atts.length?" (latest: "+atts[atts.length-1].score+"/"+atts[atts.length-1].total+")":"")+"<br>"+
+      "<b>Fees:</b> "+myInv.length+" invoices, "+due+" unpaid</div>"+
+      "<h4 style='margin:8px 0 4px'>Update progress</h4>"+
+      "<div class='row2'><div><label class='f'>Sabaq</label><input id='sdSabaq' value='"+esc(p.sabaq||"")+"'></div><div><label class='f'>Sabqi</label><input id='sdSabqi' value='"+esc(p.sabqi||"")+"'></div></div>"+
+      "<div class='row2'><div><label class='f'>Manzil</label><input id='sdManzil' value='"+esc(p.manzil||"")+"'></div><div><label class='f'>Attendance (total)</label><input id='sdAtt' type='number' value='"+esc(String(p.attendance||0))+"'></div></div>"+
+      "<label class='f'>Teacher note</label><input id='sdNote' value='"+esc(p.note||"")+"'>"+
+      "<div style='display:flex;gap:8px;margin-top:8px;align-items:center'><button class='btn green small' onclick=\"saveStudentProgress('"+esc(sid)+"')\">Save progress</button><span id='sdMsg' class='muted'></span></div>";
+  }catch(e){ d.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span> <button class='btn line small' onclick=\"closeStudentDetail()\">Close</button>"; }
+};
+window.saveStudentProgress=async function(sid){
+  var m=$("sdMsg"); if(m) m.textContent="Saving...";
+  try{ await rpc("updateProgress",authPayload({studentId:sid,sabaq:$("sdSabaq").value,sabqi:$("sdSabqi").value,manzil:$("sdManzil").value,attendance:+$("sdAtt").value||0,note:$("sdNote").value})); if(m) m.textContent="✓ Saved."; toast("Progress saved."); }
+  catch(e){ if(m) m.textContent=friendlyErr(e); }
+};
+
+/* ---------- student admission (admin-created; student views own) ---------- */
+window.loadStudentSelf=async function(){
+  var box=$("stSelf"); if(!box) return;
+  if(!currentUser||currentUser.role!=="student"){ box.innerHTML="<span class='muted'>Login with your student account to see your admission.</span>"; return; }
+  box.innerHTML="<span class='spin'></span> Loading...";
+  try{
+    var r=await rpc("myRegs",authPayload({}));
+    if(!r.regs.length){ box.innerHTML="<span class='muted'>No admission linked yet — ask the admin to link your Student ID to this login.</span>"; return; }
+    box.innerHTML=r.regs.map(function(x){
+      return "<div style='border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0'><b>"+esc(x.studentName)+"</b><br><span class='muted'>Student ID / Room ID: <b>"+esc(x.id)+"</b> • "+esc(x.course)+" • "+esc(x.slot||"")+"</span><br><button class='btn line small' onclick=\"document.getElementById('stSid').value='"+esc(x.id)+"';studentProgress()\">View progress</button> <button class='btn line small' onclick=\"document.getElementById('cRoom').value='"+esc(x.id)+"';showView('classroom')\">Join class</button></div>";
+    }).join("");
+    if(r.regs.length===1){ var si=$("stSid"); if(si&&!si.value) si.value=r.regs[0].id; studentProgress(); }
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+};
+window.studentProgress=async function(){
+  var sid=$("stSid").value.trim();
+  var box=$("stProg");
+  if(!sid){ box.textContent="Enter your Student ID."; return; }
+  box.innerHTML="<span class='spin'></span> Loading...";
+  try{
+    var r=await rpc("getProgress",{studentId:sid});
+    var p=r.progress;
+    box.innerHTML=p?("<b>Sabaq:</b> "+esc(p.sabaq||"—")+"<br><b>Sabqi:</b> "+esc(p.sabqi||"—")+"<br><b>Manzil:</b> "+esc(p.manzil||"—")+"<br><b>Classes:</b> "+esc(String(p.attendance||0))+"<br><b>Note:</b> "+esc(p.note||"")):"<span class='muted'>No progress yet — your teacher updates it after each class.</span>";
+  }catch(e){ box.textContent="Error: "+e.message; }
+};
+
+/* ---------- certificates ---------- */
+window.issueCertUI=async function(){
+  var m=$("cfMsg"); m.textContent="Issuing...";
+  try{
+    var r=await rpc("issueCertificate",authPayload({studentId:$("cfStudent").value,course:$("cfCourse").value,note:$("cfNote").value}));
+    m.innerHTML="✓ Issued. Code: <b>"+esc(r.certificate.code)+"</b>";
+    loadMyCerts(); toast("Certificate issued: "+r.certificate.code);
+  }catch(e){ m.textContent=friendlyErr(e); }
+};
+window.loadMyCerts=async function(){
+  var box=$("myCerts"); if(!box||!currentUser) return;
+  try{
+    var out="";
+    if(currentUser.role==="parent"){
+      var regs=await rpc("myRegs",authPayload({}));
+      var all=[];
+      for(var i=0;i<regs.regs.length;i++){
+        var mine=regs.regs[i];
+        out+="<div style='font-size:13px'><b>"+esc(mine.studentName)+"</b> <span class='muted'>"+esc(mine.id)+"</span> — certificates below are verified by code.</div>";
+      }
+      if(!regs.regs.length) out="<span class='muted'>No admissions yet.</span>";
+    }else{
+      out="<span class='muted'>Issue certificates above. Verify any code on Home → Verify Certificate.</span>";
+    }
+    box.innerHTML=out;
+  }catch(e){}
+};
+window.verifyCertUI=async function(){
+  var code=$("verifyInput").value.trim();
+  var box=$("verifyResult");
+  if(!code){ box.textContent="Enter a code."; return; }
+  box.innerHTML="<span class='spin'></span> Verifying...";
+  try{
+    var r=await rpc("verifyCertificate",{code:code});
+    if(r.valid){
+      var c=r.certificate;
+      box.innerHTML="<div style='border:2px solid var(--green);border-radius:12px;padding:12px;background:#f0faf5'>✓ <b>VALID CERTIFICATE</b><br>Student: <b>"+esc(c.studentName)+"</b><br>Course: "+esc(c.course)+"<br>Teacher: "+esc(c.teacher)+"<br><span class='muted'>Issued: "+new Date(c.ts).toLocaleDateString()+" • Code: "+esc(c.code)+"</span></div>";
+    }else box.innerHTML="<div style='border:2px solid #a00;border-radius:12px;padding:12px'>✗ Invalid code — no such certificate.</div>";
+  }catch(e){ box.textContent="Error: "+e.message; }
+};
+
+/* ---------- boot ---------- */
+/* ---------- boot ---------- */
+function boot(){
+  try{ renderStatic(); }catch(e){ console.warn("renderStatic failed",e); }
+  try{ initMarquees(); }catch(e){ console.warn("marquees failed",e); }
+  try{ initBoard(); }catch(e){ console.warn("board failed",e); }
+  try{ initBookPointer(); }catch(e){ console.warn("pointer failed",e); }
+  try{ ensureSocket(); }catch(e){}
+  try{ loadCatalog(); }catch(e){}
+  try{ restoreSession(); }catch(e){}
+  try{ setLang(LANG); }catch(e){}
+  try{ var fy=$("footYear"); if(fy) fy.textContent=new Date().getFullYear(); }catch(e){}
+  try{ startNotifPoll(); }catch(e){}
+  try{ addQuizQ(); }catch(e){}
+  document.querySelectorAll("#mainNav button").forEach(function(b){
+    b.onclick=function(){ showView(b.getAttribute("data-view")); };
+  });
+    var ci=$("chatInput"); if(ci) ci.addEventListener("keydown",function(e){ if(e.key==="Enter") sendChat(); });
+  var mi=$("msgInput"); if(mi) mi.addEventListener("keydown",function(e){ if(e.key==="Enter") sendMsgUI(); });
+  var ic=$("inContact"); if(ic) ic.onchange=function(){ openThread(ic.value); };
+  var st=$("showTrans"); if(st) st.onchange=function(){ renderQuran(); };
+  var fd=$("feeDue"); if(fd&&!fd.value){ try{ fd.value=new Date(Date.now()+7*86400000).toISOString().slice(0,10); }catch(e){} }
+  window.routeHash=function(){
+    var h=""; try{ h=location.hash; }catch(e){}
+    var vm=/verify\/([A-Za-z0-9-]+)/.exec(h);
+    if(vm){ showView("home"); var vi=$("verifyInput"); if(vi){ vi.value=vm[1].toUpperCase(); setTimeout(verifyCertUI,600); } return; }
+    var views=["tregister","register","classroom","parent","student","teacher","admin","account","legal"];
+    for(var i=0;i<views.length;i++){ if(h.indexOf(views[i])>=0){ showView(views[i]); return; } }
+    if(h.indexOf("dashboard")>=0){ goPortal(); return; }
+  };
+  try{ window.addEventListener("hashchange",function(){ window.routeHash(); }); }catch(e){}
+  window.routeHash();
+  }
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot);
+else boot();
+})();

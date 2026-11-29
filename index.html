@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noor-E-Quran — Learn Quran Online</title>
+<meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand" onclick="showView('home')" title="Home" role="link" tabindex="0" onkeydown="if(event.key==='Enter')showView('home')"><div class="brand-mark">ٱ</div><div><span id="brandName">Noor-E-Quran</span><small id="brandTagline">Learn Quran Online</small></div></div>
+    <nav class="mainnav" id="mainNav">
+      <button data-view="classroom">Classroom</button>
+      <button data-view="parent">Parent</button>
+      <button data-view="student">Student</button>
+      <button data-view="teacher">Teacher</button>
+      <button data-view="admin">Admin</button>
+    </nav>
+    <div class="top-actions">
+      <div class="lang-wrap">
+        <button class="lang-btn" id="langBtn" onclick="toggleLangMenu(event)" title="Language" aria-haspopup="true">🇬🇧 EN ▾</button>
+        <div id="langMenu" class="drop-menu hidden" role="menu">
+          <button class="drop-item" onclick="setLangUI('en')"><span>🇬🇧 English</span><span class="drop-code">EN</span></button>
+          <button class="drop-item" onclick="setLangUI('ur')"><span>🇵🇰 اردو</span><span class="drop-code">UR</span></button>
+        </div>
+      </div>
+      <div class="acct-wrap">
+        <span id="accountName" class="acct-name hidden"></span>
+        <button id="accountBtn" onclick="toggleAccountMenu(event)" aria-label="Account" aria-haspopup="true"><span class="acct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span id="acctDot" class="acct-dot off" title="logged out"></span><span id="bellBadge" class="hidden"></span></button>
+        <div id="accountMenu" class="drop-menu acct-menu hidden" role="menu"></div>
+      </div>
+    </div>
+  </div>
+  <div class="news-ticker" id="newsTicker">
+    <span class="news-label" id="newsLabel">✦ Daily Dua</span>
+    <div class="news-view"><div class="news-track" id="newsTrack"></div></div>
+  </div>
+</div>
+<div class="wrap">
+  <div id="notifPanel" class="card hidden" style="margin-bottom:12px">
+    <div style="display:flex;gap:8px;align-items:center"><h3 style="margin:0">Notifications</h3><button class="btn line small" onclick="markAllRead()">Mark all read</button></div>
+    <div id="notifList" style="margin-top:8px"><span class="muted">Login to see notifications.</span></div>
+  </div>
+  <!-- HOME -->
+  <section id="view-home">
+    <div class="hero">
+      <h1><span id="heroTitle">Learn Quran Online with</span> <span id="heroHl">Certified Qaris &amp; Ustadhas</span></h1>
+      <p id="heroSub">1-on-1 live video classes for kids &amp; adults. Noorani Qaida, Nazra, Hifz, Tajweed and Ijazah — with parent reports, attendance and memorization tracking.</p>
+      <div class="cta-row">
+        <button id="heroTrialBtn" class="btn" onclick="openTrialPopup()">Free 3-Day Trial</button>
+        <button class="btn ghost" onclick="showView('classroom')">Join Live Class</button>
+      </div>
+      <div class="badges" id="heroBadges"><span class="badge">✓ Male &amp; Female Teachers</span><span class="badge">✓ 24/7 Flexible Timings</span><span class="badge">✓ Monthly Progress Reports</span><span class="badge">✓ Affordable Family Plans</span></div>
+    </div>
+
+    <div class="kpis" id="kpiRow">
+      <div class="card"><b>1,200+</b><span class="muted">Students worldwide</span></div>
+      <div class="card"><b>45+</b><span class="muted">Certified teachers</span></div>
+      <div class="card"><b>4.9★</b><span class="muted">Parent rating</span></div>
+      <div class="card"><b>15+</b><span class="muted">Countries served</span></div>
+    </div>
+
+    <div class="sec-head" id="sec-courses"><h2>Courses</h2><div class="hcar-nav"><button class="btn line small" onclick="slideTrack('courseGrid',-1)" aria-label="Previous courses">‹</button><button class="btn line small" onclick="slideTrack('courseGrid',1)" aria-label="Next courses">›</button></div></div>
+    <div class="hcar"><div class="hcar-track" id="courseGrid"></div></div>
+
+    <div class="card" style="margin-top:16px">
+      <h3>How it works</h3>
+      <ol style="font-size:14px;line-height:1.7" id="howSteps">
+        <li>Family sends an <b>account request</b> — the admin creates logins for parent and student.</li>
+          <li>We assign a teacher + time slot on WhatsApp/email within 24 hours.</li>
+          <li>Student joins <b>Live Classroom</b> with Room ID — video, Quran reader, whiteboard &amp; chat.</li>
+          <li>Parents track <b>attendance, Sabaq/Sabqi/Manzil</b> in their portal.</li>
+        </ol>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn green" onclick="showView('register')">Register</button><button id="howTrialBtn" class="btn line" onclick="openTrialPopup()">Free Trial</button></div>
+    </div>
+
+    <h2 id="sec-teachers">Our Teachers</h2>
+    <div class="marquee"><div class="marquee-track t-track" id="teacherGrid"></div></div>
+
+    <h2 id="sec-fees">Monthly Fee Plans</h2>
+    <div class="card plan-wrap" id="pricingGrid"></div>
+    <p class="muted" id="feeNote">Admission fee: $10 one-time (waived this month). Family discount: 20% off for 3+ kids. Female teachers available for sisters &amp; kids.</p>
+
+    <h2 id="sec-reviews">What Families Say</h2>
+    <div class="marquee"><div class="marquee-track r-track" id="reviewTrack"></div></div>
+    <div class="card" id="sec-review-form" style="margin-top:12px;text-align:center">
+      <h3 style="margin-top:0">Studied with us?</h3>
+      <p class="muted" style="font-size:12px">Parents &amp; students — share your experience. It appears here after admin approval. Jazakum Allahu Khairan!</p>
+      <button class="btn green" onclick="openFbModal('review')">★ Share your experience</button>
+    </div>
+
+    <div class="card" id="sec-verify"><h3>Verify Certificate</h3>
+        <p class="muted">Every completion certificate has a code (e.g. NQ-123456). Enter it to verify authenticity.</p>
+        <div style="display:flex;gap:8px"><input id="verifyInput" placeholder="NQ-123456"><button class="btn green" onclick="verifyCertUI()">Verify</button></div>
+        <div id="verifyResult" style="margin-top:8px"></div>
+      </div>
+    <div class="card" id="sec-faq" style="margin-top:16px"><h3>FAQs</h3><div id="faqBox">
+        <details open><summary>What do we need for online class?</summary><div class="muted">A phone/laptop, internet, and this website. No app install. Use Chrome. Allow camera + mic when joining classroom.</div></details>
+        <details><summary>How do we pay fees?</summary><div class="muted">Monthly fee invoices appear inside your Parent/Student portal with due dates. No payment is taken on this page — the admin confirms everything on WhatsApp.</div></details>
+        <details><summary>Can I choose male/female teacher?</summary><div class="muted">Yes — mention your preference in the account request. Female teachers available for kids &amp; sisters.</div></details>
+        <details><summary>How do parents monitor progress?</summary><div class="muted">The Parent portal shows Sabaq, Sabqi, Manzil, attendance and teacher notes, updated after every class.</div></details>
+      </div>
+      </div>
+  </section>
+
+  <!-- REGISTER (instant: email+password, logged in at once — self student or parent+children) -->
+  <section id="view-register" class="hidden">
+    <div class="card" style="max-width:640px;margin:0 auto">
+      <h2 style="margin-top:0">Register</h2>
+      <p class="muted">Create your login in seconds. No waiting for approval — your login works instantly.</p>
+      <label class="f">Who is this registration for?</label>
+      <div class="row2">
+        <label style="display:block;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px"><input type="radio" name="rgKind" value="self" checked onchange="regKindUI()" style="width:auto"> Myself — I'm the student</label>
+        <label style="display:block;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px"><input type="radio" name="rgKind" value="family" onchange="regKindUI()" style="width:auto"> My children — I'm the parent</label>
+      </div>
+      <div id="regSelf" style="margin-top:10px">
+        <label class="f">Full name *</label><input id="rgName" placeholder="e.g. Ahmed Khan">
+        <div class="row2"><div><label class="f">Email (for your login) *</label><input id="rgEmail" placeholder="you@email.com" autocapitalize="off" autocomplete="email"></div><div><label class="f">Password (min 6 chars) *</label><input id="rgPw" type="password" placeholder="Choose a strong password" autocomplete="new-password"></div></div>
+        <div class="row2"><div><label class="f">WhatsApp number</label><input id="rgPhone" placeholder="+92 300 1234567"></div><div><label class="f">Age</label><input id="rgAge" placeholder="e.g. 12"></div></div>
+        <div class="row2"><div><label class="f">Gender</label><select id="rgGender"><option value="">Select</option><option> Male</option><option>Female</option></select></div><div><label class="f">Course you want to learn</label><select id="rqCourse"></select></div></div>
+        <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn green" id="rgBtnSelf" onclick="familySignupUI()">Create my student account</button><span id="rgMsg" class="muted"></span></div>
+      </div>
+      <div id="regFamily" class="hidden" style="margin-top:10px">
+        <div id="regParentFields">
+          <label class="f">Parent full name *</label><input id="rgPName" placeholder="e.g. Ahmed Khan">
+          <div class="row2"><div><label class="f">Parent email (main login — pays fees) *</label><input id="rgPEmail" placeholder="you@email.com" autocapitalize="off" autocomplete="email"></div><div><label class="f">Parent password (min 6 chars) *</label><input id="rgPPw" type="password" placeholder="Choose a strong password" autocomplete="new-password"></div></div>
+          <label class="f">WhatsApp number</label><input id="rgPPhone" placeholder="+92 300 1234567">
+        </div>
+        <p id="regAttachNote" class="hidden muted" style="font-size:13px">Adding to your parent account — your login stays the same.</p>
+        <div class="row2" style="margin-top:8px"><div><label class="f">How many children?</label><input id="rgKidN" type="number" min="1" max="6" value="1" onchange="regKidsUI()"></div><div><label class="f">&nbsp;</label><div class="muted" style="font-size:12px">1 relative or many — each child gets a separate sub-account.</div></div></div>
+        <div id="regKids"></div>
+        <p class="muted" style="font-size:12px">Each child gets their own sub-account + Student ID, and logs in with Student ID + this password.</p>
+        <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn green" id="rgBtnFam" onclick="familySignupUI()">Create family accounts</button><span id="rgFamMsg" class="muted"></span></div>
+      </div>
+      <div id="rgDone" class="hidden" style="margin-top:10px"></div>
+      <p class="muted" style="font-size:12px;margin-top:10px">Already have a login? <a href="javascript:void(0)" onclick="showView('account')">Login here</a>. Want to try a free class first? <a href="javascript:void(0)" onclick="showView('home')">Book a free trial on Home</a>.</p>
+    </div>
+  </section>
+
+  <!-- TEACHER REGISTER (separate flow: instant teacher login, profile form, admin assigns courses) -->
+  <section id="view-tregister" class="hidden">
+    <div class="card" style="max-width:520px;margin:0 auto">
+      <h2 style="margin-top:0">Teacher Registration</h2>
+      <p class="muted">Create your teacher login in seconds — just email + password. Your role is set to <b>teacher</b> automatically. After registering you will complete your teaching profile (name, gender, education, experience, contact).</p>
+      <label class="f">Email (for your login) *</label><input id="trEmail" placeholder="you@email.com" autocapitalize="off" autocomplete="email">
+      <label class="f">Password (min 6 chars) *</label><input id="trPw" type="password" placeholder="Choose a strong password" autocomplete="new-password">
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn green" onclick="teacherSignupUI()">Register as Teacher</button><span id="trMsg" class="muted"></span></div>
+      <p class="muted" style="font-size:12px;margin-top:10px">Already have a login? <a href="javascript:void(0)" onclick="showView('account')">Login here</a>.</p>
+    </div>
+  </section>
+
+  <!-- CLASSROOM -->
+  <section id="view-classroom" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">Live Video Classroom</h2>
+      <p class="muted">Teacher + student join the same <b>Room ID</b> (use your Student ID, e.g. NQ-12-AB34, or a custom code like <code>demo-class-1</code>). Allow camera/mic. When class starts, both <b>teacher and student cameras</b> turn on — observers stay camera-off. The <b>Mushaf book page</b> carries the teacher's 👆 pointer + ayah highlighter with recitation/translation voice.</p>
+      <div class="row2">
+        <div><label class="f">Room ID</label><input id="cRoom" value="demo-class-1"></div>
+        <div><label class="f">Your name</label><input id="cName" placeholder="e.g. Ali (Student)"></div>
+      </div>
+      <div class="row2">
+        <div><label class="f">Role</label><select id="cRole"><option value="student">Student</option><option value="teacher">Teacher</option><option value="parent">Parent / Guest</option><option value="observer">Observer (watch only)</option></select></div>
+        <div><label class="f">&nbsp;</label><div style="display:flex;gap:8px"><button class="btn green" id="joinBtn" onclick="joinClass()">Join Class</button><button class="btn line" id="leaveBtn" onclick="leaveClass()" disabled>Leave</button></div></div>
+      </div>
+      <div id="roomStatus" class="muted" style="margin-top:8px">Not connected. Practice mode works with camera only if server offline.</div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">Live now — observe a class</h3><button class="btn line small" onclick="loadLiveRooms()">Refresh</button></div>
+      <p class="muted">Admins see every live class; parents see their own children's classes; teachers see their own. Join as <b>Observer</b>: your camera stays off and no attendance is marked — and everyone in the room sees that you joined to observe.</p>
+      <div id="liveList" style="margin-top:8px"><span class="muted">Login to see live classes.</span></div>
+    </div>
+
+    <div class="classroom" style="margin-top:12px">
+      <div class="card">
+        <div class="videos" id="videoGrid">
+          <div class="video-tile"><video id="localVideo" autoplay muted playsinline></video><div class="nm" id="localName">You</div></div>
+          <div id="remoteTiles" style="display:contents"></div>
+        </div>
+        <div class="controls">
+          <button class="btn line small" id="muteBtn" onclick="toggleMute()">Mute Mic</button>
+          <button class="btn line small" id="camBtn" onclick="toggleCam()">Stop Camera</button>
+          <button class="btn line small" onclick="shareScreen()">Share Screen</button>
+          <button class="btn line small" onclick="syncAyah()">Sync Ayah →</button>
+        </div>
+        <div class="muted" id="peerStatus">Peers: 0</div>
+        <div class="muted" id="camStatus" style="font-size:12px">Teacher camera: — • Student camera: —</div>
+        <div class="muted" id="peerList" style="font-size:12px"></div>
+        <div class="tabs"><button data-tab="quran" class="active" onclick="switchTab('quran')">Mushaf Reader</button><button data-tab="board" onclick="switchTab('board')">Whiteboard</button><button data-tab="progress" onclick="switchTab('progress')">Lesson / Progress</button></div>
+        <div id="tab-quran">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><input id="surahSearch" placeholder="Search surah (e.g. Yasin, 36, Mulk)..." style="flex:1;min-width:180px"><select id="surahSel" style="max-width:260px"></select></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><button class="btn line small" onclick="prevAyah()">◀ Prev</button><button class="btn line small" onclick="nextAyah()">Next ▶</button><button class="btn line small" id="ayahAudioBtn" onclick="playAyahAudio()">▶ Listen</button><label class="muted" style="font-size:12px"><input type="checkbox" id="showTrans" checked style="width:auto"> translation</label><span class="muted" id="surahInfo" style="font-size:12px"></span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><button class="btn line small" id="bookPageBtn" onclick="toggleBookPage()">📖 Book page: off</button><button class="btn line small" id="ptrBtn" onclick="togglePointer()">👆 Pointer: off</button><span class="muted" style="font-size:12px">Teacher clicks an ayah to point + highlight it for the student.</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><label class="muted" style="font-size:12px">Voice <select id="reciterSel" style="max-width:170px"><option value="Alafasy_128kbps">Mishary Alafasy</option><option value="Husary_128kbps">Mahmoud Al-Husary</option><option value="Minshawy_Murattal_128kbps">Al-Minshawi</option></select></label><label class="muted" style="font-size:12px">Speed <select id="speedSel" style="max-width:90px"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option></select></label><label class="muted" style="font-size:12px"><input type="checkbox" id="autoPlayChk" checked style="width:auto"> auto-play</label><label class="muted" style="font-size:12px"><input type="checkbox" id="loopAyahChk" style="width:auto"> loop ayah</label><button class="btn line small" onclick="speakTranslation()">🔊 Read translation</button></div>
+          <div id="quranStatus" class="muted" style="font-size:12px;margin-bottom:6px"></div>
+          <div class="muted" id="voiceStatus" style="font-size:12px;margin-bottom:6px">🎙 Teacher voice is live through the mic (unmute to speak). Recitation voice plays the current ayah.</div>
+          <div id="bookWrap" style="position:relative"><div class="quran-ar" id="quranBox"></div><div id="ownPointer" class="book-ptr hidden">👆<span class="plabel">you</span></div><div id="peerPointer" class="book-ptr peer hidden">👆<span class="plabel">teacher</span></div></div>
+          <div class="trans" id="quranTrans"></div>
+          <div class="muted" id="tajweedTip" style="margin-top:8px"></div>
+          <audio id="ayahAudio" style="display:none"></audio>
+        </div>
+        <div id="tab-board" class="hidden">
+          <canvas id="whiteboard" width="700" height="280"></canvas>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input type="color" id="penColor" value="#0b6b4f" style="width:50px"><button class="btn line small" onclick="clearBoard(true)">Clear</button><span class="muted">Draw Qaida letters / Tajweed practice. Strokes sync to peer.</span></div>
+        </div>
+        <div id="tab-progress" class="hidden">
+          <div class="row2"><div><label class="f">Student ID</label><input id="prStudent" placeholder="NQ-..."></div><div><label class="f">Attendance (total classes)</label><input id="prAtt" type="number" value="1"></div></div>
+          <label class="f">Sabaq (today's lesson)</label><input id="prSabaq" placeholder="e.g. Surah Al-Fatiha ayah 1-3">
+          <label class="f">Sabqi (revision)</label><input id="prSabqi" placeholder="e.g. Last 3 lessons">
+          <label class="f">Manzil (memorized revision)</label><input id="prManzil" placeholder="e.g. Juz 30, Surah Ikhlas">
+          <label class="f">Teacher note</label><textarea id="prNote" rows="2" placeholder="MashaAllah, good Makharij. Practice noon sakinah."></textarea>
+          <div style="margin-top:8px"><button class="btn green small" onclick="saveProgress()">Save Progress</button> <span id="prMsg" class="muted"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Class Chat</h3>
+        <div class="chatbox" id="chatBox"><div class="muted">Chat appears here. Be kind. Assalamu alaikum!</div></div>
+        <div style="display:flex;gap:8px;margin-top:8px"><input id="chatInput" placeholder="Type message... (Enter to send)"><button class="btn green" onclick="sendChat()">Send</button></div>
+        <h3>Class checklist</h3>
+        <ul class="muted" style="font-size:13px;line-height:1.7">
+          <li>☐ Dua at start, attendance marked</li>
+          <li>☐ Sabaq recited twice by student</li>
+          <li>☐ Tajweed correction (Makharij, Madd, Ghunnah)</li>
+          <li>☐ Homework set + synced ayah confirmed</li>
+        </ul>
+        <h3>Troubleshooting</h3>
+        <p class="muted" style="font-size:13px">No remote video? Both must use same Room ID, allow camera, use Chrome/HTTPS. If server offline you still see your own camera (practice mode). Re-join generates a fresh connection.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCOUNT -->
+  <section id="view-account" class="hidden">
+    <div class="card" id="accountCard">
+      <h3 style="margin-top:0">Login to your account</h3>
+      <div id="setupPanel" class="hidden" style="border:2px dashed var(--gold);border-radius:12px;padding:12px;margin-bottom:12px">
+        <h4 style="margin-top:0">First setup — create the admin login</h4>
+        <p class="muted" style="font-size:12px">No accounts exist yet. Create the academy admin account here. Afterwards, only the admin creates logins (approved from account requests).</p>
+        <div class="row2"><div><label class="f">Admin full name</label><input id="suName" placeholder="e.g. Academy Admin"></div><div><label class="f">Admin email</label><input id="suEmail" placeholder="admin@example.com"></div></div>
+        <label class="f">Password (min 6 chars)</label><input id="suPw" type="password" placeholder="Choose a strong password">
+        <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn green" onclick="setupAdminUI()">Create admin account</button><span id="suMsg" class="muted"></span></div>
+      </div>
+      <div id="authLoggedOut">
+        <div class="tabs"><button data-atab="login" class="active" onclick="switchAuthTab('login')">Login</button><button data-atab="forgot" onclick="switchAuthTab('forgot')">Forgot password</button></div>
+        <div id="atab-login">
+          <div class="row2"><div><label class="f">Email or Student ID</label><input id="aLoginEmail" placeholder="you@email.com or NQ-..."></div><div><label class="f">Password</label><input id="aLoginPw" type="password" placeholder="••••••••"></div></div>
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn green" onclick="doLogin()">Login</button><span id="aLoginMsg" class="muted"></span></div>
+          <p class="muted" style="font-size:13px">No login yet? <a href="javascript:void(0)" onclick="showView('register')">Register</a> — the admin will create it for you.</p>
+        </div>
+        <div id="atab-forgot" class="hidden">
+          <div class="row2"><div><label class="f">Account email</label><input id="aFgEmail" placeholder="you@email.com"></div><div><label class="f">Reset code</label><input id="aFgCode" placeholder="6-digit code"></div></div>
+          <label class="f">New password</label><input id="aFgPw" type="password" placeholder="New password (min 6 chars)">
+          <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn green small" onclick="doRequestReset()">1. Send code</button><button class="btn green small" onclick="doConfirmReset()">2. Set new password</button><span id="aFgMsg" class="muted"></span></div>
+          <p class="muted" style="font-size:12px">Demo: the reset code is shown on screen after step 1. Production: send it via WhatsApp/SMS instead of displaying it.</p>
+        </div>
+      </div>
+      <div id="authLoggedIn" class="hidden">
+        <div id="authWho"></div>
+        <div style="margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px">
+          <label class="f" style="margin-top:0">Email (login — cannot be changed)</label>
+          <input id="aProfEmail" readonly disabled style="opacity:.7;background:#f3f6f4" placeholder="you@email.com">
+          <p class="muted" style="font-size:12px;margin:6px 0 0">Your account is linked to this email. To change it, contact the admin.</p>
+        </div>
+        <h4 style="margin:14px 0 6px">Update profile</h4>
+        <div class="row2"><div><label class="f">Full name</label><input id="aProfName" placeholder="e.g. Ahmed Khan"></div><div><label class="f">WhatsApp number</label><input id="aProfPhone" placeholder="+92 ..."></div></div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><button class="btn line small" onclick="doUpdateProfile()">Save profile</button><span id="aProfMsg" class="muted"></span></div>
+        <div id="settingsTeacherWrap" class="hidden" style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px">
+          <h4 style="margin:0">Teaching profile — qualifications</h4>
+          <p class="muted" style="font-size:12px">Parents see this on Home. Same profile as in your Teacher Portal → My Profile.</p>
+          <div class="row2"><div><label class="f">Experience</label><input id="spExp" placeholder="e.g. 6 years"></div><div><label class="f">Education</label><input id="spEdu" placeholder="e.g. Hifz, Tajweed certification"></div></div>
+          <div class="row2"><div><label class="f">Specialty</label><input id="spSpec" placeholder="Hifz & Tajweed"></div><div><label class="f">Languages</label><input id="spLang" placeholder="English, Urdu"></div></div>
+          <div class="row2"><div><label class="f">Label / tag</label><input id="spTag" placeholder="Male • Qari"></div><div><label class="f">Subjects you can teach</label><input id="spSubjects" placeholder="e.g. Noorani Qaida, Nazra, Hifz, Tajweed"></div></div>
+          <div class="row2"><div><label class="f">Gender</label><select id="spGender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div><div></div></div>
+          <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green small" onclick="saveSettingsTeacherProfileUI()">Save teaching profile</button><span id="spMsg" class="muted"></span></div>
+          <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green" onclick="saveTeacherFullProfileUI()">Save complete profile</button><span id="spFullMsg" class="muted"></span></div>
+          <p class="muted" style="font-size:12px;margin:6px 0 0">Save complete profile stores your name, contact number and teaching profile together.</p>
+        </div>
+        <h4 style="margin:14px 0 6px">Password</h4>
+        <a href="javascript:void(0)" id="pwToggleLink" onclick="togglePwForm()">Change password ›</a>
+        <div id="pwFormWrap" class="hidden" style="margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:10px">
+          <div class="row2"><div><label class="f">Current password</label><input id="aChOld" type="password" autocomplete="current-password"></div><div><label class="f">New password (min 6 chars)</label><input id="aChNew" type="password" autocomplete="new-password"></div></div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><button class="btn line small" onclick="doChangePassword()">Change password</button><span id="aChMsg" class="muted"></span></div>
+        </div>
+        <div id="siteSettingsWrap" style="margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:10px">
+          <h4 style="margin:0">Site settings</h4>
+          <p class="muted" style="font-size:12px;margin:4px 0 0">More settings coming soon.</p>
+        </div>
+      </div>
+      <div id="adminUsersWrap" class="hidden" style="margin-top:12px">
+        <h4>User management (admin only)</h4>
+        <p class="muted" style="font-size:12px">Approve pending teachers here — approval also creates their public teacher profile.</p>
+       <div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn line small" onclick="loadAdminUsers()">Refresh users</button><span id="aAdminMsg" class="muted"></span></div>
+        <div id="adminUsers"></div>
+      </div>
+    </div>
+    <div class="card hidden" id="acctNotifCard" style="margin-top:12px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">Notifications</h3><button class="btn line small" onclick="markAllRead()">Mark all read</button></div>
+      <div id="acctPageNotifs" style="margin-top:8px"><span class="muted">Login to see notifications.</span></div>
+    </div>
+  </section>
+
+  <!-- PARENT PORTAL -->
+  <section id="view-parent" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">Parent Portal</h2>
+      <p class="muted">One simple place for parents: children, classes, fees, homework, messages and complaints.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn green small" onclick="showView('register')">Register another child</button><button class="btn line small" onclick="showView('account')">My account</button></div>
+    </div>
+    <div id="cards_parent" style="margin-top:12px"></div>
+  </section>
+
+  <!-- STUDENT PORTAL -->
+  <section id="view-student" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">Student Portal</h2>
+      <p class="muted" id="studentIntro">Your learning home: join class, read Quran, take exams, do homework, pay fee, send messages, give feedback.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn green small" onclick="showView('classroom')">Join my class</button><button class="btn line small" onclick="showView('account')">My account</button></div>
+    </div>
+    <div class="card" id="cardStudentSelf" style="margin-top:12px">
+      <h3 style="margin-top:0">My Admission</h3>
+      <p class="muted">Your admission and Student ID (use it as the Room ID to join class). Progress below is updated by your teacher after each class.</p>
+      <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><button class="btn line small" onclick="loadStudentSelf()">Refresh my admission</button></div>
+      <div id="stSelf"><span class="muted">Login to see your admission.</span></div>
+      <h4>My progress</h4>
+      <div style="display:flex;gap:8px"><input id="stSid" placeholder="Student ID e.g. NQ-1-AB12"><button class="btn line small" onclick="studentProgress()">Check</button></div>
+      <div id="stProg" style="margin-top:8px"></div>
+    </div>
+    <div id="cards_student" style="margin-top:12px"></div>
+  </section>
+
+  <!-- TEACHER PORTAL -->
+  <section id="view-teacher" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">Teacher Portal</h2>
+      <p class="muted">Your teaching home: students, classes, homework, messages, salary — all in tabs.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn green small" onclick="showView('classroom')">Open Classroom</button><button class="btn line small" onclick="showView('account')">Settings</button></div>
+    </div>
+    <div class="atabs">
+      <button data-ttab="overview" class="active" onclick="switchTeacherTab('overview')">Overview <span id="tTodoBadge" class="pill pending hidden" style="margin-left:4px"></span></button>
+      <button data-ttab="students" onclick="switchTeacherTab('students')">My Students</button>
+      <button data-ttab="classes" onclick="switchTeacherTab('classes')">Classes</button>
+      <button data-ttab="homework" onclick="switchTeacherTab('homework')">Homework</button>
+      <button data-ttab="quizzes" onclick="switchTeacherTab('quizzes')">Quizzes</button>
+      <button data-ttab="fees" onclick="switchTeacherTab('fees')">Fees</button>
+      <button data-ttab="salary" onclick="switchTeacherTab('salary')">Salary</button>
+      <button data-ttab="inbox" onclick="switchTeacherTab('inbox')">Messages</button>
+      <button data-ttab="feedback" onclick="switchTeacherTab('feedback')">Feedback</button>
+      <button data-ttab="materials" onclick="switchTeacherTab('materials')">Materials</button>
+      <button data-ttab="profile" onclick="switchTeacherTab('profile')">My Profile</button>
+    </div>
+    <div id="ttab-overview">
+      <div class="card" id="cardTeacherDash" style="margin-top:12px">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <h3 style="margin:0;flex:1">Overview — today at a glance</h3>
+          <button class="btn line small" onclick="loadTeacherOverview()">Refresh</button>
+        </div>
+        <div id="tDashStats" style="margin-top:8px"><span class="muted">Loading…</span></div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn green small" onclick="switchTeacherTab('students')">My Students</button>
+          <button class="btn line small" onclick="switchTeacherTab('classes')">Schedule class</button>
+          <button class="btn line small" onclick="showView('classroom')">Open Classroom</button>
+        </div>
+      </div>
+    </div>
+    <div id="ttab-students" class="hidden"></div>
+    <div id="ttab-classes" class="hidden"></div>
+    <div id="ttab-homework" class="hidden"></div>
+    <div id="ttab-quizzes" class="hidden"></div>
+    <div id="ttab-fees" class="hidden"></div>
+    <div id="ttab-salary" class="hidden"></div>
+    <div id="ttab-inbox" class="hidden"></div>
+    <div id="ttab-feedback" class="hidden"></div>
+    <div id="ttab-materials" class="hidden"></div>
+    <div id="ttab-profile" class="hidden">
+      <div class="card" id="cardTeacherProfile" style="margin-top:12px">
+        <h3 style="margin-top:0">My Teaching Profile</h3>
+        <p class="muted">Parents see this on Home. Keep it updated — you can also edit it from Settings. You start on the <b>waiting list</b>: once the admin assigns your courses you become active staff and appear on Home. Email cannot be changed — it is linked to your account.</p>
+        <div id="tpProfStatus" class="muted" style="font-size:13px;margin-bottom:6px"></div>
+        <div class="row2"><div><label class="f">Specialty</label><input id="mpSpec" placeholder="Hifz & Tajweed"></div><div><label class="f">Experience</label><input id="mpExp" placeholder="6 years"></div></div>
+        <div class="row2"><div><label class="f">Education</label><input id="mpEdu" placeholder="e.g. Hifz, Tajweed certification"></div><div><label class="f">Languages</label><input id="mpLang" placeholder="English, Urdu"></div></div>
+        <div class="row2"><div><label class="f">Label / tag</label><input id="mpTag" placeholder="Male • Qari"></div><div><label class="f">Subjects you can teach</label><input id="mpSubjects" placeholder="e.g. Noorani Qaida, Nazra, Hifz, Tajweed"></div></div>
+        <div class="row2"><div><label class="f">Gender</label><select id="mpGender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div><div></div></div>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green small" onclick="saveMyProfileUI()">Save profile</button><span id="mpMsg" class="muted"></span></div>
+      </div>
+    </div>
+    <div id="cards_teacher" class="hidden" style="display:none"></div>
+  </section>
+
+  <!-- ADMIN PORTAL -->
+  <section id="view-admin" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">Admin Portal</h2>
+      <p class="muted">Run the academy: teachers, admissions, payments, salaries, complaints, materials.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line small" onclick="showView('account')">My account</button></div>
+    </div>
+    <div class="atabs">
+      <button data-adtab="todo" class="active" onclick="switchAdminTab('todo')">To-Do <span id="todoBadge" class="pill pending hidden" style="margin-left:4px"></span></button>
+      <button data-adtab="teachers" onclick="switchAdminTab('teachers')">Teachers</button>
+      <button data-adtab="users" onclick="switchAdminTab('users')">Users</button>
+      <button data-adtab="courses" onclick="switchAdminTab('courses')">Courses</button>
+      <button data-adtab="packages" onclick="switchAdminTab('packages')">Packages</button>
+      <button data-adtab="reviews" onclick="switchAdminTab('reviews')">Reviews</button>
+      <button data-adtab="students" onclick="switchAdminTab('students')">Students</button>
+      <button data-adtab="finance" onclick="switchAdminTab('finance')">Finance</button>
+      <button data-adtab="salaries" onclick="switchAdminTab('salaries')">Salaries</button>
+      <button data-adtab="classes" onclick="switchAdminTab('classes')">Classes</button>
+      <button data-adtab="materials" onclick="switchAdminTab('materials')">Materials</button>
+      <button data-adtab="feedback" onclick="switchAdminTab('feedback')">Feedback</button>
+      <button data-adtab="website" onclick="switchAdminTab('website')">Website</button>
+    </div>
+    <div id="atab-todo">
+      <div class="card" id="cardTodo" style="margin-top:12px">
+        <h3 style="margin-top:0">To-Do — needs your action</h3>
+        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center"><button class="btn line small" onclick="loadTodo()">Refresh</button><span id="todoMsg" class="muted"></span></div>
+        <div id="todoSummary"><span class="muted">Loading…</span></div>
+        <div style="display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap"><h4 style="margin:0">Notifications</h4><button class="btn line small" onclick="todoReadAll()">Mark all read</button></div>
+        <div id="todoNotifs" style="margin-top:6px"><span class="muted">Loading…</span></div>
+      </div>
+    </div>
+    <div id="atab-teachers" class="hidden">
+      <div class="card" id="cardTeacherMgmt" style="margin-top:12px">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <h3 style="margin:0;flex:1">Teachers</h3>
+          <button class="btn green small" onclick="toggleTeacherForm()">+ Add Teacher</button>
+          <button class="btn line small" onclick="toggleBackupForm()">Import / Export</button>
+        </div>
+        <p class="muted">Flow: teachers register themselves (email + password) and complete their profiles — new profiles appear below. Assign one or more courses to activate a teacher as staff; teachers without courses stay on the <b>waiting list</b> and are hidden from Home.</p>
+        <div id="userBackupWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
+          <h4 style="margin:0">Backup &amp; restore users</h4>
+          <p class="muted" style="font-size:12px;margin:4px 0 8px">While this site is unsaved, preview refreshes wipe all logins — export a users file first (roles + teaching profiles, no passwords). After a refresh, create the first admin again, set one temporary password below, then restore from the file or the seed file.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn line small" onclick="exportUsersFile()">Export users file</button><button class="btn line small" onclick="loadSeedUsers()">Load seed file</button></div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><input type="file" id="impFile" accept=".json,application/json"><input id="impPw" type="password" placeholder="Temp password (min 6)" style="max-width:220px" autocomplete="new-password"><button class="btn green small" onclick="importUsersFile()">Restore from file</button><span id="impMsg" class="muted"></span></div>
+        </div>
+        <div id="teacherPending" style="margin-top:8px"><span class="muted">Loading…</span></div>
+        <div id="teacherFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
+          <div class="row2"><div><label class="f">Name *</label><input id="mtName" placeholder="e.g. Qari Ahmed Raza"></div><div><label class="f">Label / tag</label><input id="mtTag" placeholder="Male • Qari"></div></div>
+          <div class="row2"><div><label class="f">Specialty</label><input id="mtSpec" placeholder="Hifz & Tajweed"></div><div><label class="f">Experience</label><input id="mtExp" placeholder="6 years"></div></div>
+          <div class="row2"><div><label class="f">Languages</label><input id="mtLang" placeholder="English, Urdu"></div><div><label class="f">Gender</label><select id="mtGender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div></div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><button class="btn green small" id="mtSaveBtn" onclick="saveTeacherForm()">Add Teacher</button><button class="btn line small" onclick="cancelTeacherEdit()">Cancel</button><span id="mtMsg" class="muted"></span></div>
+        </div>
+        <h4 style="margin-top:12px">Registered teachers</h4>
+        <div id="mgrTeachers"></div>
+      </div>
+    </div>
+    <div id="atab-users" class="hidden">
+      <div class="card" id="cardAdminUsers" style="margin-top:12px">
+        <h3 style="margin-top:0">Users — approve logins &amp; assign roles</h3>
+        <p class="muted" style="font-size:12px;margin:4px 0 0">Everyone is first a user — admins, teachers, students. Assign roles here.</p>
+        <div id="slotAdminUsers"><span class="muted">Loading…</span></div>
+      </div>
+    </div>
+    <div id="atab-courses" class="hidden">
+      <div class="card" id="cardManage" style="margin-top:12px">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <h3 style="margin:0;flex:1">Courses</h3>
+          <button class="btn green small" onclick="toggleCourseForm()">+ Add Course</button>
+        </div>
+        <div id="slotManage"><span class="muted">Loading…</span></div>
+      </div>
+    </div>
+    <div id="atab-reviews" class="hidden">
+      <div class="card" id="cardReviews" style="margin-top:12px">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <h3 style="margin:0;flex:1">Reviews</h3>
+          <button class="btn green small" onclick="toggleReviewForm()">+ Add Review</button>
+        </div>
+        <p class="muted" style="font-size:12px;margin:4px 0 0">Parent &amp; student submissions from the "Share your experience" popup arrive hidden — use 👁 to publish. Hide ones you don't want public without deleting them.</p>
+        <div id="mgrReviews" style="margin-top:8px"><span class="muted">Loading…</span></div>
+        <div id="rvFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
+          <div class="row2"><div><label class="f">Reviewer name *</label><input id="rvName" placeholder="e.g. Umm Maryam, UK"></div><div><label class="f">Stars</label><select id="rvStars"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select></div></div>
+          <div><label class="f">Review text *</label><input id="rvText" placeholder="e.g. My son finished Qaida in 4 months..."></div>
+          <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" id="rvSaveBtn" onclick="saveReviewForm()">Add Review</button><button class="btn line small" onclick="cancelReviewEdit()">Cancel edit</button><span id="rvMsg" class="muted"></span></div>
+        </div>
+      </div>
+    </div>
+    <div id="atab-students" class="hidden">
+      <div class="card" id="cardStudents" style="margin-top:12px">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <h3 style="margin:0;flex:1">Students <span id="studentCount" class="muted" style="font-size:12px"></span></h3>
+          <button class="btn green small" onclick="toggleStudentForm()">+ Add New Student</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px"><input id="studentSearch" placeholder="Search name, ID, course, teacher..." oninput="renderStudentRows()"></div>
+        <div id="studentFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
+          <div class="row2"><div><label class="f">Student name *</label><input id="nsName" placeholder="e.g. Ahmed Khan"></div><div><label class="f">Course *</label><select id="nsCourse"></select></div></div>
+          <div class="row2"><div><label class="f">Parent name</label><input id="nsParent" placeholder="e.g. Muhammad Khan"></div><div><label class="f">WhatsApp</label><input id="nsPhone" placeholder="+92 ..."></div></div>
+          <div class="row2"><div><label class="f">Teacher</label><input id="nsTeacher" placeholder="e.g. Qari Muhammad Imran"></div><div><label class="f">Slot</label><input id="nsSlot" placeholder="e.g. Mon–Thu 4–6pm"></div></div>
+          <div class="row2"><div><label class="f">Age</label><input id="nsAge" placeholder="e.g. 9"></div><div><label class="f">Gender</label><select id="nsGender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div></div>
+          <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green small" id="nsSaveBtn" onclick="saveStudentForm()">Add Student</button><button class="btn line small" onclick="cancelStudentEdit()">Cancel edit</button><span id="nsMsg" class="muted"></span></div>
+        </div>
+        <div id="studentDetail" class="hidden" style="border:1px solid var(--gold);border-radius:12px;padding:10px;margin-top:8px"></div>
+        <div id="studentList" style="margin-top:8px"><span class="muted">Loading…</span></div>
+      </div>
+    </div>
+    <div id="atab-packages" class="hidden">
+      <div class="card" id="cardPackages" style="margin-top:12px">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <h3 style="margin:0;flex:1">Packages</h3>
+          <button class="btn green small" onclick="togglePackageForm()">+ Add Package</button>
+        </div>
+        <p class="muted" style="font-size:12px;margin:4px 0 0">Fee plans shown on Home. Tick ★ Most popular on one plan to feature it.</p>
+        <div id="mgrPackages" style="margin-top:8px"><span class="muted">Loading…</span></div>
+        <div id="pkgFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
+          <div class="row2"><div><label class="f">Package name *</label><input id="pkName" placeholder="e.g. Weekend Hifz"></div><div><label class="f">Price $/month</label><input id="pkPrice" type="number" value="45"></div></div>
+          <div class="row2"><div><label class="f">Days per week</label><input id="pkDays" placeholder="e.g. 3 days / week"></div><div><label class="f">Class length</label><input id="pkLen" placeholder="e.g. 45 min class"></div></div>
+          <div class="row2"><div><label class="f">Subjects</label><input id="pkSubj" placeholder="e.g. Hifz / Tajweed"></div><div><label class="f">Reports</label><input id="pkRep" placeholder="e.g. Monthly report + PTM"></div></div>
+          <div class="row2"><div><label class="f">Support</label><input id="pkSup" placeholder="e.g. Priority slots"></div><div><label class="f">Featured</label><div style="margin-top:8px"><label style="font-weight:400;font-size:13px"><input id="pkPop" type="checkbox" style="width:auto"> ★ Most popular</label></div></div></div>
+          <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" id="pkSaveBtn" onclick="savePackageForm()">Add Package</button><button class="btn line small" onclick="cancelPackageEdit()">Cancel edit</button><span id="pkMsg" class="muted"></span></div>
+        </div>
+      </div>
+    </div>
+    <div id="atab-finance" class="hidden"></div>
+    <div id="atab-salaries" class="hidden"></div>
+    <div id="atab-classes" class="hidden"></div>
+    <div id="atab-materials" class="hidden"></div>
+    <div id="atab-feedback" class="hidden"></div>
+    <div id="atab-website" class="hidden">
+      <div class="card" id="cardSiteContact" style="margin-top:12px">
+        <h3 style="margin:0">Contact &amp; Social</h3>
+        <p class="muted" style="font-size:12px;margin:4px 0 0">WhatsApp number (with country code) + display text + social links. Empty social = "coming soon" note.</p>
+        <div class="row2"><div><label class="f">WhatsApp number *</label><input id="wsWa" placeholder="+923000000000"></div><div><label class="f">Display text</label><input id="wsWaDisplay" placeholder="+92 300 0000000"></div></div>
+        <div class="row2"><div><label class="f">Facebook URL</label><input id="wsFb" placeholder="https://facebook.com/..."></div><div><label class="f">YouTube URL</label><input id="wsYt" placeholder="https://youtube.com/..."></div></div>
+        <div><label class="f">Instagram URL</label><input id="wsIg" placeholder="https://instagram.com/..."></div>
+      </div>
+      <div class="card" id="cardSiteBrand" style="margin-top:12px">
+        <h3 style="margin:0">Site Identity</h3>
+        <p class="muted" style="font-size:12px;margin:4px 0 0">Academy name + tagline shown in the top bar, footer and browser tab. News label prefixes the ticker.</p>
+        <div class="row2"><div><label class="f">Site name *</label><input id="wsBrand" placeholder="Noor-E-Quran"></div><div><label class="f">Tagline</label><input id="wsTagline" placeholder="Learn Quran Online"></div></div>
+        <div class="row2"><div><label class="f">News ticker label</label><input id="wsNewsLabel" placeholder="✦ Daily Dua"></div><div><label class="f">Footer closing line</label><input id="wsFooterNote" placeholder="Jazakum Allahu Khairan"></div></div>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" onclick="saveSettingsUI()">Save website settings</button><span id="wsMsgBrand" class="muted"></span></div>
+      </div>
+      <div class="card" id="cardSiteHero" style="margin-top:12px">
+        <h3 style="margin:0">Hero &amp; KPIs</h3>
+        <p class="muted" style="font-size:12px;margin:4px 0 0">Headline, badges and the 4 stat cards. Leave a KPI empty for the live-computed value.</p>
+        <div class="row2"><div><label class="f">Headline start</label><input id="wsHeroTitle" placeholder="Learn Quran Online with"></div><div><label class="f">Headline highlight</label><input id="wsHeroHl" placeholder="Certified Qaris & Ustadhas"></div></div>
+        <div><label class="f">Subtext</label><input id="wsHeroSub" placeholder="1-on-1 live video classes..."></div>
+        <div><label class="f">Badges (one per line, max 6)</label><textarea id="wsBadges" rows="4"></textarea></div>
+        <div class="row2"><div><label class="f">KPI students (empty = auto)</label><input id="wsKpiS" placeholder="e.g. 1,200+"></div><div><label class="f">KPI teachers (empty = auto)</label><input id="wsKpiT" placeholder="e.g. 45+"></div></div>
+        <div class="row2"><div><label class="f">KPI rating (empty = avg reviews)</label><input id="wsKpiR" placeholder="e.g. 4.9"></div><div><label class="f">KPI countries</label><input id="wsKpiC" placeholder="e.g. 15+"></div></div>
+      </div>
+      <div class="card" id="cardSitePolicy" style="margin-top:12px">
+        <h3 style="margin:0">Fee &amp; Trial Policy</h3>
+        <p class="muted" style="font-size:12px;margin:4px 0 0">Shown on Home + used by invoicing and trial buttons. Family discount auto-applies to new invoices.</p>
+        <div class="row2"><div><label class="f">Admission fee $</label><input id="wsAdmFee" type="number" min="0" value="10"></div><div><label class="f">Waived?</label><div style="margin-top:8px"><label style="font-weight:400;font-size:13px"><input id="wsAdmWaived" type="checkbox" style="width:auto"> Waived right now</label></div></div></div>
+        <div class="row2"><div><label class="f">Family discount %</label><input id="wsDiscPct" type="number" min="0" max="90" value="20"></div><div><label class="f">Min kids for discount</label><input id="wsDiscKids" type="number" min="2" max="20" value="3"></div></div>
+        <div class="row2"><div><label class="f">Free trial days</label><input id="wsTrialDays" type="number" min="1" max="30" value="3"></div><div><label class="f">Confirm within (hours)</label><input id="wsTrialHours" type="number" min="1" max="168" value="24"></div></div>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" onclick="saveSettingsUI()">Save website settings</button><span id="wsMsg" class="muted"></span></div>
+      </div>
+      <div class="card" id="cardSiteNews" style="margin-top:12px">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <h3 style="margin:0;flex:1">News Ticker</h3>
+          <button class="btn green small" onclick="toggleNewsForm()">+ Add News</button>
+        </div>
+        <p class="muted" style="font-size:12px;margin:4px 0 0">Scrolling announcements under the top bar. Hidden ones stay saved but don't show.</p>
+        <div id="mgrNews" style="margin-top:8px"><span class="muted">Loading…</span></div>
+        <div id="nwFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
+          <div><label class="f">Headline *</label><input id="nwTitle" placeholder="e.g. Admissions open for Ramadan Hifz batch"></div>
+          <div><label class="f">Detail</label><input id="nwDetail" placeholder="e.g. Limited seats — message us on WhatsApp to enroll."></div>
+          <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" id="nwSaveBtn" onclick="saveNewsForm()">Add News</button><button class="btn line small" onclick="cancelNewsEdit()">Cancel edit</button><span id="nwMsg" class="muted"></span></div>
+        </div>
+      </div>
+      <div class="card" id="cardSiteSteps" style="margin-top:12px">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <h3 style="margin:0;flex:1">How It Works</h3>
+          <button class="btn green small" onclick="toggleStepForm()">+ Add Step</button>
+        </div>
+        <div id="mgrSteps" style="margin-top:8px"><span class="muted">Loading…</span></div>
+        <div id="hsFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
+          <div><label class="f">Step text *</label><input id="hsText" placeholder="e.g. Register in seconds..."></div>
+          <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" id="hsSaveBtn" onclick="saveStepForm()">Add Step</button><button class="btn line small" onclick="cancelStepEdit()">Cancel edit</button><span id="hsMsg" class="muted"></span></div>
+        </div>
+      </div>
+      <div class="card" id="cardSiteFaq" style="margin-top:12px">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <h3 style="margin:0;flex:1">FAQs</h3>
+          <button class="btn green small" onclick="toggleFaqForm()">+ Add FAQ</button>
+        </div>
+        <div id="mgrFaqs" style="margin-top:8px"><span class="muted">Loading…</span></div>
+        <div id="fqFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
+          <div><label class="f">Question *</label><input id="fqQ" placeholder="e.g. What do we need for online class?"></div>
+          <div><label class="f">Answer *</label><textarea id="fqA" rows="3" placeholder="Answer text..."></textarea></div>
+          <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" id="fqSaveBtn" onclick="saveFaqForm()">Add FAQ</button><button class="btn line small" onclick="cancelFaqEdit()">Cancel edit</button><span id="fqMsg" class="muted"></span></div>
+        </div>
+      </div>
+      <div class="card" id="cardSiteSlots" style="margin-top:12px">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <h3 style="margin:0;flex:1">Class Time Slots</h3>
+          <button class="btn green small" onclick="toggleSlotForm()">+ Add Slot</button>
+        </div>
+        <p class="muted" style="font-size:12px;margin:4px 0 0">Used in the trial form's "Preferred time" dropdown.</p>
+        <div id="mgrSlots" style="margin-top:8px"><span class="muted">Loading…</span></div>
+        <div id="slFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
+          <div><label class="f">Slot label *</label><input id="slLabel" placeholder="e.g. Mon–Thu • 4–6pm PKT"></div>
+          <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" id="slSaveBtn" onclick="saveSlotForm()">Add Slot</button><button class="btn line small" onclick="cancelSlotEdit()">Cancel edit</button><span id="slMsg" class="muted"></span></div>
+        </div>
+      </div>
+      <div class="card" id="cardSitePages" style="margin-top:12px">
+        <h3 style="margin:0">Legal Pages</h3>
+        <p class="muted" style="font-size:12px;margin:4px 0 0">Plain text — blank line = new paragraph. Shown on the Legal page once saved.</p>
+        <div class="row2"><div><label class="f">Page</label><select id="pgSelect" onchange="fillPageForm()"></select></div><div><label class="f">Title</label><input id="pgTitle"></div></div>
+        <div><label class="f">Body</label><textarea id="pgBody" rows="8"></textarea></div>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" onclick="savePageUI()">Save page</button><span id="pgMsg" class="muted"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEGAL -->
+  <section id="view-legal" class="hidden">
+    <div class="card" id="legalTerms"><h2 style="margin-top:0">Terms &amp; Conditions</h2>
+      <p class="muted">Noor-E-Quran provides live online Quran tutoring.</p>
+      <ul style="font-size:14px;line-height:1.8">
+        <li>Classes are 1-on-1 or small groups at mutually agreed times. Reschedule at least 6 hours ahead from your portal.</li>
+        <li>Parents/students join with their Room ID; sharing it with outsiders is not allowed.</li>
+        <li>Teachers follow the provided curriculum (Qaida, Nazra, Hifz, Tajweed) and update progress after each class.</li>
+        <li>Respectful behavior is required from everyone; misconduct may end admission without refund.</li>
+        <li>Certificates are issued only after course completion verified by the teacher.</li>
+      </ul>
+    </div>
+    <div class="card" id="legalPrivacy"><h2 style="margin-top:0">Privacy Policy</h2>
+      <ul style="font-size:14px;line-height:1.8">
+        <li>We store only what the academy needs: names, contact details, admissions, payments, progress and messages.</li>
+        <li>Passwords are stored as salted hashes; sessions expire after 30 days.</li>
+        <li>We never sell personal data. Live classes are not recorded by us.</li>
+        <li>Parents may ask admin to correct or delete their family's data via Messages or WhatsApp.</li>
+      </ul>
+    </div>
+    <div class="card" id="legalRefund"><h2 style="margin-top:0">Fee &amp; Refund Policy</h2>
+      <ul style="font-size:14px;line-height:1.8">
+        <li>Monthly fee is due in advance; invoices appear in your portal with due dates.</li>
+        <li>3-day free trial for new students. Admission fee is non-refundable once classes start.</li>
+        <li>100% refund if no class is delivered within 7 days of payment; proportional refund if the academy cancels a month.</li>
+        <li>Missed classes without notice are not refunded but one makeup class per month is offered.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CARD POOL (shared cards live here until JS places them into portals) -->
+  <section id="view-dashboard" class="hidden" style="display:none">
+    <div class="grid2" style="margin-top:12px">
+      <div class="card" id="cardParentKids">
+        <h3 style="margin-top:0">Parent Panel — My Children</h3>
+        <p class="muted">Enter WhatsApp number used at registration.</p>
+        <div style="display:flex;gap:8px"><input id="dPhone" placeholder="+92 ..."><button class="btn green" onclick="loadMyRegs()">Load</button></div>
+        <div id="myRegs" style="margin-top:10px"></div>
+        <h4>Progress</h4>
+        <div style="display:flex;gap:8px"><input id="dStudent" placeholder="Student ID e.g. NQ-1-AB12"><button class="btn line small" onclick="loadProgress()">Check</button></div>
+        <div id="progBox" style="margin-top:10px"></div>
+      </div>
+      <div class="card" id="cardTeacher">
+        <h3 style="margin-top:0">My Students</h3>
+        <p class="muted">Your assigned admissions are below. Update Sabaq / Sabqi / Manzil after each class.</p>
+        <div id="teacherPanel" class="hidden" style="margin-top:10px">
+          <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><button class="btn line small" onclick="refreshTeacher()">Refresh admissions</button><button class="btn green small" onclick="showView('classroom')">Open Classroom</button></div>
+          <div id="allRegs"></div>
+          <div id="teacherProgressWrap" style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px">
+            <h4 style="margin:0">Update progress</h4>
+            <p class="muted" style="font-size:12px">Pick a student (or tap Update next to them), edit Sabaq / Sabqi / Manzil, save. Parents see it instantly.</p>
+            <div class="row2"><div><label class="f">Student</label><select id="tpStudent"><option value="">— select —</option></select></div><div><label class="f">Attendance (total classes)</label><input id="tpAtt" type="number" value="1"></div></div>
+            <label class="f">Sabaq (today's lesson)</label><input id="tpSabaq" placeholder="e.g. Surah Al-Fatiha ayah 1-3">
+            <label class="f">Sabqi (revision)</label><input id="tpSabqi" placeholder="e.g. Last 3 lessons">
+            <label class="f">Manzil (memorized revision)</label><input id="tpManzil" placeholder="e.g. Juz 30, Surah Ikhlas">
+            <label class="f">Teacher note</label><textarea id="tpNote" rows="2" placeholder="MashaAllah, good Makharij. Practice noon sakinah."></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn line small" onclick="loadTeacherProgressUI()">Load current</button><button class="btn green small" onclick="saveTeacherProgressUI()">Save progress</button><span id="tpMsg" class="muted"></span></div>
+          </div>
+          <div id="manageWrap">
+          <p class="muted" style="font-size:12px">Changes save to the server and appear on Home + Registration instantly for all visitors.</p>
+          <h4 style="margin-top:14px">Manage Courses — fees & details</h4>
+          <div id="mgrCourses"></div>
+          <div id="courseFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
+            <div class="row2"><div><label class="f">Course name *</label><input id="mcName" placeholder="e.g. Weekend Hifz"></div><div><label class="f">Fee $/month</label><input id="mcFee" type="number" value="40"></div></div>
+            <div class="row2"><div><label class="f">Duration</label><input id="mcDur" placeholder="6 months"></div><div><label class="f">Level</label><input id="mcLevel" placeholder="Intermediate"></div></div>
+            <label class="f">Description</label><input id="mcDesc" placeholder="Short description">
+            <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" id="mcSaveBtn" onclick="saveCourseForm()">Add Course</button><button class="btn line small" onclick="cancelCourseEdit()">Cancel edit</button><span id="mcMsg" class="muted"></span></div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card" id="cardSched">
+        <h3 style="margin-top:0">Class Schedule</h3>
+        <div id="schedAuth" class="muted" style="font-size:13px">Login to see your schedule.</div>
+        <div id="schedForm" class="hidden">
+          <div class="row2"><div><label class="f">Class type</label><select id="scType" onchange="scTypeUI()"><option value="individual">👤 Individual — 1 teacher + 1 student</option><option value="group">👥 Group — 1 teacher + many students</option></select></div><div><label class="f">Date &amp; time</label><input id="scWhen" type="datetime-local"></div></div>
+          <div class="row2"><div><label class="f">Duration (min)</label><select id="scDur"><option value="30">30</option><option value="45">45</option><option value="60">60</option></select></div><div><label class="f">Course</label><select id="scCourse"></select></div></div>
+          <div id="scIndRow" class="row2"><div><label class="f">Student (individual class)</label><select id="scStudent"><option value="">— select —</option></select></div><div><label class="f">Teacher (empty = auto-reserve)</label><input id="scTeacher" placeholder="Auto if empty"></div></div>
+          <div id="scGrpRow" class="hidden"><div class="row2"><div><label class="f">Group title</label><input id="scTitle" placeholder="e.g. Weekend Hifz Circle"></div><div><label class="f">Seats</label><select id="scSeats"><option value="5">5 — small group</option><option value="10">10 — group</option><option value="20">20 — large halaqah</option><option value="2">2</option></select></div></div>
+          <div class="row2"><div><label class="f">Teacher (empty = auto-reserve)</label><input id="scTeacherG" placeholder="Auto if empty"></div></div></div>
+          <div class="row2"><div><label class="f">Room ID (auto if empty — shared with class)</label><input id="scRoom" placeholder="auto if empty"></div><div><label class="f">&nbsp;</label><div class="muted" style="font-size:12px">Same Room ID joins teacher + all students.</div></div></div>
+          <div id="scIndHint" class="muted" style="font-size:12px">Students/parents: pick course + slot → a teacher for that course is reserved automatically and the class starts on time.</div>
+          <div id="scGrpHint" class="muted hidden" style="font-size:12px">Groups: teachers/admins publish a course + slot + seats. Students book seats from the open groups below — the class starts automatically with the enrolled students.</div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn green small" id="scCreateBtn" onclick="createLesson()">Schedule class</button><button class="btn line small" id="scReqBtn" onclick="requestLessonUI()">Request class</button></div>
+          <div id="scMsg" class="muted" style="margin-top:6px"></div>
+        </div>
+        <div id="schedList" style="margin-top:10px"></div>
+      </div>
+      <div class="card" id="cardQuiz">
+        <h3 style="margin-top:0">Quizzes</h3>
+        <div id="quizAuth" class="muted" style="font-size:13px">Login to take quizzes. Teachers create them here.</div>
+        <div id="quizBuilder" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">
+          <label class="f">New quiz — title</label><input id="qzTitle" placeholder="e.g. Tajweed Basics">
+          <label class="f">Course</label><select id="qzCourse"></select>
+          <div id="qzQs"></div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn line small" onclick="addQuizQ()">+ Question</button><button class="btn green small" onclick="saveQuizUI()">Save quiz</button><span id="qzMsg" class="muted"></span></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><select id="qzStudent" style="flex:1"><option value="">— student —</option></select><button class="btn line small" onclick="loadQuizzes()">Load quizzes</button></div>
+        <div id="quizList"></div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card" id="cardFees">
+        <h3 style="margin-top:0">Fees &amp; Dues</h3>
+        <div id="feeAuth" class="muted" style="font-size:13px">Login to see fee invoices.</div>
+        <div id="feeForm" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">
+          <div class="row2"><div><label class="f">Student</label><select id="feeStudent"><option value="">— select —</option></select></div><div><label class="f">Amount $</label><input id="feeAmount" type="number" min="1" value="45"></div></div>
+          <div class="row2"><div><label class="f">Title</label><input id="feeTitle" placeholder="e.g. March monthly fee"></div><div><label class="f">Due date</label><input id="feeDue" type="date"></div></div>
+          <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn green small" onclick="createInvoiceUI()">Create invoice</button><button id="admFeeBtn" class="btn line small hidden" onclick="admissionFeeUI()">+ Admission fee</button><span id="feeMsg" class="muted"></span></div>
+        </div>
+        <div id="feeTotal" style="font-size:14px;margin-bottom:6px"></div>
+        <div id="feeList"></div>
+      </div>
+      <div class="card" id="cardHw">
+        <h3 style="margin-top:0">Homework</h3>
+        <div id="hwAuth" class="muted" style="font-size:13px">Login to see homework.</div>
+        <div id="hwForm" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">
+          <div class="row2"><div><label class="f">Student</label><select id="hwStudent"><option value="">— select —</option></select></div><div><label class="f">Title</label><input id="hwTitle" placeholder="e.g. Revise Surah Fatiha"></div></div>
+          <label class="f">Details</label><textarea id="hwDesc" rows="2" placeholder="Recite 10 times, practice Madd..."></textarea>
+          <div style="margin-top:8px"><button class="btn green small" onclick="createAssignment()">Assign homework</button> <span id="hwMsg" class="muted"></span></div>
+        </div>
+        <div id="hwList"></div>
+      </div>
+      <div class="card" id="cardCerts">
+        <h3 style="margin-top:0">Certificates</h3>
+        <div id="certAuth" class="muted" style="font-size:13px">Teachers issue completion certificates with a verifiable code.</div>
+        <div id="certForm" class="hidden">
+          <div class="row2"><div><label class="f">Student</label><select id="cfStudent"><option value="">— select —</option></select></div><div><label class="f">Course</label><select id="cfCourse"></select></div></div>
+          <label class="f">Note (optional)</label><input id="cfNote" placeholder="Completed with excellent Tajweed">
+          <div style="margin-top:8px"><button class="btn green small" onclick="issueCertUI()">Issue certificate</button> <span id="cfMsg" class="muted"></span></div>
+        </div>
+        <div id="myCerts" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:12px">
+      <div class="card" id="cardInbox">
+        <h3 style="margin-top:0">Messages <span id="inboxUnread" class="hidden" style="background:#ff5d5d;color:#fff;font-size:11px;border-radius:999px;padding:1px 8px;font-weight:800"></span></h3>
+        <div id="inboxAuth" class="muted" style="font-size:13px">Login to message teachers / parents.</div>
+        <div id="inboxBox" class="hidden">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><select id="inContact" style="flex:1;min-width:180px"></select><button class="btn line small" onclick="loadInbox()">Refresh</button></div>
+          <div id="threadList" style="margin-bottom:8px"></div>
+          <div class="chatbox" id="msgBox" style="height:200px"><div class="muted">Select a contact above to read messages.</div></div>
+          <div style="display:flex;gap:8px;margin-top:8px"><input id="msgInput" placeholder="Write message... (Enter to send)"><button class="btn green" onclick="sendMsgUI()">Send</button></div>
+          <div id="inboxMsg" class="muted" style="margin-top:6px"></div>
+        </div>
+      </div>
+      <div class="card" id="cardGroup">
+        <h3 style="margin-top:0">Group Classes</h3>
+        <p class="muted">Teachers can open a group halaqah: schedule with several seats and one shared Room ID — every student joins the same room and sees all videos. 1-on-1 classes work exactly as before.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn green small" onclick="goPortal();setTimeout(function(){var el=document.getElementById('scTitle');if(el){el.scrollIntoView();el.focus();}},450)">Schedule a group class</button><button class="btn line small" onclick="showView('classroom')">Open Classroom</button></div>
+        <p class="muted" style="font-size:12px;margin-top:8px">Tip: parents — pick a class with 👥 seats in Class Schedule and press Join.</p>
+      </div>
+    </div>
+    <div class="card" id="cardComplaint" style="margin-top:12px">
+      <h3 style="margin-top:0">Feedback &amp; Complaints</h3>
+      <div id="compAuth" class="muted" style="font-size:13px">Login to send feedback or complain to admin.</div>
+      <div id="compModalBtns" class="hidden" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn green small" onclick="openFbModal('feedback')">✉ Send Feedback</button>
+        <button class="btn line small" onclick="openFbModal('review')">★ Write a Review</button>
+      </div>
+      <div id="compForm" class="hidden">
+        <div class="row2"><div><label class="f">Type</label><select id="cpKind"><option value="feedback">Feedback / suggestion</option><option value="complaint">Complaint</option></select></div><div><label class="f">About (optional)</label><select id="cpAgainst"><option value="">General (to admin)</option></select></div></div>
+        <label class="f">Message</label><textarea id="cpText" rows="3" placeholder="Write clearly — what happened, when?"></textarea>
+        <div style="margin-top:8px"><button class="btn green small" onclick="fileComplaintUI()">Send to admin</button> <span id="cpMsg" class="muted"></span></div>
+      </div>
+      <div id="compList" style="margin-top:8px"></div>
+    </div>
+    <div class="card" id="cardMaterial" style="margin-top:12px">
+      <h3 style="margin-top:0">Teaching Materials</h3>
+      <div id="matAuth" class="muted" style="font-size:13px">Login to see Qaida pages, revision sheets and links from your teachers.</div>
+      <div id="matForm" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">
+        <label class="f">Title</label><input id="mtTitle2" placeholder="e.g. Noorani Qaida Lesson 3 — Huroof">
+        <div class="row2"><div><label class="f">Course</label><select id="mtCourse"></select></div><div><label class="f">Type</label><select id="mtKind"><option value="text">Text / lesson notes</option><option value="link">Link</option><option value="video">Video link</option></select></div></div>
+        <label class="f">Text (or details)</label><textarea id="mtBody" rows="3" placeholder="Lesson content, practice instructions..."></textarea>
+        <label class="f">URL (for link / video)</label><input id="mtUrl" placeholder="https://...">
+        <div style="margin-top:8px"><button class="btn green small" onclick="saveMaterialUI()">Publish material</button> <span id="mtMsg2" class="muted"></span></div>
+      </div>
+      <div id="matList"></div>
+    </div>
+    <div class="card" id="cardPay" style="margin-top:12px">
+      <h3 style="margin-top:0">Teacher Salaries</h3>
+      <div id="payAuth" class="muted" style="font-size:13px">Login to see salary records.</div>
+      <div id="payForm" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">
+        <div class="row2"><div><label class="f">Teacher</label><select id="prTeacher"></select></div><div><label class="f">Amount $</label><input id="prAmount" type="number" min="1" value="200"></div></div>
+        <div class="row2"><div><label class="f">Period</label><input id="prPeriod" placeholder="e.g. November 2026"></div><div><label class="f">Note</label><input id="prNote" placeholder="e.g. 40 classes"></div></div>
+        <div style="margin-top:8px"><button class="btn green small" onclick="savePayrollUI()">Add salary</button> <span id="prMsg" class="muted"></span></div>
+      </div>
+      <div id="payTotal" style="font-size:14px;margin-bottom:6px"></div>
+      <div id="payList"></div>
+    </div>
+    <div class="card" id="cardRequests" style="margin-top:12px">
+      <h3 style="margin-top:0">Account Requests</h3>
+      <p class="muted">People ask for a login here. Approve to create their login (+ admission for students/parents) with the right access, or reject. Share the email + password with them.</p>
+      <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center"><button class="btn line small" onclick="loadRequests()">Refresh requests</button><span id="rqAdminMsg" class="muted"></span></div>
+      <div id="reqList"></div>
+      <h4>Trial class bookings</h4>
+      <div id="trialList"></div>
+    </div>
+    <div class="card" id="cardCreateUser" style="margin-top:12px">
+      <h3 style="margin-top:0">Register User — create login</h3>
+      <p class="muted">Register a teacher, student or parent directly. Give them the email + password yourself.</p>
+      <div class="row2"><div><label class="f">Full name *</label><input id="cuName" placeholder="e.g. Qari Ahmed Raza"></div><div><label class="f">Email (login) *</label><input id="cuEmail" placeholder="user@email.com"></div></div>
+      <div class="row2"><div><label class="f">WhatsApp</label><input id="cuPhone" placeholder="+92 ..."></div><div><label class="f">Access type *</label><select id="cuRole"><option value="student">Student</option><option value="parent">Parent</option><option value="teacher">Teacher</option><option value="admin">Admin</option></select></div></div>
+      <label class="f">Temporary password (min 6 chars) *</label><input id="cuPw" type="text" placeholder="e.g. Noor1234">
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green small" onclick="createUserUI()">Create login</button><span id="cuMsg" class="muted"></span></div>
+    </div>
+  </section>
+</div>
+<footer class="site-footer">
+  <div class="foot-in">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <h4>Explore</h4>
+        <a href="javascript:void(0)" onclick="footerGo('sec-courses')">Courses</a>
+        <a href="javascript:void(0)" onclick="footerGo('sec-teachers')">Our Teachers</a>
+        <a href="javascript:void(0)" onclick="footerGo('sec-faq')">FAQs</a>
+        <a href="javascript:void(0)" class="foot-hot" onclick="showView('tregister')">★ Join as a Teacher</a>
+      </div>
+      <div class="foot-col">
+        <h4>Policies</h4>
+        <a href="javascript:void(0)" onclick="showView('legal')">Terms &amp; Conditions</a>
+        <a href="javascript:void(0)" onclick="showView('legal')">Privacy Policy</a>
+        <a href="javascript:void(0)" onclick="showView('legal')">Fee &amp; Refund Policy</a>
+      </div>
+      <div class="foot-col">
+        <h4>Follow Us</h4>
+        <div class="foot-social">
+          <a id="footWaLink" href="https://wa.me/923000000000" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+          <a href="javascript:void(0)" id="socFb" onclick="toast('Our Facebook page is coming soon — reach us on WhatsApp.')" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+          <a href="javascript:void(0)" id="socYt" onclick="toast('Our YouTube channel is coming soon — reach us on WhatsApp.')" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg></a>
+          <a href="javascript:void(0)" id="socIg" onclick="toast('Our Instagram page is coming soon — reach us on WhatsApp.')" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+        </div>
+        <p class="foot-wa" id="footWaTxt">WhatsApp: +92 300 0000000</p>
+      </div>
+    </div>
+    <div class="foot-base" dir="ltr">© <span id="footYear">2026</span> <span id="footBrand">Noor-E-Quran</span> • <span id="footTag">Learn Quran Online</span> • Demo payments only • <span id="footNote">Jazakum Allahu Khairan</span></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+<div id="trialWidget">
+  <div id="trialPopup" class="trial-popup hidden">
+    <div style="display:flex;align-items:center;gap:8px">
+      <h3 style="margin:0;flex:1">Free Trial Class</h3>
+      <button class="trial-x" onclick="toggleTrialPopup(false)" aria-label="Close">✕</button>
+    </div>
+    <p class="muted" style="font-size:12px" id="trialDesc">No payment needed for trial. We call you to confirm timing.</p>
+    <label class="f">Parent / Student name</label><input id="trialNameInput" placeholder="e.g. Ahmed Khan">
+    <div class="row2"><div><label class="f">WhatsApp</label><input id="trialPhoneInput" placeholder="+92 ..."></div><div><label class="f">Course</label><select id="trialCourseInput"></select></div></div>
+    <label class="f">Preferred time</label><select id="trialSlotInput"></select>
+    <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn green" id="trialBtn" onclick="bookTrial()">Get Free Trial</button><span id="trialMsg" class="muted"></span></div>
+  </div>
+  <button id="trialBubble" onclick="toggleTrialPopup(true)">🎓 <span>Free Trial</span></button>
+</div>
+<div id="fbModal" class="modal-ov hidden" onclick="if(event.target===this)closeFbModal()">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div style="display:flex;align-items:center;gap:8px">
+      <h3 style="margin:0;flex:1">Share with us</h3>
+      <button class="trial-x" onclick="closeFbModal()" aria-label="Close">✕</button>
+    </div>
+    <div id="fbTabs" class="hidden" style="display:flex;gap:6px;margin:10px 0">
+      <button class="btn line small" id="fbTabReview" onclick="fbTab('review')">★ Review</button>
+      <button class="btn line small" id="fbTabFeedback" onclick="fbTab('feedback')">✉ Feedback</button>
+    </div>
+    <div id="fbPaneLogin" class="hidden">
+      <p class="muted" style="font-size:13px">Please login as a <b>parent</b> or <b>student</b> to share a review or send feedback.</p>
+      <button class="btn green" onclick="closeFbModal();showView('account')">Login</button>
+    </div>
+    <div id="fbPaneDeny" class="hidden">
+      <p class="muted" style="font-size:13px">Reviews and feedback here are for <b>parents &amp; students</b>. Teachers — please use the Feedback card in your portal; admins manage everything in the Admin panel.</p>
+    </div>
+    <div id="fbPaneReview" class="hidden">
+      <div class="row2"><div><label class="f">Your name *</label><input id="prName" placeholder="e.g. Umm Maryam, UK"></div><div><label class="f">Stars</label><select id="prStars"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select></div></div>
+      <div><label class="f">Your review * (min 10 characters)</label><textarea id="prText" rows="3" placeholder="e.g. My son finished Qaida in 4 months..."></textarea></div>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green" onclick="submitReviewUI()">Submit Review</button><span id="prMsg" class="muted"></span></div>
+      <p class="muted" style="font-size:12px">Appears on Home after admin approval.</p>
+    </div>
+    <div id="fbPaneFeedback" class="hidden">
+      <div><label class="f">Type</label><select id="fbKind"><option value="feedback">Feedback / suggestion</option><option value="complaint">Complaint</option></select></div>
+      <div><label class="f">Message *</label><textarea id="fbText" rows="3" placeholder="Write clearly — what happened, when?"></textarea></div>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green" onclick="fileFeedbackUI()">Send to admin</button><span id="fbMsg" class="muted"></span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Backend API + WebSocket host (stable Vercel production URL).
+  // Do not add /api/ here — src/config.js appends /api/... itself.
+  window.NQ_API_BASE = "https://noorquran-flame.vercel.app";
+  window.NQ_WS_BASE = "wss://noorquran-flame.vercel.app";
+</script>
+<script src="src/config.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
