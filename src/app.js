@@ -586,8 +586,10 @@ function renderSite(){
   var digits=String(c.whatsapp||"").replace(/\D/g,"");
   var wl=$("footWaLink"); if(wl&&digits) wl.href="https://wa.me/"+digits;
   var wt=$("footWaTxt"); if(wt) wt.textContent="WhatsApp: "+(c.display||c.whatsapp||"");
-  var waText="WhatsApp: "+(c.display||c.whatsapp||"");
-  document.querySelectorAll("#pfContact,.pfContact").forEach(function(el){ el.textContent=waText; });
+  var waText=(c.display||c.whatsapp||"");
+  document.querySelectorAll(".pfContact").forEach(function(el){ el.textContent=waText; });
+  var digits=(c.whatsapp||"").replace(/[^0-9]/g,"");
+  document.querySelectorAll(".pf-wa").forEach(function(el){ if(digits) el.href="https://wa.me/"+digits; });
   [["socFb",c.facebook],["socYt",c.youtube],["socIg",c.instagram]].forEach(function(pair){
     var el=$(pair[0]); if(!el) return;
     if(pair[1]){ el.href=pair[1]; el.removeAttribute("onclick"); el.target="_blank"; el.rel="noopener"; }
