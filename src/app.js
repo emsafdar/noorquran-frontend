@@ -2126,7 +2126,7 @@ window.loadRequests=async function(){
           "<span class='muted'>"+esc(x.phone)+(x.email?" • "+esc(x.email):"")+(x.course?" • wants "+esc(x.course):"")+" • "+new Date(x.ts).toLocaleString()+"</span>"+
           (x.note?"<div style='margin-top:4px'>"+esc(x.note)+"</div>":"")+
           (x.studentId?"<div class='muted'>Student ID: <b>"+esc(x.studentId)+"</b></div>":"")+
-          (isOpen?"<div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center'><input placeholder='login email' id='rqe_"+x.id+"' value='"+esc(x.email||"")+"' style='max-width:190px'><select id='rqr_"+x.id+"' style='max-width:130px'><option value='student'>Student</option><option value='parent'>Parent</option><option value='teacher'>Teacher</option><option value='admin'>Admin</option></select><input placeholder='temp password' id='rqp_"+x.id+"' style='max-width:150px'><button class='btn green small' onclick=\"decideRequestUI('"+x.id+"',true)\">Approve + create login</button><button class='btn line small' onclick=\"decideRequestUI('"+x.id+"',false)\">Reject</button></div>":"")+
+          (isOpen?"<div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center'><input placeholder='login email' id='rqe_"+x.id+"' value='"+esc(x.email||"")+"' style='max-width:190px'><select id='rqr_"+x.id+"' style='max-width:130px'>"+["student","parent","teacher","admin"].map(function(rr){ return "<option value='"+rr+"'"+(rr===(x.role||"student")?" selected":"")+">"+rr.charAt(0).toUpperCase()+rr.slice(1)+"</option>"; }).join("")+"</select><input placeholder='temp password' id='rqp_"+x.id+"' style='max-width:150px'><button class='btn green small' onclick=\"decideRequestUI('"+x.id+"',true)\">Approve + create login</button><button class='btn line small' onclick=\"decideRequestUI('"+x.id+"',false)\">Reject</button></div>":"")+
           "</div>";
       }).join("");
     }
@@ -2166,7 +2166,7 @@ window.decideRequestUI=async function(id,approve){
   var em=$("rqe_"+id), ro=$("rqr_"+id), pw=$("rqp_"+id);
   try{
     await rpc("decideRequest",authPayload({id:id,approve:approve,role:ro?ro.value:"student",email:em?em.value:"",password:pw?pw.value:""}));
-    toast(approve?"Login created — share email + password.":"Request rejected.");
+    toast(approve?((ro&&ro.value==="teacher")?"Teacher login created — now assign courses in the Teachers tab so they can receive classes.":"Login created — share email + password."):"Request rejected.");
     loadRequests(); loadTeacherPending(); loadTodo(); if(approve){ loadAdminUsers(); loadCatalog(); }
   }catch(e){ toast(friendlyErr(e)); }
 };
@@ -2595,6 +2595,31 @@ function startNotifPoll(){
 }
 
 /* ---------- schedule ---------- */
+var teacherOptionsPromise=null;
+function fetchTeacherNames(){
+  if(!teacherOptionsPromise){
+    teacherOptionsPromise=(async function(){
+      try{
+        var r=await rpc("listTeachers",{});
+        return (r.teachers||[]).filter(function(t){ return t.active!==false&&!!t.ownerUid; })
+          .map(function(t){ return t.name; }).filter(Boolean);
+      }catch(e){ return []; }
+    })();
+  }
+  return teacherOptionsPromise;
+}
+async function fillTeacherOptions(extra){
+  var names=(await fetchTeacherNames()).slice();
+  (extra||[]).forEach(function(n){ if(n&&names.indexOf(n)<0) names.push(n); });
+  var placeholders={nsTeacher:"— not assigned —",scTeacher:"— assigned teacher / auto —",scTeacherG:"— auto-reserve by course —"};
+  Object.keys(placeholders).forEach(function(id){
+    var sel=$(id); if(!sel) return;
+    var keep=sel.value; sel.innerHTML="";
+    var o0=document.createElement("option"); o0.value=""; o0.textContent=placeholders[id]; sel.appendChild(o0);
+    names.forEach(function(n){ var o=document.createElement("option"); o.value=n; o.textContent=n; sel.appendChild(o); });
+    sel.value=keep||"";
+  });
+}
 function fillSchedForms(regs){
   var sc=$("scStudent"), hw=$("hwStudent"), cf=$("cfStudent"), qs=$("qzStudent"), fs=$("feeStudent");
   var keep={};
@@ -2662,6 +2687,7 @@ window.loadSchedule=async function(){
     var r=await rpc("listLessons",authPayload({from:Date.now()-7*86400000,to:Date.now()+90*86400000}));
     var myRegs=await myRegList();
     fillSchedForms(myRegs);
+    fillTeacherOptions();
     var myIds={}; myRegs.forEach(function(g){ myIds[g.id]=1; });
     if(!r.lessons.length){ box.innerHTML="<span class='muted'>No classes scheduled.</span>"; return; }
     r.lessons.sort(function(a,b){return a.startTs-b.startTs;});
@@ -2674,6 +2700,9 @@ window.loadSchedule=async function(){
       var enrolled=roster.some(function(x){ return myIds[x.studentId]; });
       var mine=L.studentUid===currentUser.id||enrolled;
       var liveNow=!!L.live||L.status==="live";
+      var joinFrom=(+L.startTs||0)-30*60000;
+      var joinTo=(+L.startTs||0)+((+L.durMin||30)+30)*60000;
+      var joinable=!!L.teacher&&L.status!=="cancelled"&&L.status!=="ended"&&Date.now()>=joinFrom&&Date.now()<=joinTo;
       var statusPill=liveNow?"<span class='pill paid'>🔴 LIVE</span>":("<span class='pill "+(L.status==="cancelled"||L.status==="ended"?"pending":"paid")+"'>"+esc((L.status||"").toUpperCase())+"</span>");
       var seatsLeft=seats-roster.length;
       var who=staff?((roster.map(function(x){ return esc(x.name||x.studentId); }).join(", ")||esc(L.studentId||"—"))):(isGroup?"":esc((roster[0]&&(roster[0].name||roster[0].studentId))||L.studentId||"—"));
@@ -2683,7 +2712,7 @@ window.loadSchedule=async function(){
         "<span class='muted'>"+dt+" • "+L.durMin+" min • "+esc(L.teacher||"TBD")+" • Room <code>"+esc(L.room)+"</code>"+(L.title?" • "+esc(L.course):"")+"</span><br>"+
         "<span class='muted'>"+(isGroup?(staff?("Students: "+(who||"—")):("Enrolled: "+roster.length+"/"+seats+(seatsLeft>0?" • "+seatsLeft+" left":" • FULL"))):("Student: "+(who||"—")))+"</span><br>"+
         (L.tIn?"<span class='tag'>Teacher joined ✓</span> ":"")+(L.sIn?"<span class='tag'>Student joined ✓</span>":"")+"<br>"+
-        "<button class='btn green small' onclick=\"joinRoom('"+esc(L.room)+"','"+esc(roster.length===1?roster[0].studentId:(L.studentId||""))+"')\">Join</button> "+
+        (joinable?"<button class='btn green small' onclick=\"joinRoom('"+esc(L.room)+"','"+esc(roster.length===1?roster[0].studentId:(L.studentId||""))+"')\">Join</button> ":"<span class='muted'>Join opens "+(L.teacher?new Date(joinFrom).toLocaleString():"after a teacher is assigned")+"</span> ")+
         (isGroup&&L.status==="scheduled"&&!enrolled&&seatsLeft>0&&(currentUser.role==="parent"||currentUser.role==="student")?"<button class='btn line small' onclick=\"enrollGroupUI('"+L.id+"')\">Book seat</button> ":"")+
         (isGroup&&enrolled&&L.status==="scheduled"?"<button class='btn line small' onclick=\"leaveGroupUI('"+L.id+"')\">Leave group</button> ":"")+
         (canCancel&&L.status!=="cancelled"&&L.status!=="ended"?"<button class='btn line small' onclick=\"cancelLessonUI('"+L.id+"')\">Cancel</button> ":"")+
@@ -3164,6 +3193,7 @@ window.loadStudents=async function(){
     var r=await rpc("listRegs",authPayload({limit:80}));
     lastStudentRegs=r.regs||[];
     renderStudentRows();
+    fillTeacherOptions(lastStudentRegs.map(function(x){ return x.teacher; }));
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
 };
 window.renderStudentRows=function(){
@@ -3184,8 +3214,21 @@ window.renderStudentRows=function(){
       iconBtn("editStudent('"+esc(x.id)+"')",ICON_EDIT,"Edit student",false,"sm")+
       iconBtn("teachStudent('"+esc(x.id)+"')",ICON_VIDEO,"Join class",false,"sm")+
       iconBtn("delStudent('"+esc(x.id)+"')",ICON_TRASH,"Delete student",true,"sm")+"</div></div>"+
-      "<div class='muted'>"+esc(x.course||"—")+(x.teacher?" • "+esc(x.teacher):"")+(x.slot?" • "+esc(x.slot):"")+"</div></div>";
+      "<div class='muted'>"+esc(x.course||"—")+(x.teacher?" • "+esc(x.teacher):" • <span class='pill pending'>teacher TBD</span>")+(x.slot?" • "+esc(x.slot):"")+"</div>"+
+      "<div style='margin-top:6px'><button class='btn line small' onclick=\"schedStudent('"+esc(x.id)+"')\">Schedule class</button></div></div>";
   }).join("");
+};
+window.schedStudent=function(id){
+  var row=null;
+  for(var i=0;i<lastStudentRegs.length;i++){ if(lastStudentRegs[i].id===id){ row=lastStudentRegs[i]; break; } }
+  showView("admin");
+  switchAdminTab("classes");
+  setTimeout(function(){
+    if($("scStudent")) $("scStudent").value=id;
+    if(row&&$("scCourse")&&row.course) $("scCourse").value=row.course;
+    if($("scWhen")) $("scWhen").focus();
+    if($("cardSched")) $("cardSched").scrollIntoView();
+  },60);
 };
 window.toggleStudentForm=function(){
   var w=$("studentFormWrap"); if(!w) return;
