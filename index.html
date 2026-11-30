@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow20">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow21">
 </head>
 <body>
 
@@ -835,44 +835,42 @@
         </div>
         <div id="avFamily" class="hidden">
           <div class="av-course-label">Course: <b id="avCourseLabelText">—</b></div>
-          <div id="avModeRow" class="av-mode-row hidden" style="margin-top:8px">
-            <label class="av-mode-card"><input type="radio" name="avMode" value="package" checked onchange="avModeUI()"><div><b>Choose a package</b><span>Fixed days, time, and duration.</span></div></label>
-            <label class="av-mode-card"><input type="radio" name="avMode" value="custom" onchange="avModeUI()"><div><b>Custom package</b><span>Choose days and up to 3 time slots.</span></div></label>
-          </div>
           <div id="avPackageWrap" style="margin-top:8px">
-            <label class="f">Packages</label>
-            <select id="avPackage" onchange="avPackageUI(true)"><option value="">— select package —</option></select>
-            <div id="avPackageTimetable" class="av-timetable muted" style="margin-top:8px">Select a package to view its weekly timetable.</div>
+            <div class="av-tt-title">Packages</div>
+            <select id="avPackage" class="hidden" onchange="avPackageUI(true)"><option value="">— select package —</option></select>
+            <div id="avPackageList" class="av-package-list"></div>
             <div id="avPackageAction" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
-              <button class="btn green small" id="avPackageSubmitBtn" onclick="submitPackageRequest()">Choose this package</button>
+              <button class="btn green small" id="avPackageSubmitBtn" onclick="submitPackageRequest()">Choose selected package</button>
               <span class="muted" style="font-size:12px">Fee voucher is generated after selection.</span>
             </div>
           </div>
           <div id="avCustomWrap" class="av-timetable" style="margin-top:10px">
             <div class="av-custom-title">Custom Package</div>
-            <div id="avCustomPrices" class="av-mode-row" style="margin:8px 0">
-              <label class="av-mode-card"><input type="radio" name="avCustomDuration" value="30" checked onchange="avCustomDurationUI()"><div><b>30 Minutes — $50</b><span>One 30-minute class per selected slot.</span></div></label>
-              <label class="av-mode-card"><input type="radio" name="avCustomDuration" value="60" onchange="avCustomDurationUI()"><div><b>60 Minutes — $80</b><span>One 60-minute class per selected slot.</span></div></label>
+            <div id="avCustomPrices" class="av-price-row">
+              <label class="av-price-card"><input type="radio" name="avCustomDuration" value="30" onchange="avCustomDurationUI()"><div><b>30 Minutes</b><span>50$</span></div></label>
+              <label class="av-price-card"><input type="radio" name="avCustomDuration" value="60" onchange="avCustomDurationUI()"><div><b>60 Minutes</b><span>80$</span></div></label>
             </div>
-            <div class="row2"><div><label class="f">Days per week</label><div id="avCustomDayCount" class="muted" style="margin-top:8px">0 selected</div></div><div><label class="f">Note for teacher/admin</label><input id="avNote" placeholder="e.g. Beginner, needs extra patience"></div></div>
-            <label class="f" style="margin-top:8px">Choose days *</label>
-            <div id="avCustomDays" style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px">
-              <label class="av-day-check"><input type="checkbox" value="0" onchange="avCustomDaysUI()"> Mon</label>
-              <label class="av-day-check"><input type="checkbox" value="1" onchange="avCustomDaysUI()"> Tue</label>
-              <label class="av-day-check"><input type="checkbox" value="2" onchange="avCustomDaysUI()"> Wed</label>
-              <label class="av-day-check"><input type="checkbox" value="3" onchange="avCustomDaysUI()"> Thu</label>
-              <label class="av-day-check"><input type="checkbox" value="4" onchange="avCustomDaysUI()"> Fri</label>
-              <label class="av-day-check"><input type="checkbox" value="5" onchange="avCustomDaysUI()"> Sat</label>
-              <label class="av-day-check"><input type="checkbox" value="6" onchange="avCustomDaysUI()"> Sun</label>
+            <div id="avCustomFields" class="hidden">
+              <div class="row2"><div><label class="f">Days per week</label><div id="avCustomDayCount" class="muted" style="margin-top:8px">0 selected</div></div><div><label class="f">Note for teacher/admin</label><input id="avNote" placeholder="e.g. Beginner, needs extra patience"></div></div>
+              <label class="f" style="margin-top:8px">Choose days *</label>
+              <div id="avCustomDays" style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px">
+                <label class="av-day-check"><input type="checkbox" value="0" onchange="avCustomDaysUI()"> Mon</label>
+                <label class="av-day-check"><input type="checkbox" value="1" onchange="avCustomDaysUI()"> Tue</label>
+                <label class="av-day-check"><input type="checkbox" value="2" onchange="avCustomDaysUI()"> Wed</label>
+                <label class="av-day-check"><input type="checkbox" value="3" onchange="avCustomDaysUI()"> Thu</label>
+                <label class="av-day-check"><input type="checkbox" value="4" onchange="avCustomDaysUI()"> Fri</label>
+                <label class="av-day-check"><input type="checkbox" value="5" onchange="avCustomDaysUI()"> Sat</label>
+                <label class="av-day-check"><input type="checkbox" value="6" onchange="avCustomDaysUI()"> Sun</label>
+              </div>
+              <label class="f">Preferred time slots * <span class="muted" style="font-weight:400">(up to 3)</span></label>
+              <div class="av-slot-grid">
+                <div><label class="f">Time slot 1</label><input id="avCustomTime1" type="time" value="17:00"></div>
+                <div><label class="f">Time slot 2</label><input id="avCustomTime2" type="time" value=""></div>
+                <div><label class="f">Time slot 3</label><input id="avCustomTime3" type="time" value=""></div>
+              </div>
+              <div class="muted" style="font-size:12px;margin-top:6px">Choose days and select time slots. No date is needed; classes repeat weekly.</div>
             </div>
-            <label class="f">Preferred time slots * <span class="muted" style="font-weight:400">(up to 3)</span></label>
-            <div class="av-slot-grid">
-              <div><label class="f">Time slot 1</label><input id="avCustomTime1" type="time" value="17:00"></div>
-              <div><label class="f">Time slot 2</label><input id="avCustomTime2" type="time" value=""></div>
-              <div><label class="f">Time slot 3</label><input id="avCustomTime3" type="time" value=""></div>
-            </div>
-            <div class="muted" style="font-size:12px;margin-top:6px">Choose days and select time slots. No date is needed; classes repeat weekly.</div>
-            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn green small" id="avSubmitBtn" onclick="submitAvailabilityRequest()">Send custom availability</button></div>
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn green small" id="avSubmitBtn" onclick="submitAvailabilityRequest()">Select a custom duration</button></div>
           </div>
           <div style="margin-top:8px"><span id="avMsg" class="muted"></span></div>
         </div>
@@ -1072,7 +1070,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow20"></script>
-<script src="src/app.js?v=pkgflow20"></script>
+<script src="src/config.js?v=pkgflow21"></script>
+<script src="src/app.js?v=pkgflow21"></script>
 </body>
 </html>

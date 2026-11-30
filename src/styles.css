@@ -425,7 +425,22 @@ body.portal-mode .portal-wrap{margin:0}
 .av-day-pill{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#eaf5ef;color:#1b5d44;border:1px solid #cfe5da;font-size:12px;font-weight:700}
 .av-slot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
 .av-slot-grid .f{font-size:12px}
-@media(max-width:700px){.av-mode-row{grid-template-columns:1fr}.av-tt-row{grid-template-columns:1fr;gap:6px}.av-slot-grid{grid-template-columns:1fr}}
+.av-package-list{border:1px solid #dce7e1;border-radius:12px;overflow:hidden;margin-top:8px;background:#fff}
+.av-package-item{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:10px 12px;cursor:pointer;color:inherit;font:inherit}
+.av-package-item:last-child{border-bottom:0}
+.av-package-item:hover{background:#f6fbf8}
+.av-package-item.selected{background:#f2faf6;box-shadow:inset 3px 0 #0b6b4f}
+.av-package-row{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px}
+.av-package-option{color:#183126;font-weight:700}
+.av-package-price{color:#0b6b4f;font-weight:800;white-space:nowrap}
+.av-price-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.av-price-card{display:flex;gap:8px;align-items:center;border:1px solid #d7e2dc;background:#fbfdfc;border-radius:12px;padding:10px 12px;cursor:pointer}
+.av-price-card input{margin:0}
+.av-price-card div{display:flex;flex:1;justify-content:space-between;gap:8px;align-items:center}
+.av-price-card b{font-size:13px;color:#1c2b36}
+.av-price-card span{font-size:13px;font-weight:800;color:#0b6b4f}
+.av-price-card:has(input:checked){border-color:#9fcbb6;background:#f2faf6;box-shadow:inset 0 0 0 1px #9fcbb6}
+@media(max-width:700px){.av-mode-row{grid-template-columns:1fr}.av-tt-row{grid-template-columns:1fr;gap:6px}.av-slot-grid{grid-template-columns:1fr}.av-price-row{grid-template-columns:1fr}}
 /* Student home dashboard */
 #stab-home #cardStudentSelf{background:transparent;border:0;box-shadow:none;padding:0;overflow:visible}
 .st-hero{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;background:linear-gradient(135deg,#103a2d 0%,#185c45 58%,#1d6a50 100%);color:#f7fbf9;border-radius:16px;padding:22px 24px;margin-bottom:14px;box-shadow:0 8px 24px rgba(16,58,45,.16);position:relative;overflow:hidden}

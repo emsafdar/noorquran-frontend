@@ -471,12 +471,14 @@ function avActivePackageSlots(p){
     return (+a.order||0)-(+b.order||0) || (+a.weekday||0)-(+b.weekday||0) || String(a.startTime||a.startTs||"").localeCompare(String(b.startTime||b.startTs||""));
   });
 }
-function avPackageOptionLabel(p){
+function avPackageNameLabel(p){
   var slots=avActivePackageSlots(p);
   var first=slots[0]||{};
   var time=avFormat12(first.startTime||first.startTs||first.time||"");
-  return (p&&p.name?p.name:"Package")+": "+packageDuration(p)+" Minutes"+(time?" at "+time:"")+" — $"+(+((p&&p.price)||0));
+  return (p&&p.name?p.name:"Package")+": "+packageDuration(p)+" Minutes"+(time?" at "+time:"");
 }
+function avPackagePriceLabel(p){ return (+((p&&p.price)||0))+"$"; }
+function avPackageOptionLabel(p){ return avPackageNameLabel(p)+" "+avPackagePriceLabel(p); }
 function avPackageDayNumbers(p){
   var seen={}, out=[];
   avActivePackageSlots(p).forEach(function(s){
@@ -493,6 +495,31 @@ function avDayChips(days){
   if(!days||!days.length) return "<span class='muted' style='font-size:12px'>Days confirmed by admin.</span>";
   return days.map(function(d){ return "<span class='av-day-pill'>"+esc(avWeekdayLabel(d))+"</span>"; }).join("");
 }
+function avPackageKey(p){ return String((p&&(p.id||p.slug||p.name))||""); }
+function syncAvPackageList(){
+  var p=avSelectedPackage(), chosen=p?avPackageKey(p):"";
+  document.querySelectorAll("#avPackageList .av-package-item").forEach(function(btn){
+    btn.classList.toggle("selected", btn.getAttribute("data-key")===chosen);
+  });
+  var submit=$("avPackageSubmitBtn"); if(submit) submit.disabled=!chosen;
+}
+function renderAvPackageList(course){
+  var box=$("avPackageList"); if(!box) return;
+  var list=packagesForCourse(course);
+  if(!list.length){ box.innerHTML="<div class='muted' style='font-size:12px;padding:10px'>No packages are configured for this course yet.</div>"; syncAvPackageList(); return; }
+  box.innerHTML=list.map(function(p,i){
+    return "<button type='button' class='av-package-item' data-key='"+esc(avPackageKey(p))+"' onclick='chooseAvPackage("+i+")'>"+
+      "<div class='av-package-row'><span class='av-package-option'>"+esc(avPackageNameLabel(p))+"</span><span class='av-package-price'>"+esc(avPackagePriceLabel(p))+"</span></div>"+
+      "<div class='av-day-chips'>"+avDayChips(avPackageDayNumbers(p))+"</div></button>";
+  }).join("");
+  syncAvPackageList();
+}
+window.chooseAvPackage=function(i){
+  var course=($("avCourse")||{}).value||"", p=packagesForCourse(course)[i];
+  if(!p) return;
+  var sel=$("avPackage"); if(sel) sel.value=avPackageKey(p);
+  avPackageUI(true);
+};
 function packageCourseId(p){ return (p&&((p.courseId||p.course||"")+"")).trim(); }
 function packagesForCourse(course){
   var c=String(course||"").trim().toLowerCase();
@@ -2928,19 +2955,6 @@ function avSelectedPackage(){
   return null;
 }
 function avWeekdayLabel(d){ var names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]; var n=parseInt(d,10); return isNaN(n)||n<0||n>6?"":names[n]; }
-function avPackageTimetableHtml(pkg){
-  if(!pkg) return "<div class='muted'>Select a package to view its weekly timetable.</div>";
-  var slots=avActivePackageSlots(pkg);
-  var days=avPackageDayNumbers(pkg);
-  var first=slots[0]||{};
-  var time=avFormat12(first.startTime||first.startTs||first.time||"");
-  var dur=packageDuration(pkg);
-  var head="<div class='av-tt-title'>"+esc(avPackageOptionLabel(pkg))+"</div>";
-  var body="<div class='muted' style='font-size:12px;margin-top:4px'>"+
-    esc(String(dur))+" minutes · "+(time?esc(time):"Time confirmed by admin")+
-    " · $"+esc(String(+pkg.price||0))+"</div>";
-  return head+body+"<div class='av-day-chips'>"+avDayChips(days)+"</div>";
-}
 function avFinalized(x){
   return !!(x && x.lessonId && x.assignedTeacher && x.status!=="cancelled");
 }
@@ -3026,29 +3040,12 @@ async function renderRequestUpcoming(items){
 }
 window.avPrefUI=function(){};
 window.avModeUI=function(){
-  var mode=(document.querySelector('input[name="avMode"]:checked')||{}).value || "package";
-  var pkgWrap=$("avPackageWrap"), custom=$("avCustomWrap"), modeRow=$("avModeRow"), pkgAction=$("avPackageAction");
-  var isStudent=currentUser&&currentUser.role==="student";
-  if(isStudent){
-    if(modeRow) modeRow.classList.remove("hidden");
-    if(pkgWrap) pkgWrap.classList.remove("hidden");
-    if(custom) custom.classList.toggle("hidden",mode!=="custom");
-    if(pkgAction) pkgAction.classList.toggle("hidden",mode!=="package");
-  } else {
-    if(modeRow) modeRow.classList.add("hidden");
-    if(pkgWrap) pkgWrap.classList.remove("hidden");
-    if(custom) custom.classList.remove("hidden");
-    if(pkgAction) pkgAction.classList.add("hidden");
-  }
+  // All packages and the custom option are always visible; only the custom
+  // day/time fields expand after a duration is selected.
   avCustomDurationUI();
 };
-window.avPackageUI=function(userSelected){
-  var p=avSelectedPackage(), tt=$("avPackageTimetable");
-  if(tt) tt.innerHTML=avPackageTimetableHtml(p);
-  if(userSelected && currentUser&&currentUser.role==="student" && p){
-    var pkgRadio=document.querySelector('input[name="avMode"][value="package"]');
-    if(pkgRadio) pkgRadio.checked=true;
-  }
+window.avPackageUI=function(){
+  syncAvPackageList();
   avModeUI();
 };
 window.avCourseUI=function(){
@@ -3059,15 +3056,8 @@ window.avCourseUI=function(){
     label.textContent=(opt&&opt.textContent)||course||"—";
   }
   fillPackageSelect($("avPackage"), true, course);
-  var isStudent=currentUser&&currentUser.role==="student";
-  if(isStudent){
-    var mode=(document.querySelector('input[name="avMode"]:checked')||{}).value || "package";
-    if(mode==="package"){
-      var sel=$("avPackage");
-      if(sel && !sel.value && sel.options.length>1) sel.selectedIndex=1;
-    }
-  }
-  avPackageUI(false);
+  renderAvPackageList(course);
+  avPackageUI();
 };
 window.avCourseChanged=async function(){
   avCourseUI();
@@ -3131,19 +3121,11 @@ function fillAvForms(regs){
   fillPackageSelect($("avPackage"), true, cs?cs.value:"");
   if(row&&row.package&&$("avPackage")) $("avPackage").value=row.package;
   if(isStudent){
-    var pkgRadio=document.querySelector('input[name="avMode"][value="package"]');
-    var hasPkg=!!(($("avPackage")||{}).value);
-    if(!document.querySelector('input[name="avMode"]:checked')){
-      if(pkgRadio) pkgRadio.checked=true;
-    }
     if($("avPref")) $("avPref").value="any";
     if($("avNamed")) $("avNamed").value="";
-    var psel=$("avPackage");
-    var mode=(document.querySelector('input[name="avMode"]:checked')||{}).value || "package";
-    if(mode==="package" && psel && !psel.value && psel.options.length>1) psel.selectedIndex=1;
-    if(!hasPkg && mode!=="custom" && pkgRadio) pkgRadio.checked=true;
   }
-  avPackageUI(false);
+  renderAvPackageList(cs?cs.value:"");
+  avPackageUI();
   try{ avCustomDaysUI(); }catch(e){}
 }function avSlotRow(x,s){
   var editable=x.canEditSchedule!==false&&!x.terminated;
@@ -3361,7 +3343,7 @@ window.submitPackageRequest=async function(){
 };
 function avCustomDurationValue(){
   var el=document.querySelector('input[name="avCustomDuration"]:checked');
-  return el?parseInt(el.value,10):30;
+  return el?parseInt(el.value,10):0;
 }
 window.avCustomDaysUI=function(){
   var n=document.querySelectorAll("#avCustomDays input[type='checkbox']:checked").length;
@@ -3369,17 +3351,23 @@ window.avCustomDaysUI=function(){
 };
 window.avCustomDurationUI=function(){
   avCustomDaysUI();
-  var dur=avCustomDurationValue(), btn=$("avSubmitBtn");
-  if(btn) btn.textContent="Send custom availability ($"+(dur>=60?80:50)+")";
+  var dur=avCustomDurationValue(), fields=$("avCustomFields"), btn=$("avSubmitBtn");
+  if(fields) fields.classList.toggle("hidden",!dur);
+  if(btn){
+    btn.disabled=!dur;
+    btn.textContent=dur?("Send custom availability ("+(dur>=60?80:50)+"$)"):"Select a custom duration";
+  }
 };
 window.submitAvailabilityRequest=async function(){
   var m=$("avMsg"); if(!m) return;
   var isStudent=currentUser&&currentUser.role==="student";
+  var dur=avCustomDurationValue();
+  if(!dur){ m.textContent="Select a 30 or 60 minute custom package first."; return; }
   var days=[];
   document.querySelectorAll("#avCustomDays input[type='checkbox']:checked").forEach(function(n){ days.push(parseInt(n.value,10)); });
   var times=[];
   [1,2,3].forEach(function(i){ var t=(($("avCustomTime"+i)||{}).value||"").trim(); if(t) times.push(t); });
-  var dur=clampMinutes(avCustomDurationValue(),30);
+  dur=clampMinutes(dur,30);
   if(!days.length){ m.textContent="Select at least one day of the week."; return; }
   if(!times.length){ m.textContent="Select at least one time slot."; return; }
   var slots=[];
@@ -3402,7 +3390,8 @@ window.submitAvailabilityRequest=async function(){
     document.querySelectorAll("#avCustomDays input[type='checkbox']").forEach(function(n){ n.checked=false; });
     [1,2,3].forEach(function(i){ var el=$("avCustomTime"+i); if(el && i>1) el.value=""; });
     var note=$("avNote"); if(note) note.value="";
-    avCustomDaysUI();
+    document.querySelectorAll('input[name="avCustomDuration"]').forEach(function(n){ n.checked=false; });
+    avCustomDurationUI();
     toast("Custom availability sent.");
     loadAvailability();
   }catch(e){ m.textContent=friendlyErr(e); }
