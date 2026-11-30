@@ -1488,6 +1488,10 @@ function renderTeacherPanel(){
   if(isAdmin()) renderMgr();
 }
 var teacherLessonMap={};
+function lessonCancelled(L){
+  var status=String((L&&L.status)||"").toLowerCase();
+  return status==="cancelled"||status==="canceled";
+}
 function classIsOpen(L){
   var st=Number(L&&L.startTs||0), dur=Math.max(30,Number(L&&L.durMin||30));
   var status=String((L&&L.status)||"").toLowerCase();
@@ -1607,7 +1611,12 @@ window.loadTeacherOverview=async function(){
     var hwN=0, hwPend=0;
     try{ var hw=await rpc("listAssignments",authPayload({})); hwN=(hw.assignments||[]).length; hwPend=(hw.assignments||[]).filter(function(a){return a.status==="submitted";}).length; }catch(e){}
     var lesN=0, lesReq=0;
-    try{ var ls=await rpc("listLessons",authPayload({from:Date.now()-7*86400000,to:Date.now()+30*86400000})); lesN=(ls.lessons||[]).length; lesReq=(ls.lessons||[]).filter(function(L){return L.status==="requested";}).length; }catch(e){}
+    try{
+      var ls=await rpc("listLessons",authPayload({from:Date.now()-7*86400000,to:Date.now()+30*86400000}));
+      var activeLessons=(ls.lessons||[]).filter(function(L){ return !lessonCancelled(L); });
+      lesN=activeLessons.length;
+      lesReq=activeLessons.filter(function(L){return L.status==="requested";}).length;
+    }catch(e){}
     var unread=0;
     try{ var nt=await rpc("listNotifications",authPayload({})); unread=nt.unread||0; }catch(e){}
     var payPend=0, payDue=0;
@@ -3106,7 +3115,7 @@ async function renderRequestUpcoming(items){
   var lessons=[];
   try{
     var r=await rpc("listLessons",authPayload({from:now-3600000,to:until}));
-    lessons=(r.lessons||[]).filter(function(L){ return Number(L.startTs||0)<=until && L.status!=="cancelled"; });
+    lessons=(r.lessons||[]).filter(function(L){ return Number(L.startTs||0)<=until && !lessonCancelled(L); });
   }catch(e){}
   boxes.forEach(function(box){
     var course=String(box.getAttribute("data-course")||"").trim().toLowerCase();
@@ -3601,9 +3610,10 @@ window.loadSchedule=async function(){
     fillSchedForms(myRegs);
     fillTeacherOptions();
     var myIds={}; myRegs.forEach(function(g){ myIds[g.id]=1; });
-    if(!r.lessons.length){ box.innerHTML="<span class='muted'>No classes scheduled.</span>"; return; }
-    r.lessons.sort(function(a,b){return a.startTs-b.startTs;});
-    var rows=r.lessons.map(function(L){
+    var lessons=(r.lessons||[]).filter(function(L){ return !lessonCancelled(L); });
+    if(!lessons.length){ box.innerHTML="<span class='muted'>No classes scheduled.</span>"; return; }
+    lessons.sort(function(a,b){return a.startTs-b.startTs;});
+    var rows=lessons.map(function(L){
       var dt=new Date(L.startTs);
       var day=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][dt.getDay()] || "";
       var time=dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
@@ -4215,7 +4225,10 @@ window.viewStudent=async function(sid){
     var p=pro.progress||{};
     var myInv=(inv.invoices||[]).filter(function(v){return v.studentId===sid;});
     var due=myInv.filter(function(v){return v.status!=="paid";}).length;
-    var myLes=(les.lessons||[]).filter(function(L){return L.studentId===sid||((L.students instanceof Array)&&L.students.some(function(s){return s.studentId===sid;}));});
+    var myLes=(les.lessons||[]).filter(function(L){
+      if(lessonCancelled(L)) return false;
+      return L.studentId===sid||((L.students instanceof Array)&&L.students.some(function(s){ return s.studentId===sid; }));
+    });
     var attN=myLes.filter(function(L){return L.sIn;}).length;
     var atts=att.attempts||[];
     d.innerHTML="<div style='display:flex;gap:8px;align-items:center'><b style='flex:1'>"+esc((x&&x.studentName)||sid)+"</b> <span class='muted'>"+esc(sid)+"</span><button class='btn line small' onclick=\"closeStudentDetail()\">Close</button></div>"+
