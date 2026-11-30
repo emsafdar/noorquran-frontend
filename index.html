@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow16">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow17">
 </head>
 <body>
 
@@ -838,17 +838,13 @@
       </div>
       <div class="card" id="cardAvailability" style="margin-top:12px">
         <h3 style="margin-top:0">Availability &amp; Class Timetable</h3>
-        <p class="muted" id="avIntro" style="font-size:12px;margin:4px 0 10px">Choose a package to see your class timetable, or send custom availability if you need a different schedule.</p>
+        <p class="muted" id="avIntro" style="font-size:12px;margin:4px 0 10px">Choose your course, then pick a package or send custom availability. Each course locks for 30 days after scheduling; other courses stay editable.</p>
         <div id="avLockBanner" class="av-lock-banner hidden"></div>
-        <div id="avUpcomingWrap" class="hidden" style="margin-top:10px">
-          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline">
-            <h4 style="margin:0 0 6px">Upcoming classes — next 30 days</h4>
-            <span id="avLockUntil" class="muted" style="font-size:12px"></span>
-          </div>
-          <div id="avUpcomingTable"></div>
+        <div id="avFamilyTop" class="hidden">
+          <div class="row2"><div id="avStudentWrap"><label class="f">Student</label><select id="avStudent"><option value="">— my student —</option></select></div><div><label class="f">Course</label><select id="avCourse" onchange="avCourseChanged()"></select></div></div>
+          <div id="avCourseHint" class="muted hidden" style="font-size:12px;margin-top:4px">Changing a course's availability locks that course for the next 30 days. Other courses stay editable.</div>
         </div>
         <div id="avFamily" class="hidden">
-          <div class="row2"><div><label class="f">Student</label><select id="avStudent"><option value="">— my student —</option></select></div><div><label class="f">Course</label><select id="avCourse" onchange="avCourseUI()"></select></div></div>
           <div id="avModeRow" class="av-mode-row hidden" style="margin-top:8px">
             <label class="av-mode-card"><input type="radio" name="avMode" value="package" checked onchange="avModeUI()"><div><b>Choose a package</b><span>See days, time, and class duration.</span></div></label>
             <label class="av-mode-card"><input type="radio" name="avMode" value="custom" onchange="avModeUI()"><div><b>Send availability</b><span>Request a custom schedule.</span></div></label>
@@ -1076,7 +1072,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow16"></script>
-<script src="src/app.js?v=pkgflow16"></script>
+<script src="src/config.js?v=pkgflow17"></script>
+<script src="src/app.js?v=pkgflow17"></script>
 </body>
 </html>

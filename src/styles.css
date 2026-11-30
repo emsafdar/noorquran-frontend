@@ -592,4 +592,4 @@ body.portal-mode .portal-wrap{margin:0}
   border-radius:12px;padding:10px 12px;margin:4px 0 10px;font-size:13px;line-height:1.5
 }
 .av-lock-banner b{color:#234525}
-#avUpcomingWrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.av-request-upcoming{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:6px}

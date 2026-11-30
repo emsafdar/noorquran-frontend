@@ -2934,13 +2934,18 @@ function avClassTable(x, opts){
   }).join("");
   return "<div class='table-scroll' style='margin-top:8px'><table class='table'><thead><tr><th>Day</th><th>Time</th><th>Duration</th><th>Teacher</th><th>Students</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
 }
-/* Timetable lock: package/custom slots are fixed for the lock window. */
-function avLockInfo(regs){
-  var now=Date.now(), best=null;
+/* Timetable lock: each course has its own 30-day (or package) lock window. */
+function avRegCourse(r){
+  return (r && (r.course || (r.packageSnapshot && r.packageSnapshot.courseName))) || "";
+}
+function avLockInfo(regs, course){
+  var now=Date.now(), wanted=String(course||"").trim().toLowerCase(), best=null;
   (regs||[]).forEach(function(r){
+    var name=avRegCourse(r);
+    if(wanted && String(name||"").trim().toLowerCase()!==wanted) return;
     var until=Number(r&&r.lockUntilTs||0);
     if(until>now && (!best || until>best.until)){
-      best={until:until, days:Number(r.lockDays||30)||30, reg:r};
+      best={until:until, days:Number(r.lockDays||30)||30, reg:r, course:name};
     }
   });
   return best;
@@ -2960,33 +2965,36 @@ function avUpcomingTableHtml(lessons){
   }).join("");
   return "<div class='table-scroll'><table class='table'><thead><tr><th>When</th><th>Course</th><th>Duration</th><th>Teacher</th><th>Students</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
 }
-async function renderAvUpcoming(lock){
-  var banner=$("avLockBanner"), wrap=$("avUpcomingWrap"), table=$("avUpcomingTable"), label=$("avLockUntil");
-  if(!banner||!wrap||!table) return;
-  if(!lock){
-    banner.classList.add("hidden"); wrap.classList.add("hidden");
-    return;
-  }
+function renderAvUpcoming(lock){
+  var banner=$("avLockBanner");
+  if(!banner) return;
+  if(!lock){ banner.classList.add("hidden"); return; }
   var isStaff=currentUser&&(currentUser.role==="teacher"||currentUser.role==="admin");
+  var course=(lock.reg&&lock.reg.course)||lock.course||"your course";
   banner.innerHTML=isStaff
-    ? "Timetable for <b>"+esc((lock.reg&&lock.reg.studentName)||(lock.reg&&lock.reg.studentId)||"this student")+"</b> is locked until <b>"+esc(avWhenLabel(lock.until))+"</b> ("+esc(String(lock.days))+" days). Teach the published slots; times cannot be changed until the lock ends."
-    : "Your class timetable is locked until <b>"+esc(avWhenLabel(lock.until))+"</b> ("+esc(String(lock.days))+" days). Times cannot be changed during this period. After it ends you may continue with the same slots or choose new ones.";
+    ? "Timetable for <b>"+esc((lock.reg&&lock.reg.studentName)||(lock.reg&&lock.reg.studentId)||"this student")+"</b> in <b>"+esc(course)+"</b> is locked until <b>"+esc(avWhenLabel(lock.until))+"</b> ("+esc(String(lock.days))+" days). Teach the published slots; times cannot be changed until the lock ends."
+    : "Your <b>"+esc(course)+"</b> timetable is locked until <b>"+esc(avWhenLabel(lock.until))+"</b> ("+esc(String(lock.days))+" days). Times cannot be changed during this period. After it ends you may continue with the same slots or choose new ones.";
   banner.classList.remove("hidden");
-  if(label) label.textContent="Locked until "+avWhenLabel(lock.until);
-  var now=Date.now(), until=Math.min(+lock.until, now+30*86400000);
-  var sid=(lock.reg&&lock.reg.studentId)||"";
-  table.innerHTML="<span class='spin'></span> Loading timetable...";
+}
+async function renderRequestUpcoming(items){
+  var boxes=document.querySelectorAll(".av-request-upcoming");
+  if(!boxes.length) return;
+  var now=Date.now(), until=now+30*86400000;
+  var lessons=[];
   try{
     var r=await rpc("listLessons",authPayload({from:now-3600000,to:until}));
-    var lessons=(r.lessons||[]).filter(function(L){
-      var ts=Number(L.startTs||0);
-      if(ts<now-3600000 || ts>until) return false;
-      var own=!sid || L.studentId===sid || ((L.students||[]).some(function(s){ return s.studentId===sid; }));
-      return own && L.status!=="cancelled";
+    lessons=(r.lessons||[]).filter(function(L){ return Number(L.startTs||0)<=until && L.status!=="cancelled"; });
+  }catch(e){}
+  boxes.forEach(function(box){
+    var course=String(box.getAttribute("data-course")||"").trim().toLowerCase();
+    var sid=String(box.getAttribute("data-student")||"");
+    var mine=lessons.filter(function(L){
+      if(course && String(L.course||"").trim().toLowerCase()!==course) return false;
+      if(sid && L.studentId!==sid && !(L.students||[]).some(function(s){ return s.studentId===sid; })) return false;
+      return Number(L.startTs||0)>=now-3600000;
     }).sort(function(a,b){ return Number(a.startTs||0)-Number(b.startTs||0); });
-    table.innerHTML=avUpcomingTableHtml(lessons);
-  }catch(e){ table.innerHTML="<span class='muted' style='font-size:12px'>Timetable is temporarily unavailable.</span>"; }
-  wrap.classList.remove("hidden");
+    box.innerHTML="<div class='muted' style='font-size:12px;margin-bottom:4px'>Upcoming classes for this course</div>"+avUpcomingTableHtml(mine);
+  });
 }
 window.avPrefUI=function(){};
 window.avModeUI=function(){
@@ -3027,26 +3035,68 @@ window.avCourseUI=function(){
   }
   avPackageUI(false);
 };
+window.avCourseChanged=async function(){
+  avCourseUI();
+  await loadAvailability();
+};
+function avCourseNames(regs){
+  var names=[], seen={};
+  (regs||[]).forEach(function(r){
+    var n=r.course || (r.packageSnapshot && r.packageSnapshot.courseName) || "";
+    if(n && !seen[n]){ seen[n]=1; names.push(n); }
+  });
+  if(!names.length) activeCourses().forEach(function(c){ names.push(c.name); });
+  return names;
+}
+function avRegForCourse(regs, course){
+  var wanted=String(course||"").trim().toLowerCase();
+  for(var i=0;i<(regs||[]).length;i++){
+    var r=regs[i], snap=r.packageSnapshot||{};
+    var n=String(r.course||snap.courseName||"").trim().toLowerCase();
+    if(n && n===wanted) return r;
+  }
+  return null;
+}
 function fillAvForms(regs){
   var sel=$("avStudent"); if(!sel) return;
-  var keep=sel.value;
-  sel.innerHTML="<option value=''>— select student —</option>";
-  (regs||[]).forEach(function(r){
-    var o=document.createElement("option"); o.value=r.id;
-    o.textContent=r.studentName+" ("+r.id+")"; sel.appendChild(o);
-  });
-  sel.value=keep||((regs&&regs.length)?regs[0].id:"");
-  var row=null;
-  for(var i=0;i<(regs||[]).length;i++){ if(regs[i].id===sel.value){ row=regs[i]; break; } }
+  var isStudent=currentUser&&currentUser.role==="student";
+  var wrap=$("avStudentWrap"); if(wrap) wrap.classList.toggle("hidden",isStudent);
+  var hint=$("avCourseHint"); if(hint) hint.classList.toggle("hidden",!isStudent);
+  var row=null, keep=sel.value;
+  if(isStudent){
+    // Students are authenticated users: no student picker, just their course.
+    sel.innerHTML="<option value=''>— my admission —</option>";
+    (regs||[]).forEach(function(r){
+      var o=document.createElement("option"); o.value=r.id;
+      o.textContent=r.studentName+" ("+r.id+")"; sel.appendChild(o);
+    });
+  } else {
+    sel.innerHTML="<option value=''>— select student —</option>";
+    (regs||[]).forEach(function(r){
+      var o=document.createElement("option"); o.value=r.id;
+      o.textContent=r.studentName+" ("+r.id+")"; sel.appendChild(o);
+    });
+    sel.value=keep||((regs&&regs.length)?regs[0].id:"");
+    for(var i=0;i<(regs||[]).length;i++){ if(regs[i].id===sel.value){ row=regs[i]; break; } }
+  }
   var cs=$("avCourse");
   if(cs){
-    var keepC=cs.value; cs.innerHTML="";
-    activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name; cs.appendChild(o); });
-    if(row&&row.course) cs.value=row.course; else if(keepC) cs.value=keepC;
+    var keepC=cs.value;
+    var names=isStudent?avCourseNames(regs):activeCourses().map(function(c){ return c.name; });
+    cs.innerHTML="";
+    names.forEach(function(n){ var o=document.createElement("option"); o.value=n; o.textContent=n; cs.appendChild(o); });
+    if(isStudent){
+      if(keepC && names.indexOf(keepC)>=0) cs.value=keepC;
+      else if(names.length) cs.value=names[0];
+      row=avRegForCourse(regs, cs.value);
+      if(row) sel.value=row.id;
+    } else {
+      if(row&&row.course) cs.value=row.course; else if(keepC) cs.value=keepC;
+    }
   }
   fillPackageSelect($("avPackage"), true, cs?cs.value:"");
   if(row&&row.package&&$("avPackage")) $("avPackage").value=row.package;
-  if(currentUser&&currentUser.role==="student"){
+  if(isStudent){
     var pkgRadio=document.querySelector('input[name="avMode"][value="package"]');
     var hasPkg=!!(($("avPackage")||{}).value);
     if(!document.querySelector('input[name="avMode"]:checked')){
@@ -3076,7 +3126,12 @@ function avFamilyCard(x){
   var teacher=x.assignedTeacher?("<br><b>Teacher:</b> "+esc(x.assignedTeacher)):(x.status==="scheduled"?"":"<br><span class='muted'>Teacher is assigned privately by admin.</span>");
   var slots=(x.slots||[]);
   var slotHtml="";
-  if(editable&&x.status==="awaiting_student_slot"){
+  if(!editable){
+    // Once approved/scheduled, do not keep showing the selected timeslot rows.
+    // The published class calendar replaces them.
+    slotHtml="<div class='muted' style='font-size:12px;margin-bottom:4px'>Availability is locked for this course. Upcoming classes are shown below.</div>"+
+      "<div class='av-request-upcoming' data-course=\""+esc(x.course||"")+"\" data-student=\""+esc(x.studentId||"")+"\"><span class='spin'></span> Loading timetable...</div>";
+  } else if(x.status==="awaiting_student_slot"){
     var mySlots=slots.filter(function(s){ return !!s.forAssignedTeacher; });
     if(!mySlots.length) mySlots=slots.filter(function(s){ return (s.interests||[]).some(function(i){ return i.teacherUid===x.assignedTeacherUid || i.teacher===x.assignedTeacher; }); });
     slotHtml="<div class='muted' style='font-size:12px;margin-bottom:4px'>Admin selected a teacher with multiple available slots. Please choose one slot to generate your fee voucher.</div>"+
@@ -3096,10 +3151,12 @@ function avFamilyCard(x){
   return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
     "<b>"+esc(x.course)+"</b> <span class='pill "+status+"'>"+esc(String(x.status||"").replace(/_/g," ").toUpperCase())+"</span> <span class='muted'>"+esc(x.studentId)+" • "+(+x.durationMin||30)+" min"+(x.packageMode==="custom"?" • $50":"")+"</span>"+teacher+
     (x.note?"<br><span class='muted'>Note: "+esc(x.note)+"</span>":"")+
-    avClassTable(x,{})+
-    "<div style='margin-top:6px'>"+slotHtml+"</div>"+
-    (x.lessonId?"<span class='muted'>Class: "+esc(x.lessonId)+" — see Upcoming in Classes.</span>":"")+
-    (editable&&(x.status==="open"||x.status==="ready"||x.status==="awaiting_student_slot"||x.status==="awaiting_student_approval")?"<button class='btn line small' onclick=\"cancelAvailabilityRequest('"+esc(x.id)+"')\">Cancel request</button>":"")+
+    (editable?(
+      avClassTable(x,{})+
+      "<div style='margin-top:6px'>"+slotHtml+"</div>"+
+      (x.lessonId?"<span class='muted'>Class: "+esc(x.lessonId)+" — see Upcoming in Classes.</span>":"")+
+      ((x.status==="open"||x.status==="ready"||x.status==="awaiting_student_slot"||x.status==="awaiting_student_approval")?"<button class='btn line small' onclick=\"cancelAvailabilityRequest('"+esc(x.id)+"')\">Cancel request</button>":"")
+    ):"<div style='margin-top:6px'>"+slotHtml+"</div>")+
     "</div>";
 }
 function avTeacherCard(x){
@@ -3189,7 +3246,7 @@ window.loadAvailability=async function(opts){
   opts=opts||{};
   if(!currentUser) return;
   var box=$("avFamilyList"); if(!box) return;
-  var fam=$("avFamily"), teach=$("avTeacher"), admin=$("avAdmin");
+  var fam=$("avFamily"), famTop=$("avFamilyTop"), teach=$("avTeacher"), admin=$("avAdmin");
   var staff=currentUser.role==="admin"||currentUser.role==="teacher";
   var guards=staff?(currentUser.role==="teacher"?["teacherPanel","avFamilyList"]:["adminUsers","avFamilyList"]):["avFamily","avFamilyList"];
   if(opts.background&&nqRefreshBlocked(guards)) return;
@@ -3197,13 +3254,14 @@ window.loadAvailability=async function(opts){
   try{
     var regs=[];
     if(currentUser.role!=="teacher") regs=await myRegList();
-    var lock=avLockInfo(regs);
-    // While a package/custom timetable is locked, family members cannot submit
-    // a different availability form; they see the published timetable instead.
+    if(!staff&&!(opts.background&&nqRefreshBlocked(guards))) fillAvForms(regs);
+    // Only the selected course is locked. Other enrolled courses stay editable.
+    var course=($("avCourse")||{}).value||"";
+    var lock=staff?null:avLockInfo(regs, course);
     if(fam) fam.classList.toggle("hidden",staff||!!lock);
+    if(famTop) famTop.classList.toggle("hidden",staff);
     if(teach) teach.classList.toggle("hidden",currentUser.role!=="teacher");
     if(admin) admin.classList.toggle("hidden",currentUser.role!=="admin");
-    if(!staff&&!lock&&!(opts.background&&nqRefreshBlocked(guards))) fillAvForms(regs);
     var r=await rpc("listClassRequests",authPayload({}));
     var items=r.requests||[];
     var html;
@@ -3213,6 +3271,7 @@ window.loadAvailability=async function(opts){
     else html=items.map(avFamilyCard).join("");
     box.innerHTML=html;
     await renderAvUpcoming(lock);
+    await renderRequestUpcoming(items);
     nqSnapshot(guards);
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
 };
@@ -3224,7 +3283,7 @@ window.submitPackageRequest=async function(){
   m.textContent="Submitting package...";
   try{
     var r=await rpc("createClassRequest",authPayload({
-      studentId:($("avStudent")||{}).value||undefined,
+      studentId:isStudent?undefined:(($("avStudent")||{}).value||undefined),
       course:($("avCourse")||{}).value||undefined,
       package:pkg,
       preference:"any",
@@ -3258,7 +3317,7 @@ window.submitAvailabilityRequest=async function(){
   m.textContent="Sending custom availability...";
   try{
     await rpc("createClassRequest",authPayload({
-      studentId:($("avStudent")||{}).value||undefined,
+      studentId:isStudent?undefined:(($("avStudent")||{}).value||undefined),
       course:($("avCourse")||{}).value||undefined,
       package:"custom",
       preference:"any", preferredTeacher:"", note:($("avNote")||{}).value.trim(),
