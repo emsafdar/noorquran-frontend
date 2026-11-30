@@ -2235,9 +2235,9 @@ function renderAuth(){
   if(currentUser&&$("myRegs")) loadMyRegs();
   var hasAuth=!!currentUser, teach=isTeacher(), admin=isAdmin();
   var familyRole=!!(currentUser&&(currentUser.role==="parent"||currentUser.role==="student"));
-  ["schedForm","hwForm","certForm","feeForm"].forEach(function(id){
+  ["schedForm","hwForm","certForm"].forEach(function(id){
     var el=$(id); if(!el) return;
-    var show=(id==="feeForm")?admin:(id==="schedForm"?false:(teach||(id==="certForm"&&admin)||(familyRole&&currentUser.role!=="student")));
+    var show=(id==="schedForm")?false:(teach||(id==="certForm"&&admin)||(familyRole&&currentUser.role!=="student"));
     el.classList.toggle("hidden",!show);
   });
   if($("schedStudentMsg")) $("schedStudentMsg").classList.toggle("hidden",!(currentUser&&currentUser.role==="student"));
@@ -2257,7 +2257,7 @@ function renderAuth(){
   if($("quizAuth")) $("quizAuth").textContent=hasAuth?(teach?"Create quizzes above; students take them below.":(currentUser&&currentUser.role==="student"?"Solve pending quizzes below. Your results appear under Solved Quizzes.":"Take your quizzes below.")):"Login to see quizzes.";
   if($("hwAuth")) $("hwAuth").textContent=hasAuth?(teach?"Assign homework, review submitted work, grade it.":"Your homework is below. Submit completed work here."):"Login to see homework.";
   if($("certAuth")) $("certAuth").textContent=admin?"All issued certificates are listed below. Add one or verify a code from Home.":hasAuth?(teach?"Issue completion certificates with a verifiable code. Verify any code on Home.":"Your completion certificates appear here. You can also verify any code on Home."):"Login to see certificates.";  if($("feeAuth")) $("feeAuth").textContent=admin?"Create invoices and record manual payments here.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
-  if($("admFeeBtn")) $("admFeeBtn").classList.toggle("hidden",!admin);
+  if($("adminNewFeeBtn")) $("adminNewFeeBtn").classList.toggle("hidden",!admin);
   if($("inboxAuth")) $("inboxAuth").textContent=hasAuth?"Private messages with your academy contacts.":"Login to send and receive messages.";
   if($("inboxBox")) $("inboxBox").classList.toggle("hidden",!hasAuth);
   if($("compAuth")) $("compAuth").textContent=!hasAuth?"Login to send feedback.":(isAdmin()?"Messages from families — reply or resolve below.":"Send feedback — the academy office reads everything and replies below.");
@@ -3535,17 +3535,17 @@ window.cancelAvailabilityRequest=async function(id){
   }catch(e){ toast(friendlyErr(e)); }
 };
 function fillSchedForms(regs){
-  var sc=$("scStudent"), hw=$("hwStudent"), cf=$("cfStudent"), qs=$("qzStudent"), fs=$("feeStudent");
+  var sc=$("scStudent"), hw=$("hwStudent"), cf=$("cfStudent"), qs=$("qzStudent");
   var keep={};
-  [sc,hw,cf,qs,fs].forEach(function(sel){ if(sel) keep[sel.id]=sel.value; });
-  [sc,hw,cf,qs,fs].forEach(function(sel){ if(sel) sel.innerHTML="<option value=''>— select —</option>"; });
+  [sc,hw,cf,qs].forEach(function(sel){ if(sel) keep[sel.id]=sel.value; });
+  [sc,hw,cf,qs].forEach(function(sel){ if(sel) sel.innerHTML="<option value=''>— select —</option>"; });
   (regs||[]).forEach(function(r){
-    [sc,hw,cf,qs,fs].forEach(function(sel){
+    [sc,hw,cf,qs].forEach(function(sel){
       if(!sel) return;
       var o=document.createElement("option"); o.value=r.id; o.textContent=r.studentName+" ("+r.id+")"; sel.appendChild(o);
     });
   });
-  [sc,hw,cf,qs,fs].forEach(function(sel){ if(sel&&keep[sel.id]) sel.value=keep[sel.id]; });
+  [sc,hw,cf,qs].forEach(function(sel){ if(sel&&keep[sel.id]) sel.value=keep[sel.id]; });
   var cc=$("scCourse"), qc=$("qzCourse"), fc=$("cfCourse");
   [cc,qc,fc].forEach(function(sel){
     if(!sel) return; var prev=sel.value; sel.innerHTML="";
@@ -3931,31 +3931,129 @@ function invoiceLine(v,teach){
     (isAdmin()?iconBtn("delInvoiceUI('"+v.id+"')",ICON_TRASH,"Delete invoice",true):"")+
     "</div>";
 }
-window.createInvoiceUI=async function(){
-  var m=$("feeMsg"); m.textContent="Creating...";
-  var sid=$("feeStudent").value;
-  if(!sid){ m.textContent="Select a student."; return; }
-  var dueV=$("feeDue").value;
-  try{
-    var r=await rpc("saveInvoice",authPayload({studentId:sid,title:$("feeTitle").value.trim()||"Monthly fee",amount:+$("feeAmount").value||0,dueTs:dueV?new Date(dueV+"T12:00:00").getTime():Date.now()+7*86400000}));
-    m.textContent="✓ Invoice "+r.invoice.id+" created"+(r.invoice.discountPct?(" — family discount "+r.invoice.discountPct+"% applied ($"+r.invoice.amount+")"):"")+".";
-    loadFees(); toast("Invoice created.");
-  }catch(e){ m.textContent=friendlyErr(e); }
+var feeModalRegs=[], feeModalSelected={};
+function feeModalRows(){
+  var q=(($("nfStudentSearch")&&$("nfStudentSearch").value)||"").trim().toLowerCase();
+  var aud=($("nfAudience")&&$("nfAudience").value)||"all";
+  var course=(($("nfCourse")&&$("nfCourse").value)||"").toLowerCase();
+  var status=($("nfStatus")&&$("nfStatus").value)||"any";
+  return (feeModalRegs||[]).filter(function(x){
+    if(q&&((x.studentName||"")+" "+(x.id||"")+" "+(x.course||"")).toLowerCase().indexOf(q)<0) return false;
+    if(status==="active"&&x.accessStatus!=="active") return false;
+    if(status==="terminated"&&x.accessStatus!=="terminated") return false;
+    if(aud==="course"&&String(x.course||"").toLowerCase()!==course) return false;
+    if(aud==="unpaid"&&x.paid!==false) return false;
+    if(aud==="terminated"&&x.accessStatus!=="terminated") return false;
+    return true;
+  });
+}
+function updateFeePreview(){
+  var el=$("nfPreview"); if(!el) return;
+  var aud=($("nfAudience")&&$("nfAudience").value)||"all";
+  var rows=feeModalRows();
+  if(aud==="students"){
+    var picked=Object.keys(feeModalSelected).filter(function(k){ return !!feeModalSelected[k]; });
+    el.textContent=picked.length+" selected · "+rows.length+" shown";
+  } else {
+    el.textContent=rows.length+" student"+(rows.length===1?"":"s")+" match these filters";
+  }
+}
+window.renderFeeModalStudents=function(){
+  var list=$("nfStudentList"); if(!list) return;
+  var aud=($("nfAudience")&&$("nfAudience").value)||"all";
+  if(aud!=="students"){ list.innerHTML="<div class='muted'>Choose “Selected students” above to tick exact students.</div>"; updateFeePreview(); return; }
+  var rows=feeModalRows();
+  if(!rows.length){ list.innerHTML="<div class='muted'>No students match.</div>"; updateFeePreview(); return; }
+  list.innerHTML=rows.map(function(x){
+    var checked=!!feeModalSelected[x.id];
+    return "<label style='display:flex;gap:8px;align-items:center;padding:5px 2px;font-weight:400'>"+
+      "<input type='checkbox' style='width:auto' "+(checked?"checked":"")+" onchange=\"toggleFeeStudent('"+esc(x.id)+"',this.checked)\">"+
+      "<span><b>"+esc(x.studentName||"—")+"</b> <span class='muted'>"+esc(x.id)+" · "+esc(x.course||"—")+"</span></span></label>";
+  }).join("");
+  updateFeePreview();
 };
-window.admissionFeeUI=async function(){
-  var m=$("feeMsg");
-  var sid=$("feeStudent").value;
-  if(!sid){ m.textContent="Select a student."; return; }
-  var f=SETTINGS.fees||{};
-  if(f.admissionWaived){ m.textContent="Admission fee is currently waived — nothing to charge."; return; }
-  var amt=Math.max(1,Math.floor(+f.admissionFee||0));
-  if(!amt){ m.textContent="Admission fee is $0 in Website settings."; return; }
-  m.textContent="Creating...";
+window.toggleFeeStudent=function(sid,checked){
+  feeModalSelected[sid]=!!checked;
+  updateFeePreview();
+};
+window.selectAllFeeStudents=function(){
+  feeModalRows().forEach(function(x){ feeModalSelected[x.id]=true; });
+  renderFeeModalStudents();
+};
+window.syncFeeAudienceUI=function(){
+  var aud=($("nfAudience")&&$("nfAudience").value)||"all";
+  var cw=$("nfCourseWrap"), sw=$("nfStudentWrap");
+  if(cw) cw.classList.toggle("hidden",aud!=="course");
+  if(sw) sw.classList.toggle("hidden",aud!=="students");
+  renderFeeModalStudents();
+};
+function fillFeeCourseOptions(){
+  var cs=$("nfCourse"); if(!cs) return;
+  var prev=cs.value, names=[], seen={};
+  activeCourses().forEach(function(c){ if(c&&c.name&&!seen[c.name]){ seen[c.name]=1; names.push(c.name); } });
+  feeModalRegs.forEach(function(x){ if(x&&x.course&&!seen[x.course]){ seen[x.course]=1; names.push(x.course); } });
+  cs.innerHTML="<option value=''>— select course —</option>"+names.map(function(n){ return "<option value='"+esc(n)+"'>"+esc(n)+"</option>"; }).join("");
+  if(prev) cs.value=prev;
+}
+window.openFeeModal=async function(){
+  if(!isAdmin()){ toast("Admin only."); return; }
+  var ov=$("feeModal"); if(!ov) return;
+  feeModalSelected={};
+  if($("nfTitle")) $("nfTitle").value="";
+  if($("nfAmount")) $("nfAmount").value="20";
+  if($("nfNote")) $("nfNote").value="";
+  if($("nfDue")) $("nfDue").value=new Date(Date.now()+7*86400000).toISOString().slice(0,10);
+  if($("nfAudience")) $("nfAudience").value="all";
+  if($("nfStatus")) $("nfStatus").value="any";
+  if($("nfStudentSearch")) $("nfStudentSearch").value="";
+  fillFeeCourseOptions();
+  syncFeeAudienceUI();
+  ov.classList.remove("hidden");
+  var msg=$("nfMsg"); if(msg) msg.textContent="Loading students...";
   try{
-    var r=await rpc("saveInvoice",authPayload({studentId:sid,title:"Admission fee (one-time)",amount:amt,admission:true,dueTs:Date.now()+7*86400000}));
-    m.textContent="✓ Admission fee invoice "+r.invoice.id+" created ($"+r.invoice.amount+").";
-    loadFees(); toast("Admission fee charged.");
-  }catch(e){ m.textContent=friendlyErr(e); }
+    var r=await rpc("listRegs",authPayload({limit:80}));
+    feeModalRegs=r.regs||[];
+    fillFeeCourseOptions();
+    renderFeeModalStudents();
+    if(msg) msg.textContent="";
+  }catch(e){
+    feeModalRegs=[];
+    renderFeeModalStudents();
+    if(msg) msg.textContent=friendlyErr(e);
+  }
+};
+window.closeFeeModal=function(){
+  var ov=$("feeModal"); if(ov) ov.classList.add("hidden");
+};
+window.submitFeeModal=async function(){
+  var msg=$("nfMsg");
+  var title=(($("nfTitle")&&$("nfTitle").value)||"").trim();
+  if(!title){ if(msg) msg.textContent="Enter a fee title."; return; }
+  var amount=+$("nfAmount").value||0;
+  if(amount<1){ if(msg) msg.textContent="Enter an amount greater than 0."; return; }
+  var dueV=($("nfDue")&&$("nfDue").value)||"";
+  var payload={
+    title:title, amount:amount,
+    dueTs:dueV?new Date(dueV+"T12:00:00").getTime():Date.now()+7*86400000,
+    audience:($("nfAudience")&&$("nfAudience").value)||"all",
+    status:($("nfStatus")&&$("nfStatus").value)||"any",
+    note:(($("nfNote")&&$("nfNote").value)||"").trim()
+  };
+  if(payload.audience==="course"){
+    payload.course=($("nfCourse")&&$("nfCourse").value)||"";
+    if(!payload.course){ if(msg) msg.textContent="Select a course."; return; }
+  }
+  if(payload.audience==="students"){
+    payload.studentIds=Object.keys(feeModalSelected).filter(function(k){ return !!feeModalSelected[k]; });
+    if(!payload.studentIds.length){ if(msg) msg.textContent="Tick at least one student."; return; }
+  }
+  if(msg) msg.textContent="Creating...";
+  try{
+    var r=await rpc("bulkInvoices",authPayload(payload));
+    toast("Created "+r.created+" fee"+(r.created===1?"":"s")+".");
+    closeFeeModal();
+    loadFees();
+  }catch(e){ if(msg) msg.textContent=friendlyErr(e); }
 };
 window.loadFees=async function(){
   var box=$("feeList"), tot=$("feeTotal");
@@ -3963,8 +4061,6 @@ window.loadFees=async function(){
   box.innerHTML="<span class='spin'></span> Loading fees...";
   try{
     var regs=await myRegList();
-    var fs=$("feeStudent");
-    if(fs){ var pv=fs.value; fs.innerHTML="<option value=''>— select —</option>"; regs.forEach(function(r){ var o=document.createElement("option"); o.value=r.id; o.textContent=r.studentName+" ("+r.id+")"; fs.appendChild(o); }); if(pv) fs.value=pv; }
     var r=await rpc("listInvoices",authPayload({}));
     var teach=isTeacher();
     if(currentUser.role==="parent"&&regs.length){
@@ -3973,7 +4069,7 @@ window.loadFees=async function(){
           var fee=courseFeeByName(g.course);
           return "<div style='font-size:13px;margin-top:6px'>👧🧒 <b>"+esc(g.studentName)+"</b> <span class='muted'>"+esc(g.id)+" • "+esc(g.course)+(fee!=null?" • $"+esc(String(fee))+"/mo":"")+"</span></div>";
         }).join("")+"</div>";
-      if(!r.invoices.length){ if(tot) tot.textContent=""; box.innerHTML=kidsHead+"<span class='muted'>No invoices yet."+(teach?" Create the first monthly fee above.":" Your teacher will add the monthly fee here.")+"</span>"; return; }
+      if(!r.invoices.length){ if(tot) tot.textContent=""; box.innerHTML=kidsHead+"<span class='muted'>No invoices yet.</span>"; return; }
       var byId={}; r.invoices.forEach(function(v){ (byId[v.studentId]=byId[v.studentId]||[]).push(v); });
       var used={};
       box.innerHTML=kidsHead+
@@ -3988,7 +4084,7 @@ window.loadFees=async function(){
       if(tot) tot.innerHTML="Unpaid: <b style='color:#a00'>$"+dueP+"</b> • Paid: <b style='color:var(--green)'>$"+paidP+"</b> • "+r.invoices.length+" invoices";
       return;
     }
-    if(!r.invoices.length){ box.innerHTML="<span class='muted'>No invoices yet."+(teach?" Create the first monthly fee above.":" Your teacher will add the monthly fee here.")+"</span>"; if(tot) tot.textContent=""; return; }
+    if(!r.invoices.length){ box.innerHTML="<span class='muted'>No invoices yet.</span>"; if(tot) tot.textContent=""; return; }
     var due=r.invoices.filter(function(v){return v.status!=="paid";}).reduce(function(s,v){return s+v.amount;},0);
     var paid=r.invoices.filter(function(v){return v.status==="paid";}).reduce(function(s,v){return s+v.amount;},0);
     if(tot) tot.innerHTML="Unpaid: <b style='color:#a00'>$"+due+"</b> • Paid: <b style='color:var(--green)'>$"+paid+"</b> • "+r.invoices.length+" invoices";
@@ -4554,7 +4650,6 @@ function boot(){
   var mi=$("msgInput"); if(mi) mi.addEventListener("keydown",function(e){ if(e.key==="Enter") sendMsgUI(); });
   var ic=$("inContact"); if(ic) ic.onchange=function(){ openThread(ic.value); };
   var st=$("showTrans"); if(st) st.onchange=function(){ renderQuran(); };
-  var fd=$("feeDue"); if(fd&&!fd.value){ try{ fd.value=new Date(Date.now()+7*86400000).toISOString().slice(0,10); }catch(e){} }
   window.routeHash=function(){
     var h=""; try{ h=location.hash; }catch(e){}
     var vm=/verify\/([A-Za-z0-9-]+)/.exec(h);

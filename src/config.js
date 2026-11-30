@@ -367,6 +367,7 @@ var RPC = {
 
   /* ---- money ---- */
   saveInvoice: function (o) { return post("/api/invoices/save/", o); },
+  bulkInvoices: function (o) { return post("/api/invoices/bulk/", o); },
   listInvoices: function (o) { return get("/api/invoices/", o); },
   payInvoice: function (o) {
     return post("/api/invoices/" + o.id + "/pay/", { method: o.method });
