@@ -238,9 +238,9 @@ var ADMIN_PANES={
   website:["cardSiteContact","cardSiteBrand","cardSiteHero","cardSitePolicy","cardSiteNews","cardSiteSteps","cardSiteFaq","cardSiteSlots","cardSitePages"]
 };
 var TEACHER_PANES={
-  home:["cardTeacher"],
+  home:[],
   availability:["cardAvailability"],
-  students:["cardTeacherStudents"],
+  students:["cardTeacher"],
   classes:["cardSched","cardGroup"],
   homework:["cardHw"],
   quizzes:["cardQuiz"],
@@ -1408,15 +1408,34 @@ function renderTeacherPanel(){
   if(isAdmin()) renderMgr();
 }
 function teacherRowActions(x){
-  return iconBtn("teacherUpdateFor('"+esc(x.id)+"')",ICON_EDIT,"Update progress")+" "+
-    "<button class='btn line small' onclick=\"document.getElementById('prStudent').value='"+esc(x.id)+"';switchTab('progress');showView('classroom')\">Teach</button>";
+  return "<button class='btn line small' onclick=\"teacherProgressFor('"+esc(x.id)+"')\">Progress</button> "+
+    "<button class='btn line small' onclick=\"teacherTeachFor('"+esc(x.id)+"')\">Teach</button>";
 }
-window.teacherUpdateFor=function(sid){
-  var sel=$("tpStudent"); if(sel) sel.value=sid;
-  loadTeacherProgressUI();
-  try{ var el=$("teacherProgressWrap"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){}
-  try{ switchTeacherTab('students'); }catch(e){}
+function teacherTeachFor(sid){
+  var input=$("prStudent"); if(input) input.value=sid;
+  try{ showView('classroom'); }catch(e){}
+}
+window.teacherProgressFor=function(sid){
+  var input=$("prStudent"); if(input) input.value=sid;
+  try{ showView('classroom'); }catch(e){}
+  try{ switchTab('progress'); }catch(e){}
+  loadClassroomProgress(sid);
 };
+window.teacherUpdateFor=window.teacherProgressFor;
+async function loadClassroomProgress(sid){
+  var m=$("progressMsg"); if(m) m.textContent=sid?"Loading...":"Enter a student ID first.";
+  if(!sid) return;
+  try{
+    var r=await rpc("getProgress",{studentId:sid});
+    var p=r.progress||{};
+    if($("prAtt")) $("prAtt").value=p.attendance||0;
+    if($("prSabaq")) $("prSabaq").value=p.sabaq||"";
+    if($("prSabqi")) $("prSabqi").value=p.sabqi||"";
+    if($("prManzil")) $("prManzil").value=p.manzil||"";
+    if($("progressNote")) $("progressNote").value=p.note||"";
+    if(m) m.textContent=r.progress?"Loaded — update after the class.":"No progress yet — add the first entry.";
+  }catch(e){ if(m) m.textContent=friendlyErr(e); }
+}
 window.refreshTeacher=async function(){
   var box=$("allRegs"); if(!box) return;
   if(!isTeacher()){ box.innerHTML="<span class='muted'>Login as teacher/admin.</span>"; return; }
@@ -1429,43 +1448,10 @@ window.refreshTeacher=async function(){
       for(var i=0;i<TEACHERS.length;i++){ if(TEACHERS[i].ownerUid===currentUser.id||TEACHERS[i].name===currentUser.name){ myName=TEACHERS[i].name; break; } }
       if(myName) rows=rows.filter(function(x){return x.teacher===myName;});
     }
-    var sel=$("tpStudent");
-    if(sel){
-      var pv=sel.value;
-      sel.innerHTML="<option value=''>— select —</option>"+rows.map(function(x){ return "<option value='"+esc(x.id)+"'>"+esc(x.studentName)+" ("+esc(x.id)+")</option>"; }).join("");
-      if(pv) sel.value=pv;
-    }
     box.innerHTML="<div class='muted'>Showing "+rows.length+" of "+r.total+" admissions.</div><div class='table-scroll'><table class='table'><tr><th>Student</th><th>Course</th><th>Slot</th><th>Action</th></tr>"+rows.map(function(x){
       return "<tr><td><b>"+esc(x.studentName)+"</b><br><span class='muted'>"+esc(x.id)+"</span></td><td>"+esc(x.course)+"<br><span class='muted'>"+esc(x.teacher||"")+"</span></td><td>"+esc(x.slot||"")+"</td><td>"+teacherRowActions(x)+"</td></tr>";
     }).join("")+"</table></div>";
   }catch(e){ box.textContent="Error: "+e.message; }
-};
-window.loadTeacherProgressUI=async function(){
-  var sid=$("tpStudent")?$("tpStudent").value.trim():"";
-  var m=$("tpMsg"); if(m) m.textContent=sid?"Loading...":"Select a student first.";
-  if(!sid) return;
-  try{
-    var r=await rpc("getProgress",{studentId:sid});
-    var p=r.progress||{};
-    if($("tpSabaq")) $("tpSabaq").value=p.sabaq||"";
-    if($("tpSabqi")) $("tpSabqi").value=p.sabqi||"";
-    if($("tpManzil")) $("tpManzil").value=p.manzil||"";
-    if($("tpAtt")) $("tpAtt").value=p.attendance||0;
-    if($("tpNote")) $("tpNote").value=p.note||"";
-    if(m) m.textContent=r.progress?"Loaded.":"No progress yet — add the first entry.";
-  }catch(e){ if(m) m.textContent=friendlyErr(e); }
-};
-window.saveTeacherProgressUI=async function(){
-  var m=$("tpMsg"); if(m) m.textContent="Saving...";
-  if(!isTeacher()){ if(m) m.textContent="Only teaching staff can save progress."; return; }
-  var sid=$("tpStudent")?$("tpStudent").value.trim():"";
-  if(!sid){ if(m) m.textContent="Select a student first."; return; }
-  try{
-    await rpc("updateProgress",authPayload({studentId:sid,sabaq:$("tpSabaq").value,sabqi:$("tpSabqi").value,manzil:$("tpManzil").value,attendance:+$("tpAtt").value||0,note:$("tpNote").value}));
-    if(m) m.textContent="✓ Saved — parents see it instantly.";
-    toast("Progress saved.");
-    loadTeacherOverview();
-  }catch(e){ if(m) m.textContent=friendlyErr(e); }
 };
 window.loadTeacherOverview=async function(){
   var box=$("tDashStats"); if(!box||!isTeacher()) return;

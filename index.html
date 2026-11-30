@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow17">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow18">
 </head>
 <body>
 
@@ -790,20 +790,10 @@
       </div>
       <div class="card" id="cardTeacher">
         <h3 style="margin-top:0">My Students</h3>
-        <p class="muted">Your assigned admissions are below. Update Sabaq / Sabqi / Manzil after each class.</p>
+        <p class="muted">Your assigned admissions are below. Use <b>Progress</b> after a class to record Sabaq / Sabqi / Manzil in the classroom.</p>
         <div id="teacherPanel" class="hidden" style="margin-top:10px">
           <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><button class="btn green small" onclick="showView('classroom')">Open Classroom</button></div>
           <div id="allRegs"></div>
-          <div id="teacherProgressWrap" style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px">
-            <h4 style="margin:0">Update progress</h4>
-            <p class="muted" style="font-size:12px">Pick a student (or tap Update next to them), edit Sabaq / Sabqi / Manzil, save. Parents see it instantly.</p>
-            <div class="row2"><div><label class="f">Student</label><select id="tpStudent"><option value="">— select —</option></select></div><div><label class="f">Attendance (total classes)</label><input id="tpAtt" type="number" value="1"></div></div>
-            <label class="f">Sabaq (today's lesson)</label><input id="tpSabaq" placeholder="e.g. Surah Al-Fatiha ayah 1-3">
-            <label class="f">Sabqi (revision)</label><input id="tpSabqi" placeholder="e.g. Last 3 lessons">
-            <label class="f">Manzil (memorized revision)</label><input id="tpManzil" placeholder="e.g. Juz 30, Surah Ikhlas">
-            <label class="f">Teacher note</label><textarea id="tpNote" rows="2" placeholder="MashaAllah, good Makharij. Practice noon sakinah."></textarea>
-            <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn line small" onclick="loadTeacherProgressUI()">Load current</button><button class="btn green small" onclick="saveTeacherProgressUI()">Save progress</button><span id="tpMsg" class="muted"></span></div>
-          </div>
           <div id="manageWrap">
           <p class="muted" style="font-size:12px">Changes save to the server and appear on Home + Registration instantly for all visitors.</p>
           <h4 style="margin-top:14px">Manage Courses — fees & details</h4>
@@ -1072,7 +1062,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow17"></script>
-<script src="src/app.js?v=pkgflow17"></script>
+<script src="src/config.js?v=pkgflow18"></script>
+<script src="src/app.js?v=pkgflow18"></script>
 </body>
 </html>
