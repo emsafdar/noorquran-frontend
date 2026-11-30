@@ -252,6 +252,18 @@ var TEACHER_PANES={
 };
 var currentAdminTab="home";
 var currentTeacherTab="home";
+function applyScheduleFormRoleUI(){
+  var admin=isAdmin();
+  // Scheduling happens in Availability; Classes is only a review/action list.
+  var form=$("schedForm"); if(form) form.classList.add("hidden");
+  var req=$("scReqBtn"); if(req) req.classList.add("hidden");
+  var auth=$("schedAuth");
+  if(auth) auth.textContent=!currentUser?"Login to see your schedule.":(
+    admin?"Classes are generated from packages and availability. Review, join as observer, or cancel a class here.":
+    currentUser.role==="teacher"?"Your upcoming classes are below. Start class from its scheduled time; scheduling is handled by admin.":
+    currentUser.role==="student"?"Your upcoming classes are below. To get a class, send 2–3 preferred times in Availability.":
+    "Your upcoming classes are below.");
+}
 window.switchAdminTab=function(t){
   if(!ADMIN_PANES[t]) t="home";
   currentAdminTab=t;
@@ -271,7 +283,7 @@ window.switchAdminTab=function(t){
   if(t==="finance"&&isAdmin()){ loadFees(); }
   if(t==="website"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); fillSettingsForm(); }); }
   if(t==="students"&&isAdmin()){ loadStudents(); }
-  if(t==="classes"&&isAdmin()){ loadSchedule(); loadAvailability(); }
+  if(t==="classes"&&isAdmin()){ applyScheduleFormRoleUI(); loadSchedule(); loadAvailability(); }
   if(t==="certificates"&&isAdmin()){ loadAdminCerts(); }
   if(t==="feedback"&&isAdmin()) loadComplaints();
 };
@@ -298,7 +310,7 @@ window.switchTeacherTab=function(t){
     if(t==="students"){ renderTeacherPanel(); }
     if(t==="profile"){ loadMyProfile(); }
     if(t==="availability"){ loadAvailability(); }
-    if(t==="classes"){ loadSchedule(); loadAvailability(); }
+    if(t==="classes"){ applyScheduleFormRoleUI(); loadSchedule(); loadAvailability(); }
     if(t==="homework"){ loadHw(); }
     if(t==="quizzes"){ loadQuizzes(); }
     if(t==="salary"){ loadPayrolls(); }
@@ -1475,14 +1487,54 @@ function renderTeacherPanel(){
   refreshTeacher();
   if(isAdmin()) renderMgr();
 }
+var teacherLessonMap={};
+function classIsOpen(L){
+  var st=Number(L&&L.startTs||0), dur=Math.max(30,Number(L&&L.durMin||30));
+  var status=String((L&&L.status)||"").toLowerCase();
+  if(!st || ["cancelled","canceled","ended"].indexOf(status)>-1) return false;
+  var now=Date.now();
+  return now>=st && now<=st+dur*60000;
+}
+function teacherStartButton(L, sid, room){
+  var open=classIsOpen(L);
+  var attrs="data-start-class='1' data-start-ts='"+Number(L&&L.startTs||0)+"' "+
+    "data-dur='"+Math.max(30,Number(L&&L.durMin||30))+"' "+
+    "data-status='"+esc((L&&L.status)||"")+"' "+
+    "data-sid='"+esc(sid||"")+"' data-room='"+esc(room||sid||"")+"'";
+  return "<button class='btn "+(open?"green":"line")+" small'"+(open?"":" disabled")+
+    " title='"+esc(open?"Class is open now":"Enabled at class time")+"' "+attrs+
+    " onclick=\"teacherStartClass(this)\">Start class</button>";
+}
+window.teacherStartClass=function(btn){
+  if(!btn||btn.disabled) return;
+  var sid=btn.getAttribute("data-sid")||"";
+  var room=btn.getAttribute("data-room")||sid;
+  if($("cRoom")) $("cRoom").value=room;
+  ["dStudent","stSid","prStudent"].forEach(function(id){ var el=$(id); if(el) el.value=sid; });
+  if($("cRole")) $("cRole").value="teacher";
+  if($("cName")&&currentUser&&!$("cName").value.trim()) $("cName").value=currentUser.name;
+  try{ showView("classroom"); }catch(e){}
+  try{ joinClass(); }catch(e){}
+};
+window.updateStartClassButtons=function(){
+  document.querySelectorAll("[data-start-class='1']").forEach(function(btn){
+    var st=Number(btn.getAttribute("data-start-ts")||0);
+    var dur=Math.max(30,Number(btn.getAttribute("data-dur")||30));
+    var status=String(btn.getAttribute("data-status")||"").toLowerCase();
+    var open=!!st && ["cancelled","canceled","ended"].indexOf(status)<0 &&
+      Date.now()>=st && Date.now()<=st+dur*60000;
+    btn.disabled=!open;
+    btn.classList.toggle("green",open);
+    btn.classList.toggle("line",!open);
+    btn.title=open?"Class is open now":"Enabled at class time";
+  });
+};
 function teacherRowActions(x){
+  var L=teacherLessonMap[String(x.id)]||null;
   return "<button class='btn line small' onclick=\"teacherProgressFor('"+esc(x.id)+"')\">Progress</button> "+
-    "<button class='btn line small' onclick=\"teacherTeachFor('"+esc(x.id)+"')\">Teach</button>";
+    teacherStartButton(L,x.id,(L&&L.room)||x.id);
 }
-function teacherTeachFor(sid){
-  var input=$("prStudent"); if(input) input.value=sid;
-  try{ showView('classroom'); }catch(e){}
-}
+function teacherTeachFor(sid){ teacherStartClass({disabled:false,getAttribute:function(){return sid;}}); }
 window.teacherProgressFor=function(sid){
   var input=$("prStudent"); if(input) input.value=sid;
   try{ showView('classroom'); }catch(e){}
@@ -1511,6 +1563,24 @@ window.refreshTeacher=async function(){
   try{
     var r=await rpc("listRegs",authPayload({limit:80}));
     var rows=r.regs;
+    // Map each student to their next class so Start class can stay disabled
+    // until the scheduled class time.
+    teacherLessonMap={};
+    try{
+      var lr=await rpc("listLessons",authPayload({
+        from:Date.now()-30*60000, to:Date.now()+120*86400000}));
+      (lr.lessons||[]).forEach(function(L){
+        if(["cancelled","canceled","ended"].indexOf(String(L.status||"").toLowerCase())>-1) return;
+        var ids=[];
+        if(L.studentId) ids.push(String(L.studentId));
+        (L.students||[]).forEach(function(s){ if(s.studentId) ids.push(String(s.studentId)); });
+        ids.forEach(function(id){
+          var old=teacherLessonMap[id];
+          if(!old || Math.abs(Number(L.startTs||0)-Date.now())<
+             Math.abs(Number(old.startTs||0)-Date.now())) teacherLessonMap[id]=L;
+        });
+      });
+    }catch(e){}
     if(currentUser&&currentUser.role==="teacher"){
       var myName=null;
       for(var i=0;i<TEACHERS.length;i++){ if(TEACHERS[i].ownerUid===currentUser.id||TEACHERS[i].name===currentUser.name){ myName=TEACHERS[i].name; break; } }
@@ -1519,6 +1589,7 @@ window.refreshTeacher=async function(){
     box.innerHTML="<div class='muted'>Showing "+rows.length+" of "+r.total+" admissions.</div><div class='table-scroll'><table class='table'><tr><th>Student</th><th>Course</th><th>Slot</th><th>Action</th></tr>"+rows.map(function(x){
       return "<tr><td><b>"+esc(x.studentName)+"</b><br><span class='muted'>"+esc(x.id)+"</span></td><td>"+esc(x.course)+"<br><span class='muted'>"+esc(x.teacher||"")+"</span></td><td>"+esc(x.slot||"")+"</td><td>"+teacherRowActions(x)+"</td></tr>";
     }).join("")+"</table></div>";
+    updateStartClassButtons();
   }catch(e){ box.textContent="Error: "+e.message; }
 };
 window.loadTeacherOverview=async function(){
@@ -2153,7 +2224,7 @@ function renderAuth(){
   var familyRole=!!(currentUser&&(currentUser.role==="parent"||currentUser.role==="student"));
   ["schedForm","hwForm","certForm","feeForm"].forEach(function(id){
     var el=$(id); if(!el) return;
-    var show=(id==="feeForm")?admin:(id==="schedForm"?!(teach&&admin):(teach||(id==="certForm"&&admin)||(familyRole&&currentUser.role!=="student")));
+    var show=(id==="feeForm")?admin:(id==="schedForm"?false:(teach||(id==="certForm"&&admin)||(familyRole&&currentUser.role!=="student")));
     el.classList.toggle("hidden",!show);
   });
   if($("schedStudentMsg")) $("schedStudentMsg").classList.toggle("hidden",!(currentUser&&currentUser.role==="student"));
@@ -2163,10 +2234,9 @@ function renderAuth(){
   if($("certAddBtn")) $("certAddBtn").classList.toggle("hidden",!(teach||admin));
 
   if($("quizBuilder")) $("quizBuilder").classList.toggle("hidden",!teach);
-  if($("scReqBtn")) $("scReqBtn").classList.toggle("hidden",!(teach||currentUser&&currentUser.role==="parent"));
   // availability form is simplified (day+time, no date) for custom; legacy parent opts removed
   try{ scTypeUI(); }catch(e){}
-  if($("schedAuth")) $("schedAuth").textContent=hasAuth?(admin?"Classes are generated from packages and availability. Review, join as observer, or cancel a class here.":(teach?"Schedule classes, confirm parent requests, join from here.":(currentUser.role==="student"?"Your upcoming classes are below. To get a class, send 2–3 preferred times in Availability.":"Your upcoming classes are below."))):"Login to see your schedule.";
+  applyScheduleFormRoleUI();
   var schedCard=$("cardSched"); if(schedCard){ var schedHead=schedCard.querySelector("h3"); if(schedHead) schedHead.textContent=admin?"Classes":"Class Schedule"; }
   if($("quizAuth")) $("quizAuth").textContent=hasAuth?(teach?"Create quizzes above; students take them below.":"Take your quizzes below."):"Login to see quizzes.";
   if($("hwAuth")) $("hwAuth").textContent=hasAuth?(teach?"Assign homework, review submitted work, grade it.":"Your homework is below. Submit completed work here."):"Login to see homework.";
@@ -2903,6 +2973,7 @@ function startNotifPoll(){
   if(notifTimer) return;
   notifTimer=setInterval(function(){ if(authToken&&!document.hidden) fetchNotifs(); },20000);
   setInterval(function(){ if(!document.hidden) pollInbox(); },15000);
+  setInterval(function(){ if(!document.hidden) updateStartClassButtons(); },30000);
   setInterval(function(){ if(currentUser&&!document.hidden&&!$("view-classroom").classList.contains("hidden")) loadLiveRooms(); },20000);
   setInterval(function(){
     try{
@@ -2956,7 +3027,17 @@ function avSelectedPackage(){
 }
 function avWeekdayLabel(d){ var names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]; var n=parseInt(d,10); return isNaN(n)||n<0||n>6?"":names[n]; }
 function avFinalized(x){
-  return !!(x && x.lessonId && x.assignedTeacher && x.status!=="cancelled");
+  var lessonStatus=String((x&&x.lessonStatus)||"").toLowerCase();
+  return !!(x && x.lessonId && x.assignedTeacher && x.status!=="cancelled" &&
+    ["cancelled","canceled","ended"].indexOf(lessonStatus)<0);
+}
+function avClosed(x){
+  if(!x) return true;
+  var status=String(x.status||"").toLowerCase();
+  var lessonStatus=String(x.lessonStatus||"").toLowerCase();
+  return status==="cancelled"||status==="canceled"||status==="expired"||
+    !!x.terminated||["cancelled","canceled","ended"].indexOf(lessonStatus)>-1||
+    avFinalized(x);
 }
 function avCustomPrice(x){
   var snap=x&&x.packageSnapshot;
@@ -3309,14 +3390,14 @@ window.loadAvailability=async function(opts){
     var r=await rpc("listClassRequests",authPayload({}));
     var items=r.requests||[];
     var html;
+    // Availability is for actionable requests only. Cancelled, ended and
+    // already-assigned classes live in Classes/notifications, not here.
+    var open=items.filter(function(x){ return !avClosed(x); });
     if(currentUser.role==="teacher"){
-      html=items.length?items.map(avTeacherCard).join(""):"<span class='muted'>No availability requests yet.</span>";
+      html=open.length?open.map(avTeacherCard).join(""):"<span class='muted'>No pending availability requests. Scheduled classes are in Classes.</span>";
     } else if(currentUser.role==="admin"){
-      html=items.length?items.map(function(x){return avAdminCard(x);}).join(""):"<span class='muted'>No availability requests yet.</span>";
+      html=open.length?open.map(function(x){return avAdminCard(x);}).join(""):"<span class='muted'>No pending availability requests. Scheduled classes are in Classes.</span>";
     } else {
-      // Families only need actionable requests. Cancelled or assigned/closed
-      // classes live in Classes and notifications, not in the availability form.
-      var open=items.filter(function(x){ return !(x.status==="cancelled" || !!x.terminated || avFinalized(x)); });
       html=open.length?open.map(avFamilyCard).join(""):"<span class='muted'>No pending availability requests. Scheduled classes are in Classes.</span>";
     }
     box.innerHTML=html;
@@ -3376,11 +3457,10 @@ window.submitAvailabilityRequest=async function(){
   dur=clampMinutes(dur,30);
   if(!days.length){ m.textContent="Select at least one day of the week."; return; }
   if(!times.length){ m.textContent="Select at least one time slot."; return; }
-  var slots=[];
-  days.forEach(function(wd){
-    times.forEach(function(t){
-      if(slots.length<21) slots.push({weekday:wd,startTime:t,durationMin:dur});
-    });
+  // Days and times are independent: each time repeats on every selected day.
+  // Never send days x times as separate slots.
+  var slots=times.map(function(t){
+    return {weekdays:days.slice(), weekday:days[0], startTime:t, durationMin:dur};
   });
   m.textContent="Sending custom availability...";
   try{
@@ -3392,7 +3472,7 @@ window.submitAvailabilityRequest=async function(){
       slots:slots
     }));
     var price=dur>=60?80:50;
-    m.textContent="✓ Custom availability sent ("+price+"$, "+slots.length+" preferred slot"+(slots.length===1?"":"s")+"). Teachers will mark availability; admin will assign and voucher will be generated.";
+    m.textContent="✓ Custom availability sent ("+price+"$, "+slots.length+" preferred time"+(slots.length===1?"":"s")+" on "+days.length+" day"+(days.length===1?"":"s")+"). Teachers will mark availability; admin will assign and voucher will be generated.";
     document.querySelectorAll("#avCustomDays input[type='checkbox']").forEach(function(n){ n.checked=false; });
     [1,2,3].forEach(function(i){ var el=$("avCustomTime"+i); if(el && i>1) el.value=""; });
     var note=$("avNote"); if(note) note.value="";
@@ -3544,12 +3624,15 @@ window.loadSchedule=async function(){
       var isStudent=currentUser.role==="student";
       var canCancel=staff && ["scheduled","requested"].indexOf(String(L.status||""))>-1 && (+L.startTs||0)>Date.now()+10*60000;
       var cancelLabel=currentUser&&currentUser.role==="admin"?"Cancel class":"Cancel lesson";
-      var actions=(joinable?"<button class='btn green small' onclick=\"joinRoom('"+esc(L.room)+"','"+esc(roster.length===1?roster[0].studentId:(L.studentId||""))+"')\">Join</button> ":"")+
-        (!joinable?"<span class='muted' style='font-size:11px'>"+(L.teacher?"Opens "+esc(new Date(joinFrom).toLocaleString()):"Teacher TBD")+"</span> ":"")+
+      var rowSid=roster.length===1?roster[0].studentId:(L.studentId||"");
+      var teacherRole=currentUser&&currentUser.role==="teacher";
+      var actions=(teacherRole?teacherStartButton(L,rowSid,L.room||rowSid):
+        ((joinable?"<button class='btn green small' onclick=\"joinRoom('"+esc(L.room)+"','"+esc(rowSid)+"')\">Join</button> ":"")+
+        (!joinable?"<span class='muted' style='font-size:11px'>"+(L.teacher?"Opens "+esc(new Date(joinFrom).toLocaleString()):"Teacher TBD")+"</span> ":""))+
         (isGroup&&L.status==="scheduled"&&!enrolled&&seatsLeft>0&&isParent?"<button class='btn line small' onclick=\"enrollGroupUI('"+L.id+"')\">Book seat</button> ":"")+
         (isGroup&&enrolled&&L.status==="scheduled"&&isParent?"<button class='btn line small' onclick=\"leaveGroupUI('"+L.id+"')\">Leave group</button> ":"")+
         (canCancel?"<button class='btn line small' onclick=\"cancelLessonUI('"+L.id+"')\">"+cancelLabel+"</button> ":"")+
-        (staff&&L.status==="requested"?"<button class='btn line small' onclick=\"confirmLessonUI('"+L.id+"')\">Confirm</button>":"");
+        (staff&&L.status==="requested"?"<button class='btn line small' onclick=\"confirmLessonUI('"+L.id+"')\">Confirm</button>":""));
       return "<tr>"+
         "<td><b>"+esc(L.title||L.course||"Class")+"</b><div class='muted' style='font-size:11px'>"+esc(L.course||"")+(isGroup?" • Group":" • Individual")+"</div></td>"+
         "<td>"+esc(day)+"<div class='muted' style='font-size:11px'>"+esc(dateStr)+"</div></td>"+
@@ -3562,6 +3645,7 @@ window.loadSchedule=async function(){
       "</tr>";
     }).join("");
     box.innerHTML="<div class='table-scroll'><table class='table'><thead><tr><th>Class</th><th>Day</th><th>Time</th><th>Duration</th><th>Teacher</th><th>Students</th><th>Status</th><th>Action</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
+    updateStartClassButtons();
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
   applyLang();
 };
