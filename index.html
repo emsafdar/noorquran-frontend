@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow13">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow14">
 </head>
 <body>
 
@@ -32,7 +32,7 @@
       </div>
       <div class="acct-wrap">
         <span id="accountWelcome" class="acct-welcome hidden"></span>
-        <button id="notifBellBtn" class="notif-bell hidden" onclick="toggleNotifPanel(event)" aria-label="Notifications"><span class="acct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/><path d="M9 17a3 3 0 0 0 6 0"/></svg></span><span id="bellBadge" class="hidden">0</span></button>
+        <button id="notifBellBtn" class="notif-bell hidden" onclick="toggleNotifPanel(event)" aria-label="Notifications"><span class="acct-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6v5.2l-1.7 2.3A1 1 0 0 0 5.1 17h13.8a1 1 0 0 0 .8-1.5L18 13.2V8a6 6 0 0 0-6-6zm0 20a2.2 2.2 0 0 0 2.2-2H9.8A2.2 2.2 0 0 0 12 22z"/></svg></span><span id="bellBadge" class="hidden">0</span></button>
         <div id="notifPanel" class="drop-menu hidden notif-panel" role="menu">
           <div class="drop-head"><b>Notifications</b><span class="muted">Latest updates</span></div>
           <div class="drop-sep"></div>
@@ -60,6 +60,25 @@
         <button class="btn ghost" id="heroJoinBtn" onclick="showView('classroom')">Join Live Class</button>
       </div>
       <div class="badges" id="heroBadges"><span class="badge">✓ Male &amp; Female Teachers</span><span class="badge">✓ 24/7 Flexible Timings</span><span class="badge">✓ Monthly Progress Reports</span><span class="badge">✓ Affordable Family Plans</span></div>
+    </div>
+
+    <div id="homeNotifWidget" class="home-notif-widget hidden">
+      <div class="home-notif-head" onclick="toggleHomeNotif(event)">
+        <span class="hn-bell"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6v5.2l-1.7 2.3A1 1 0 0 0 5.1 17h13.8a1 1 0 0 0 .8-1.5L18 13.2V8a6 6 0 0 0-6-6zm0 20a2.2 2.2 0 0 0 2.2-2H9.8A2.2 2.2 0 0 0 12 22z"/></svg></span>
+        <b>Notifications</b>
+        <span id="homeNotifCount" class="pill pending">0 new</span>
+        <span class="hn-toggle">Hover to open</span>
+      </div>
+      <div id="homeNotifBody" class="home-notif-body">
+        <div class="home-notif-actions">
+          <button class="btn line small" onclick="markAllRead()">Mark all read</button>
+          <button class="btn line small" onclick="fetchNotifs()">Refresh</button>
+        </div>
+        <div class="hn-section-title">Latest</div>
+        <div id="homeNotifFresh" class="hn-fresh"><span class="muted">Login to see notifications.</span></div>
+        <div class="hn-section-title">Earlier</div>
+        <div id="homeNotifOld" class="hn-old"></div>
+      </div>
     </div>
 
     <div class="kpis" id="kpiRow">
@@ -1058,7 +1077,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow13"></script>
-<script src="src/app.js?v=pkgflow13"></script>
+<script src="src/config.js?v=pkgflow14"></script>
+<script src="src/app.js?v=pkgflow14"></script>
 </body>
 </html>

@@ -2071,10 +2071,11 @@ function renderAuth(){
   renderNav();
   try{ updateTrialVisibility(); }catch(e){}
   try{
-    var aw=$("accountWelcome"), ab=$("accountBtn"), nb=$("notifBellBtn");
-    if(aw){ aw.textContent=currentUser?("Welcome, "+currentUser.name):""; aw.classList.toggle("hidden",!currentUser); }
+    var aw=$("accountWelcome"), ab=$("accountBtn"), nb=$("notifBellBtn"), hw=$("homeNotifWidget");
+    if(aw){ aw.innerHTML=currentUser?("<span>Welcome</span><b>"+esc(currentUser.name)+"</b>"):""; aw.classList.toggle("hidden",!currentUser); }
     if(ab){ ab.classList.toggle("hidden",!!currentUser); }
     if(nb){ nb.classList.toggle("hidden",!currentUser); }
+    if(hw) hw.classList.toggle("hidden",!currentUser);
   }catch(e2){}
   if(currentUser){
     var sp0=$("setupPanel"); if(sp0) sp0.classList.add("hidden");
@@ -2774,13 +2775,42 @@ window.toggleNotifPanel=function(e){
   if(willOpen){ p.classList.remove("hidden"); fetchNotifs(); }
   else p.classList.add("hidden");
 };
+window.toggleHomeNotif=function(e){
+  var w=$("homeNotifWidget"); if(!w) return;
+  if(e && e.target && e.target.closest && e.target.closest(".home-notif-actions")) return;
+  w.classList.toggle("open");
+};
+window.toggleHnText=function(btn){
+  if(!btn) return;
+  var item=btn.closest(".hn-item"), t=item&&item.querySelector(".hn-text");
+  if(t) t.classList.toggle("expanded");
+  btn.textContent=(btn.textContent||"").indexOf("Read more")>=0?"Show less":"Read more";
+};
 window.markAllRead=async function(){
   if(!authToken) return;
   try{ await rpc("markNotifRead",authPayload({id:"all"})); fetchNotifs(); }catch(e){ toast(friendlyErr(e)); }
 };
+function hnItemHtml(n){
+  var unread=!n.read;
+  return "<div class='hn-item"+(unread?" unread":"")+"'>"+
+    "<div class='hn-meta'><b>"+esc(n.kind)+"</b><span>"+new Date(n.ts).toLocaleString()+"</span>"+(unread?"<span class='pill pending'>new</span>":"")+"</div>"+
+    "<div class='hn-text' onclick=\"markOneRead('"+esc(n.id)+"')\">"+esc(n.text)+"</div>"+
+    "<div class='hn-actions'>"+
+      "<button class='btn line small' onclick=\"toggleHnText(this)\">Read more</button>"+
+      (unread?"<button class='btn line small' onclick=\"markOneRead('"+esc(n.id)+"')\">Mark read</button>":"")+
+    "</div></div>";
+}
 async function fetchNotifs(){
   var badge=$("bellBadge"), list=$("notifList");
-  if(!authToken){ if(badge) badge.classList.add("hidden"); if(list) list.innerHTML="<span class='muted' style='padding:10px;display:block'>Login to see notifications.</span>"; return; }
+  if(!authToken){
+    if(badge) badge.classList.add("hidden");
+    if(list) list.innerHTML="<span class='muted' style='padding:10px;display:block'>Login to see notifications.</span>";
+    var hf0=$("homeNotifFresh"), ho0=$("homeNotifOld"), hc0=$("homeNotifCount");
+    if(hf0) hf0.innerHTML="<span class='muted'>Login to see notifications.</span>";
+    if(ho0) ho0.innerHTML="";
+    if(hc0) hc0.textContent="0 new";
+    return;
+  }
   try{
     var r=await rpc("listNotifications",authPayload({}));
     if(badge){
@@ -2792,6 +2822,12 @@ async function fetchNotifs(){
         return "<div class='acct-notif' style='"+(n.read?"opacity:.65":"")+"'><b>"+esc(n.kind)+"</b> • "+esc(n.text)+"<br><span class='muted'>"+new Date(n.ts).toLocaleString()+"</span> "+(n.read?"":"<button class='btn line small' onclick=\"markOneRead('"+n.id+"')\">✓</button>")+"</div>";
       }).join(""):"<div class='acct-notif muted'>No notifications yet.</div>";
     }
+    var all=r.notifications||[];
+    var fresh=all.slice(0,3), old=all.slice(3);
+    var hf=$("homeNotifFresh"), ho=$("homeNotifOld"), hc=$("homeNotifCount");
+    if(hc) hc.textContent=(r.unread||0)+" new";
+    if(hf) hf.innerHTML=fresh.length?fresh.map(hnItemHtml).join(""):"<span class='muted'>No notifications yet.</span>";
+    if(ho) ho.innerHTML=old.length?old.map(hnItemHtml).join(""):"<span class='muted' style='font-size:11px'>No earlier notifications.</span>";
   }catch(e){}
 }
 window.markOneRead=async function(id){
