@@ -2978,23 +2978,12 @@ function nqRefreshBlocked(ids){
   return false;
 }
 window.nqClearRefreshGuard=function(ids){ nqSnapshot(ids); };
+/* Automatic data polling was re-rendering whole portal cards. It is removed.
+   Only lightweight notification and class-start status timers remain. */
 function startNotifPoll(){
   if(notifTimer) return;
   notifTimer=setInterval(function(){ if(authToken&&!document.hidden) fetchNotifs(); },20000);
-  setInterval(function(){ if(!document.hidden) pollInbox(); },15000);
   setInterval(function(){ if(!document.hidden) updateStartClassButtons(); },30000);
-  setInterval(function(){ if(currentUser&&!document.hidden&&!$("view-classroom").classList.contains("hidden")) loadLiveRooms(); },20000);
-  setInterval(function(){
-    try{
-      if(!currentUser||document.hidden) return;
-      if(currentView!=="classroom"&&$("schedList")) loadSchedule();
-      if(typeof loadAvailability==="function") loadAvailability({background:true});
-      if(typeof loadAdminUsers==="function") loadAdminUsers({background:true});
-      if(currentView==="student"&&typeof loadStudentSelf==="function") loadStudentSelf();
-      if(currentView==="parent"&&typeof loadMyRegs==="function") loadMyRegs();
-      if(typeof fetchNotifs==="function") fetchNotifs();
-    }catch(e){}
-  },60000);
 }
 
 /* ---------- schedule ---------- */
