@@ -4288,7 +4288,6 @@ window.loadStudentSelf=async function(){
     var next=upcoming[0]||null;
     var invoices=((invRes&&invRes.invoices)||[]).filter(function(v){ return !sid || v.studentId===sid || v.studentCode===sid; });
     var unpaid=invoices.filter(function(v){ var s=String(v.status||"").toLowerCase(); return s!=="paid"; });
-    var unpaidAmt=unpaid.reduce(function(sum,v){ return sum+Number(v.amount||0); },0);
     var reqs=((reqRes&&reqRes.requests)||[]).filter(function(r){ return !sid || r.studentId===sid || r.studentCode===sid; });
     var activeReq=reqs.find(function(r){ return ["open","ready","confirmed","scheduled"].indexOf(String(r.status||"").toLowerCase())>-1; }) || reqs[0];
     var certs=(certRes&&certRes.certs)||[];
@@ -4297,7 +4296,6 @@ window.loadStudentSelf=async function(){
     var firstName=esc((reg.studentName||currentUser.name||"Student").split(/\s+/)[0]);
     var reqMeta=activeReq?stStatusMeta(activeReq.status):{label:"No request",cls:"st-muted"};
     var nextMeta=next?stStatusMeta(next.status):{label:"No class",cls:"st-muted"};
-    var payMeta=payLocked?(unpaid.some(function(v){return String(v.status||"").toLowerCase()==="pending_cash";})?{label:"Cash pending",cls:"st-warn"}:{label:"Payment needed",cls:"st-bad"}):{label:"Clear",cls:"st-ok"};
     var progressHtml="";
     if(p){
       progressHtml='<div class="st-progress-grid">'+
@@ -4316,28 +4314,23 @@ window.loadStudentSelf=async function(){
         '<div class="st-next-meta">'+
           '<div><span>When</span><b>'+esc(fmtWhen(next.startTs))+'</b></div>'+
           '<div><span>Room</span><b>'+esc(next.room||"—")+'</b></div>'+
-          '<div><span>Join</span><b>'+esc(joinable?(payLocked?"Pay fee first":"Open now"):"Opens 30 min before")+'</b></div>'+
+          '<div><span>Join</span><b>'+esc(joinable?"Open now":"Opens 30 min before")+'</b></div>'+
         '</div>'+
         '<div class="st-actions">'+
           (joinable && !payLocked ? '<button class="btn green small" onclick="joinRoom(\''+esc(next.room||'')+'\',\''+esc(sid)+'\')">Join class</button>' : '')+
-          (payLocked ? '<button class="btn line small" onclick="switchStudentTab(\'fees\')">View fee voucher</button>' : '')+
           '<button class="btn line small" onclick="switchStudentTab(\'classes\')">All classes</button>'+
         '</div>'+
-        (payLocked?'<div class="st-inline-alert">Fee payment is required before joining class. You can still review your schedule and voucher.</div>':'')+
       '</div>'
     ):(
       '<div class="st-next-card st-next-empty"><div class="st-kicker">Next class</div><h3>No upcoming class yet</h3><p class="muted">Send your preferred times in Availability. Once admin assigns a teacher, your class appears here.</p><div class="st-actions"><button class="btn green small" onclick="switchStudentTab(\'availability\')">Send availability</button><button class="btn line small" onclick="switchStudentTab(\'classes\')">View classes</button></div></div>'
     );
-    var payHtml='<div class="st-panel"><div class="st-panel-head"><h4>Fee status</h4><span class="st-badge '+payMeta.cls+'">'+esc(payMeta.label)+'</span></div>'+
-      (unpaid.length?'<div class="st-pay-amount">'+esc(fmtMoney(unpaidAmt))+'</div><p class="muted" style="margin:0 0 10px">'+unpaid.length+' unpaid voucher'+(unpaid.length>1?'s':'')+'. '+(unpaid.some(function(v){return String(v.status||"").toLowerCase()==="pending_cash";})?'Cash confirmation pending.':'Pay fee to start/join class.')+'</p>':'<p class="muted" style="margin:0 0 10px">No unpaid fee vouchers. You are clear to join scheduled classes.</p>')+
-      '<div class="st-actions"><button class="btn line small" onclick="switchStudentTab(\'fees\')">'+(unpaid.length?'Manage fees':'View fees')+'</button></div></div>';
     var reqHtml='<div class="st-panel"><div class="st-panel-head"><h4>Availability request</h4><span class="st-badge '+reqMeta.cls+'">'+esc(reqMeta.label)+'</span></div>'+
       (activeReq?'<p class="muted" style="margin:0 0 10px">'+esc(activeReq.course||reg.course||"Course")+' · '+esc(activeReq.packageName||activeReq.packageMode||"Package")+(activeReq.note?' · '+esc(activeReq.note):'')+'</p>':'<p class="muted" style="margin:0 0 10px">No active request. Send 2-3 preferred times so admin can arrange your class.</p>')+
       '<div class="st-actions"><button class="btn line small" onclick="switchStudentTab(\'availability\')">'+(activeReq?'View request':'Send availability')+'</button></div></div>';
     box.innerHTML=
       '<div class="st-hero">'+
         '<div><div class="st-kicker">Welcome back</div><h2 class="st-hero-title">'+firstName+'\'s learning space</h2>'+
-        '<p class="muted" style="margin:6px 0 0;max-width:720px">Track your next class, fee voucher, progress, and messages from one clean dashboard.</p>'+
+        '<p class="muted" style="margin:6px 0 0;max-width:720px">Track your next class, progress, and messages from one clean dashboard.</p>'+
         '<div class="st-hero-meta"><span class="st-chip">Student ID: <b>'+esc(sid)+'</b></span><span class="st-chip">'+esc(reg.course||"Course not set")+'</span>'+((reg.packageName||reg.package)?'<span class="st-chip">'+esc(reg.packageName||reg.package)+'</span>':'')+'</div></div>'+
         '<div class="st-actions st-hero-actions">'+
           (joinable && !payLocked ? '<button class="btn green small" onclick="joinRoom(\''+esc(next.room||'')+'\',\''+esc(sid)+'\')">Join class</button>' : '<button class="btn green small" onclick="switchStudentTab(\'classes\')">View classes</button>')+
@@ -4346,7 +4339,6 @@ window.loadStudentSelf=async function(){
       '</div>'+
       '<div class="st-stats">'+
         '<div class="st-stat"><span class="st-stat-label">Next class</span><b>'+esc(next?fmtWhen(next.startTs):"Not scheduled")+'</b><small>'+esc(next?(next.teacher||"Teacher TBD"):"Send availability")+'</small></div>'+
-        '<div class="st-stat"><span class="st-stat-label">Fee status</span><b>'+esc(payLocked?fmtMoney(unpaidAmt):"Clear")+'</b><small>'+esc(payLocked?(unpaid.length+" voucher"+(unpaid.length>1?"s":"")+" pending"):"No unpaid voucher")+'</small></div>'+
         '<div class="st-stat"><span class="st-stat-label">Progress</span><b>'+esc(p?(String(p.attendance||0)+" classes"):"New")+'</b><small>'+esc(p?(("Sabaq "+(p.sabaq||"—"))):"Awaiting first update")+'</small></div>'+
         '<div class="st-stat"><span class="st-stat-label">Certificates</span><b>'+esc(String(certs.length||0))+'</b><small>'+esc(certs.length?"Available to view":"Issued after completion")+'</small></div>'+
       '</div>'+
@@ -4354,7 +4346,7 @@ window.loadStudentSelf=async function(){
         '<div class="st-col-main">'+nextHtml+
           '<div class="st-panel"><div class="st-panel-head"><h4>Learning progress</h4></div>'+progressHtml+'</div>'+
         '</div>'+
-        '<div class="st-col-side">'+payHtml+reqHtml+
+        '<div class="st-col-side">'+reqHtml+
           '<div class="st-panel"><div class="st-panel-head"><h4>Quick actions</h4></div><div class="st-quick">'+
             '<button class="st-quick-btn" onclick="switchStudentTab(\'homework\')"><span>Homework</span><small>View and submit assignments</small></button>'+
             '<button class="st-quick-btn" onclick="switchStudentTab(\'quizzes\')"><span>Quizzes</span><small>Practice and test yourself</small></button>'+
