@@ -3808,14 +3808,14 @@ window.submitNewQuiz=async function(){
     questions.push({q:qtext,choices:choices,answer:answer});
   }
   if(!questions.length){ if(msg) msg.textContent="Add at least one question."; return; }
-  if(msg) msg.textContent="Publishing...";
+  if(msg) msg.textContent="Saving...";
   try{
     await rpc("saveQuiz",authPayload({
       title:title, course:course,
-      questions:questions, active:true
+      questions:questions, active:false
     }));
     closeNewQuizModal();
-    toast("Quiz published — students can now take it.");
+    toast("Quiz saved as a draft — use Send to course when ready.");
     loadQuizzes();
   }catch(e){ if(msg) msg.textContent=friendlyErr(e); }
 };
@@ -3886,12 +3886,23 @@ window.loadQuizzes=async function(){
     try{ var ar=await rpc("myAttempts",authPayload({})); attempts=ar.attempts||[]; }catch(e){}
     var byQuiz={};
     quizzes.forEach(function(q){ byQuiz[String(q.id)]=q; });
-    var publishedHtml=quizzes.length?quizzes.map(function(q){
+    function quizCard(q, draft){
       return "<div style='border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0'>"+
-        "<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><b style='flex:1'>"+esc(q.title)+"</b><span class='tag'>"+esc(q.course||"General")+"</span></div>"+
-        "<div class='muted' style='font-size:12px;margin-top:5px'>"+q.questions.length+" question"+(q.questions.length===1?"":"s")+" · published "+(q.createdTs?esc(fmtWhen(q.createdTs)):"—")+"</div>"+
+        "<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><b style='flex:1'>"+esc(q.title)+"</b>"+
+          "<span class='tag'>"+esc(q.course||"General")+"</span>"+
+          (draft?"<span class='tag' style='background:#fff4d6'>Draft</span>":"<span class='pill paid'>Sent</span>")+
+        "</div>"+
+        "<div class='muted' style='font-size:12px;margin-top:5px'>"+q.questions.length+" question"+(q.questions.length===1?"":"s")+
+          " · "+(draft?"created ":(q.sentTs?"sent ":q.createdTs?"created ":"— "))+
+          esc(fmtWhen(draft?q.createdTs:(q.sentTs||q.createdTs)))+
+        "</div>"+
+        (draft?"<div style='margin-top:8px'><button class='btn green small' onclick=\"sendQuizUI('"+esc(q.id)+"')\">Send to course</button></div>":"")+
       "</div>";
-    }).join(""):"<span class='muted'>No quizzes published yet.</span>";
+    }
+    var draftQs=quizzes.filter(function(q){ return !q.sentTs; });
+    var sentQs=quizzes.filter(function(q){ return !!q.sentTs; });
+    var publishedHtml=sentQs.length?sentQs.map(function(q){ return quizCard(q,false); }).join(""):
+      "<span class='muted'>No quizzes sent yet.</span>";
 
     if(currentUser.role==="parent"){
       box.innerHTML=quizGroupHtml("Published Quizzes",publishedHtml);
@@ -3913,9 +3924,20 @@ window.loadQuizzes=async function(){
         "<div class='muted' style='font-size:11px;margin-top:4px'>Submitted: "+esc(a.ts?fmtWhen(a.ts):"—")+"</div>"+
       "</div>";
     }).join(""):"<span class='muted'>No graded quizzes yet. Student submissions appear here automatically.</span>";
-    box.innerHTML=quizGroupHtml("Graded Quizzes",gradedHtml)+quizGroupHtml("Published Quizzes",publishedHtml);
+    var draftHtml=draftQs.length?draftQs.map(function(q){ return quizCard(q,true); }).join(""):
+      "<span class='muted'>No draft quizzes — create one with New Quiz.</span>";
+    box.innerHTML=quizGroupHtml("Graded Quizzes",gradedHtml)+quizGroupHtml("Published Quizzes",publishedHtml)+
+      quizGroupHtml("Draft Quizzes (not visible to students)",draftHtml);
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
   applyLang();
+};
+window.sendQuizUI=async function(qid){
+  if(!confirm("Send this quiz to all students enrolled in its course?")) return;
+  try{
+    var r=await rpc("sendQuiz",authPayload({quizId:qid}));
+    toast("Quiz sent — "+(+r.notified||0)+" student(s) notified.");
+    loadQuizzes();
+  }catch(e){ toast(friendlyErr(e)); }
 };
 window.openQuizModal=function(qid){
   var q=null;

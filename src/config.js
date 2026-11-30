@@ -341,6 +341,7 @@ var RPC = {
     return wrap("quiz", post("/api/quizzes/", b));
   },
   listQuizzes: function (o) { return wrap("quizzes", get("/api/quizzes/", o)); },
+  sendQuiz: function (o) { return post("/api/quizzes/" + qid(o.quizId) + "/send/", {}); },
   submitQuiz: function (o) {
     return post("/api/quizzes/" + qid(o.quizId) + "/submit/", {
       studentId: o.studentId, answers: o.answers
