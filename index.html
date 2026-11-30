@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow21">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow22">
 </head>
 <body>
 
@@ -837,12 +837,9 @@
           <div class="av-course-label">Course: <b id="avCourseLabelText">—</b></div>
           <div id="avPackageWrap" style="margin-top:8px">
             <div class="av-tt-title">Packages</div>
-            <select id="avPackage" class="hidden" onchange="avPackageUI(true)"><option value="">— select package —</option></select>
+            <select id="avPackage" class="hidden" onchange="avPackageUI()"><option value="">— select package —</option></select>
             <div id="avPackageList" class="av-package-list"></div>
-            <div id="avPackageAction" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
-              <button class="btn green small" id="avPackageSubmitBtn" onclick="submitPackageRequest()">Choose selected package</button>
-              <span class="muted" style="font-size:12px">Fee voucher is generated after selection.</span>
-            </div>
+            <div class="muted" style="font-size:12px;margin-top:6px">Select a package to generate its fee voucher.</div>
           </div>
           <div id="avCustomWrap" class="av-timetable" style="margin-top:10px">
             <div class="av-custom-title">Custom Package</div>
@@ -1070,7 +1067,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow21"></script>
-<script src="src/app.js?v=pkgflow21"></script>
+<script src="src/config.js?v=pkgflow22"></script>
+<script src="src/app.js?v=pkgflow22"></script>
 </body>
 </html>

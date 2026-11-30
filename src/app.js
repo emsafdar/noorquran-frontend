@@ -501,14 +501,13 @@ function syncAvPackageList(){
   document.querySelectorAll("#avPackageList .av-package-item").forEach(function(btn){
     btn.classList.toggle("selected", btn.getAttribute("data-key")===chosen);
   });
-  var submit=$("avPackageSubmitBtn"); if(submit) submit.disabled=!chosen;
 }
 function renderAvPackageList(course){
   var box=$("avPackageList"); if(!box) return;
   var list=packagesForCourse(course);
   if(!list.length){ box.innerHTML="<div class='muted' style='font-size:12px;padding:10px'>No packages are configured for this course yet.</div>"; syncAvPackageList(); return; }
   box.innerHTML=list.map(function(p,i){
-    return "<button type='button' class='av-package-item' data-key='"+esc(avPackageKey(p))+"' onclick='chooseAvPackage("+i+")'>"+
+    return "<button type='button' class='av-package-item' data-key='"+esc(avPackageKey(p))+"' onclick='chooseAvPackage("+i+")' title='Select "+esc(avPackageOptionLabel(p))+"'>"+
       "<div class='av-package-row'><span class='av-package-option'>"+esc(avPackageNameLabel(p))+"</span><span class='av-package-price'>"+esc(avPackagePriceLabel(p))+"</span></div>"+
       "<div class='av-day-chips'>"+avDayChips(avPackageDayNumbers(p))+"</div></button>";
   }).join("");
@@ -518,7 +517,8 @@ window.chooseAvPackage=function(i){
   var course=($("avCourse")||{}).value||"", p=packagesForCourse(course)[i];
   if(!p) return;
   var sel=$("avPackage"); if(sel) sel.value=avPackageKey(p);
-  avPackageUI(true);
+  syncAvPackageList();
+  submitPackageRequest();
 };
 function packageCourseId(p){ return (p&&((p.courseId||p.course||"")+"")).trim(); }
 function packagesForCourse(course){
@@ -3386,7 +3386,7 @@ window.submitAvailabilityRequest=async function(){
       slots:slots
     }));
     var price=dur>=60?80:50;
-    m.textContent="✓ Custom availability sent ($"+price+", "+slots.length+" preferred slot"+(slots.length===1?"":"s")+"). Teachers will mark availability; admin will assign and voucher will be generated.";
+    m.textContent="✓ Custom availability sent ("+price+"$, "+slots.length+" preferred slot"+(slots.length===1?"":"s")+"). Teachers will mark availability; admin will assign and voucher will be generated.";
     document.querySelectorAll("#avCustomDays input[type='checkbox']").forEach(function(n){ n.checked=false; });
     [1,2,3].forEach(function(i){ var el=$("avCustomTime"+i); if(el && i>1) el.value=""; });
     var note=$("avNote"); if(note) note.value="";
