@@ -417,7 +417,15 @@ body.portal-mode .portal-wrap{margin:0}
 .av-tt-time{background:#edf7f2;color:#1b5d44}
 .av-tt-dur{background:#fff6df;color:#7a5a00}
 .av-tt-empty{font-size:13px;color:#5f7281;background:#fff;border:1px dashed #ccdad3;border-radius:10px;padding:10px}
-@media(max-width:700px){.av-mode-row{grid-template-columns:1fr}.av-tt-row{grid-template-columns:1fr;gap:6px}}
+.av-course-label{font-size:13px;color:#526779;background:#f4f8f6;border:1px solid #dce7e1;border-radius:10px;padding:8px 10px}
+.av-course-label b{color:#183126}
+.av-custom-title,.av-tt-title{font-size:14px;font-weight:700;color:#183126}
+.av-package-option{font-weight:700;color:#183126}
+.av-day-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.av-day-pill{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#eaf5ef;color:#1b5d44;border:1px solid #cfe5da;font-size:12px;font-weight:700}
+.av-slot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.av-slot-grid .f{font-size:12px}
+@media(max-width:700px){.av-mode-row{grid-template-columns:1fr}.av-tt-row{grid-template-columns:1fr;gap:6px}.av-slot-grid{grid-template-columns:1fr}}
 /* Student home dashboard */
 #stab-home #cardStudentSelf{background:transparent;border:0;box-shadow:none;padding:0;overflow:visible}
 .st-hero{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;background:linear-gradient(135deg,#103a2d 0%,#185c45 58%,#1d6a50 100%);color:#f7fbf9;border-radius:16px;padding:22px 24px;margin-bottom:14px;box-shadow:0 8px 24px rgba(16,58,45,.16);position:relative;overflow:hidden}

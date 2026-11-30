@@ -452,6 +452,47 @@ function renderNav(){
 function activeCourses(){ return COURSES.filter(function(c){return c.active!==false;}); }
 function activePackages(){ return PACKAGES.filter(function(p){return p.active!==false;}); }
 function packageDuration(p){ return +(((p||{}).durationMin)||30); }
+function clampMinutes(v, fallback){
+  var n=parseInt(v,10);
+  if(isNaN(n)) n=parseInt(fallback,10)||30;
+  return Math.max(15, Math.min(180, n));
+}
+function avFormat12(v){
+  var s=String(v||"").trim();
+  if(!s) return "";
+  var m=s.match(/^(\d{1,2}):(\d{2})$/);
+  if(!m) return s;
+  var h=parseInt(m[1],10), min=m[2], ap=h>=12?"PM":"AM";
+  h=h%12; if(!h) h=12;
+  return h+":"+min+ap;
+}
+function avActivePackageSlots(p){
+  return ((p&&p.slots)||[]).filter(function(s){ return s&&s.active!==false; }).slice().sort(function(a,b){
+    return (+a.order||0)-(+b.order||0) || (+a.weekday||0)-(+b.weekday||0) || String(a.startTime||a.startTs||"").localeCompare(String(b.startTime||b.startTs||""));
+  });
+}
+function avPackageOptionLabel(p){
+  var slots=avActivePackageSlots(p);
+  var first=slots[0]||{};
+  var time=avFormat12(first.startTime||first.startTs||first.time||"");
+  return (p&&p.name?p.name:"Package")+": "+packageDuration(p)+" Minutes"+(time?" at "+time:"")+" — $"+(+((p&&p.price)||0));
+}
+function avPackageDayNumbers(p){
+  var seen={}, out=[];
+  avActivePackageSlots(p).forEach(function(s){
+    if(s.weekday!=null && !seen[s.weekday]){ seen[s.weekday]=1; out.push(+s.weekday); }
+  });
+  if(!out.length){
+    var txt=String((p&&p.days)||"");
+    var short=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+    short.forEach(function(d,i){ if(new RegExp("\\b"+d+"\\b","i").test(txt)) out.push(i); });
+  }
+  return out.sort(function(a,b){ return a-b; });
+}
+function avDayChips(days){
+  if(!days||!days.length) return "<span class='muted' style='font-size:12px'>Days confirmed by admin.</span>";
+  return days.map(function(d){ return "<span class='av-day-pill'>"+esc(avWeekdayLabel(d))+"</span>"; }).join("");
+}
 function packageCourseId(p){ return (p&&((p.courseId||p.course||"")+"")).trim(); }
 function packagesForCourse(course){
   var c=String(course||"").trim().toLowerCase();
@@ -470,7 +511,7 @@ function fillPackageSelect(sel, includeBlank, course, includeCustom){
   if(includeBlank){ var b=document.createElement("option"); b.value=""; b.textContent=includeBlank===true?"- select package -":String(includeBlank); sel.appendChild(b); }
   packagesForCourse(course).forEach(function(p){
     var o=document.createElement("option"); o.value=p.id||p.slug||p.name;
-    o.textContent=p.name+" - $"+(+p.price||0)+"/mo - "+packageDuration(p)+" min";
+    o.textContent=avPackageOptionLabel(p);
     o.dataset.pkg=JSON.stringify({id:p.id||p.slug||"",name:p.name||"",price:+p.price||0,durationMin:packageDuration(p),days:p.days||"",slots:p.slots||[]});
     sel.appendChild(o);
   });
@@ -2085,7 +2126,7 @@ function renderAuth(){
   var familyRole=!!(currentUser&&(currentUser.role==="parent"||currentUser.role==="student"));
   ["schedForm","hwForm","certForm","feeForm"].forEach(function(id){
     var el=$(id); if(!el) return;
-    var show=(id==="feeForm")?admin:(teach||(id==="certForm"&&admin)||(id==="schedForm"&&(teach||(familyRole&&currentUser.role!=="student"))));
+    var show=(id==="feeForm")?admin:(id==="schedForm"?!(teach&&admin):(teach||(id==="certForm"&&admin)||(familyRole&&currentUser.role!=="student")));
     el.classList.toggle("hidden",!show);
   });
   if($("schedStudentMsg")) $("schedStudentMsg").classList.toggle("hidden",!(currentUser&&currentUser.role==="student"));
@@ -2098,7 +2139,9 @@ function renderAuth(){
   if($("scReqBtn")) $("scReqBtn").classList.toggle("hidden",!(teach||currentUser&&currentUser.role==="parent"));
   // availability form is simplified (day+time, no date) for custom; legacy parent opts removed
   try{ scTypeUI(); }catch(e){}
-  if($("schedAuth")) $("schedAuth").textContent=hasAuth?(teach?"Schedule classes, confirm parent requests, join from here.":(currentUser.role==="student"?"Your upcoming classes are below. To get a class, send 2–3 preferred times in Availability.":"Your upcoming classes are below.")):"Login to see your schedule.";  if($("quizAuth")) $("quizAuth").textContent=hasAuth?(teach?"Create quizzes above; students take them below.":"Take your quizzes below."):"Login to see quizzes.";
+  if($("schedAuth")) $("schedAuth").textContent=hasAuth?(admin?"Classes are generated from packages and availability. Review, join as observer, or cancel a class here.":(teach?"Schedule classes, confirm parent requests, join from here.":(currentUser.role==="student"?"Your upcoming classes are below. To get a class, send 2–3 preferred times in Availability.":"Your upcoming classes are below."))):"Login to see your schedule.";
+  var schedCard=$("cardSched"); if(schedCard){ var schedHead=schedCard.querySelector("h3"); if(schedHead) schedHead.textContent=admin?"Classes":"Class Schedule"; }
+  if($("quizAuth")) $("quizAuth").textContent=hasAuth?(teach?"Create quizzes above; students take them below.":"Take your quizzes below."):"Login to see quizzes.";
   if($("hwAuth")) $("hwAuth").textContent=hasAuth?(teach?"Assign homework, review submitted work, grade it.":"Your homework is below. Submit completed work here."):"Login to see homework.";
   if($("certAuth")) $("certAuth").textContent=admin?"All issued certificates are listed below. Add one or verify a code from Home.":hasAuth?(teach?"Issue completion certificates with a verifiable code. Verify any code on Home.":"Your completion certificates appear here. You can also verify any code on Home."):"Login to see certificates.";  if($("feeAuth")) $("feeAuth").textContent=admin?"Create invoices and record manual payments here.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
   if($("admFeeBtn")) $("admFeeBtn").classList.toggle("hidden",!admin);
@@ -2887,36 +2930,35 @@ function avSelectedPackage(){
 function avWeekdayLabel(d){ var names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]; var n=parseInt(d,10); return isNaN(n)||n<0||n>6?"":names[n]; }
 function avPackageTimetableHtml(pkg){
   if(!pkg) return "<div class='muted'>Select a package to view its weekly timetable.</div>";
-  var slots=(pkg.slots||[]).slice().filter(function(s){ return s && s.active!==false; }).sort(function(a,b){ return (+a.order||0)-(+b.order||0) || (+a.weekday||0)-(+b.weekday||0) || String(a.startTime||a.startTs||"").localeCompare(String(b.startTime||b.startTs||"")); });
-  var days=pkg.days||pkg.classLen||"";
+  var slots=avActivePackageSlots(pkg);
+  var days=avPackageDayNumbers(pkg);
+  var first=slots[0]||{};
+  var time=avFormat12(first.startTime||first.startTs||first.time||"");
   var dur=packageDuration(pkg);
-  var byDay={};
-  slots.forEach(function(s){
-    var day=s.weekdayLabel || avWeekdayLabel(s.weekday) || "Day";
-    (byDay[day]=byDay[day]||[]).push(s);
-  });
-  var dayKeys=Object.keys(byDay);
-  var dayCount=dayKeys.length || (days.match(/\d+/)?parseInt(days.match(/\d+/)[0],10):0);
-  var head="<div class='av-tt-head'><div><b>"+esc(pkg.name||"Package")+"</b><div class='muted'>"+esc(dayCount?dayCount+" day"+(dayCount===1?"":"s")+" / week":"Weekly schedule") + " · "+esc(String(dur))+" min / class"+(days?" · "+esc(days):"")+(pkg.price?" · $"+esc(String(pkg.price)):"")+"</div></div></div>";
-  if(!slots.length){
-    return head+"<div class='av-tt-empty'>Timetable will be confirmed by admin for this package. Class duration: <b>"+esc(String(dur))+" min</b>"+(days?" · "+esc(days):"")+".</div>";
-  }
-  var rows=dayKeys.map(function(day){
-    var times=byDay[day].map(function(s){ var t=s.startTime||s.time||""; if(!t && s.startTs) t=new Date(+s.startTs).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); return "<span class='av-tt-time'>"+esc(t)+"</span>"; }).join("");
-    return "<div class='av-tt-row'><div class='av-tt-day'>"+esc(day)+"</div><div class='av-tt-times'>"+times+"<span class='av-tt-dur'>"+esc(String(dur))+" min</span></div></div>";
-  }).join("");
-  return head+"<div class='av-tt-grid'>"+rows+"</div>";
+  var head="<div class='av-tt-title'>"+esc(avPackageOptionLabel(pkg))+"</div>";
+  var body="<div class='muted' style='font-size:12px;margin-top:4px'>"+
+    esc(String(dur))+" minutes · "+(time?esc(time):"Time confirmed by admin")+
+    " · $"+esc(String(+pkg.price||0))+"</div>";
+  return head+body+"<div class='av-day-chips'>"+avDayChips(days)+"</div>";
+}
+function avFinalized(x){
+  return !!(x && x.lessonId && x.assignedTeacher && x.status!=="cancelled");
+}
+function avCustomPrice(x){
+  var snap=x&&x.packageSnapshot;
+  return +((snap&&snap.price)||((+x.durationMin>=60)?80:50));
 }
 function avClassTable(x, opts){
   opts=opts||{};
   var slots=(x.slots||[]).slice().sort(function(a,b){ return (+a.rank||0)-(+b.rank||0); });
+  if(avFinalized(x) && (x.timetable||[]).length) slots=x.timetable.slice();
   if(!slots.length) return "<div class='muted' style='font-size:12px'>No timetable slots yet.</div>";
   var teacher=x.assignedTeacher || (opts.showTeacher===false?"":"TBD");
   var student=x.studentName ? (x.studentName + (x.studentId?" ("+x.studentId+")":"")) : (x.studentId||"—");
   var rows=slots.map(function(s){
     var day=s.weekdayLabel || avWeekdayLabel(s.weekday) || (s.startTs?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(+s.startTs).getDay()]:"—");
     var time=s.startTime || (s.startTs?new Date(+s.startTs).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):"—");
-    return "<tr><td>"+esc(day)+"</td><td>"+esc(time)+"</td><td>"+esc(String(s.durationMin||x.durationMin||30))+" min</td><td>"+esc(teacher||"TBD")+"</td><td>"+esc(student)+"</td></tr>";
+    return "<tr><td>"+esc(day)+"</td><td>"+esc(time)+"</td><td>"+esc(String(s.durationMin||x.durationMin||30))+" min</td><td>"+esc(s.teacher||teacher||"TBD")+"</td><td>"+esc(student)+"</td></tr>";
   }).join("");
   return "<div class='table-scroll' style='margin-top:8px'><table class='table'><thead><tr><th>Day</th><th>Time</th><th>Duration</th><th>Teacher</th><th>Students</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
 }
@@ -2998,6 +3040,7 @@ window.avModeUI=function(){
     if(custom) custom.classList.remove("hidden");
     if(pkgAction) pkgAction.classList.add("hidden");
   }
+  avCustomDurationUI();
 };
 window.avPackageUI=function(userSelected){
   var p=avSelectedPackage(), tt=$("avPackageTimetable");
@@ -3009,7 +3052,12 @@ window.avPackageUI=function(userSelected){
   avModeUI();
 };
 window.avCourseUI=function(){
-  var course=($("avCourse")||{}).value||"";
+  var courseSel=$("avCourse"), course=courseSel?courseSel.value:"";
+  var label=$("avCourseLabelText");
+  if(label){
+    var opt=courseSel&&courseSel.options[courseSel.selectedIndex];
+    label.textContent=(opt&&opt.textContent)||course||"—";
+  }
   fillPackageSelect($("avPackage"), true, course);
   var isStudent=currentUser&&currentUser.role==="student";
   if(isStudent){
@@ -3107,15 +3155,18 @@ function fillAvForms(regs){
     "</div>";
 }
 function avFamilyCard(x){
+  var cancelled=x.status==="cancelled";
+  var finalized=avFinalized(x);
   var status=x.status==="scheduled"?"paid":(x.status==="awaiting_student_slot"||x.status==="awaiting_student_approval"?"pending":"pending");
   var editable=x.canEditSchedule!==false&&!x.terminated;
   var teacher=x.assignedTeacher?("<br><b>Teacher:</b> "+esc(x.assignedTeacher)):(x.status==="scheduled"?"":"<br><span class='muted'>Teacher is assigned privately by admin.</span>");
   var slots=(x.slots||[]);
   var slotHtml="";
-  if(!editable){
-    // Once approved/scheduled, do not keep showing the selected timeslot rows.
-    // The published class calendar replaces them.
-    slotHtml="<div class='muted' style='font-size:12px;margin-bottom:4px'>Availability is locked for this course. Upcoming classes are shown below.</div>"+
+  if(cancelled){
+    slotHtml="<div class='muted' style='font-size:12px;margin-bottom:4px'>This request was cancelled. Temporary scheduling timeslots have been removed.</div>";
+  } else if(finalized||!editable){
+    // Once a teacher and class exist, only the published timetable remains.
+    slotHtml="<div class='muted' style='font-size:12px;margin-bottom:4px'>The timetable is fixed. Upcoming classes are shown below.</div>"+
       "<div class='av-request-upcoming' data-course=\""+esc(x.course||"")+"\" data-student=\""+esc(x.studentId||"")+"\"><span class='spin'></span> Loading timetable...</div>";
   } else if(x.status==="awaiting_student_slot"){
     var mySlots=slots.filter(function(s){ return !!s.forAssignedTeacher; });
@@ -3127,25 +3178,38 @@ function avFamilyCard(x){
         return "<div style='margin:4px 0'>• "+esc(lbl)+" — "+esc(timeLabel)+" ("+(+s.durationMin||30)+" min) "+
           "<button class='btn green small' onclick=\"confirmAvailabilitySlot('"+esc(x.id)+"','"+esc(s.id)+"')\">Choose this slot</button></div>";
       }).join("");
-  } else if(editable&&x.status==="awaiting_student_approval"){
+  } else if(x.status==="awaiting_student_approval"){
     slotHtml="<div class='muted' style='font-size:12px;margin-bottom:4px'>Admin proposed a teacher. Please approve or reject.</div>"+
       "<div style='margin:4px 0'><button class='btn green small' onclick=\"confirmAvailabilityTeacher('"+esc(x.id)+"',true)\">Approve teacher</button> "+
       "<button class='btn line small' onclick=\"confirmAvailabilityTeacher('"+esc(x.id)+"',false)\">Reject teacher</button></div>";
   } else {
     slotHtml=slots.length ? slots.map(function(s){return avSlotRow(x,s);}).join("") : "<div class='muted' style='font-size:12px'>Custom availability submitted. Admin is reviewing teacher availability.</div>";
   }
+  var showTable=(editable||finalized)&&!cancelled;
+  var canCancelRequest=editable&&!cancelled&&!finalized&&
+    (x.status==="open"||x.status==="ready"||x.status==="awaiting_student_slot"||x.status==="awaiting_student_approval");
   return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
-    "<b>"+esc(x.course)+"</b> <span class='pill "+status+"'>"+esc(String(x.status||"").replace(/_/g," ").toUpperCase())+"</span> <span class='muted'>"+esc(x.studentId)+" • "+(+x.durationMin||30)+" min"+(x.packageMode==="custom"?" • $50":"")+"</span>"+teacher+
+    "<b>"+esc(x.course)+"</b> <span class='pill "+status+"'>"+esc(String(x.status||"").replace(/_/g," ").toUpperCase())+"</span> <span class='muted'>"+esc(x.studentId)+" • "+(+x.durationMin||30)+" min"+(x.packageMode==="custom"?" • $"+avCustomPrice(x):"")+"</span>"+teacher+
     (x.note?"<br><span class='muted'>Note: "+esc(x.note)+"</span>":"")+
-    (editable?(
-      avClassTable(x,{})+
-      "<div style='margin-top:6px'>"+slotHtml+"</div>"+
-      (x.lessonId?"<span class='muted'>Class: "+esc(x.lessonId)+" — see Upcoming in Classes.</span>":"")+
-      ((x.status==="open"||x.status==="ready"||x.status==="awaiting_student_slot"||x.status==="awaiting_student_approval")?"<button class='btn line small' onclick=\"cancelAvailabilityRequest('"+esc(x.id)+"')\">Cancel request</button>":"")
-    ):"<div style='margin-top:6px'>"+slotHtml+"</div>")+
+    (showTable?avClassTable(x,{})+"<div style='margin-top:6px'>"+slotHtml+"</div>":"<div style='margin-top:6px'>"+slotHtml+"</div>")+
+    (finalized?"<span class='muted'>Class: "+esc(x.lessonId)+" — see Upcoming in Classes.</span>":"")+
+    (canCancelRequest?"<button class='btn line small' onclick=\"cancelAvailabilityRequest('"+esc(x.id)+"')\">Cancel request</button>":"")+
     "</div>";
 }
 function avTeacherCard(x){
+  if(x.status==="cancelled"){
+    return "<div style='border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;font-size:13px;background:#fff'>"+
+      "<div style='display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap'><b>"+esc(x.studentName)+"</b><span class='pill pending'>CANCELLED</span></div>"+
+      "<div class='muted' style='margin-top:4px'>"+esc(x.studentId)+" • "+esc(x.course)+" — availability cancelled; no action needed.</div></div>";
+  }
+  if(avFinalized(x)){
+    return "<div style='border:1px solid #dbe7d8;border-radius:12px;padding:12px;margin:8px 0;font-size:13px;background:#fbfefb'>"+
+      "<div style='display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap'><b>"+esc(x.studentName)+"</b><span class='pill paid'>SCHEDULED</span></div>"+
+      "<div class='muted' style='margin-top:2px'>"+esc(x.studentId)+" • "+esc(x.course)+" • "+(+x.durationMin||30)+" min</div>"+
+      (x.note?"<div class='muted' style='margin-top:4px'>Note: "+esc(x.note)+"</div>":"")+
+      avClassTable(x,{})+
+      "<div class='muted' style='margin-top:8px'>Class assigned to you. Temporary availability timeslots have been removed; teach the published timetable.</div></div>";
+  }
   var slotsArr=x.slots||[];
   var slots=slotsArr.map(function(s){
     var checked=s.myInterest?" checked":"";
@@ -3159,7 +3223,7 @@ function avTeacherCard(x){
   var selectedCount=slotsArr.filter(function(s){return !!s.myInterest;}).length;
   return "<div style='border:1px solid #dbe7d8;border-radius:12px;padding:12px;margin:8px 0;font-size:13px;background:#fbfefb'>"+
     "<div style='display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap'><b>"+esc(x.studentName)+"</b><span class='pill "+(selectedCount?"paid":"pending")+"'>"+(selectedCount?selectedCount+" slot(s) selected":"Action needed")+"</span></div>"+
-    "<div class='muted' style='margin-top:2px'>"+esc(x.studentId)+" • "+esc(x.course)+" • "+(+x.durationMin||30)+" min"+(x.packageMode==="custom"?" • $50":"")+"</div>"+
+    "<div class='muted' style='margin-top:2px'>"+esc(x.studentId)+" • "+esc(x.course)+" • "+(+x.durationMin||30)+" min"+(x.packageMode==="custom"?" • $"+avCustomPrice(x):"")+"</div>"+
     (x.note?"<div class='muted' style='margin-top:4px'>Note: "+esc(x.note)+"</div>":"")+
     avClassTable(x,{})+
     "<div style='margin-top:8px;padding:10px;border-radius:10px;background:#fff;border:1px solid var(--line)'><b>Student availability - select timeslot(s) you can teach</b><div class='muted' style='font-size:12px;margin-top:2px'>Check one or more timeslots, then save. Admin will see your selected slots.</div><div style='margin-top:6px'>"+slots+"</div></div>"+
@@ -3203,6 +3267,20 @@ function avTeacherPickOptionsHtml(x){
 }
 function avAdminCard(x){
   var cr=avNum(x.id);
+  var cancelled=x.status==="cancelled";
+  var finalized=avFinalized(x);
+  var head="<b>"+esc(x.studentName)+"</b> <span class='muted'>"+esc(x.studentId)+" • "+esc(x.course)+" • "+(+x.durationMin||30)+" min • "+esc(String(x.status||"").replace(/_/g," "))+(x.packageMode==="custom"?" • $"+avCustomPrice(x):"")+"</span>"+
+    (x.note?"<br><span class='muted'>Note: "+esc(x.note)+"</span>":"");
+  if(cancelled){
+    return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+head+
+      "<div class='muted' style='margin-top:6px'>This class was cancelled. Temporary scheduling timeslots have been removed.</div></div>";
+  }
+  if(finalized){
+    return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+head+
+      avClassTable(x,{})+
+      "<div class='muted' style='margin-top:6px'>Class "+esc(x.lessonId)+" is scheduled with "+esc(x.assignedTeacher)+". Temporary scheduling timeslots have been removed.</div>"+
+      "<div style='margin-top:6px'><button class='btn line small' onclick=\"cancelLessonUI('"+esc(x.lessonId)+"')\">Cancel class</button></div></div>";
+  }
   var slotSelId="avSlot_"+cr, teacherSelId="avTeacher_"+cr;
   var slots=(x.slots||[]).map(function(s){
     var interested=(s.interests||[]).map(function(i){return esc(i.teacher);}).join(", ");
@@ -3219,13 +3297,11 @@ function avAdminCard(x){
   }).join("");
   var teacherOpts=avTeacherPickOptionsHtml(x);
   var actionLabel=(x.status==="awaiting_student_slot"||x.status==="awaiting_student_approval")?"Reassign teacher":"Assign teacher";
-  return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
-    "<b>"+esc(x.studentName)+"</b> <span class='muted'>"+esc(x.studentId)+" • "+esc(x.course)+" • "+(+x.durationMin||30)+" min • "+esc(String(x.status||"").replace(/_/g," "))+(x.packageMode==="custom"?" • $50":"")+"</span>"+
-    (x.note?"<br><span class='muted'>Note: "+esc(x.note)+"</span>":"")+
+  return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+head+
     avClassTable(x,{})+
     "<div style='margin-top:6px'>"+slots+(slots?"":"<span class='muted'>No concrete time slots yet.</span>")+"</div>"+
-    "<div class='row2' style='margin-top:6px'><div><label class='f'>Slot (optional direct assign)</label><select id='"+slotSelId+"'><option value=''>— auto by teacher choice —</option>"+slotOpts+"</select></div><div><label class='f'>Teacher</label><select id='"+teacherSelId+"'>"+teacherOpts+"</select><div class='muted' style='font-size:11px;margin-top:4px'>Format: Teacher (timeslot1) (timeslot3) or registered - no slot choosen. Any teacher can be selected.</div></div></div>"+
-    "<div style='margin-top:6px'><button class='btn green small' onclick=\"assignAvailabilityRequest('"+esc(x.id)+"','"+teacherSelId+"','"+slotSelId+"')\">"+actionLabel+"</button> <button class='btn line small' onclick=\"cancelAvailabilityRequest('"+esc(x.id)+"')\">Cancel</button></div>"+
+    "<div class='row2' style='margin-top:6px'><div><label class='f'>Slot (optional direct assign)</label><select id='"+slotSelId+"'><option value=''>— auto by teacher choice —</option>"+slotOpts+"</select></div><div><label class='f'>Teacher</label><select id='"+teacherSelId+"'>"+teacherOpts+"</select><div class='muted' style='font-size:11px;margin-top:4px'>Any published teacher can be selected.</div></div></div>"+
+    "<div style='margin-top:6px'><button class='btn green small' onclick=\"assignAvailabilityRequest('"+esc(x.id)+"','"+teacherSelId+"','"+slotSelId+"')\">"+actionLabel+"</button> <button class='btn line small' onclick=\"cancelAvailabilityRequest('"+esc(x.id)+"')\">Cancel request</button></div>"+
     "</div>";
 }
 window.loadAvailability=async function(opts){
@@ -3283,23 +3359,35 @@ window.submitPackageRequest=async function(){
     loadAvailability(); loadFees(); loadStudentSelf();
   }catch(e){ m.textContent=friendlyErr(e); }
 };
+function avCustomDurationValue(){
+  var el=document.querySelector('input[name="avCustomDuration"]:checked');
+  return el?parseInt(el.value,10):30;
+}
 window.avCustomDaysUI=function(){
   var n=document.querySelectorAll("#avCustomDays input[type='checkbox']:checked").length;
   var el=$("avCustomDayCount"); if(el) el.textContent=n+" day"+(n===1?"":"s")+" / week selected";
 };
 window.avCustomDurationUI=function(){
   avCustomDaysUI();
+  var dur=avCustomDurationValue(), btn=$("avSubmitBtn");
+  if(btn) btn.textContent="Send custom availability ($"+(dur>=60?80:50)+")";
 };
 window.submitAvailabilityRequest=async function(){
   var m=$("avMsg"); if(!m) return;
   var isStudent=currentUser&&currentUser.role==="student";
   var days=[];
   document.querySelectorAll("#avCustomDays input[type='checkbox']:checked").forEach(function(n){ days.push(parseInt(n.value,10)); });
-  var time=(($("avCustomTime")||{}).value||"").trim();
-  var dur=clampMinutes((($("avCustomDuration")||{}).value||30),30);
+  var times=[];
+  [1,2,3].forEach(function(i){ var t=(($("avCustomTime"+i)||{}).value||"").trim(); if(t) times.push(t); });
+  var dur=clampMinutes(avCustomDurationValue(),30);
   if(!days.length){ m.textContent="Select at least one day of the week."; return; }
-  if(!time){ m.textContent="Select class time."; return; }
-  var slots=days.map(function(wd){ return {weekday:wd,startTime:time,durationMin:dur}; });
+  if(!times.length){ m.textContent="Select at least one time slot."; return; }
+  var slots=[];
+  days.forEach(function(wd){
+    times.forEach(function(t){
+      if(slots.length<21) slots.push({weekday:wd,startTime:t,durationMin:dur});
+    });
+  });
   m.textContent="Sending custom availability...";
   try{
     await rpc("createClassRequest",authPayload({
@@ -3309,8 +3397,10 @@ window.submitAvailabilityRequest=async function(){
       preference:"any", preferredTeacher:"", note:($("avNote")||{}).value.trim(),
       slots:slots
     }));
-    m.textContent="✓ Custom availability sent ($50). Teachers will mark availability; admin will assign and voucher will be generated.";
+    var price=dur>=60?80:50;
+    m.textContent="✓ Custom availability sent ($"+price+", "+slots.length+" preferred slot"+(slots.length===1?"":"s")+"). Teachers will mark availability; admin will assign and voucher will be generated.";
     document.querySelectorAll("#avCustomDays input[type='checkbox']").forEach(function(n){ n.checked=false; });
+    [1,2,3].forEach(function(i){ var el=$("avCustomTime"+i); if(el && i>1) el.value=""; });
     var note=$("avNote"); if(note) note.value="";
     avCustomDaysUI();
     toast("Custom availability sent.");
@@ -3356,8 +3446,13 @@ window.assignAvailabilityRequest=async function(id,teacherSelId,slotSelId){
 };
 window.cancelAvailabilityRequest=async function(id){
   if(window.confirm&&!confirm("Cancel this availability request?")) return;
-  try{ await rpc("cancelClassRequest",authPayload({id:id})); toast("Request cancelled."); loadAvailability(); }
-  catch(e){ toast(friendlyErr(e)); }
+  try{
+    await rpc("cancelClassRequest",authPayload({id:id}));
+    toast("Request cancelled.");
+    loadAvailability(); loadSchedule(); loadFees();
+    if(typeof loadStudentSelf==="function") loadStudentSelf();
+    if(typeof fetchNotifs==="function") fetchNotifs();
+  }catch(e){ toast(friendlyErr(e)); }
 };
 function fillSchedForms(regs){
   var sc=$("scStudent"), hw=$("hwStudent"), cf=$("cfStudent"), qs=$("qzStudent"), fs=$("feeStudent");
@@ -3452,12 +3547,13 @@ window.loadSchedule=async function(){
       var students=roster.map(function(x){ return esc(x.name||x.studentId); }).join(", ") || esc(L.studentId||"—");
       var isParent=currentUser.role==="parent";
       var isStudent=currentUser.role==="student";
-      var canCancel=staff;
+      var canCancel=staff && ["scheduled","requested"].indexOf(String(L.status||""))>-1 && (+L.startTs||0)>Date.now()+10*60000;
+      var cancelLabel=currentUser&&currentUser.role==="admin"?"Cancel class":"Cancel lesson";
       var actions=(joinable?"<button class='btn green small' onclick=\"joinRoom('"+esc(L.room)+"','"+esc(roster.length===1?roster[0].studentId:(L.studentId||""))+"')\">Join</button> ":"")+
         (!joinable?"<span class='muted' style='font-size:11px'>"+(L.teacher?"Opens "+esc(new Date(joinFrom).toLocaleString()):"Teacher TBD")+"</span> ":"")+
         (isGroup&&L.status==="scheduled"&&!enrolled&&seatsLeft>0&&isParent?"<button class='btn line small' onclick=\"enrollGroupUI('"+L.id+"')\">Book seat</button> ":"")+
         (isGroup&&enrolled&&L.status==="scheduled"&&isParent?"<button class='btn line small' onclick=\"leaveGroupUI('"+L.id+"')\">Leave group</button> ":"")+
-        (canCancel&&L.status!=="cancelled"&&L.status!=="ended"?"<button class='btn line small' onclick=\"cancelLessonUI('"+L.id+"')\">Cancel</button> ":"")+
+        (canCancel?"<button class='btn line small' onclick=\"cancelLessonUI('"+L.id+"')\">"+cancelLabel+"</button> ":"")+
         (staff&&L.status==="requested"?"<button class='btn line small' onclick=\"confirmLessonUI('"+L.id+"')\">Confirm</button>":"");
       return "<tr>"+
         "<td><b>"+esc(L.title||L.course||"Class")+"</b><div class='muted' style='font-size:11px'>"+esc(L.course||"")+(isGroup?" • Group":" • Individual")+"</div></td>"+
@@ -3531,7 +3627,13 @@ window.confirmLessonUI=async function(id){
 };
 window.cancelLessonUI=async function(id){
   if(window.confirm && !confirm("Cancel this class?")) return;
-  try{ await rpc("cancelLesson",authPayload({id:id})); loadSchedule(); }catch(e){ toast(friendlyErr(e)); }
+  try{
+    var r=await rpc("cancelLesson",authPayload({id:id}));
+    toast(r&&r.series?"Class timetable cancelled.":"Class cancelled.");
+    loadSchedule(); loadAvailability(); loadFees();
+    if(typeof loadStudentSelf==="function") loadStudentSelf();
+    if(typeof fetchNotifs==="function") fetchNotifs();
+  }catch(e){ toast(friendlyErr(e)); }
 };
 
 /* ---------- quizzes ---------- */
