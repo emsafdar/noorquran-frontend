@@ -1465,7 +1465,7 @@ window.loadProgress=async function(){
   try{
     var r=await rpc("getProgress",{studentId:sid});
     var p=r.progress;
-    if(box) box.innerHTML=p?("<b>Sabaq:</b> "+esc(p.sabaq||"—")+"<br><b>Sabqi:</b> "+esc(p.sabqi||"—")+"<br><b>Manzil:</b> "+esc(p.manzil||"—")+"<br><b>Classes:</b> "+esc(String(p.attendance||0))+"<br><b>Note:</b> "+esc(p.note||"")):"<span class='muted'>No progress yet — teacher updates after first class.</span>";
+    if(box) box.innerHTML=p?("<b>Sabaq:</b> "+esc(p.sabaq||"—")+"<br><b>Sabqi:</b> "+esc(p.sabqi||"—")+"<br><b>Manzil:</b> "+esc(p.manzil||"—")+"<br><b>Classes:</b> "+esc(String(p.attendance||0))+"<br><b>Note:</b> "+esc(p.note||"")+quizProgressLine(p)):"<span class='muted'>No progress yet — teacher updates after first class.</span>";
   }catch(e){ if(box) box.textContent="Offline: "+e.message; }
 };
 window.saveProgress=async function(){
@@ -2246,17 +2246,16 @@ function renderAuth(){
   }
   if($("certAddBtn")) $("certAddBtn").classList.toggle("hidden",!(teach||admin));
 
-  if($("quizBuilder")) $("quizBuilder").classList.toggle("hidden",!teach);
+  if($("teacherNewQuizBtn")) $("teacherNewQuizBtn").classList.toggle("hidden",!teach);
   // availability form is simplified (day+time, no date) for custom; legacy parent opts removed
   try{ scTypeUI(); }catch(e){}
   applyScheduleFormRoleUI();
   var schedCard=$("cardSched"); if(schedCard){ var schedHead=schedCard.querySelector("h3"); if(schedHead) schedHead.textContent=admin?"Classes":"Class Schedule"; }
   var qCard=$("cardQuiz"), qHead=qCard?qCard.querySelector("h3"):null;
-  if(qHead) qHead.textContent=(currentUser&&currentUser.role==="student")?"Take Your Quizzes":"Quizzes";
-  if($("qzPickerRow")) $("qzPickerRow").classList.toggle("hidden",!!(currentUser&&currentUser.role==="student"));
-  if($("quizAuth")) $("quizAuth").textContent=hasAuth?(teach?"Create quizzes above; students take them below.":(currentUser&&currentUser.role==="student"?"Solve pending quizzes below. Your results appear under Solved Quizzes.":"Take your quizzes below.")):"Login to see quizzes.";
+  if(qHead) qHead.textContent=(currentUser&&currentUser.role==="student")?"Take Your Quizzes":(teach?"Quiz Library & Results":"Quizzes");
+  if($("quizAuth")) $("quizAuth").textContent=hasAuth?(teach?"Use New Quiz to publish a quiz. Graded results appear below and in student portals.":(currentUser&&currentUser.role==="student"?"Solve pending quizzes below. Your results appear under Solved Quizzes.":"Take your quizzes below.")):"Login to see quizzes.";
   if($("hwAuth")) $("hwAuth").textContent=hasAuth?(teach?"Assign homework, review submitted work, grade it.":"Your homework is below. Submit completed work here."):"Login to see homework.";
-  if($("certAuth")) $("certAuth").textContent=admin?"All issued certificates are listed below. Add one or verify a code from Home.":hasAuth?(teach?"Issue completion certificates with a verifiable code. Verify any code on Home.":"Your completion certificates appear here. You can also verify any code on Home."):"Login to see certificates.";  if($("feeAuth")) $("feeAuth").textContent=admin?"Create invoices and record manual payments here.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
+  if($("certAuth")) $("certAuth").textContent=admin?"All issued certificates are listed below. Add one or verify a code from Home.":hasAuth?(teach?"Issue completion certificates with a verifiable code. Verify any code on Home.":"Your completion certificates appear here. You can also verify any code on Home."):"Login to see certificates.";  if($("feeAuth")) $("feeAuth").textContent=admin?"Review fee invoices and record manual payments here. Use New Fee at the top to charge a group.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
   if($("adminNewFeeBtn")) $("adminNewFeeBtn").classList.toggle("hidden",!admin);
   if($("inboxAuth")) $("inboxAuth").textContent=hasAuth?"Private messages with your academy contacts.":"Login to send and receive messages.";
   if($("inboxBox")) $("inboxBox").classList.toggle("hidden",!hasAuth);
@@ -3535,19 +3534,19 @@ window.cancelAvailabilityRequest=async function(id){
   }catch(e){ toast(friendlyErr(e)); }
 };
 function fillSchedForms(regs){
-  var sc=$("scStudent"), hw=$("hwStudent"), cf=$("cfStudent"), qs=$("qzStudent");
+  var sc=$("scStudent"), hw=$("hwStudent"), cf=$("cfStudent");
   var keep={};
-  [sc,hw,cf,qs].forEach(function(sel){ if(sel) keep[sel.id]=sel.value; });
-  [sc,hw,cf,qs].forEach(function(sel){ if(sel) sel.innerHTML="<option value=''>— select —</option>"; });
+  [sc,hw,cf].forEach(function(sel){ if(sel) keep[sel.id]=sel.value; });
+  [sc,hw,cf].forEach(function(sel){ if(sel) sel.innerHTML="<option value=''>— select —</option>"; });
   (regs||[]).forEach(function(r){
-    [sc,hw,cf,qs].forEach(function(sel){
+    [sc,hw,cf].forEach(function(sel){
       if(!sel) return;
       var o=document.createElement("option"); o.value=r.id; o.textContent=r.studentName+" ("+r.id+")"; sel.appendChild(o);
     });
   });
-  [sc,hw,cf,qs].forEach(function(sel){ if(sel&&keep[sel.id]) sel.value=keep[sel.id]; });
-  var cc=$("scCourse"), qc=$("qzCourse"), fc=$("cfCourse");
-  [cc,qc,fc].forEach(function(sel){
+  [sc,hw,cf].forEach(function(sel){ if(sel&&keep[sel.id]) sel.value=keep[sel.id]; });
+  var cc=$("scCourse"), fc=$("cfCourse");
+  [cc,fc].forEach(function(sel){
     if(!sel) return; var prev=sel.value; sel.innerHTML="";
     activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name; sel.appendChild(o); });
     if(prev) sel.value=prev;
@@ -3723,28 +3722,100 @@ window.cancelLessonUI=async function(id){
 };
 
 /* ---------- quizzes ---------- */
-window.addQuizQ=function(){
-  var box=$("qzQs"); if(!box) return;
-  var d=document.createElement("div");
-  d.style.cssText="border:1px dashed var(--line);border-radius:10px;padding:8px;margin:6px 0";
-  d.innerHTML="<label class='f'>Question</label><input class='qq' placeholder='e.g. Makhraj of ق is?'>"+
-    "<div class='row2'><div><label class='f'>Choice A</label><input class='qc0'></div><div><label class='f'>Choice B</label><input class='qc1'></div></div>"+
-    "<div class='row2'><div><label class='f'>Choice C</label><input class='qc2'></div><div><label class='f'>Correct</label><select class='qa'><option value='0'>A</option><option value='1'>B</option><option value='2'>C</option></select></div></div>";
-  box.appendChild(d);
-};
-window.saveQuizUI=async function(){
-  var m=$("qzMsg"); m.textContent="Saving...";
-  var qs=[];
-  document.querySelectorAll("#qzQs > div").forEach(function(d){
-    var qtext=d.querySelector(".qq").value.trim();
-    if(!qtext) return;
-    qs.push({q:qtext,choices:[d.querySelector(".qc0").value,d.querySelector(".qc1").value,d.querySelector(".qc2").value].filter(function(x){return x&&x.trim();}),answer:+d.querySelector(".qa").value||0});
+function quizCourseNames(){
+  var names=[], seen={};
+  function add(v){ v=String(v||"").trim(); if(v&&!seen[v]){ seen[v]=1; names.push(v); } }
+  activeCourses().forEach(function(c){ add(c&&c.name); });
+  (typeof lastStudentRegs!=="undefined"&&lastStudentRegs||[]).forEach(function(x){ add(x&&x.course); });
+  (quizCatalog||[]).forEach(function(q){ add(q&&q.course); });
+  return names;
+}
+function fillNewQuizCourses(){
+  var sel=$("nqzCourse"); if(!sel) return;
+  var prev=sel.value;
+  var names=quizCourseNames();
+  sel.innerHTML="<option value=\"\">General</option>"+names.map(function(n){
+    return "<option value=\""+esc(n)+"\">"+esc(n)+"</option>";
+  }).join("");
+  if(prev) sel.value=prev;
+}
+function renumberNewQuizRows(){
+  var box=$("nqzQs"); if(!box) return;
+  box.querySelectorAll(".nqz-qrow").forEach(function(d,i){
+    var label=d.querySelector(".nqz-qnum"); if(label) label.textContent=String(i+1);
+    d.querySelectorAll("input[type=radio]").forEach(function(r,j){ r.name="nqzAns_"+i; r.value=String(j); });
   });
-  if(!qs.length){ m.textContent="Add at least one question."; return; }
+}
+window.addNewQuizQ=function(){
+  var box=$("nqzQs"); if(!box) return;
+  if(box.querySelectorAll(".nqz-qrow").length>=20){ toast("Maximum 20 questions per quiz."); return; }
+  var d=document.createElement("div");
+  d.className="nqz-qrow";
+  d.style.cssText="border:1px dashed var(--line);border-radius:10px;padding:10px;margin:8px 0";
+  d.innerHTML="<div style='display:flex;align-items:center;gap:8px;margin-bottom:6px'>"+
+      "<b>Question <span class='nqz-qnum'></span></b>"+
+      "<button type='button' class='trial-x' style='margin-left:auto' onclick='removeNewQuizQ(this)' aria-label='Remove question'>✕</button></div>"+
+    "<input class='nqz-q' placeholder='e.g. What is the makhraj of ق?'>"+
+    "<div style='display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px'>"+
+      ["A","B","C","D"].map(function(letter,j){
+        return "<label style='display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px;font-weight:400'>"+
+          "<input type='radio' name='nqzAns_tmp' value='"+j+"' "+(j===0?"checked":"")+" style='width:auto' title='Mark as correct'>"+
+          "<b>"+letter+"</b><input class='nqz-c' placeholder='Option "+letter+"' style='border:0;padding:2px 0'></label>";
+      }).join("")+
+    "</div><div class='muted' style='font-size:11px;margin-top:5px'>Tick the radio beside the correct answer.</div>";
+  box.appendChild(d);
+  renumberNewQuizRows();
+};
+window.removeNewQuizQ=function(btn){
+  var row=btn&&btn.closest?btn.closest(".nqz-qrow"):null;
+  if(row&&row.parentNode) row.parentNode.removeChild(row);
+  renumberNewQuizRows();
+};
+window.openNewQuizModal=function(){
+  if(!isTeacher()){ toast("Only teachers can create quizzes."); return; }
+  var ov=$("newQuizModal"); if(!ov) return;
+  if($("nqzTitle")) $("nqzTitle").value="";
+  if($("nqzMsg")) $("nqzMsg").textContent="";
+  if($("nqzQs")) $("nqzQs").innerHTML="";
+  fillNewQuizCourses();
+  addNewQuizQ();
+  ov.classList.remove("hidden");
+};
+window.closeNewQuizModal=function(){
+  var ov=$("newQuizModal"); if(ov) ov.classList.add("hidden");
+};
+window.submitNewQuiz=async function(){
+  var msg=$("nqzMsg");
+  var title=(($("nqzTitle")&&$("nqzTitle").value)||"").trim();
+  if(!title){ if(msg) msg.textContent="Enter a quiz title."; return; }
+  var questions=[];
+  var rows=document.querySelectorAll("#nqzQs .nqz-qrow");
+  for(var i=0;i<rows.length;i++){
+    var row=rows[i];
+    var qtext=(row.querySelector(".nqz-q").value||"").trim();
+    if(!qtext){ if(msg) msg.textContent="Question "+(i+1)+" needs text."; return; }
+    var raw=[], correct=-1;
+    row.querySelectorAll(".nqz-c").forEach(function(input,j){
+      raw.push((input.value||"").trim());
+      if(row.querySelector("input[type=radio]:checked")&&+row.querySelector("input[type=radio]:checked").value===j) correct=j;
+    });
+    var choices=[], answer=-1;
+    raw.forEach(function(c,j){ if(c){ if(j===correct) answer=choices.length; choices.push(c); } });
+    if(choices.length<2){ if(msg) msg.textContent="Question "+(i+1)+" needs at least two options."; return; }
+    if(answer<0){ if(msg) msg.textContent="Mark a correct option with the radio for question "+(i+1)+"."; return; }
+    questions.push({q:qtext,choices:choices,answer:answer});
+  }
+  if(!questions.length){ if(msg) msg.textContent="Add at least one question."; return; }
+  if(msg) msg.textContent="Publishing...";
   try{
-    await rpc("saveQuiz",authPayload({title:$("qzTitle").value.trim(),course:$("qzCourse").value,questions:qs}));
-    m.textContent="✓ Saved."; $("qzTitle").value=""; $("qzQs").innerHTML=""; addQuizQ(); loadQuizzes(); toast("Quiz published.");
-  }catch(e){ m.textContent=friendlyErr(e); }
+    await rpc("saveQuiz",authPayload({
+      title:title, course:(($("nqzCourse")&&$("nqzCourse").value)||"").trim(),
+      questions:questions, active:true
+    }));
+    closeNewQuizModal();
+    toast("Quiz published — students can now take it.");
+    loadQuizzes();
+  }catch(e){ if(msg) msg.textContent=friendlyErr(e); }
 };
 var quizModalQuiz=null, quizCatalog=[];
 function quizAttemptMap(attempts){
@@ -3759,6 +3830,11 @@ function quizAttemptMap(attempts){
 }
 function quizGroupHtml(title, body){
   return "<div style='margin-top:10px'><div style='font-size:12px;font-weight:700;color:#243444;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px'>"+esc(title)+"</div>"+body+"</div>";
+}
+function quizProgressLine(p){
+  if(!p||!p.quizTitle) return "";
+  return "<br><b>Latest quiz:</b> "+esc(p.quizTitle)+" — "+esc(String(+p.quizScore||0))+"/"+esc(String(+p.quizTotal||0))+
+    (p.quizAt?" ("+esc(fmtWhen(p.quizAt))+")":"");
 }
 window.loadQuizzes=async function(){
   var box=$("quizList"); if(!box) return;
@@ -3804,14 +3880,38 @@ window.loadQuizzes=async function(){
       return;
     }
 
-    box.innerHTML=quizzes.map(function(q){
-      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0'><b>"+esc(q.title)+"</b> <span class='tag'>"+esc(q.course||"")+"</span> <span class='muted'>"+q.questions.length+" questions</span>"+
-      "<div class='qztake' data-qid='"+q.id+"'>"+q.questions.map(function(item,i){
-        return "<div style='margin:6px 0'><b>"+(i+1)+". "+esc(item.q)+"</b><br>"+item.choices.map(function(c,ci){
-          return "<label style='font-weight:400'><input type='radio' name='"+q.id+"_"+i+"' value='"+ci+"' style='width:auto'> "+esc(c)+"</label><br>";
-        }).join("")+"</div>";
-      }).join("")+"<button class='btn green small' onclick=\"submitQuizUI('"+q.id+"')\">Submit answers</button> <span class='qzscore muted'></span></div></div>";
-    }).join("");
+    var attempts=[];
+    try{ var ar=await rpc("myAttempts",authPayload({})); attempts=ar.attempts||[]; }catch(e){}
+    var byQuiz={};
+    quizzes.forEach(function(q){ byQuiz[String(q.id)]=q; });
+    var publishedHtml=quizzes.length?quizzes.map(function(q){
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0'>"+
+        "<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><b style='flex:1'>"+esc(q.title)+"</b><span class='tag'>"+esc(q.course||"General")+"</span></div>"+
+        "<div class='muted' style='font-size:12px;margin-top:5px'>"+q.questions.length+" question"+(q.questions.length===1?"":"s")+" · published "+(q.createdTs?esc(fmtWhen(q.createdTs)):"—")+"</div>"+
+      "</div>";
+    }).join(""):"<span class='muted'>No quizzes published yet.</span>";
+
+    if(currentUser.role==="parent"){
+      box.innerHTML=quizGroupHtml("Published Quizzes",publishedHtml);
+      return;
+    }
+
+    var gradedHtml=attempts.length?attempts.map(function(a){
+      var q=byQuiz[String(a.quizId)]||{};
+      var quizDate=a.quizTs||q.createdTs||a.ts;
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;background:#fbfefb'>"+
+        "<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><b style='flex:1'>"+esc(a.quizTitle||q.title||"Quiz")+"</b><span class='pill paid'>Graded</span></div>"+
+        "<div style='display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:12px'>"+
+          "<span>Course: <b>"+esc(a.course||q.course||"—")+"</b></span>"+
+          "<span>Student: <b>"+esc(a.studentName||"—")+"</b> <span class='muted'>"+esc(a.studentId||"")+"</span></span>"+
+          "<span>Total marks: <b>"+esc(String(+a.total||0))+"</b></span>"+
+          "<span>Obtained marks: <b>"+esc(String(+a.score||0))+"</b></span>"+
+          "<span>Date of quiz: <b>"+esc(quizDate?fmtWhen(quizDate):"—")+"</b></span>"+
+        "</div>"+
+        "<div class='muted' style='font-size:11px;margin-top:4px'>Submitted: "+esc(a.ts?fmtWhen(a.ts):"—")+"</div>"+
+      "</div>";
+    }).join(""):"<span class='muted'>No graded quizzes yet. Student submissions appear here automatically.</span>";
+    box.innerHTML=quizGroupHtml("Graded Quizzes",gradedHtml)+quizGroupHtml("Published Quizzes",publishedHtml);
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
   applyLang();
 };
@@ -3852,26 +3952,9 @@ window.submitQuizModal=async function(){
     toast("Quiz submitted: "+r.score+"/"+r.total);
     closeQuizModal();
     loadQuizzes();
+    if(typeof loadStudentSelf==="function") loadStudentSelf();
   }catch(e){ if(msg) msg.textContent=friendlyErr(e); }
 };
-window.submitQuizUI=async function(qid){
-  var sid=$("qzStudent").value;
-  if(!sid){ toast("Select the student first."); return; }
-  var wrap=document.querySelector(".qztake[data-qid='"+qid+"']");
-  if(!wrap){ toast("Quiz not found — reload quizzes."); return; }
-  var n=wrap.querySelectorAll(":scope > div").length;
-  var ans=[];
-  for(var i=0;i<n;i++){
-    var sel=wrap.querySelector("input[name='"+qid+"_"+i+"']:checked");
-    ans.push(sel?+sel.value:-1);
-  }
-  try{
-    var r=await rpc("submitQuiz",authPayload({quizId:qid,studentId:sid,answers:ans}));
-    wrap.querySelector(".qzscore").textContent="Score: "+r.score+"/"+r.total+" ("+(r.total?Math.round(r.score/r.total*100):0)+"%)";
-    toast("Quiz submitted: "+r.score+"/"+r.total);
-  }catch(e){ toast(friendlyErr(e)); }
-};
-
 /* ---------- homework ---------- */
 window.createAssignment=async function(){
   var m=$("hwMsg"); m.textContent="Assigning...";
@@ -4499,6 +4582,7 @@ window.loadStudentSelf=async function(){
         '<div class="st-progress-item"><span>Sabqi</span><b>'+esc(p.sabqi||"—")+'</b></div>'+
         '<div class="st-progress-item"><span>Manzil</span><b>'+esc(p.manzil||"—")+'</b></div>'+
         '<div class="st-progress-item"><span>Classes attended</span><b>'+esc(String(p.attendance||0))+'</b></div>'+
+        '<div class="st-progress-item"><span>Latest quiz</span><b>'+esc(p.quizTitle?(String(+p.quizScore||0)+"/"+String(+p.quizTotal||0)):"—")+'</b></div>'+
       '</div>'+
       (p.note?'<div class="st-note"><span>Teacher note</span><p>'+esc(p.note)+'</p></div>':'<div class="st-note st-note-empty"><span>Teacher note</span><p>No note yet. Your teacher will add guidance after class.</p></div>');
     } else {
@@ -4561,7 +4645,7 @@ window.studentProgress=async function(){
   try{
     var r=await rpc("getProgress",authPayload({studentId:sid}));
     var p=r.progress;
-    box.innerHTML=p?("<b>Sabaq:</b> "+esc(p.sabaq||"—")+"<br><b>Sabqi:</b> "+esc(p.sabqi||"—")+"<br><b>Manzil:</b> "+esc(p.manzil||"—")+"<br><b>Classes:</b> "+esc(String(p.attendance||0))+"<br><b>Note:</b> "+esc(p.note||"")):"";
+    box.innerHTML=p?("<b>Sabaq:</b> "+esc(p.sabaq||"—")+"<br><b>Sabqi:</b> "+esc(p.sabqi||"—")+"<br><b>Manzil:</b> "+esc(p.manzil||"—")+"<br><b>Classes:</b> "+esc(String(p.attendance||0))+"<br><b>Note:</b> "+esc(p.note||"")+quizProgressLine(p)):"";
     box.style.display="none";
   }catch(e){ box.innerHTML=""; box.style.display="none"; }
 };
@@ -4642,7 +4726,6 @@ function boot(){
   try{ setLang(LANG); }catch(e){}
   try{ var fy=$("footYear"); if(fy) fy.textContent=new Date().getFullYear(); }catch(e){}
   try{ startNotifPoll(); }catch(e){}
-  try{ addQuizQ(); }catch(e){}
   document.querySelectorAll("#mainNav button").forEach(function(b){
     b.onclick=function(){ showView(b.getAttribute("data-view")); };
   });

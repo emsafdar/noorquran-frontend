@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow30">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow31">
 </head>
 <body>
 
@@ -456,7 +456,12 @@
         <div id="ttab-students" class="dash-pane hidden"></div>
         <div id="ttab-classes" class="dash-pane hidden"></div>
         <div id="ttab-homework" class="dash-pane hidden"></div>
-        <div id="ttab-quizzes" class="dash-pane hidden"></div>
+        <div id="ttab-quizzes" class="dash-pane hidden">
+          <div class="dash-head" style="margin-bottom:10px">
+            <div><h2 style="font-size:18px">Quizzes</h2><p class="muted">Create quizzes, review graded results, and track student progress.</p></div>
+            <div class="dash-head-actions"><button id="teacherNewQuizBtn" class="btn green small hidden" onclick="openNewQuizModal()">New Quiz</button></div>
+          </div>
+        </div>
         <div id="ttab-salary" class="dash-pane hidden"></div>
         <div id="ttab-inbox" class="dash-pane hidden"></div>
         <div id="ttab-feedback" class="dash-pane hidden"></div>
@@ -881,13 +886,6 @@
       <div class="card" id="cardQuiz">
         <h3 style="margin-top:0">Quizzes</h3>
         <div id="quizAuth" class="muted" style="font-size:13px">Login to take quizzes. Teachers create them here.</div>
-        <div id="quizBuilder" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">
-          <label class="f">New quiz — title</label><input id="qzTitle" placeholder="e.g. Tajweed Basics">
-          <label class="f">Course</label><select id="qzCourse"></select>
-          <div id="qzQs"></div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn line small" onclick="addQuizQ()">+ Question</button><button class="btn green small" onclick="saveQuizUI()">Save quiz</button><span id="qzMsg" class="muted"></span></div>
-        </div>
-        <div id="qzPickerRow" style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><select id="qzStudent" style="flex:1"><option value="">— student —</option></select><button class="btn line small" onclick="loadQuizzes()">Load quizzes</button></div>
         <div id="quizList"></div>
       </div>
     </div>
@@ -1063,6 +1061,26 @@
   </div>
 </div>
 
+<div id="newQuizModal" class="modal-ov hidden" onclick="if(event.target===this)closeNewQuizModal()">
+  <div class="modal-box" role="dialog" aria-modal="true" style="width:min(760px,calc(100vw - 32px));max-height:88vh;overflow:auto">
+    <div style="display:flex;align-items:center;gap:8px">
+      <h3 style="margin:0;flex:1">New Quiz</h3>
+      <button class="trial-x" onclick="closeNewQuizModal()" aria-label="Close">✕</button>
+    </div>
+    <p class="muted" style="font-size:12px;margin:6px 0 10px">Add questions, choose the options, and mark the correct answer. Answers are hidden from students and used for automatic grading.</p>
+    <div class="row2">
+      <div><label class="f">Quiz title</label><input id="nqzTitle" placeholder="e.g. Tajweed Basics"></div>
+      <div><label class="f">Course</label><select id="nqzCourse"></select></div>
+    </div>
+    <div id="nqzQs"></div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
+      <button class="btn line small" onclick="addNewQuizQ()">+ Add question</button>
+      <button class="btn green small" onclick="submitNewQuiz()">Create quiz</button>
+      <span id="nqzMsg" class="muted"></span>
+    </div>
+  </div>
+</div>
+
 <div id="quizModal" class="modal-ov hidden" onclick="if(event.target===this)closeQuizModal()">
   <div class="modal-box" role="dialog" aria-modal="true" style="width:min(680px,calc(100vw - 32px))">
     <div style="display:flex;align-items:center;gap:8px">
@@ -1116,7 +1134,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow30"></script>
-<script src="src/app.js?v=pkgflow30"></script>
+<script src="src/config.js?v=pkgflow31"></script>
+<script src="src/app.js?v=pkgflow31"></script>
 </body>
 </html>
