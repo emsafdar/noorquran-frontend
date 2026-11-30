@@ -61,14 +61,6 @@ nav.mainnav{margin-left:0}
 }
 .acct-dot.on{background:#3ddc84}
 .acct-dot.off{background:#ff5d5d}
-.notif-bell{position:relative}
-#bellBadge{
-  position:absolute;top:-4px;right:-4px;background:#ff5d5d;color:#fff;font-size:10px;
-  border-radius:999px;padding:0 5px;font-weight:800;min-width:18px;text-align:center;line-height:18px;border:2px solid var(--dark);
-}
-.notif-panel{width:min(360px,calc(100vw - 24px));max-width:360px}
-.notif-list{max-height:360px;overflow:auto;padding:0 4px 6px}
-.notif-list .acct-notif{font-size:12px}
 /* Home notifications: collapsed, expands on hover/focus/click */
 .home-notif-widget{margin:12px 0 4px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 6px 18px rgba(10,46,35,.06);overflow:hidden}
 .home-notif-head{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;background:linear-gradient(90deg,#f4faf6,#fff)}
@@ -345,7 +337,6 @@ body.portal-mode .top-actions .btn.line{color:#e8edf2;border-color:rgba(255,255,
 body.portal-mode .top-actions .btn.line:hover{background:rgba(255,255,255,.08)}
 body.portal-mode #accountName{color:#e8edf2;font-weight:600;font-size:13px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.portal-mode .avatar-btn{border-color:rgba(255,255,255,.25)}
-body.portal-mode .notif-bell{color:#e8edf2}
 body.portal-mode .wrap{max-width:none;padding:0;margin:0}
 body.portal-mode .portal-wrap{margin:0}
 .dash-shell{

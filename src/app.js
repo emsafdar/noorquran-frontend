@@ -160,7 +160,6 @@ function closeTopMenus(except){
   try{
     if(except!=="acct"){ var a=$("accountMenu"); if(a) a.classList.add("hidden"); var ab=$("accountBtn"); if(ab) ab.setAttribute("aria-expanded","false"); }
     if(except!=="lang"){ var l=$("langMenu"); if(l) l.classList.add("hidden"); var lb=$("langBtn"); if(lb) lb.setAttribute("aria-expanded","false"); }
-    if(except!=="notif"){ var np=$("notifPanel"); if(np) np.classList.add("hidden"); }
   }catch(e){}
 }
 window.closeTopMenus=closeTopMenus;
@@ -442,7 +441,7 @@ function renderNav(){
       show("register");
       show("account");
       show("classroom");
-    }    if(!currentUser){ var np=$("notifPanel"); if(np) np.classList.add("hidden"); var bb=$("bellBadge"); if(bb) bb.classList.add("hidden"); }
+    }
     try{ var mn=$("mainNav"); if(mn){ var anyVis=false; mn.querySelectorAll("button").forEach(function(b){ if(!b.classList.contains("hidden")) anyVis=true; }); mn.style.display=anyVis?"":"none"; } }catch(e3){}
     
   }catch(e){}
@@ -2071,10 +2070,9 @@ function renderAuth(){
   renderNav();
   try{ updateTrialVisibility(); }catch(e){}
   try{
-    var aw=$("accountWelcome"), ab=$("accountBtn"), nb=$("notifBellBtn"), hw=$("homeNotifWidget");
+    var aw=$("accountWelcome"), ab=$("accountBtn"), hw=$("homeNotifWidget");
     if(aw){ aw.innerHTML=currentUser?("<span>Welcome</span><b>"+esc(currentUser.name)+"</b>"):""; aw.classList.toggle("hidden",!currentUser); }
     if(ab){ ab.classList.toggle("hidden",!!currentUser); }
-    if(nb){ nb.classList.toggle("hidden",!currentUser); }
     if(hw) hw.classList.toggle("hidden",!currentUser);
   }catch(e2){}
   if(currentUser){
@@ -2745,7 +2743,7 @@ function applyLang(){
   var skip=function(el){
     if(!el||!el.closest) return true;
     if(el.closest("script")||el.closest("style")||el.closest("select")||el.closest("#chatBox")||el.closest(".quran-ar")||el.closest("#whiteboard")) return true;
-    if(el.closest("#langBtn")||el.closest("#accountName")||el.closest("#bellBadge")||el.closest("#acctDot")||el.closest("#accountBtn")) return true;
+    if(el.closest("#langBtn")||el.closest("#accountName")||el.closest("#acctDot")||el.closest("#accountBtn")) return true;
     return false;
   };
   var walker=document.createTreeWalker(document.querySelector(".wrap")||document.body,NodeFilter.SHOW_TEXT);
@@ -2767,14 +2765,6 @@ function applyLang(){
 
 /* ---------- notifications ---------- */
 var notifTimer=null;
-window.toggleNotifPanel=function(e){
-  if(e){ e.preventDefault(); e.stopPropagation(); }
-  var p=$("notifPanel"); if(!p) return;
-  var willOpen=p.classList.contains("hidden");
-  closeTopMenus("notif");
-  if(willOpen){ p.classList.remove("hidden"); fetchNotifs(); }
-  else p.classList.add("hidden");
-};
 window.toggleHomeNotif=function(e){
   var w=$("homeNotifWidget"); if(!w) return;
   if(e && e.target && e.target.closest && e.target.closest(".home-notif-actions")) return;
@@ -2801,10 +2791,7 @@ function hnItemHtml(n){
     "</div></div>";
 }
 async function fetchNotifs(){
-  var badge=$("bellBadge"), list=$("notifList");
   if(!authToken){
-    if(badge) badge.classList.add("hidden");
-    if(list) list.innerHTML="<span class='muted' style='padding:10px;display:block'>Login to see notifications.</span>";
     var hf0=$("homeNotifFresh"), ho0=$("homeNotifOld"), hc0=$("homeNotifCount");
     if(hf0) hf0.innerHTML="<span class='muted'>Login to see notifications.</span>";
     if(ho0) ho0.innerHTML="";
@@ -2813,15 +2800,6 @@ async function fetchNotifs(){
   }
   try{
     var r=await rpc("listNotifications",authPayload({}));
-    if(badge){
-      if(r.unread>0){ badge.textContent=String(Math.min(99,r.unread)); badge.classList.remove("hidden"); }
-      else badge.classList.add("hidden");
-    }
-    if(list){
-      list.innerHTML=r.notifications.length?r.notifications.map(function(n){
-        return "<div class='acct-notif' style='"+(n.read?"opacity:.65":"")+"'><b>"+esc(n.kind)+"</b> • "+esc(n.text)+"<br><span class='muted'>"+new Date(n.ts).toLocaleString()+"</span> "+(n.read?"":"<button class='btn line small' onclick=\"markOneRead('"+n.id+"')\">✓</button>")+"</div>";
-      }).join(""):"<div class='acct-notif muted'>No notifications yet.</div>";
-    }
     var all=r.notifications||[];
     var fresh=all.slice(0,3), old=all.slice(3);
     var hf=$("homeNotifFresh"), ho=$("homeNotifOld"), hc=$("homeNotifCount");

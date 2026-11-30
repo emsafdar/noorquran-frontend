@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow14">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow15">
 </head>
 <body>
 
@@ -32,13 +32,6 @@
       </div>
       <div class="acct-wrap">
         <span id="accountWelcome" class="acct-welcome hidden"></span>
-        <button id="notifBellBtn" class="notif-bell hidden" onclick="toggleNotifPanel(event)" aria-label="Notifications"><span class="acct-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6v5.2l-1.7 2.3A1 1 0 0 0 5.1 17h13.8a1 1 0 0 0 .8-1.5L18 13.2V8a6 6 0 0 0-6-6zm0 20a2.2 2.2 0 0 0 2.2-2H9.8A2.2 2.2 0 0 0 12 22z"/></svg></span><span id="bellBadge" class="hidden">0</span></button>
-        <div id="notifPanel" class="drop-menu hidden notif-panel" role="menu">
-          <div class="drop-head"><b>Notifications</b><span class="muted">Latest updates</span></div>
-          <div class="drop-sep"></div>
-          <div style="display:flex;gap:8px;padding:8px 10px"><button class="btn line small" onclick="markAllRead()">Mark all read</button><button class="btn line small" onclick="fetchNotifs()">Refresh</button></div>
-          <div id="notifList" class="notif-list"><span class="muted" style="padding:10px;display:block">Login to see notifications.</span></div>
-        </div>
         <button id="accountBtn" class="acct-login-btn hidden" onclick="showView('account')" aria-label="Login"><span class="acct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span></button>
       </div>
     </div>
@@ -1077,7 +1070,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow14"></script>
-<script src="src/app.js?v=pkgflow14"></script>
+<script src="src/config.js?v=pkgflow15"></script>
+<script src="src/app.js?v=pkgflow15"></script>
 </body>
 </html>
