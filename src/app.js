@@ -2252,8 +2252,15 @@ function renderAuth(){
   applyScheduleFormRoleUI();
   var schedCard=$("cardSched"); if(schedCard){ var schedHead=schedCard.querySelector("h3"); if(schedHead) schedHead.textContent=admin?"Classes":"Class Schedule"; }
   var qCard=$("cardQuiz"), qHead=qCard?qCard.querySelector("h3"):null;
-  if(qHead) qHead.textContent=(currentUser&&currentUser.role==="student")?"Take Your Quizzes":(teach?"Quiz Library & Results":"Quizzes");
-  if($("quizAuth")) $("quizAuth").textContent=hasAuth?(teach?"Use New Quiz to publish a quiz. Graded results appear below and in student portals.":(currentUser&&currentUser.role==="student"?"Solve pending quizzes below. Your results appear under Solved Quizzes.":"Take your quizzes below.")):"Login to see quizzes.";
+  if(qHead){
+    qHead.classList.toggle("hidden",!!teach);
+    if(!teach) qHead.textContent=(currentUser&&currentUser.role==="student")?"Take Your Quizzes":"Quizzes";
+  }
+  var qAuth=$("quizAuth");
+  if(qAuth){
+    qAuth.classList.toggle("hidden",!!teach);
+    if(!teach) qAuth.textContent=hasAuth?(currentUser&&currentUser.role==="student"?"Solve pending quizzes below. Your results appear under Solved Quizzes.":"Take your quizzes below."):"Login to see quizzes.";
+  }
   if($("hwAuth")) $("hwAuth").textContent=hasAuth?(teach?"Assign homework, review submitted work, grade it.":"Your homework is below. Submit completed work here."):"Login to see homework.";
   if($("certAuth")) $("certAuth").textContent=admin?"All issued certificates are listed below. Add one or verify a code from Home.":hasAuth?(teach?"Issue completion certificates with a verifiable code. Verify any code on Home.":"Your completion certificates appear here. You can also verify any code on Home."):"Login to see certificates.";  if($("feeAuth")) $("feeAuth").textContent=admin?"Review fee invoices and record manual payments here. Use New Fee at the top to charge a group.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
   if($("adminNewFeeBtn")) $("adminNewFeeBtn").classList.toggle("hidden",!admin);
