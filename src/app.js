@@ -3734,7 +3734,7 @@ function fillNewQuizCourses(){
   var sel=$("nqzCourse"); if(!sel) return;
   var prev=sel.value;
   var names=quizCourseNames();
-  sel.innerHTML="<option value=\"\">General</option>"+names.map(function(n){
+  sel.innerHTML="<option value=\"\">— select course —</option>"+names.map(function(n){
     return "<option value=\""+esc(n)+"\">"+esc(n)+"</option>";
   }).join("");
   if(prev) sel.value=prev;
@@ -3788,6 +3788,8 @@ window.submitNewQuiz=async function(){
   var msg=$("nqzMsg");
   var title=(($("nqzTitle")&&$("nqzTitle").value)||"").trim();
   if(!title){ if(msg) msg.textContent="Enter a quiz title."; return; }
+  var course=(($("nqzCourse")&&$("nqzCourse").value)||"").trim();
+  if(!course){ if(msg) msg.textContent="Select the course this quiz belongs to."; return; }
   var questions=[];
   var rows=document.querySelectorAll("#nqzQs .nqz-qrow");
   for(var i=0;i<rows.length;i++){
@@ -3809,7 +3811,7 @@ window.submitNewQuiz=async function(){
   if(msg) msg.textContent="Publishing...";
   try{
     await rpc("saveQuiz",authPayload({
-      title:title, course:(($("nqzCourse")&&$("nqzCourse").value)||"").trim(),
+      title:title, course:course,
       questions:questions, active:true
     }));
     closeNewQuizModal();
