@@ -3859,7 +3859,7 @@ window.loadQuizzes=async function(){
       });
       var solvedHtml=solved.length?solved.map(function(x){
         var q=x.q, a=x.a;
-        var quizDate=q.createdTs||a.ts;
+        var quizDate=q.sentTs||q.createdTs||a.ts;
         return "<div style='border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;background:#fbfefb'>"+
           "<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><b style='flex:1'>"+esc(q.title)+"</b><span class='pill paid'>Solved</span></div>"+
           "<div style='display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:12px'>"+
@@ -3874,7 +3874,7 @@ window.loadQuizzes=async function(){
       var pendingHtml=pending.length?pending.map(function(q){
         return "<div style='border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0'>"+
           "<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><b style='flex:1'>"+esc(q.title)+"</b><span class='tag'>"+esc(q.course||"")+"</span></div>"+
-          "<div class='muted' style='font-size:12px;margin-top:4px'>"+q.questions.length+" questions · "+(q.createdTs?esc(fmtWhen(q.createdTs)):"Date not set")+"</div>"+
+          "<div class='muted' style='font-size:12px;margin-top:4px'>"+q.questions.length+" questions · "+(q.sentTs?esc(fmtWhen(q.sentTs)):"—")+"</div>"+
           "<div style='margin-top:8px'><button class='btn green small' onclick=\"openQuizModal('"+esc(q.id)+"')\">Start quiz</button></div>"+
         "</div>";
       }).join(""):"<span class='muted'>No pending quizzes — you are all caught up.</span>";
