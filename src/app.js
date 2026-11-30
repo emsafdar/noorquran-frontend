@@ -3309,10 +3309,16 @@ window.loadAvailability=async function(opts){
     var r=await rpc("listClassRequests",authPayload({}));
     var items=r.requests||[];
     var html;
-    if(!items.length) html="<span class='muted'>No availability requests yet.</span>";
-    else if(currentUser.role==="teacher") html=items.map(avTeacherCard).join("");
-    else if(currentUser.role==="admin") html=items.map(function(x){return avAdminCard(x);}).join("");
-    else html=items.map(avFamilyCard).join("");
+    if(currentUser.role==="teacher"){
+      html=items.length?items.map(avTeacherCard).join(""):"<span class='muted'>No availability requests yet.</span>";
+    } else if(currentUser.role==="admin"){
+      html=items.length?items.map(function(x){return avAdminCard(x);}).join(""):"<span class='muted'>No availability requests yet.</span>";
+    } else {
+      // Families only need actionable requests. Cancelled or assigned/closed
+      // classes live in Classes and notifications, not in the availability form.
+      var open=items.filter(function(x){ return !(x.status==="cancelled" || !!x.terminated || avFinalized(x)); });
+      html=open.length?open.map(avFamilyCard).join(""):"<span class='muted'>No pending availability requests. Scheduled classes are in Classes.</span>";
+    }
     box.innerHTML=html;
     await renderAvUpcoming(lock);
     await renderRequestUpcoming(items);
