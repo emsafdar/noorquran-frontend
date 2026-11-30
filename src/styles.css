@@ -587,3 +587,9 @@ body.portal-mode .portal-wrap{margin:0}
 .mgr-check input{width:auto;margin:0}
 .mgr-assign-save{margin-top:10px}
 @media (max-width:700px){.mgr-page{padding:16px}.mgr-head{flex-direction:column;align-items:stretch}.mgr-title{font-size:21px}}
+.av-lock-banner{
+  border:1px solid #d7e8c6;background:#f4fbef;color:#31502f;
+  border-radius:12px;padding:10px 12px;margin:4px 0 10px;font-size:13px;line-height:1.5
+}
+.av-lock-banner b{color:#234525}
+#avUpcomingWrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}

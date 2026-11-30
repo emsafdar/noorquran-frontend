@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow15">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow16">
 </head>
 <body>
 
@@ -65,7 +65,6 @@
       <div id="homeNotifBody" class="home-notif-body">
         <div class="home-notif-actions">
           <button class="btn line small" onclick="markAllRead()">Mark all read</button>
-          <button class="btn line small" onclick="fetchNotifs()">Refresh</button>
         </div>
         <div class="hn-section-title">Latest</div>
         <div id="homeNotifFresh" class="hn-fresh"><span class="muted">Login to see notifications.</span></div>
@@ -195,7 +194,7 @@
       <div id="roomStatus" class="muted" style="margin-top:8px">Not connected.</div>      <div class="muted" style="margin-top:4px"><span id="connDot" class="acct-dot off" title="connection status"></span> <span id="connTxt">offline</span></div>
     </div>
     <div class="card" id="liveRoomsCard" style="margin-top:12px">
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">Live now — observe a class</h3><button class="btn line small" onclick="loadLiveRooms()">Refresh</button></div>
+      <h3 style="margin:0;flex:1">Live now — observe a class</h3>
       <p class="muted" id="liveRoomsHint">Admins see every live class; parents see their own children's classes; teachers see their own. Join as <b>Observer</b>: your camera stays off and no attendance is marked — and everyone in the room sees that you joined to observe.</p>
       <div id="liveList" style="margin-top:8px"><span class="muted">Login to see live classes.</span></div>
     </div>
@@ -310,7 +309,7 @@
       <div id="adminUsersWrap" class="hidden" style="margin-top:12px">
         <h4>User management (admin only)</h4>
         <p class="muted" style="font-size:12px">Approve pending teachers here — approval also creates their public teacher profile.</p>
-       <div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn line small" onclick="loadAdminUsers()">Refresh users</button><span id="aAdminMsg" class="muted"></span></div>
+       <div style="margin-bottom:8px"><span id="aAdminMsg" class="muted"></span></div>
         <div id="adminUsers"></div>
       </div>
     </div>
@@ -337,7 +336,7 @@
         </nav>
       </aside>
       <div class="dash-main">
-        <div class="dash-head"><div><h2>Parent Dashboard</h2><p class="muted" id="parentDashSub">Children, availability, classes, fees, homework, messages and feedback.</p></div><div class="dash-head-actions"><button class="btn line small" onclick="loadMyRegs();loadSchedule();loadAvailability();">Refresh</button></div></div>
+        <div class="dash-head"><div><h2>Parent Dashboard</h2><p class="muted" id="parentDashSub">Children, availability, classes, fees, homework, messages and feedback.</p></div></div>
         <div id="ptab-children" class="dash-pane"></div>
         <div id="ptab-availability" class="dash-pane hidden"></div>
         <div id="ptab-classes" class="dash-pane hidden"></div>
@@ -388,7 +387,7 @@
         </nav>
       </aside>
       <div class="dash-main">
-        <div class="dash-head"><div><h2>Student Dashboard</h2><p class="muted" id="studentIntro">Your classes, progress, fees, and learning tools in one place.</p></div><div class="dash-head-actions"><button class="btn line small" onclick="loadStudentSelf();loadSchedule();loadAvailability();loadFees();">Refresh</button></div></div>
+        <div class="dash-head"><div><h2>Student Dashboard</h2><p class="muted" id="studentIntro">Your classes, progress, fees, and learning tools in one place.</p></div></div>
         <div id="stab-home" class="dash-pane">
           <div id="stHomeMount">
             <div class="card" id="cardStudentSelf">
@@ -793,7 +792,7 @@
         <h3 style="margin-top:0">My Students</h3>
         <p class="muted">Your assigned admissions are below. Update Sabaq / Sabqi / Manzil after each class.</p>
         <div id="teacherPanel" class="hidden" style="margin-top:10px">
-          <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><button class="btn line small" onclick="refreshTeacher()">Refresh admissions</button><button class="btn green small" onclick="showView('classroom')">Open Classroom</button></div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><button class="btn green small" onclick="showView('classroom')">Open Classroom</button></div>
           <div id="allRegs"></div>
           <div id="teacherProgressWrap" style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px">
             <h4 style="margin:0">Update progress</h4>
@@ -840,6 +839,14 @@
       <div class="card" id="cardAvailability" style="margin-top:12px">
         <h3 style="margin-top:0">Availability &amp; Class Timetable</h3>
         <p class="muted" id="avIntro" style="font-size:12px;margin:4px 0 10px">Choose a package to see your class timetable, or send custom availability if you need a different schedule.</p>
+        <div id="avLockBanner" class="av-lock-banner hidden"></div>
+        <div id="avUpcomingWrap" class="hidden" style="margin-top:10px">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline">
+            <h4 style="margin:0 0 6px">Upcoming classes — next 30 days</h4>
+            <span id="avLockUntil" class="muted" style="font-size:12px"></span>
+          </div>
+          <div id="avUpcomingTable"></div>
+        </div>
         <div id="avFamily" class="hidden">
           <div class="row2"><div><label class="f">Student</label><select id="avStudent"><option value="">— my student —</option></select></div><div><label class="f">Course</label><select id="avCourse" onchange="avCourseUI()"></select></div></div>
           <div id="avModeRow" class="av-mode-row hidden" style="margin-top:8px">
@@ -871,7 +878,7 @@
             <div class="row2"><div><label class="f">Preferred time (same for selected days) *</label><input id="avCustomTime" type="time" value="17:00"></div><div><label class="f">Note for teacher/admin</label><input id="avNote" placeholder="e.g. Beginner, needs extra patience"></div></div>
             <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn green small" id="avSubmitBtn" onclick="submitAvailabilityRequest()">Send custom availability ($50)</button></div>
           </div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn line small" onclick="loadAvailability()">Refresh requests</button><span id="avMsg" class="muted"></span></div>
+          <div style="margin-top:8px"><span id="avMsg" class="muted"></span></div>
         </div>
         <div id="avTeacher" class="hidden"><p class="muted" style="font-size:12px">Open requests for your assigned courses. Select the timeslot checkboxes you can teach, then save. Families never see your name until admin assigns you.</p></div>
         <div id="avAdmin" class="hidden"><p class="muted" style="font-size:12px">Green = at least one teacher interested. Choose any published teacher — the family only sees the final name.</p></div>
@@ -917,7 +924,6 @@
         <div id="certAuth" class="muted" style="font-size:13px">Teachers issue completion certificates with a verifiable code.</div>
         <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
           <button id="certAddBtn" class="btn green small hidden" onclick="toggleCertFormUI()">Add certificate</button>
-          <button id="certRefreshBtn" class="btn line small hidden" onclick="loadAdminCerts()">Refresh list</button>
           <span id="certAdminMsg" class="muted"></span>
         </div>
         <div id="certForm" class="hidden">
@@ -935,7 +941,7 @@
         <h3 style="margin-top:0">Messages <span id="inboxUnread" class="hidden" style="background:#ff5d5d;color:#fff;font-size:11px;border-radius:999px;padding:1px 8px;font-weight:800"></span></h3>
         <div id="inboxAuth" class="muted" style="font-size:13px">Login to message teachers / parents.</div>
         <div id="inboxBox" class="hidden">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><select id="inContact" style="flex:1;min-width:180px"></select><button class="btn line small" onclick="loadInbox()">Refresh</button></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><select id="inContact" style="flex:1;min-width:180px"></select></div>
           <div id="threadList" style="margin-bottom:8px"></div>
           <div class="chatbox" id="msgBox" style="height:200px"><div class="muted">Select a contact above to read messages.</div></div>
           <div style="display:flex;gap:8px;margin-top:8px"><input id="msgInput" placeholder="Write message... (Enter to send)"><button class="btn green" onclick="sendMsgUI()">Send</button></div>
@@ -1070,7 +1076,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow15"></script>
-<script src="src/app.js?v=pkgflow15"></script>
+<script src="src/config.js?v=pkgflow16"></script>
+<script src="src/app.js?v=pkgflow16"></script>
 </body>
 </html>
