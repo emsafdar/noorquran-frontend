@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow28">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow29">
 </head>
 <body>
 
@@ -884,7 +884,7 @@
           <div id="qzQs"></div>
           <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn line small" onclick="addQuizQ()">+ Question</button><button class="btn green small" onclick="saveQuizUI()">Save quiz</button><span id="qzMsg" class="muted"></span></div>
         </div>
-        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><select id="qzStudent" style="flex:1"><option value="">— student —</option></select><button class="btn line small" onclick="loadQuizzes()">Load quizzes</button></div>
+        <div id="qzPickerRow" style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><select id="qzStudent" style="flex:1"><option value="">— student —</option></select><button class="btn line small" onclick="loadQuizzes()">Load quizzes</button></div>
         <div id="quizList"></div>
       </div>
     </div>
@@ -1065,9 +1065,23 @@
   </div>
 </div>
 
+<div id="quizModal" class="modal-ov hidden" onclick="if(event.target===this)closeQuizModal()">
+  <div class="modal-box" role="dialog" aria-modal="true" style="width:min(680px,calc(100vw - 32px))">
+    <div style="display:flex;align-items:center;gap:8px">
+      <h3 id="quizModalTitle" style="margin:0;flex:1">Quiz</h3>
+      <button class="trial-x" onclick="closeQuizModal()" aria-label="Close">✕</button>
+    </div>
+    <div id="quizModalBody" style="margin-top:10px"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap">
+      <button class="btn green" onclick="submitQuizModal()">Submit quiz</button>
+      <span id="quizModalMsg" class="muted"></span>
+    </div>
+  </div>
+</div>
+
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow28"></script>
-<script src="src/app.js?v=pkgflow28"></script>
+<script src="src/config.js?v=pkgflow29"></script>
+<script src="src/app.js?v=pkgflow29"></script>
 </body>
 </html>

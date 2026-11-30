@@ -2251,7 +2251,10 @@ function renderAuth(){
   try{ scTypeUI(); }catch(e){}
   applyScheduleFormRoleUI();
   var schedCard=$("cardSched"); if(schedCard){ var schedHead=schedCard.querySelector("h3"); if(schedHead) schedHead.textContent=admin?"Classes":"Class Schedule"; }
-  if($("quizAuth")) $("quizAuth").textContent=hasAuth?(teach?"Create quizzes above; students take them below.":"Take your quizzes below."):"Login to see quizzes.";
+  var qCard=$("cardQuiz"), qHead=qCard?qCard.querySelector("h3"):null;
+  if(qHead) qHead.textContent=(currentUser&&currentUser.role==="student")?"Take Your Quizzes":"Quizzes";
+  if($("qzPickerRow")) $("qzPickerRow").classList.toggle("hidden",!!(currentUser&&currentUser.role==="student"));
+  if($("quizAuth")) $("quizAuth").textContent=hasAuth?(teach?"Create quizzes above; students take them below.":(currentUser&&currentUser.role==="student"?"Solve pending quizzes below. Your results appear under Solved Quizzes.":"Take your quizzes below.")):"Login to see quizzes.";
   if($("hwAuth")) $("hwAuth").textContent=hasAuth?(teach?"Assign homework, review submitted work, grade it.":"Your homework is below. Submit completed work here."):"Login to see homework.";
   if($("certAuth")) $("certAuth").textContent=admin?"All issued certificates are listed below. Add one or verify a code from Home.":hasAuth?(teach?"Issue completion certificates with a verifiable code. Verify any code on Home.":"Your completion certificates appear here. You can also verify any code on Home."):"Login to see certificates.";  if($("feeAuth")) $("feeAuth").textContent=admin?"Create invoices and record manual payments here.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
   if($("admFeeBtn")) $("admFeeBtn").classList.toggle("hidden",!admin);
@@ -3743,14 +3746,65 @@ window.saveQuizUI=async function(){
     m.textContent="✓ Saved."; $("qzTitle").value=""; $("qzQs").innerHTML=""; addQuizQ(); loadQuizzes(); toast("Quiz published.");
   }catch(e){ m.textContent=friendlyErr(e); }
 };
+var quizModalQuiz=null, quizCatalog=[];
+function quizAttemptMap(attempts){
+  var map={};
+  (attempts||[]).forEach(function(a){
+    var id=String(a&&a.quizId||"");
+    if(!id) return;
+    var old=map[id];
+    if(!old||Number(a.ts||0)>Number(old.ts||0)) map[id]=a;
+  });
+  return map;
+}
+function quizGroupHtml(title, body){
+  return "<div style='margin-top:10px'><div style='font-size:12px;font-weight:700;color:#243444;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px'>"+esc(title)+"</div>"+body+"</div>";
+}
 window.loadQuizzes=async function(){
   var box=$("quizList"); if(!box) return;
   if(!currentUser){ box.innerHTML="<span class='muted'>Login first.</span>"; return; }
   box.innerHTML="<span class='spin'></span> Loading...";
   try{
     var r=await rpc("listQuizzes",authPayload({}));
-    if(!r.quizzes.length){ box.innerHTML="<span class='muted'>No quizzes yet.</span>"; return; }
-    box.innerHTML=r.quizzes.map(function(q){
+    var quizzes=r.quizzes||[];
+    quizCatalog=quizzes;
+    if(!quizzes.length){ box.innerHTML="<span class='muted'>No quizzes yet.</span>"; return; }
+
+    if(currentUser.role==="student"){
+      var attempts=[];
+      try{ var ar=await rpc("myAttempts",authPayload({})); attempts=ar.attempts||[]; }catch(e){}
+      var done=quizAttemptMap(attempts);
+      var solved=[], pending=[];
+      quizzes.forEach(function(q){
+        var a=done[String(q.id)];
+        if(a) solved.push({q:q,a:a}); else pending.push(q);
+      });
+      var solvedHtml=solved.length?solved.map(function(x){
+        var q=x.q, a=x.a;
+        var quizDate=q.createdTs||a.ts;
+        return "<div style='border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;background:#fbfefb'>"+
+          "<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><b style='flex:1'>"+esc(q.title)+"</b><span class='pill paid'>Solved</span></div>"+
+          "<div style='display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:12px'>"+
+            "<span>Course: <b>"+esc(q.course||"—")+"</b></span>"+
+            "<span>Total marks: <b>"+esc(String(+a.total||q.questions.length||0))+"</b></span>"+
+            "<span>Obtained marks: <b>"+esc(String(+a.score||0))+"</b></span>"+
+            "<span>Date of quiz: <b>"+esc(quizDate?fmtWhen(quizDate):"—")+"</b></span>"+
+          "</div>"+
+          "<div class='muted' style='font-size:11px;margin-top:4px'>Attempted: "+esc(a.ts?fmtWhen(a.ts):"—")+"</div>"+
+        "</div>";
+      }).join(""):"<span class='muted'>No solved quizzes yet.</span>";
+      var pendingHtml=pending.length?pending.map(function(q){
+        return "<div style='border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0'>"+
+          "<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><b style='flex:1'>"+esc(q.title)+"</b><span class='tag'>"+esc(q.course||"")+"</span></div>"+
+          "<div class='muted' style='font-size:12px;margin-top:4px'>"+q.questions.length+" questions · "+(q.createdTs?esc(fmtWhen(q.createdTs)):"Date not set")+"</div>"+
+          "<div style='margin-top:8px'><button class='btn green small' onclick=\"openQuizModal('"+esc(q.id)+"')\">Start quiz</button></div>"+
+        "</div>";
+      }).join(""):"<span class='muted'>No pending quizzes — you are all caught up.</span>";
+      box.innerHTML=quizGroupHtml("Solved Quizzes",solvedHtml)+quizGroupHtml("Pending",pendingHtml);
+      return;
+    }
+
+    box.innerHTML=quizzes.map(function(q){
       return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0'><b>"+esc(q.title)+"</b> <span class='tag'>"+esc(q.course||"")+"</span> <span class='muted'>"+q.questions.length+" questions</span>"+
       "<div class='qztake' data-qid='"+q.id+"'>"+q.questions.map(function(item,i){
         return "<div style='margin:6px 0'><b>"+(i+1)+". "+esc(item.q)+"</b><br>"+item.choices.map(function(c,ci){
@@ -3760,6 +3814,45 @@ window.loadQuizzes=async function(){
     }).join("");
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
   applyLang();
+};
+window.openQuizModal=function(qid){
+  var q=null;
+  for(var i=0;i<quizCatalog.length;i++){ if(String(quizCatalog[i].id)===String(qid)){ q=quizCatalog[i]; break; } }
+  if(!q){ toast("Quiz not found — reload quizzes."); return; }
+  quizModalQuiz=q;
+  var title=$("quizModalTitle"); if(title) title.textContent=q.title||"Quiz";
+  var body=$("quizModalBody"); if(!body) return;
+  body.innerHTML="<div class='muted' style='font-size:12px;margin-bottom:8px'>"+esc(q.course||"General")+" · "+q.questions.length+" questions</div>"+
+    q.questions.map(function(item,i){
+      return "<div style='margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:10px'>"+
+        "<div style='font-weight:600'>"+(i+1)+". "+esc(item.q)+"</div>"+
+        (item.choices||[]).map(function(c,ci){
+          return "<label style='display:block;font-weight:400;margin-top:4px'><input type='radio' name='qzOpt_"+i+"' value='"+ci+"' style='width:auto'> "+esc(c)+"</label>";
+        }).join("")+
+      "</div>";
+    }).join("");
+  var msg=$("quizModalMsg"); if(msg) msg.textContent="";
+  var ov=$("quizModal"); if(ov) ov.classList.remove("hidden");
+};
+window.closeQuizModal=function(){
+  var ov=$("quizModal"); if(ov) ov.classList.add("hidden");
+  quizModalQuiz=null;
+};
+window.submitQuizModal=async function(){
+  var q=quizModalQuiz; if(!q) return;
+  var ans=[];
+  for(var i=0;i<q.questions.length;i++){
+    var sel=document.querySelector("input[name='qzOpt_"+i+"']:checked");
+    if(!sel){ var m0=$("quizModalMsg"); if(m0) m0.textContent="Answer every question before submitting."; return; }
+    ans.push(+sel.value);
+  }
+  var msg=$("quizModalMsg"); if(msg) msg.textContent="Submitting...";
+  try{
+    var r=await rpc("submitQuiz",authPayload({quizId:q.id,answers:ans}));
+    toast("Quiz submitted: "+r.score+"/"+r.total);
+    closeQuizModal();
+    loadQuizzes();
+  }catch(e){ if(msg) msg.textContent=friendlyErr(e); }
 };
 window.submitQuizUI=async function(qid){
   var sid=$("qzStudent").value;
