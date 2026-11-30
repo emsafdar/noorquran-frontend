@@ -1499,27 +1499,31 @@ function classIsOpen(L){
   var now=Date.now();
   return now>=st && now<=st+dur*60000;
 }
-function teacherStartButton(L, sid, room){
+function portalStartButton(L, sid, room, role){
   var open=classIsOpen(L);
-  var attrs="data-start-class='1' data-start-ts='"+Number(L&&L.startTs||0)+"' "+
+  var attrs="data-start-class='1' data-role='"+esc(role||"teacher")+"' data-start-ts='"+Number(L&&L.startTs||0)+"' "+
     "data-dur='"+Math.max(30,Number(L&&L.durMin||30))+"' "+
     "data-status='"+esc((L&&L.status)||"")+"' "+
     "data-sid='"+esc(sid||"")+"' data-room='"+esc(room||sid||"")+"'";
   return "<button class='btn "+(open?"green":"line")+" small'"+(open?"":" disabled")+
     " title='"+esc(open?"Class is open now":"Enabled at class time")+"' "+attrs+
-    " onclick=\"teacherStartClass(this)\">Start class</button>";
+    " onclick=\"portalStartClass(this)\">Start class</button>";
 }
-window.teacherStartClass=function(btn){
+function teacherStartButton(L, sid, room){ return portalStartButton(L, sid, room, "teacher"); }
+function studentStartButton(L, sid, room){ return portalStartButton(L, sid, room, "student"); }
+window.portalStartClass=function(btn, forcedRole){
   if(!btn||btn.disabled) return;
   var sid=btn.getAttribute("data-sid")||"";
   var room=btn.getAttribute("data-room")||sid;
+  var role=forcedRole||btn.getAttribute("data-role")||"teacher";
   if($("cRoom")) $("cRoom").value=room;
   ["dStudent","stSid","prStudent"].forEach(function(id){ var el=$(id); if(el) el.value=sid; });
-  if($("cRole")) $("cRole").value="teacher";
+  if($("cRole")) $("cRole").value=role;
   if($("cName")&&currentUser&&!$("cName").value.trim()) $("cName").value=currentUser.name;
   try{ showView("classroom"); }catch(e){}
   try{ joinClass(); }catch(e){}
 };
+window.teacherStartClass=function(btn){ return portalStartClass(btn, "teacher"); };
 window.updateStartClassButtons=function(){
   document.querySelectorAll("[data-start-class='1']").forEach(function(btn){
     var st=Number(btn.getAttribute("data-start-ts")||0);
@@ -3626,12 +3630,13 @@ window.loadSchedule=async function(){
       var rowSid=roster.length===1?roster[0].studentId:(L.studentId||"");
       var teacherRole=currentUser&&currentUser.role==="teacher";
       var actions=(teacherRole?teacherStartButton(L,rowSid,L.room||rowSid):
+        (isStudent?studentStartButton(L,rowSid,L.room||rowSid):
         ((joinable?"<button class='btn green small' onclick=\"joinRoom('"+esc(L.room)+"','"+esc(rowSid)+"')\">Join</button> ":"")+
         (!joinable?"<span class='muted' style='font-size:11px'>"+(L.teacher?"Opens "+esc(new Date(joinFrom).toLocaleString()):"Teacher TBD")+"</span> ":""))+
         (isGroup&&L.status==="scheduled"&&!enrolled&&seatsLeft>0&&isParent?"<button class='btn line small' onclick=\"enrollGroupUI('"+L.id+"')\">Book seat</button> ":"")+
         (isGroup&&enrolled&&L.status==="scheduled"&&isParent?"<button class='btn line small' onclick=\"leaveGroupUI('"+L.id+"')\">Leave group</button> ":"")+
         (canCancel?"<button class='btn line small' onclick=\"cancelLessonUI('"+L.id+"')\">"+cancelLabel+"</button> ":"")+
-        (staff&&L.status==="requested"?"<button class='btn line small' onclick=\"confirmLessonUI('"+L.id+"')\">Confirm</button>":""));
+        (staff&&L.status==="requested"?"<button class='btn line small' onclick=\"confirmLessonUI('"+L.id+"')\">Confirm</button>":"")));
       return "<tr>"+
         "<td><b>"+esc(L.title||L.course||"Class")+"</b><div class='muted' style='font-size:11px'>"+esc(L.course||"")+(isGroup?" • Group":" • Individual")+"</div></td>"+
         "<td>"+esc(day)+"<div class='muted' style='font-size:11px'>"+esc(dateStr)+"</div></td>"+
@@ -4319,7 +4324,7 @@ window.loadStudentSelf=async function(){
           '<div><span>Join</span><b>'+esc(joinable?"Open now":"Opens 30 min before")+'</b></div>'+
         '</div>'+
         '<div class="st-actions">'+
-          (joinable && !payLocked ? '<button class="btn green small" onclick="joinRoom(\''+esc(next.room||'')+'\',\''+esc(sid)+'\')">Join class</button>' : '')+
+          (joinable && !payLocked ? studentStartButton(next,sid,next.room||sid) : '')+
           '<button class="btn line small" onclick="switchStudentTab(\'classes\')">All classes</button>'+
         '</div>'+
       '</div>'
@@ -4335,7 +4340,7 @@ window.loadStudentSelf=async function(){
         '<p class="muted" style="margin:6px 0 0;max-width:720px">Track your next class, progress, and messages from one clean dashboard.</p>'+
         '<div class="st-hero-meta"><span class="st-chip">Student ID: <b>'+esc(sid)+'</b></span><span class="st-chip">'+esc(reg.course||"Course not set")+'</span>'+((reg.packageName||reg.package)?'<span class="st-chip">'+esc(reg.packageName||reg.package)+'</span>':'')+'</div></div>'+
         '<div class="st-actions st-hero-actions">'+
-          (joinable && !payLocked ? '<button class="btn green small" onclick="joinRoom(\''+esc(next.room||'')+'\',\''+esc(sid)+'\')">Join class</button>' : '<button class="btn green small" onclick="switchStudentTab(\'classes\')">View classes</button>')+
+          (joinable && !payLocked ? studentStartButton(next,sid,next.room||sid) : '<button class="btn green small" onclick="switchStudentTab(\'classes\')">View classes</button>')+
           '<button class="btn line small" onclick="switchStudentTab(\'availability\')">Availability</button>'+
         '</div>'+
       '</div>'+
