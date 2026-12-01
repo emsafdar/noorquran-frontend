@@ -621,7 +621,13 @@ function renderStatic(){
   var cg=$("courseGrid");
   if(cg){ cg.innerHTML=""; activeCourses().forEach(function(c){
     var d=document.createElement("div"); d.className="card course-card";
-    d.innerHTML="<span class='tag'>"+esc(c.level||"")+"</span> <span class='tag'>"+esc(c.dur||"")+"</span><h3>"+esc(c.name)+"</h3><div class='muted'>"+esc(c.desc||"")+"</div><div class='price' style='margin:8px 0'>$"+esc(String(c.fee))+ " / month</div><button class='btn line small'>Choose "+esc(c.name)+"</button>";
+    var courseKey=String(c.name||"").toLowerCase();
+    var coursePhoto=courseKey.indexOf("qaida")>=0?"https://www.tajweedclasses.online/Assets/home.png?auto=format&fit=crop&q=80&w=900":
+      (courseKey.indexOf("nazra")>=0||courseKey.indexOf("reading")>=0)?"https://www.iqraeducator.com/assets/img/hero-student.jpg":
+      (courseKey.indexOf("hifz")>=0||courseKey.indexOf("memor")>=0)?"https://sahalforkids.com/assets/img/photos/hero-2.jpeg":
+      (courseKey.indexOf("tajweed")>=0)?"https://www.qurankonnect.com/assets/hero-teacher-DH5-0HGU.jpg":
+      "https://www.quraninteractive.com/_next/image?dpl=dpl_CWh3FVBGGQ1XcD96R64wpa6ekzof&q=75&url=%2Fassets%2Fhero%2Ffemale-quran-teacher-for-kids-cover.jpg&w=3840";
+    d.innerHTML="<img class='course-photo' src='"+coursePhoto+"' alt='"+esc(c.name)+" course lesson' loading='lazy'><div class='course-card-body'><span class='tag'>"+esc(c.level||"")+"</span> <span class='tag'>"+esc(c.dur||"")+"</span><h3>"+esc(c.name)+"</h3><div class='muted'>"+esc(c.desc||"")+"</div><div class='price' style='margin:8px 0'>$"+esc(String(c.fee))+ " / month</div><button class='btn line small'>Choose "+esc(c.name)+"</button></div>";
     d.querySelector("button").onclick=function(){ showView("register"); var s=$("rgCourse"); if(s) s.value=c.name; };
     cg.appendChild(d);
   });}
