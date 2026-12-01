@@ -641,6 +641,20 @@ function renderStatic(){
     d.innerHTML="<div class='avatar'><img src='"+portrait+"' alt='"+esc(t.name)+"' loading='lazy'></div><h4 style='margin:8px 0 2px'>"+esc(t.name)+"</h4><div><span class='tag'>"+esc(t.tag||"")+"</span>"+(t.gender?" <span class='tag'>"+esc(t.gender)+"</span>":"")+"</div><div class='muted' style='font-size:12px;margin-top:6px'>"+esc(t.spec||"")+"</div>";
     tg.appendChild(d);
   }); if(!tg.children.length){ tg.innerHTML="<div class='card teacher-card'><div class='muted' style='font-size:13px'>Our teachers will appear here once assigned to courses.</div></div>"; } }
+  var reviewItems=(REVIEWS.filter(function(r){return r.active!==false;}).length?REVIEWS.filter(function(r){return r.active!==false;}):FALLBACK_REVIEWS);
+  window.parentReviewIndex=window.parentReviewIndex||0;
+  function paintParentReview(){
+    var slide=$("parentReviewSlide"),dots=$("parentReviewDots"); if(!slide||!reviewItems.length)return;
+    window.parentReviewIndex=(window.parentReviewIndex+reviewItems.length)%reviewItems.length;
+    var r=reviewItems[window.parentReviewIndex],stars="";
+    for(var si=0;si<(r.stars||5);si++) stars+="★";
+    var initials=String(r.name||"P").trim().split(/\\s+/).slice(0,2).map(function(w){return w.charAt(0).toUpperCase();}).join("");
+    slide.innerHTML="<div class='home-parent-quote-mark'>“</div><div class='home-parent-stars'>"+stars+"</div><blockquote>"+esc(r.text)+"</blockquote><div class='home-parent-author'><span class='home-parent-avatar'>"+esc(initials)+"</span><div><b>"+esc(r.name)+"</b><small>Parent feedback</small></div></div>";
+    if(dots) dots.innerHTML=reviewItems.map(function(_,di){return "<button type='button' aria-label='Show review "+(di+1)+"' class='"+(di===window.parentReviewIndex?"active":"")+"' onclick='showParentReview("+di+")'></button>";}).join("");
+  }
+  window.showParentReview=function(i){window.parentReviewIndex=i;paintParentReview();};
+  window.changeParentReview=function(step){window.parentReviewIndex+=step;paintParentReview();};
+  paintParentReview();
   var pg=$("pricingGrid");
   if(pg){
     var plans=(PACKAGES.filter(function(p){return p.active!==false;}).length?PACKAGES.filter(function(p){return p.active!==false;}):FALLBACK_PACKAGES).map(function(p){
