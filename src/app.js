@@ -4819,15 +4819,6 @@ function boot(){
   document.querySelectorAll("#mainNav button").forEach(function(b){
     b.onclick=function(){ showView(b.getAttribute("data-view")); };
   });
-    var mobileNav=document.getElementById("home-primary-nav");
-    var mobileToggle=document.querySelector(".home-mobile-menu");
-    function closeHomeMenu(){if(mobileNav)mobileNav.classList.remove("open");if(mobileToggle)mobileToggle.setAttribute("aria-expanded","false");}
-    if(mobileNav&&mobileToggle){
-      mobileToggle.addEventListener("click",function(){var opened=mobileNav.classList.toggle("open");mobileToggle.setAttribute("aria-expanded",opened?"true":"false");});
-      mobileNav.querySelectorAll("a").forEach(function(link){link.addEventListener("click",closeHomeMenu);});
-      document.addEventListener("click",function(ev){if(!ev.target.closest(".home-nav"))closeHomeMenu();});
-      document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeHomeMenu();});
-    }
     var ci=$("chatInput"); if(ci) ci.addEventListener("keydown",function(e){ if(e.key==="Enter") sendChat(); });
   var mi=$("msgInput"); if(mi) mi.addEventListener("keydown",function(e){ if(e.key==="Enter") sendMsgUI(); });
   var ic=$("inContact"); if(ic) ic.onchange=function(){ openThread(ic.value); };
