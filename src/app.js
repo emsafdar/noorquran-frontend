@@ -429,6 +429,7 @@ window.showView=function(name){
   });
   var portalMode=["parent","student","teacher","admin"].indexOf(name)>=0;
   document.body.classList.toggle("portal-mode",portalMode);
+  document.body.classList.toggle("home-mode",name==="home");
   document.querySelectorAll("#mainNav button").forEach(function(b){
     b.classList.toggle("active", b.getAttribute("data-view")===name);
   });
@@ -622,12 +623,12 @@ function renderStatic(){
   if(cg){ cg.innerHTML=""; activeCourses().forEach(function(c){
     var d=document.createElement("div"); d.className="card course-card";
     var courseKey=String(c.name||"").toLowerCase();
-    var coursePhoto=courseKey.indexOf("qaida")>=0?"https://www.tajweedclasses.online/Assets/home.png?auto=format&fit=crop&q=80&w=900":
+    var coursePhoto=courseKey.indexOf("qaida")>=0?"https://www.tajweedclasses.online/Assets/home.png":
       (courseKey.indexOf("nazra")>=0||courseKey.indexOf("reading")>=0)?"https://www.iqraeducator.com/assets/img/hero-student.jpg":
       (courseKey.indexOf("hifz")>=0||courseKey.indexOf("memor")>=0)?"https://sahalforkids.com/assets/img/photos/hero-2.jpeg":
       (courseKey.indexOf("tajweed")>=0)?"https://www.qurankonnect.com/assets/hero-teacher-DH5-0HGU.jpg":
-      "https://www.quraninteractive.com/_next/image?dpl=dpl_CWh3FVBGGQ1XcD96R64wpa6ekzof&q=75&url=%2Fassets%2Fhero%2Ffemale-quran-teacher-for-kids-cover.jpg&w=3840";
-    d.innerHTML="<img class='course-photo' src='"+coursePhoto+"' alt='"+esc(c.name)+" course lesson' loading='lazy'><div class='course-card-body'><span class='tag'>"+esc(c.level||"")+"</span> <span class='tag'>"+esc(c.dur||"")+"</span><h3>"+esc(c.name)+"</h3><div class='muted'>"+esc(c.desc||"")+"</div><div class='price' style='margin:8px 0'>$"+esc(String(c.fee))+ " / month</div><button class='btn line small'>Choose "+esc(c.name)+"</button></div>";
+      "https://www.quraninteractive.com/_next/image?url=%2Fassets%2Fhero%2Ffemale-quran-teacher-for-kids-cover.jpg&w=1200&q=75";
+    d.innerHTML="<img class='course-photo' src='"+coursePhoto+"' alt='"+esc(c.name)+" course lesson' loading='lazy'><div class='course-card-body'><span class='tag'>"+esc(c.level||"")+"</span> <span class='tag'>"+esc(c.dur||"")+"</span><h3>"+esc(c.name)+"</h3><div class='muted'>"+esc(c.desc||"")+"</div><div class='price' style='margin:8px 0'>$"+esc(String(c.fee))+ " / month</div><button class='btn line small'>Learn More →</button></div>";
     d.querySelector("button").onclick=function(){ showView("register"); var s=$("rgCourse"); if(s) s.value=c.name; };
     cg.appendChild(d);
   });}
@@ -636,7 +637,8 @@ function renderStatic(){
     var initials=String(t.name||"?").split(" ").map(function(w){return w[0];}).join("").slice(0,2);
     var d=document.createElement("div"); d.className="card teacher-card";
     var tc=teacherCourseNames(t);
-    d.innerHTML="<div class='avatar'>"+esc(initials)+"</div><h4 style='margin:8px 0 2px'>"+esc(t.name)+"</h4><div><span class='tag'>"+esc(t.tag||"")+"</span>"+(t.gender?" <span class='tag'>"+esc(t.gender)+"</span>":"")+"</div><div class='muted' style='font-size:12px;margin-top:6px'>"+esc(t.spec||"")+"<br>"+esc(t.exp||"")+" • "+esc(t.lang||"")+(tc?"<br>Teaches: "+esc(tc):"")+"</div>";
+    var portrait=["https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=240&h=240&fit=crop","https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop","https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=240&h=240&fit=crop","https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=240&h=240&fit=crop"][tg.children.length%4];
+    d.innerHTML="<div class='avatar'><img src='"+portrait+"' alt='"+esc(t.name)+"' loading='lazy'></div><h4 style='margin:8px 0 2px'>"+esc(t.name)+"</h4><div><span class='tag'>"+esc(t.tag||"")+"</span>"+(t.gender?" <span class='tag'>"+esc(t.gender)+"</span>":"")+"</div><div class='muted' style='font-size:12px;margin-top:6px'>"+esc(t.spec||"")+"</div>";
     tg.appendChild(d);
   }); if(!tg.children.length){ tg.innerHTML="<div class='card teacher-card'><div class='muted' style='font-size:13px'>Our teachers will appear here once assigned to courses.</div></div>"; } else tg.innerHTML+=tg.innerHTML; }
   var pg=$("pricingGrid");
