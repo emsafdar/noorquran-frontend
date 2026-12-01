@@ -400,12 +400,26 @@ var RPC = {
 
   /* ---- inbox ---- */
   sendMessage: function (o) {
-    return wrap("message", post("/api/messages/", { to: uid(o.to), text: o.text }));
+    return wrap("message", post("/api/messages/", { to: uid(o.to), text: o.text, thread: o.thread || "" }));
   },
   listContacts: function (o) { return get("/api/messages/contacts/", o); },
   listThreads: function (o) { return get("/api/messages/threads/", o); },
-  listMessages: function (o) { return get("/api/messages/history/", o, ["withUid", "with"]); },
-  markMsgRead: function (o) { return post("/api/messages/mark_read/", { withUid: o.withUid || o.id }); },
+  listMessages: function (o) {
+    var q = {};
+    if (o) {
+      if (o.thread) q.thread = o.thread;
+      if (o.withUid) q.with = o.withUid;
+      if (o.with) q.with = o.with;
+    }
+    return get("/api/messages/history/", o, ["thread", "withUid", "with"]);
+  },
+  markMsgRead: function (o) {
+    return post("/api/messages/mark_read/", { thread: o.thread || "", withUid: o.withUid || o.id });
+  },
+  listConversations: function (o) { return get("/api/messages/threads/", o); },
+  getThreadMessages: function (o) { return get("/api/messages/thread_messages/", o, ["thread", "threadId"]); },
+  markThreadRead: function (o) { return post("/api/messages/mark_read/", { thread: o.thread || o.threadId || "" }); },
+  getUnreadCount: function (o) { return get("/api/messages/unread_count/", o); },
 
   /* ---- materials / complaints / notifications ---- */
   saveMaterial: function (o) {

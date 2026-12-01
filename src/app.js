@@ -756,7 +756,7 @@ window.slideTrack=function(id,dir){
 };
 /* ---------- trial popup (bubble stays, form hidden until clicked) ---------- */
 /* Free trial is for newcomers (logged out) and registered students only — never staff/admin. */
-function trialAllowed(){ return !currentUser; }
+function trialAllowed(){ return !currentUser||currentUser.role==="student"; }
 function updatePublicCtas(){
   var isStudent=currentUser&&currentUser.role==="student";
   var heroJoin=$("heroJoinBtn");
@@ -4234,13 +4234,15 @@ window.delInvoiceUI=async function(id){
   try{ await rpc("deleteInvoice",authPayload({id:id})); loadFees(); }catch(e){ toast(friendlyErr(e)); }
 };
 
-/* ---------- inbox (parent <-> teacher) ---------- */
-var inboxOther="";
+/* ---------- inbox (conversation-based messaging) ---------- */
+var convCurrentThreadId="", convCurrentOtherUid="", convCurrentOtherName="";
+var convLastMsgId="", convPollTimer=null;
 function minimizeChatDock(){
   var drawer=$("chatDrawer"), fab=$("chatFab");
   if(drawer) drawer.classList.add("hidden");
   if(fab) fab.setAttribute("aria-expanded","false");
   document.body.classList.remove("chat-open");
+  if(convPollTimer){ clearInterval(convPollTimer); convPollTimer=null; }
 }
 function openChatDock(){
   var dock=$("chatDock"), drawer=$("chatDrawer"), fab=$("chatFab");
@@ -4249,7 +4251,8 @@ function openChatDock(){
   if(drawer) drawer.classList.remove("hidden");
   if(fab) fab.setAttribute("aria-expanded","true");
   document.body.classList.add("chat-open");
-  loadInbox();
+  loadConversations();
+  startConvPoll();
 }
 window.openChatDock=openChatDock;
 window.minimizeChatDock=minimizeChatDock;
@@ -4258,66 +4261,83 @@ window.toggleChatDock=function(){
   if(drawer&&!drawer.classList.contains("hidden")){ minimizeChatDock(); return; }
   openChatDock();
 };
-window.loadInbox=async function(){
+window.loadConversations=async function(){
   if(!currentUser) return;
   try{
-    var c=await rpc("listContacts",authPayload({}));
-    var sel=$("inContact");
-    if(sel){
-      var pv=sel.value||inboxOther;
-      sel.innerHTML=c.contacts.length?"":"<option value=''>— no contacts yet —</option>";
-      c.contacts.forEach(function(u){ var o=document.createElement("option"); o.value=u.id; o.textContent=u.name+(isAdmin()?" ("+u.role+")":""); sel.appendChild(o); });
-      if(pv) sel.value=pv;
-      if(!sel.value&&c.contacts.length) sel.value=c.contacts[0].id;
-      inboxOther=sel.value||"";
-    }
-    await refreshThreads();
-    if(inboxOther) await openThread(inboxOther,true);
-    else if($("msgBox")) $("msgBox").innerHTML="<div class='muted'>No contacts yet — the admin links your contacts after setup.</div>";
-  }catch(e){ if($("inboxMsg")) $("inboxMsg").textContent=friendlyErr(e); }
-};
-async function refreshThreads(){
-  if(!currentUser) return 0;
-  try{
-    var th=await rpc("listThreads",authPayload({}));
-    var total=0, box=$("threadList");
-    th.threads.forEach(function(t){ total+=t.unread|0; });
+    var r=await rpc("listConversations",authPayload({}));
+    var threads=r.threads||[];
+    var total=0;
+    threads.forEach(function(t){ total+=t.unreadCount|0; });
     var badge=$("inboxUnread"), fabBadge=$("chatFabBadge");
     [badge,fabBadge].forEach(function(b){
       if(!b) return;
       if(total>0){ b.textContent=String(Math.min(99,total)); b.classList.remove("hidden"); }
       else b.classList.add("hidden");
     });
-    if(box){
-      box.innerHTML=th.threads.length?th.threads.map(function(t){
-        return "<button class='btn line small' style='margin:0 6px 6px 0' onclick=\"openThread('"+t.withUid+"')\">"+esc(t.withName||"User")+(t.unread?" ("+t.unread+")":"")+"<br><span class='muted' style='font-weight:400'>"+esc(String(t.lastText||"").slice(0,40))+"</span></button>";
-      }).join(""):"<span class='muted'>No conversations yet. Pick someone above and say Assalamu alaikum!</span>";
+    var box=$("convList"), empty=$("convEmpty"), active=$("convActive");
+    if(!box) return;
+    if(!threads.length){
+      box.innerHTML=""; empty.classList.remove("hidden"); active.classList.add("hidden");
+      return;
     }
-    return total;
-  }catch(e){ return 0; }
-}
-window.openThread=async function(uid,quiet){
-  inboxOther=uid;
-  var sel=$("inContact"); if(sel) sel.value=uid;
-  var box=$("msgBox");
-  if(!quiet&&box) box.innerHTML="<span class='spin'></span> Loading...";
+    empty.classList.add("hidden");
+    box.innerHTML=threads.map(function(t){
+      var unreadCls=t.unreadCount>0?" unread":"";
+      var activeCls=t.id===convCurrentThreadId?" active":"";
+      var initials=t.otherName?t.otherName.split(" ").map(function(w){return w[0];}).join("").slice(0,2).toUpperCase():"?";
+      var roleBadge=t.otherRole?" <span class='muted' style='font-size:10px'>· "+esc(t.otherRole)+"</span>":"";
+      var timeStr=t.lastMessageTs?new Date(t.lastMessageTs).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+      var unreadHtml=t.unreadCount>0?"<span class='conv-unread'>"+t.unreadCount+"</span>":"";
+      return "<button class='conv-item"+unreadCls+activeCls+"' onclick='openConv(\""+escJS(t.id)+"\",\""+escJS(t.otherUid)+"\",\""+escJS(t.otherName)+"\")'>"+
+        "<div class='conv-avatar'>"+esc(initials)+"</div>"+
+        "<div class='conv-info'>"+
+        "<span class='conv-name'>"+esc(t.otherName)+roleBadge+"</span>"+
+        "<span class='conv-preview'>"+esc(t.lastMessage||"No messages yet")+"</span>"+
+        "</div>"+
+        "<div class='conv-meta'>"+timeStr+unreadHtml+"</div>"+
+        "</button>";
+    }).join("");
+    if(convCurrentThreadId){
+      var found=threads.some(function(t){ return t.id===convCurrentThreadId; });
+      if(!found){ convCurrentThreadId=""; convCurrentOtherUid=""; convCurrentOtherName=""; active.classList.add("hidden"); }
+    }
+  }catch(e){ var m=$("convMsg"); if(m) m.textContent=friendlyErr(e); }
+};
+function escJS(s){ return String(s==null?"":s).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); }
+window.openConv=async function(threadId,otherUid,otherName){
+  convCurrentThreadId=threadId;
+  convCurrentOtherUid=otherUid;
+  convCurrentOtherName=otherName||"";
+  var box=$("convList");
+  if(box){
+    Array.prototype.forEach.call(box.querySelectorAll(".conv-item"),function(el){
+      el.classList.toggle("active", el.onclick&&el.onclick.toString().indexOf(threadId)>=0);
+    });
+  }
+  var active=$("convActive"), header=$("convName"), avatar=$("convAvatar");
+  if(active){ active.classList.remove("hidden"); }
+  if(header) header.textContent=otherName||"Contact";
+  if(avatar){
+    var initials=otherName?otherName.split(" ").map(function(w){return w[0];}).join("").slice(0,2).toUpperCase():"?";
+    avatar.textContent=initials;
+  }
+  var msgBox=$("convMessages");
+  if(msgBox) msgBox.innerHTML="<span class='spin'></span> Loading…";
   try{
-    var r=await rpc("listMessages",authPayload({withUid:uid}));
-    if(box){
-      box.innerHTML=r.messages.length?r.messages.map(function(m){
-        var mine=m.from===(currentUser&&currentUser.id);
-        return "<div class='chatmsg' style='text-align:"+(mine?"right":"left")+"'><span style='display:inline-block;background:"+(mine?"#e7f6ee":"#fff")+"border:1px solid var(--line);border-radius:10px;padding:6px 10px;max-width:90%'><b>"+esc(mine?"You":m.fromName)+":</b> "+esc(m.text)+"<br><span class='muted' style='font-size:11px'>"+new Date(m.ts).toLocaleString()+"</span></span></div>";
-      }).join(""):"<div class='muted'>No messages yet — say Assalamu alaikum!</div>";
-      box.scrollTop=box.scrollHeight;
-    }
-    refreshThreads();
-  }catch(e){ if(!quiet) toast(friendlyErr(e)); }
+    var r=await rpc("getThreadMessages",authPayload({thread:threadId}));
+    renderConvMessages(r.messages||[]);
+    convLastMsgId="";
+    if(r.messages&&r.messages.length) convLastMsgId=r.messages[r.messages.length-1].id;
+    var m=$("convMsg"); if(m) m.textContent="";
+    await rpc("markThreadRead",authPayload({thread:threadId}));
+    refreshConvBadge();
+  }catch(e){ var m=$("convMsg"); if(m) m.textContent=friendlyErr(e); }
 };
 window.sendMsgUI=async function(){
   var inp=$("msgInput"); if(!inp) return;
   var t=inp.value.trim();
   var sel=$("inContact");
-  var to=inboxOther||(sel?sel.value:"");
+  var to=convCurrentOtherUid||(sel?sel.value:"");
   if(!to){ toast("Pick someone to message first."); return; }
   if(!t) return;
   inp.value="";
@@ -4329,25 +4349,148 @@ window.sendMsgUI=async function(){
 };
 async function pollInbox(){
   if(!authToken||!currentUser) return;
-  if(!$("inboxBox")||$("inboxBox").classList.contains("hidden")) return;
+  var drawer=$("chatDrawer"); if(!drawer||drawer.classList.contains("hidden")) return;
   try{
     var th=await rpc("listThreads",authPayload({}));
     var total=0; th.threads.forEach(function(t){ total+=t.unread|0; });
     var badge=$("inboxUnread");
     if(badge){ if(total>0){ badge.textContent=total; badge.classList.remove("hidden"); } else badge.classList.add("hidden"); }
-    if(inboxOther){
-      var r=await rpc("listMessages",authPayload({withUid:inboxOther}));
-      var box=$("msgBox");
+    if(convCurrentOtherUid){
+      var r=await rpc("listMessages",authPayload({withUid:convCurrentOtherUid}));
+      var box=$("convMessages");
       if(box&&r.messages.length){
         var last=r.messages[r.messages.length-1];
-        if(box.getAttribute("data-last")!==last.id){
-          box.setAttribute("data-last",last.id);
-          await openThread(inboxOther,true);
+        if(last.id!==convLastMsgId){
+          convLastMsgId=last.id;
+          renderConvMessages(r.messages);
+          box.scrollTop=box.scrollHeight;
         }
       }
     }
   }catch(e){}
 }
+
+/* ---------- inbox rendering + polling (missing pieces) ---------- */
+
+function renderConvMessages(messages){
+  var box=$("convMessages");
+  if(!box) return;
+  var me = currentUser ? currentUser.id : "";
+  var html="";
+  messages.forEach(function(m){
+    var isSent = (m.from === me);
+    var cls = isSent ? "msg-sent" : "msg-received";
+    var name = isSent ? "" : ("<b>"+esc(m.fromName||"")+"</b> ");
+    var time = m.ts ? new Date(m.ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+    var status = "";
+    if(isSent){
+      status = m.read ? "✓✓ read" : "✓ sent";
+    }
+    html += "<div class='"+cls+"'>"+name+esc(m.text||"")+
+            "<div class='msg-meta'>"+time+(status?" · "+status:"")+"</div></div>";
+  });
+  box.innerHTML = html;
+  box.scrollTop = box.scrollHeight;
+}
+
+window.refreshConvBadge = function(){
+  if(!authToken || !currentUser) return;
+  rpc("getUnreadCount", authPayload({})).then(function(r){
+    var total = r.total || 0;
+    var badge = $("inboxUnread"), fabBadge = $("chatFabBadge");
+    [badge, fabBadge].forEach(function(b){
+      if(!b) return;
+      if(total > 0){ b.textContent = String(Math.min(99, total)); b.classList.remove("hidden"); }
+      else b.classList.add("hidden");
+    });
+  }).catch(function(){});
+};
+
+function startConvPoll(){
+  if(convPollTimer){ clearInterval(convPollTimer); convPollTimer = null; }
+  convPollTimer = setInterval(function(){
+    if(!authToken || !currentUser) return;
+    var drawer = $("chatDrawer");
+    if(!drawer || drawer.classList.contains("hidden")) return;
+    rpc("listConversations", authPayload({})).then(function(r){
+      var threads = r.threads || [];
+      var total = 0;
+      threads.forEach(function(t){ total += t.unreadCount | 0; });
+      var badge = $("inboxUnread"), fabBadge = $("chatFabBadge");
+      [badge, fabBadge].forEach(function(b){
+        if(!b) return;
+        if(total > 0){ b.textContent = String(Math.min(99, total)); b.classList.remove("hidden"); }
+        else b.classList.add("hidden");
+      });
+      if(convCurrentOtherUid){
+        return rpc("listMessages", authPayload({withUid: convCurrentOtherUid}));
+      }
+    }).then(function(h){
+      if(!h || !h.messages || !h.messages.length) return;
+      var last = h.messages[h.messages.length - 1];
+      if(last.id !== convLastMsgId){
+        convLastMsgId = last.id;
+        renderConvMessages(h.messages);
+        var box = $("convMessages");
+        if(box) box.scrollTop = box.scrollHeight;
+      }
+    }).catch(function(){});
+  }, 5000);
+}
+
+window.openThread = async function(to, scroll){
+  if(!to) return;
+  to = uid(to);
+  convCurrentOtherUid = "u-" + to;
+
+  var active = $("convActive");
+  var header = $("convName");
+  var avatar = $("convAvatar");
+  var msgBox = $("convMessages");
+
+  if(active) active.classList.remove("hidden");
+
+  // Try to find an existing thread for this user
+  try {
+    var r = await rpc("listConversations", authPayload({}));
+    var threads = r.threads || [];
+    var found = threads.find(function(t){ return t.otherUid === convCurrentOtherUid; });
+    if(found){
+      convCurrentThreadId = found.id;
+      await openConv(found.id, convCurrentOtherUid, found.otherName);
+      return;
+    }
+  } catch(e) {}
+
+  // No existing thread — load direct message history
+  convCurrentThreadId = "";
+  convCurrentOtherName = "Contact";
+  if(header) header.textContent = convCurrentOtherName;
+  if(avatar){
+    var initials = convCurrentOtherName ? convCurrentOtherName.split(" ").map(function(w){ return w[0]; }).join("").slice(0,2).toUpperCase() : "?";
+    avatar.textContent = initials;
+  }
+  if(msgBox) msgBox.innerHTML = "<span class='spin'></span> Loading…";
+
+  try {
+    var h = await rpc("listMessages", authPayload({withUid: convCurrentOtherUid}));
+    renderConvMessages(h.messages || []);
+    convLastMsgId = "";
+    if(h.messages && h.messages.length) convLastMsgId = h.messages[h.messages.length - 1].id;
+    var m = $("convMsg"); if(m) m.textContent = "";
+    await rpc("markThreadRead", authPayload({withUid: convCurrentOtherUid}));
+    refreshConvBadge();
+  } catch(e) {
+    var m = $("convMsg"); if(m) m.textContent = friendlyErr(e);
+  }
+
+  if(scroll !== false){
+    var box = $("convMessages");
+    if(box) box.scrollTop = box.scrollHeight;
+  }
+};
+
+window.sendConvMsg = sendMsgUI;
 
 /* ---------- complaints & feedback ---------- */
 window.fileComplaintUI=async function(){
