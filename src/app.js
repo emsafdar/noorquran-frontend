@@ -640,7 +640,7 @@ function renderStatic(){
     var portrait=["https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=240&h=240&fit=crop","https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&h=240&fit=crop","https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=240&h=240&fit=crop","https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=240&h=240&fit=crop"][tg.children.length%4];
     d.innerHTML="<div class='avatar'><img src='"+portrait+"' alt='"+esc(t.name)+"' loading='lazy'></div><h4 style='margin:8px 0 2px'>"+esc(t.name)+"</h4><div><span class='tag'>"+esc(t.tag||"")+"</span>"+(t.gender?" <span class='tag'>"+esc(t.gender)+"</span>":"")+"</div><div class='muted' style='font-size:12px;margin-top:6px'>"+esc(t.spec||"")+"</div>";
     tg.appendChild(d);
-  }); if(!tg.children.length){ tg.innerHTML="<div class='card teacher-card'><div class='muted' style='font-size:13px'>Our teachers will appear here once assigned to courses.</div></div>"; } else tg.innerHTML+=tg.innerHTML; }
+  }); if(!tg.children.length){ tg.innerHTML="<div class='card teacher-card'><div class='muted' style='font-size:13px'>Our teachers will appear here once assigned to courses.</div></div>"; } }
   var pg=$("pricingGrid");
   if(pg){
     var plans=(PACKAGES.filter(function(p){return p.active!==false;}).length?PACKAGES.filter(function(p){return p.active!==false;}):FALLBACK_PACKAGES).map(function(p){
