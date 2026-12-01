@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" aria-labelledby="t d">
+<title id="t">Online Quran lesson with a female teacher</title><desc id="d">A Pakistani Muslim teacher in a deep green hijab teaches a young boy through a laptop video call in a warm, calm study.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5f1df"/><stop offset="1" stop-color="#dce9d9"/></linearGradient>
+ <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#e9eadb"/></linearGradient>
+ <linearGradient id="hijab" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07513d"/><stop offset="1" stop-color="#012e27"/></linearGradient>
+ <linearGradient id="dress" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#176b50"/><stop offset="1" stop-color="#064431"/></linearGradient>
+ <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9f3eb"/><stop offset="1" stop-color="#c9ddcf"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="13"/></filter>
+ <pattern id="geo" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M24 2 46 24 24 46 2 24Z" fill="none" stroke="#c9ad68" stroke-opacity=".22" stroke-width="1.3"/><circle cx="24" cy="24" r="5" fill="none" stroke="#c9ad68" stroke-opacity=".2"/></pattern>
+</defs>
+<rect width="900" height="560" rx="30" fill="url(#bg)"/>
+<path d="M0 0h900v560H0z" fill="url(#geo)"/>
+<rect x="34" y="30" width="832" height="500" rx="24" fill="url(#wall)"/>
+<path d="M62 65h178v220H62z" rx="12" fill="#d5e5d5"/><path d="M151 65v220M62 174h178" stroke="#fffdf5" stroke-width="10"/>
+<path d="M88 65q63-75 126 0" fill="#f8f0d9" stroke="#c6a45a" stroke-width="3"/>
+<path d="M695 72h124v180H695z" rx="10" fill="#e7eadb"/><path d="M713 92h88v140h-88z" fill="#fffaf0"/><path d="M729 113h55M729 130h55M729 147h55" stroke="#c4aa6d" stroke-width="4" stroke-linecap="round"/>
+<path d="M742 64v-22m-12 22 12-18 12 18" stroke="#c3a15c" stroke-width="3" fill="none"/>
+<ellipse cx="443" cy="483" rx="365" ry="30" fill="#234e3b" opacity=".15" filter="url(#shadow)"/>
+<!-- teacher body -->
+<path d="M132 492q5-116 89-151 46-21 113-9 93 17 121 160Z" fill="url(#dress)"/>
+<path d="M164 486q28-78 94-95l-18 103H164Z" fill="#0b5a42" opacity=".9"/>
+<path d="M300 355q-35 40-53 126" fill="none" stroke="#c8aa66" stroke-width="3" opacity=".8"/>
+<!-- hijab silhouette -->
+<path d="M208 193q-4-120 112-140 115-18 151 92 15 45-5 104l-23 116q-13 55-89 65-90 12-145-55-39-48-20-117Z" fill="url(#hijab)"/>
+<path d="M238 204q8-105 90-117 67-9 104 52 28 45 9 100l-34 89q-18 49-79 53-67 4-98-45-20-32-8-76Z" fill="#f0c7a6"/>
+<path d="M206 199q-12-109 70-144 100-43 170 36 31 35 27 95-38-36-70-48-61-24-100 11-37 33-44 88-8 55-28 88-39-49-25-126Z" fill="url(#hijab)"/>
+<path d="M235 245q-22 98 30 147 34 31 79 29 66-3 88-61-35 27-71 18-56-15-74-74-12-39-52-59Z" fill="#034032"/>
+<!-- face -->
+<path d="M290 180q36-30 77-6 34 20 35 67 0 60-40 91-30 23-59 0-35-27-38-77-2-48 25-75Z" fill="#e9b995"/>
+<path d="M290 237q15-10 31-2M357 235q14-7 26 1" stroke="#4b3027" stroke-width="4" stroke-linecap="round" fill="none"/>
+<path d="M329 246q-7 20 2 24" stroke="#bd826b" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M313 276q22 17 44-1" stroke="#9b5149" stroke-width="3" fill="none" stroke-linecap="round"/>
+<!-- headset -->
+<path d="M267 220q-5-94 65-102 72-5 90 75" stroke="#202b2a" stroke-width="13" fill="none" stroke-linecap="round"/>
+<rect x="254" y="208" width="22" height="52" rx="10" fill="#202b2a"/><rect x="413" y="192" width="21" height="49" rx="10" fill="#202b2a"/>
+<path d="M422 237q-12 32-42 28" stroke="#202b2a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="378" cy="265" r="5" fill="#c7a15b"/>
+<!-- laptop and child video -->
+<path d="M506 292q0-15 15-15h270q15 0 15 15v166H506Z" fill="#253b35"/>
+<rect x="518" y="289" width="256" height="151" rx="8" fill="url(#screen)"/>
+<rect x="530" y="300" width="232" height="128" rx="5" fill="#d9e9dd"/>
+<path d="M530 300h232v22H530Z" fill="#0d513e"/><circle cx="543" cy="311" r="4" fill="#e6c77d"/><circle cx="557" cy="311" r="4" fill="#e6c77d" opacity=".7"/>
+<!-- boy in video -->
+<path d="M580 408q5-48 56-52 50 3 58 52Z" fill="#fff"/>
+<path d="M605 356q-8-36 28-45 39 0 39 42l-12 22h-45Z" fill="#fffdf6"/>
+<path d="M607 354q-5-35 28-41 33 5 37 39l-7 7q-16-18-51-4Z" fill="#f5f2e8"/>
+<path d="M612 373q-2-32 24-36 29 0 32 35 0 24-27 34-29-4-29-33Z" fill="#d9a783"/>
+<path d="M610 364q-5-29 24-37 28 1 37 26-24-8-43 7Z" fill="#fff"/>
+<path d="M621 376h8m18 0h7" stroke="#46312a" stroke-width="3" stroke-linecap="round"/>
+<path d="M637 388q8 7 15 0" stroke="#9b554b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<rect x="603" y="411" width="111" height="10" rx="5" fill="#e4ece4"/>
+<path d="M488 458h338l-35 24H519Z" fill="#71847b"/><path d="M620 463h73l-8 8h-57Z" fill="#d8dfd8"/>
+<!-- teacher writing notes -->
+<path d="M376 441q49-29 100-8l38 29q-49 29-105 14Z" fill="#fffaf0" stroke="#d8c99d" stroke-width="2"/>
+<path d="M399 445q35-10 72 3m-67 7q34-9 64 3" stroke="#a7b9a9" stroke-width="2" fill="none"/>
+<path d="M440 409l55 37" stroke="#c59e54" stroke-width="5" stroke-linecap="round"/>
+<path d="M490 444l7 3-6 5Z" fill="#263b33"/>
+<!-- plant -->
+<path d="M805 455q-7-57 4-100m-2 48q-40-43-55-19 18 28 54 28m-48-2q30-52 51-38" stroke="#38734c" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M782 457h49l-6 44h-37Z" fill="#c79e60"/>
+<path d="M60 480q70-40 138 0" stroke="#c8aa66" stroke-width="3" fill="none" opacity=".7"/>
+<rect x="54" y="452" width="184" height="45" rx="22" fill="#07513d"/><circle cx="80" cy="474" r="7" fill="#d9bd78"/><text x="98" y="480" font-family="Arial,sans-serif" font-size="16" fill="#fff" font-weight="600">LIVE ONLINE CLASS</text>
+</svg>
