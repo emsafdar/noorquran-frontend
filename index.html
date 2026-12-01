@@ -63,14 +63,23 @@
 
   <!-- HOME -->
   <section id="view-home">
-    <div class="hero">
-      <h1><span id="heroTitle">Learn Quran Online with</span> <span id="heroHl">Certified Qaris &amp; Ustadhas</span></h1>
-      <p id="heroSub">1-on-1 live video classes for kids &amp; adults. Noorani Qaida, Nazra, Hifz, Tajweed and Ijazah — with parent reports, attendance and memorization tracking.</p>
-      <div class="cta-row">
-        <button id="heroTrialBtn" class="btn" onclick="openTrialPopup()">Free 3-Day Trial</button>
-        <button class="btn ghost" id="heroJoinBtn" onclick="showView('classroom')">Join Live Class</button>
+    <div class="hero" style="padding:42px 32px;background:radial-gradient(1000px 400px at 15% 0%,rgba(201,162,39,.3),transparent),linear-gradient(135deg,#07251c,#0b6b4f)">
+      <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,.2);border:1px solid rgba(201,162,39,.4);color:var(--gold2);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:14px">
+        <span>★ Global Live Quran Academy</span> · <span>1-on-1 Certified Instruction</span>
       </div>
-      <div class="badges" id="heroBadges"><span class="badge">✓ Male &amp; Female Teachers</span><span class="badge">✓ 24/7 Flexible Timings</span><span class="badge">✓ Monthly Progress Reports</span><span class="badge">✓ Affordable Family Plans</span></div>
+      <h1 style="max-width:760px"><span id="heroTitle">Master Quran &amp; Tajweed with</span> <span id="heroHl">Expert Male &amp; Female Qaris</span></h1>
+      <p id="heroSub" style="font-size:16px;line-height:1.6;margin:12px 0 20px;max-width:680px">Immersive 1-on-1 live video classes for kids, adults &amp; sisters. Noorani Qaida, Nazra, Hifz, Tajweed &amp; Ijazah — featuring real-time parent progress tracking, attendance reports, and interactive whiteboard Quran lessons.</p>
+      <div class="cta-row" style="gap:12px">
+        <button id="heroTrialBtn" class="btn" onclick="openTrialPopup()" style="padding:14px 26px;font-size:15px;box-shadow:0 10px 24px rgba(201,162,39,.35)">✨ Claim Free 3-Day Trial</button>
+        <button class="btn ghost" id="heroJoinBtn" onclick="showView('classroom')" style="padding:14px 22px;font-size:15px">Join Live Classroom</button>
+        <button class="btn ghost" onclick="showView('register')" style="padding:14px 22px;font-size:15px;border-color:var(--gold2);color:var(--gold2)">Register Family</button>
+      </div>
+      <div class="badges" id="heroBadges" style="margin-top:18px">
+        <span class="badge">✓ Certified Male &amp; Female Tutors</span>
+        <span class="badge">✓ 24/7 Global Time Zones</span>
+        <span class="badge">✓ Parent Portal &amp; Progress Reports</span>
+        <span class="badge">✓ Interactive Live Classroom &amp; Whiteboard</span>
+      </div>
     </div>
 
     <div class="kpis" id="kpiRow">
@@ -929,14 +938,18 @@
       <div id="compList" style="margin-top:8px"></div>
     </div>
     <div class="card" id="cardMaterial" style="margin-top:12px">
-      <h3 style="margin-top:0">Teaching Materials</h3>
-      <div id="matAuth" class="muted" style="font-size:13px">Login to see Qaida pages, revision sheets and links from your teachers.</div>
-      <div id="matForm" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">
-        <label class="f">Title</label><input id="mtTitle2" placeholder="e.g. Noorani Qaida Lesson 3 — Huroof">
-        <div class="row2"><div><label class="f">Course</label><select id="mtCourse"></select></div><div><label class="f">Type</label><select id="mtKind"><option value="text">Text / lesson notes</option><option value="link">Link</option><option value="video">Video link</option></select></div></div>
-        <label class="f">Text (or details)</label><textarea id="mtBody" rows="3" placeholder="Lesson content, practice instructions..."></textarea>
-        <label class="f">URL (for link / video)</label><input id="mtUrl" placeholder="https://...">
-        <div style="margin-top:8px"><button class="btn green small" onclick="saveMaterialUI()">Publish material</button> <span id="mtMsg2" class="muted"></span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0">Teaching Materials</h3>
+        <button id="matToggleBtn" class="btn green small hidden" onclick="toggleMaterialForm()">+ Add Material</button>
+      </div>
+      <div id="matAuth" class="muted" style="font-size:13px">Login to see Qaida pages, revision sheets and links from your teachers and admin.</div>
+      <div id="matForm" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:#f8fafc">
+        <h4 style="margin:0 0 8px;font-size:14px">Publish New Study Material / Download</h4>
+        <label class="f">Title *</label><input id="mtTitle2" placeholder="e.g. Noorani Qaida Lesson 3 — Huroof & Practice Sheet">
+        <div class="row2"><div><label class="f">Course</label><select id="mtCourse"></select></div><div><label class="f">Type</label><select id="mtKind"><option value="text">Text / notes</option><option value="link">Download Link / PDF</option><option value="video">Video link</option></select></div></div>
+        <label class="f">Description / Instructions</label><textarea id="mtBody" rows="2" placeholder="Instructions for students and parents..."></textarea>
+        <label class="f">URL (PDF file link, Drive, YouTube, etc.)</label><input id="mtUrl" placeholder="https://...">
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn green small" onclick="saveMaterialUI()">Save &amp; Publish</button><button class="btn line small" onclick="toggleMaterialForm()">Cancel</button><span id="mtMsg2" class="muted"></span></div>
       </div>
       <div id="matList"></div>
     </div>

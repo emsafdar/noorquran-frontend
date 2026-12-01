@@ -2281,8 +2281,9 @@ function renderAuth(){
   if($("compAuth")) $("compAuth").textContent=!hasAuth?"Login to send feedback.":(isAdmin()?"Messages from families — reply or resolve below.":"Send feedback — the academy office reads everything and replies below.");
   if($("compForm")) $("compForm").classList.toggle("hidden",!(hasAuth&&currentUser&&currentUser.role==="teacher"));
   if($("compModalBtns")) $("compModalBtns").classList.toggle("hidden",!(currentUser&&(currentUser.role==="parent"||currentUser.role==="student")));
-  if($("matAuth")) $("matAuth").textContent=hasAuth?(teach?"Publish Qaida pages, revision sheets and links for your students.":"Your study materials are below."):"Login to see Qaida pages, revision sheets and links.";
-  if($("matForm")) $("matForm").classList.toggle("hidden",!teach);
+  if($("matAuth")) $("matAuth").textContent=hasAuth?((teach||admin)?"Publish Qaida pages, revision sheets and download links for students.":"Your study materials are below."):"Login to see Qaida pages, revision sheets and links.";
+  if($("matForm")) $("matForm").classList.add("hidden");
+  if($("matToggleBtn")) $("matToggleBtn").classList.toggle("hidden",!(teach||admin));
   if($("payAuth")) $("payAuth").textContent=hasAuth?(admin?"Add monthly salaries; mark paid when transferred.":"Your salary records are below."):"Login to see salary records.";
   if($("payForm")) $("payForm").classList.toggle("hidden",!admin);
   if(hasAuth){ loadSchedule(); loadQuizzes(); loadHw(); loadMyCerts(); loadFees(); loadInbox(); loadComplaints(); loadMaterials(); loadStudentSelf(); if(isTeacher()){ loadPayrolls(); } if(currentUser&&currentUser.role==="teacher"){ loadTeacherOverview(); } if(isAdmin()){ loadRequests(); loadTodo(); loadTeacherPending(); loadTeacherProfileChanges(); loadStudents(); } fetchNotifs(); }
@@ -4375,6 +4376,14 @@ window.respondComplaintUI=async function(id,resolve){
 };
 
 /* ---------- teaching materials ---------- */
+window.toggleMaterialForm=function(){
+  var f=$("matForm"), btn=$("matToggleBtn");
+  if(!f) return;
+  var opening=f.classList.contains("hidden");
+  f.classList.toggle("hidden",!opening);
+  if(btn) btn.textContent=opening?"- Close form":"+ Add Material";
+  if(opening&&$("mtTitle2")) $("mtTitle2").focus();
+};
 window.saveMaterialUI=async function(){
   var m=$("mtMsg2"); m.textContent="Publishing...";
   var title=$("mtTitle2").value.trim();
@@ -4382,6 +4391,7 @@ window.saveMaterialUI=async function(){
   try{
     await rpc("saveMaterial",authPayload({title:title,course:$("mtCourse").value,kind:$("mtKind").value,body:$("mtBody").value,url:$("mtUrl").value.trim()}));
     m.textContent="✓ Published."; $("mtTitle2").value=""; $("mtBody").value=""; $("mtUrl").value="";
+    toggleMaterialForm();
     loadMaterials(); toast("Material published.");
   }catch(e){ m.textContent=friendlyErr(e); }
 };
@@ -4390,22 +4400,22 @@ window.loadMaterials=async function(){
   box.innerHTML="<span class='spin'></span> Loading...";
   try{
     var r=await rpc("listMaterials",authPayload({}));
-    if(!r.materials.length){ box.innerHTML="<span class='muted'>No materials yet."+(isTeacher()?" Publish the first one above.":" Your teacher will publish Qaida pages here.")+"</span>"; return; }
+    if(!r.materials.length){ box.innerHTML="<span class='muted'>No materials yet."+((isTeacher()||isAdmin())?" Click '+ Add Material' above to publish notes or download links.":" Your teachers will publish study materials here.")+"</span>"; return; }
     box.innerHTML=r.materials.map(function(mt){
       var href=(mt.kind!=="text")?safeUrl(mt.url):"";
-      var link=href?("<div style='margin-top:4px'><a class='btn line small' href='"+esc(href)+"' target='_blank' rel='noopener noreferrer'>Open "+esc(mt.kind)+"</a></div>"):"";
-      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
-        "<b>"+esc(mt.title)+"</b> <span class='tag'>"+esc(mt.kind)+"</span> "+(mt.course?"<span class='tag'>"+esc(mt.course)+"</span>":"")+"<br>"+
-        (mt.body?"<div style='white-space:pre-wrap;margin-top:4px'>"+esc(mt.body)+"</div>":"")+link+
-        "<div class='muted' style='font-size:11px;margin-top:4px'>by "+esc(mt.by||"")+"</div>"+
-        (isAdmin()?"<div style='margin-top:4px'>"+iconBtn("delMaterialUI('"+mt.id+"')",ICON_TRASH,"Delete material",true)+"</div>":"")+
+      var link=href?("<div style='margin-top:6px'><a class='btn line small' href='"+esc(href)+"' target='_blank' rel='noopener noreferrer'>📥 Download / Open "+esc(mt.kind)+"</a></div>"):"";
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px;background:#fff'>"+
+        "<div style='display:flex;justify-content:space-between;align-items:flex-start;gap:8px'><div><b>"+esc(mt.title)+"</b> <span class='tag'>"+esc(mt.kind)+"</span> "+(mt.course?"<span class='tag'>"+esc(mt.course)+"</span>":"")+"</div>"+
+        ((isAdmin()||isTeacher())?iconBtn("delMaterialUI('"+mt.id+"')",ICON_TRASH,"Delete material",true):"")+"</div>"+
+        (mt.body?"<div style='white-space:pre-wrap;margin-top:6px;color:var(--ink-soft);line-height:1.5'>"+esc(mt.body)+"</div>":"")+link+
+        "<div class='muted' style='font-size:11px;margin-top:6px'>Published by "+esc(mt.by||"Academy")+"</div>"+
         "</div>";
     }).join("");
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
 };
 window.delMaterialUI=async function(id){
   if(window.confirm && !confirm("Delete this material?")) return;
-  try{ await rpc("deleteMaterial",authPayload({id:id})); loadMaterials(); }catch(e){ toast(friendlyErr(e)); }
+  try{ await rpc("deleteMaterial",authPayload({id:id})); loadMaterials(); toast("Material deleted."); }catch(e){ toast(friendlyErr(e)); }
 };
 
 /* ---------- payroll ---------- */
