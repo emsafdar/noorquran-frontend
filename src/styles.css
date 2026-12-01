@@ -217,6 +217,45 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--green2);border-c
 .chatbox{height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fbfefd}
 .chatmsg{margin:6px 0;font-size:13px}
 .chatmsg b{color:var(--green)}
+.chat-dock{position:fixed;right:18px;bottom:18px;z-index:130;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.chat-dock.hidden{display:none!important}
+.chat-fab{
+  position:relative;width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.55);
+  background:linear-gradient(135deg,#0b6b4f,#0f8a63);color:#fff;cursor:pointer;
+  display:grid;place-items:center;box-shadow:0 8px 24px rgba(10,70,52,.35);padding:0;
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.chat-fab:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(10,70,52,.42)}
+.chat-fab svg{width:24px;height:24px;display:block}
+#chatFabBadge{
+  position:absolute;top:-4px;right:-4px;min-width:20px;line-height:20px;padding:0 5px;
+  background:#ff5d5d;color:#fff;font-size:11px;font-weight:800;text-align:center;
+  border-radius:999px;border:2px solid #fff;
+}
+#chatFabBadge.hidden{display:none!important}
+.chat-drawer{
+  width:min(380px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 110px));
+  background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  box-shadow:0 18px 50px rgba(10,46,35,.28);display:flex;flex-direction:column;
+}
+.chat-drawer.hidden{display:none!important}
+.chat-drawer-head{
+  display:flex;align-items:center;gap:8px;padding:10px 12px;flex:0 0 auto;
+  background:linear-gradient(135deg,#123126,#0b6b4f);color:#fff;
+}
+.chat-drawer-head b{flex:1;font-size:14px}
+.chat-drawer-head #inboxUnread{
+  background:#ff5d5d;color:#fff;font-size:11px;font-weight:800;
+  border-radius:999px;padding:1px 8px;
+}
+.chat-drawer-head #inboxUnread.hidden{display:none!important}
+.chat-min{
+  width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.3);
+  background:rgba(255,255,255,.08);color:#fff;font-size:18px;line-height:1;cursor:pointer;padding:0;
+}
+.chat-min:hover{background:rgba(255,255,255,.16)}
+.chat-drawer-body{padding:10px;overflow:auto;min-height:0}
+body.chat-open #trialWidget{display:none!important}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .tabs button{border:1px solid var(--line);background:#fff;padding:8px 12px;border-radius:999px;cursor:pointer;font-weight:700;font-size:12px}
 .tabs button.active{background:var(--green);color:#fff;border-color:var(--green)}
@@ -537,6 +576,8 @@ body.portal-mode .portal-wrap{margin:0}
   .dash-sidebar{width:64px}
   .dash-main{padding:14px 10px}
   .dash-head{flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:14px}
+  .chat-dock{right:10px;bottom:10px}
+  .chat-drawer{width:calc(100vw - 20px);max-height:calc(100vh - 90px)}
 }
 @media(max-width:560px){.dash-stats{grid-template-columns:1fr 1fr}.dash-head{padding:14px}}
 

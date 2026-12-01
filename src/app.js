@@ -198,13 +198,13 @@ document.addEventListener("click",function(ev){
   }catch(e){}
 });
 var PORTAL_CARDS={
-  parent:["cardParentKids","cardAvailability","cardSched","cardQuiz","cardHw","cardFees","cardCerts","cardInbox","cardComplaint","cardMaterial","cardGroup"],
-  student:["cardAvailability","cardSched","cardQuiz","cardHw","cardFees","cardCerts","cardInbox","cardComplaint","cardMaterial"],
-  teacher:["cardTeacher","cardAvailability","cardSched","cardQuiz","cardHw","cardMaterial","cardPay","cardInbox","cardComplaint","cardGroup"],
+  parent:["cardParentKids","cardAvailability","cardSched","cardQuiz","cardHw","cardFees","cardCerts","cardComplaint","cardMaterial","cardGroup"],
+  student:["cardAvailability","cardSched","cardQuiz","cardHw","cardFees","cardCerts","cardComplaint","cardMaterial"],
+  teacher:["cardTeacher","cardAvailability","cardSched","cardQuiz","cardHw","cardMaterial","cardPay","cardComplaint","cardGroup"],
   admin:["cardAdminUsers","cardManage","cardStudents","cardRequests","cardAvailability","cardSched","cardFees","cardCerts","cardPay","cardComplaint","cardMaterial","cardGroup"]
 };var PORTAL_ROLE={parent:"parent",student:"student",teacher:"teacher",admin:"admin"};
-var PARENT_PANES={children:["cardParentKids"],availability:["cardAvailability"],classes:["cardSched","cardGroup"],homework:["cardHw"],quizzes:["cardQuiz"],fees:["cardFees"],certs:["cardCerts"],messages:["cardInbox"],feedback:["cardComplaint"],materials:["cardMaterial"]};
-var STUDENT_PANES={home:["cardStudentSelf"],availability:["cardAvailability"],classes:["cardSched"],homework:["cardHw"],quizzes:["cardQuiz"],fees:["cardFees"],certs:["cardCerts"],messages:["cardInbox"],feedback:["cardComplaint"],materials:["cardMaterial"]};
+var PARENT_PANES={children:["cardParentKids"],availability:["cardAvailability"],classes:["cardSched","cardGroup"],homework:["cardHw"],quizzes:["cardQuiz"],fees:["cardFees"],certs:["cardCerts"],feedback:["cardComplaint"],materials:["cardMaterial"]};
+var STUDENT_PANES={home:["cardStudentSelf"],availability:["cardAvailability"],classes:["cardSched"],homework:["cardHw"],quizzes:["cardQuiz"],fees:["cardFees"],certs:["cardCerts"],feedback:["cardComplaint"],materials:["cardMaterial"]};
 var currentParentTab="children";
 var currentStudentTab="home";
 function guardPortal(name){
@@ -255,7 +255,6 @@ var TEACHER_PANES={
   homework:["cardHw"],
   quizzes:["cardQuiz"],
   materials:["cardMaterial"],
-  inbox:["cardInbox"],
   salary:["cardPay"],
   feedback:["cardComplaint"],
   profile:["cardTeacherProfile"]
@@ -2217,10 +2216,13 @@ function renderAuth(){
   renderNav();
   try{ updateTrialVisibility(); }catch(e){}
   try{
-    var aw=$("accountWelcome"), ab=$("accountBtn"), nb=$("notifBellBtn");
+    var aw=$("accountWelcome"), ab=$("accountBtn"), nb=$("notifBellBtn"), cd=$("chatDock");
     if(aw){ aw.innerHTML=currentUser?("<span>Welcome</span><b>"+esc(currentUser.name)+"</b>"):""; aw.classList.toggle("hidden",!currentUser); }
     if(ab){ ab.classList.toggle("hidden",!!currentUser); }
     if(nb) nb.classList.toggle("hidden",!currentUser);
+    if(cd) cd.classList.toggle("hidden",!currentUser);
+    document.body.classList.toggle("chat-ready",!!currentUser);
+    if(!currentUser) minimizeChatDock();
   }catch(e2){}
   if(currentUser){
     var sp0=$("setupPanel"); if(sp0) sp0.classList.add("hidden");
@@ -4234,6 +4236,28 @@ window.delInvoiceUI=async function(id){
 
 /* ---------- inbox (parent <-> teacher) ---------- */
 var inboxOther="";
+function minimizeChatDock(){
+  var drawer=$("chatDrawer"), fab=$("chatFab");
+  if(drawer) drawer.classList.add("hidden");
+  if(fab) fab.setAttribute("aria-expanded","false");
+  document.body.classList.remove("chat-open");
+}
+function openChatDock(){
+  var dock=$("chatDock"), drawer=$("chatDrawer"), fab=$("chatFab");
+  if(!dock||!currentUser) return;
+  dock.classList.remove("hidden");
+  if(drawer) drawer.classList.remove("hidden");
+  if(fab) fab.setAttribute("aria-expanded","true");
+  document.body.classList.add("chat-open");
+  loadInbox();
+}
+window.openChatDock=openChatDock;
+window.minimizeChatDock=minimizeChatDock;
+window.toggleChatDock=function(){
+  var drawer=$("chatDrawer");
+  if(drawer&&!drawer.classList.contains("hidden")){ minimizeChatDock(); return; }
+  openChatDock();
+};
 window.loadInbox=async function(){
   if(!currentUser) return;
   try{
@@ -4258,8 +4282,12 @@ async function refreshThreads(){
     var th=await rpc("listThreads",authPayload({}));
     var total=0, box=$("threadList");
     th.threads.forEach(function(t){ total+=t.unread|0; });
-    var badge=$("inboxUnread");
-    if(badge){ if(total>0){ badge.textContent=total; badge.classList.remove("hidden"); } else badge.classList.add("hidden"); }
+    var badge=$("inboxUnread"), fabBadge=$("chatFabBadge");
+    [badge,fabBadge].forEach(function(b){
+      if(!b) return;
+      if(total>0){ b.textContent=String(Math.min(99,total)); b.classList.remove("hidden"); }
+      else b.classList.add("hidden");
+    });
     if(box){
       box.innerHTML=th.threads.length?th.threads.map(function(t){
         return "<button class='btn line small' style='margin:0 6px 6px 0' onclick=\"openThread('"+t.withUid+"')\">"+esc(t.withName||"User")+(t.unread?" ("+t.unread+")":"")+"<br><span class='muted' style='font-weight:400'>"+esc(String(t.lastText||"").slice(0,40))+"</span></button>";
@@ -4675,7 +4703,7 @@ window.loadStudentSelf=async function(){
           '<div class="st-panel"><div class="st-panel-head"><h4>Quick actions</h4></div><div class="st-quick">'+
             '<button class="st-quick-btn" onclick="switchStudentTab(\'homework\')"><span>Homework</span><small>View and submit assignments</small></button>'+
             '<button class="st-quick-btn" onclick="switchStudentTab(\'quizzes\')"><span>Quizzes</span><small>Practice and test yourself</small></button>'+
-            '<button class="st-quick-btn" onclick="switchStudentTab(\'messages\')"><span>Messages</span><small>Contact academy/teacher</small></button>'+
+            '<button class="st-quick-btn" onclick="openChatDock()"><span>Messages</span><small>Open chat on the right</small></button>'+
             '<button class="st-quick-btn" onclick="switchStudentTab(\'certs\')"><span>Certificates</span><small>View issued certificates</small></button>'+
           '</div></div>'+
         '</div>'+

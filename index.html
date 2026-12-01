@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow37">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow38">
 </head>
 <body>
 
@@ -323,14 +323,13 @@
           <button data-ptab="fees" onclick="switchParentTab('fees')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><span class="nav-lbl">Fees</span></button>
           <button data-ptab="certs" onclick="switchParentTab('certs')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg></span><span class="nav-lbl">Certificates</span></button>
           <button data-ptab="materials" onclick="switchParentTab('materials')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span><span class="nav-lbl">Materials</span></button>
-          <button data-ptab="messages" onclick="switchParentTab('messages')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="nav-lbl">Messages</span></button>
           <button data-ptab="feedback" onclick="switchParentTab('feedback')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg></span><span class="nav-lbl">Feedback</span></button>
           <div class="nav-spacer"></div>
           <button class="nav-logout" onclick="doLogout()"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span class="nav-lbl">Logout</span></button>
         </nav>
       </aside>
       <div class="dash-main">
-        <div class="dash-head"><div><h2>Parent Dashboard</h2><p class="muted" id="parentDashSub">Children, availability, classes, fees, homework, messages and feedback.</p></div></div>
+        <div class="dash-head"><div><h2>Parent Dashboard</h2><p class="muted" id="parentDashSub">Children, availability, classes, fees, homework and feedback.</p></div></div>
         <div id="ptab-children" class="dash-pane"></div>
         <div id="ptab-availability" class="dash-pane hidden"></div>
         <div id="ptab-classes" class="dash-pane hidden"></div>
@@ -338,7 +337,6 @@
         <div id="ptab-quizzes" class="dash-pane hidden"></div>
         <div id="ptab-fees" class="dash-pane hidden"></div>
         <div id="ptab-certs" class="dash-pane hidden"></div>
-        <div id="ptab-messages" class="dash-pane hidden"></div>
         <div id="ptab-feedback" class="dash-pane hidden"></div>
         <div id="ptab-materials" class="dash-pane hidden"></div>
                 <footer class="portal-foot" aria-label="Portal footer">
@@ -374,7 +372,6 @@
           <button data-stab="materials" onclick="switchStudentTab('materials')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span><span class="nav-lbl">Materials</span></button>
           <button data-stab="certs" onclick="switchStudentTab('certs')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg></span><span class="nav-lbl">Certificates</span></button>
           <button data-stab="fees" onclick="switchStudentTab('fees')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><span class="nav-lbl">Fees</span></button>
-          <button data-stab="messages" onclick="switchStudentTab('messages')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="nav-lbl">Messages</span></button>
           <button data-stab="feedback" onclick="switchStudentTab('feedback')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg></span><span class="nav-lbl">Feedback</span></button>
           <div class="nav-spacer"></div>
           <button class="nav-logout" onclick="doLogout()"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span class="nav-lbl">Logout</span></button>
@@ -396,7 +393,6 @@
         <div id="stab-quizzes" class="dash-pane hidden"></div>
         <div id="stab-fees" class="dash-pane hidden"></div>
         <div id="stab-certs" class="dash-pane hidden"></div>
-        <div id="stab-messages" class="dash-pane hidden"></div>
         <div id="stab-feedback" class="dash-pane hidden"></div>
         <div id="stab-materials" class="dash-pane hidden"></div>
                 <footer class="portal-foot" aria-label="Portal footer">
@@ -431,7 +427,6 @@
           <button data-ttab="homework" onclick="switchTeacherTab('homework')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span class="nav-lbl">Homework</span></button>
           <button data-ttab="quizzes" onclick="switchTeacherTab('quizzes')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="nav-lbl">Quizzes</span></button>
           <button data-ttab="materials" onclick="switchTeacherTab('materials')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span><span class="nav-lbl">Materials</span></button>
-          <button data-ttab="inbox" onclick="switchTeacherTab('inbox')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="nav-lbl">Messages</span></button>
           <button data-ttab="salary" onclick="switchTeacherTab('salary')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span><span class="nav-lbl">Salary</span></button>
           <button data-ttab="feedback" onclick="switchTeacherTab('feedback')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg></span><span class="nav-lbl">Feedback</span></button>
           <button data-ttab="profile" onclick="switchTeacherTab('profile')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="nav-lbl">My Profile</span></button>
@@ -457,7 +452,6 @@
           </div>
         </div>
         <div id="ttab-salary" class="dash-pane hidden"></div>
-        <div id="ttab-inbox" class="dash-pane hidden"></div>
         <div id="ttab-feedback" class="dash-pane hidden"></div>
         <div id="ttab-materials" class="dash-pane hidden"></div>
         <div id="ttab-profile" class="dash-pane hidden">
@@ -922,17 +916,6 @@
     </div>
 
     <div class="grid2" style="margin-top:12px">
-      <div class="card" id="cardInbox">
-        <h3 style="margin-top:0">Messages <span id="inboxUnread" class="hidden" style="background:#ff5d5d;color:#fff;font-size:11px;border-radius:999px;padding:1px 8px;font-weight:800"></span></h3>
-        <div id="inboxAuth" class="muted" style="font-size:13px">Login to message teachers / parents.</div>
-        <div id="inboxBox" class="hidden">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><select id="inContact" style="flex:1;min-width:180px"></select></div>
-          <div id="threadList" style="margin-bottom:8px"></div>
-          <div class="chatbox" id="msgBox" style="height:200px"><div class="muted">Select a contact above to read messages.</div></div>
-          <div style="display:flex;gap:8px;margin-top:8px"><input id="msgInput" placeholder="Write message... (Enter to send)"><button class="btn green" onclick="sendMsgUI()">Send</button></div>
-          <div id="inboxMsg" class="muted" style="margin-top:6px"></div>
-        </div>
-      </div>
       <div class="card" id="cardGroup">
         <h3 style="margin-top:0">Group Classes</h3>
         <p class="muted">Teachers can open a group halaqah: schedule with several seats and one shared Room ID — every student joins the same room and sees all videos. 1-on-1 classes work exactly as before.</p>
@@ -1130,9 +1113,34 @@
   </div>
 </div>
 
+<!-- Bottom-right messaging dock: available in every logged-in portal. -->
+<div id="chatDock" class="chat-dock hidden">
+  <button id="chatFab" class="chat-fab" onclick="toggleChatDock()" aria-label="Open messages" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span id="chatFabBadge" class="hidden">0</span>
+  </button>
+  <aside id="chatDrawer" class="chat-drawer hidden" aria-label="Messages">
+    <div class="chat-drawer-head">
+      <b>Messages</b>
+      <span id="inboxUnread" class="hidden">0</span>
+      <button class="chat-min" onclick="minimizeChatDock()" aria-label="Minimize messages">−</button>
+    </div>
+    <div class="chat-drawer-body">
+      <div id="inboxAuth" class="muted" style="font-size:13px">Login to message teachers / parents.</div>
+      <div id="inboxBox" class="hidden">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><select id="inContact" style="flex:1;min-width:180px"></select></div>
+        <div id="threadList" style="margin-bottom:8px"></div>
+        <div class="chatbox" id="msgBox" style="height:240px"><div class="muted">Select a contact above to read messages.</div></div>
+        <div style="display:flex;gap:8px;margin-top:8px"><input id="msgInput" placeholder="Write message... (Enter to send)"><button class="btn green" onclick="sendMsgUI()">Send</button></div>
+        <div id="inboxMsg" class="muted" style="margin-top:6px"></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow37"></script>
-<script src="src/app.js?v=pkgflow37"></script>
+<script src="src/config.js?v=pkgflow38"></script>
+<script src="src/app.js?v=pkgflow38"></script>
 </body>
 </html>
