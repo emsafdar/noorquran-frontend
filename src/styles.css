@@ -1306,3 +1306,25 @@ body.portal-mode .chat-drawer-head{
   .chat-drawer{width:calc(100vw - 16px);max-height:calc(100vh - 100px)}
   .msg-sent,.msg-received{max-width:85%}
 }
+
+/* ---------- Modern Quran Academy Frontpage Enhancements ---------- */
+.hero-quran{
+  background:radial-gradient(1200px 500px at 15% 15%,rgba(244,200,75,.3),transparent),
+             radial-gradient(900px 400px at 85% 90%,rgba(14,138,101,.4),transparent),
+             linear-gradient(135deg,#06241b,#0b6b4f);
+  color:#fff;border-radius:24px;padding:48px 36px;position:relative;overflow:hidden;
+  border:1px solid rgba(244,200,75,.35);box-shadow:0 20px 50px rgba(10,46,35,.25);
+}
+.hero-quran h1{font-size:clamp(28px,4.2vw,48px);line-height:1.1;margin:0 0 14px;font-weight:800;letter-spacing:-.02em}
+.hero-quran h1 span.hl{color:var(--gold2);text-shadow:0 2px 12px rgba(201,162,39,.3)}
+.hero-quran p{font-size:16.5px;line-height:1.65;opacity:.94;max-width:680px;margin:0 0 24px}
+.hero-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px;padding-top:24px;border-top:1px solid rgba(255,255,255,.15)}
+.hero-stat-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 16px;text-align:center;backdrop-filter:blur(6px)}
+.hero-stat-card b{font-size:22px;display:block;color:var(--gold2);font-variant-numeric:tabular-nums}
+.hero-stat-card span{font-size:12px;opacity:.85;color:#e8f3ee}
+@media(max-width:800px){.hero-stats-row{grid-template-columns:repeat(2,1fr)}}
+.q-card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}
+@media(max-width:900px){.q-card-grid{grid-template-columns:1fr}}
+.q-feature-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 10px 30px rgba(11,107,79,.06);transition:transform .2s ease,box-shadow .2s ease}
+.q-feature-card:hover{transform:-translateY(3px);box-shadow:0 16px 36px rgba(11,107,79,.12)}
+.q-feature-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#eef7f1,#dcebe2);color:var(--green);font-size:22px;margin-bottom:12px;box-shadow:0 4px 12px rgba(11,107,79,.1)}
