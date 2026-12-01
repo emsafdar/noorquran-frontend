@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow42">
+<link rel="stylesheet" href="src/styles.css?v=homepage-photo-1">
 </head>
 <body>
 
@@ -63,31 +63,35 @@
 
   <!-- HOME -->
   <section id="view-home">
-    <div class="hero" style="padding:42px 32px;background:radial-gradient(1000px 400px at 15% 0%,rgba(201,162,39,.3),transparent),linear-gradient(135deg,#07251c,#0b6b4f)">
-      <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,39,.2);border:1px solid rgba(201,162,39,.4);color:var(--gold2);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:14px">
-        <span>★ Global Live Quran Academy</span> · <span>1-on-1 Certified Instruction</span>
+    <div class="hero hero-quran">
+      <div class="hero-copy">
+        <div class="hero-eyebrow"><span class="hero-eyebrow-mark">✦</span> A welcoming space to learn the Quran</div>
+        <h1><span id="heroTitle">Learn the Quran with confidence,</span> <span id="heroHl" class="hl">one lesson at a time.</span></h1>
+        <p id="heroSub">Personalised live online Quran lessons for children and adults. Learn Noorani Qaida, Quran reading, memorisation and Tajweed with supportive teachers and flexible class times.</p>
+        <div class="cta-row">
+          <button id="heroTrialBtn" class="btn hero-primary" onclick="openTrialPopup()">✨ Start your free trial</button>
+          <button class="btn ghost" id="heroJoinBtn" onclick="showView('classroom')">Join Live Class</button>
+          <button class="btn ghost hero-register" onclick="showView('register')">Register a Family</button>
+        </div>
+        <div class="badges" id="heroBadges">
+          <span class="badge">✓ One-to-one lessons</span>
+          <span class="badge">✓ Male and female tutors</span>
+          <span class="badge">✓ Parent progress updates</span>
+        </div>
       </div>
-      <h1 style="max-width:760px"><span id="heroTitle">Master Quran &amp; Tajweed with</span> <span id="heroHl">Expert Male &amp; Female Qaris</span></h1>
-      <p id="heroSub" style="font-size:16px;line-height:1.6;margin:12px 0 20px;max-width:680px">Immersive 1-on-1 live video classes for kids, adults &amp; sisters. Noorani Qaida, Nazra, Hifz, Tajweed &amp; Ijazah — featuring real-time parent progress tracking, attendance reports, and interactive whiteboard Quran lessons.</p>
-      <div class="cta-row" style="gap:12px">
-        <button id="heroTrialBtn" class="btn" onclick="openTrialPopup()" style="padding:14px 26px;font-size:15px;box-shadow:0 10px 24px rgba(201,162,39,.35)">✨ Claim Free 3-Day Trial</button>
-        <button class="btn ghost" id="heroJoinBtn" onclick="showView('classroom')" style="padding:14px 22px;font-size:15px">Join Live Classroom</button>
-        <button class="btn ghost" onclick="showView('register')" style="padding:14px 22px;font-size:15px;border-color:var(--gold2);color:var(--gold2)">Register Family</button>
-      </div>
-      <div class="badges" id="heroBadges" style="margin-top:18px">
-        <span class="badge">✓ Certified Male &amp; Female Tutors</span>
-        <span class="badge">✓ 24/7 Global Time Zones</span>
-        <span class="badge">✓ Parent Portal &amp; Progress Reports</span>
-        <span class="badge">✓ Interactive Live Classroom &amp; Whiteboard</span>
+      <div class="hero-art">
+        <img class="hero-photo" src="https://www.iqraeducator.com/assets/img/hero-student.jpg" alt="Quran teacher guiding a young student through recitation" fetchpriority="high">
+        <div class="hero-photo-note"><span>✦</span><div><b>Learn • Recite • Grow</b><small>Personalised live Quran lessons</small></div></div>
       </div>
     </div>
 
-    <div class="kpis" id="kpiRow">
-      <div class="card"><b>1,200+</b><span class="muted">Students worldwide</span></div>
-      <div class="card"><b>45+</b><span class="muted">Certified teachers</span></div>
-      <div class="card"><b>4.9★</b><span class="muted">Parent rating</span></div>
-      <div class="card"><b>15+</b><span class="muted">Countries served</span></div>
+    <div class="home-trust-strip">
+      <div><span class="trust-icon">◷</span><span><b>Flexible schedules</b><small>Choose a time that suits your family</small></span></div>
+      <div><span class="trust-icon">◎</span><span><b>Live one-to-one classes</b><small>Focused guidance from your teacher</small></span></div>
+      <div><span class="trust-icon">⌂</span><span><b>Parent visibility</b><small>Follow learning and attendance progress</small></span></div>
     </div>
+
+    <div class="kpis" id="kpiRow"></div>
 
     <div class="sec-head" id="sec-courses"><h2>Courses</h2><div class="hcar-nav"><button class="btn line small" onclick="slideTrack('courseGrid',-1)" aria-label="Previous courses">‹</button><button class="btn line small" onclick="slideTrack('courseGrid',1)" aria-label="Next courses">›</button></div></div>
     <div class="hcar"><div class="hcar-track" id="courseGrid"></div></div>

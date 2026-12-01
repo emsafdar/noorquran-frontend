@@ -1328,3 +1328,112 @@ body.portal-mode .chat-drawer-head{
 .q-feature-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 10px 30px rgba(11,107,79,.06);transition:transform .2s ease,box-shadow .2s ease}
 .q-feature-card:hover{transform:-translateY(3px);box-shadow:0 16px 36px rgba(11,107,79,.12)}
 .q-feature-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#eef7f1,#dcebe2);color:var(--green);font-size:22px;margin-bottom:12px;box-shadow:0 4px 12px rgba(11,107,79,.1)}
+
+
+/* ---------- Noor-E-Quran homepage refresh ---------- */
+.hero-quran{
+  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(280px,.88fr);align-items:center;
+  gap:28px;min-height:470px;padding:clamp(28px,5vw,58px);
+  background:radial-gradient(ellipse at 12% 10%,rgba(232,200,90,.18),transparent 42%),
+    linear-gradient(120deg,#08291f 0%,#0b5b43 58%,#0c7454 100%);
+  border:1px solid rgba(232,200,90,.32);border-radius:26px;overflow:hidden;
+  box-shadow:0 22px 55px rgba(10,46,35,.16);
+}
+.hero-copy{position:relative;z-index:2;max-width:700px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:9px;margin-bottom:20px;padding:8px 13px;
+  border:1px solid rgba(232,200,90,.34);border-radius:999px;background:rgba(255,255,255,.07);
+  color:#f4df9c;font-size:12px;font-weight:750;letter-spacing:.04em}
+.hero-eyebrow-mark{color:var(--gold2);font-size:16px}
+.hero-quran h1{max-width:700px;margin:0 0 18px;color:#fff;font-size:clamp(34px,4.3vw,58px);
+  line-height:1.06;letter-spacing:-.04em;font-weight:850}
+.hero-quran h1 .hl{color:#f1d477;text-shadow:none}
+.hero-quran p{max-width:610px;margin:0 0 25px;color:rgba(255,255,255,.83);font-size:16px;line-height:1.75}
+.hero-quran .cta-row{gap:10px;margin:0}
+.hero-primary{padding:14px 22px;background:linear-gradient(135deg,#f1d477,#c9a227);color:#102c22;
+  box-shadow:0 10px 25px rgba(201,162,39,.22)}
+.hero-quran .btn.ghost{padding:13px 18px;border-color:rgba(255,255,255,.36);background:rgba(255,255,255,.06);
+  color:#fff}
+.hero-quran .btn.ghost:hover{background:rgba(255,255,255,.14)}
+.hero-quran .badges{gap:8px;margin-top:22px}
+.hero-quran .badge{padding:7px 10px;border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.07);
+  color:#eef7f2;font-size:11px}
+.hero-art{position:relative;min-height:360px;display:grid;place-items:center;isolation:isolate}
+.art-orbit{position:absolute;border:1px solid rgba(232,200,90,.24);border-radius:50%;aspect-ratio:1}
+.orbit-one{width:min(95%,370px);transform:rotate(-18deg) scaleY(.82)}
+.orbit-two{width:min(78%,300px);transform:rotate(24deg) scaleY(.82)}
+.art-arch{position:relative;width:min(76%,290px);height:320px;overflow:hidden;
+  border:1px solid rgba(242,219,150,.55);border-bottom:0;border-radius:150px 150px 24px 24px;
+  background:linear-gradient(155deg,rgba(244,223,166,.18),rgba(255,255,255,.035));
+  box-shadow:inset 0 0 50px rgba(232,200,90,.08),0 25px 55px rgba(0,0,0,.18)}
+.art-arch:before{content:"";position:absolute;inset:18px 18px 0;border:1px solid rgba(232,200,90,.25);
+  border-bottom:0;border-radius:130px 130px 16px 16px}
+.art-star{position:absolute;top:36px;left:50%;transform:translateX(-50%);font-size:25px;color:#f3d77d}
+.art-lantern{position:absolute;top:77px;left:50%;transform:translateX(-50%);font-size:72px;color:#f5dfa0;
+  text-shadow:0 0 32px rgba(232,200,90,.6)}
+.art-book{position:absolute;left:50%;bottom:80px;transform:translateX(-50%);width:170px;height:70px;
+  display:flex;align-items:center;justify-content:center;gap:3px;filter:drop-shadow(0 14px 12px rgba(0,0,0,.25))}
+.art-book span{position:absolute;z-index:2;color:#e9d28d;font-size:23px}
+.art-book i{display:block;width:82px;height:54px;background:linear-gradient(145deg,#f8edcc,#c9a75c);
+  border:2px solid #8c6b2d}
+.art-book i:first-of-type{border-radius:8px 3px 3px 5px;transform:skewY(8deg)}
+.art-book i:last-of-type{border-radius:3px 8px 5px 3px;transform:skewY(-8deg)}
+.art-caption{position:absolute;bottom:25px;left:0;right:0;text-align:center;color:#fff}
+.art-caption b,.art-caption small{display:block}
+.art-caption b{font-size:13px;letter-spacing:.04em;color:#f4df9c}
+.art-caption small{margin-top:5px;font-size:10px;color:rgba(255,255,255,.7)}
+.art-float{position:absolute;z-index:3;padding:10px 14px;border:1px solid rgba(255,255,255,.2);
+  border-radius:12px;background:rgba(7,37,28,.82);box-shadow:0 12px 25px rgba(0,0,0,.16);
+  color:#f5e5b4;font-size:13px;backdrop-filter:blur(8px)}
+.art-float-top{top:42px;right:0;font-size:17px}
+.art-float-bottom{bottom:28px;left:0;font-size:11px;color:#fff}
+.home-trust-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 22px}
+.home-trust-strip>div{display:flex;align-items:center;gap:12px;padding:17px 18px;background:#fff;
+  border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 18px rgba(11,107,79,.035)}
+.trust-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;
+  background:#edf6ef;color:var(--green);font-size:21px}
+.home-trust-strip b,.home-trust-strip small{display:block}
+.home-trust-strip b{font-size:13px;color:var(--ink)}
+.home-trust-strip small{margin-top:4px;color:var(--muted);font-size:11px;line-height:1.4}
+#kpiRow:empty{display:none}
+@media(max-width:850px){
+  .hero-quran{grid-template-columns:1fr;gap:8px;min-height:0}
+  .hero-art{min-height:300px}
+  .art-arch{height:270px;width:245px}
+  .art-float-top{right:6%}
+  .art-float-bottom{left:5%}
+}
+@media(max-width:620px){
+  .hero-quran{padding:27px 20px;border-radius:19px}
+  .hero-quran h1{font-size:clamp(32px,9vw,43px)}
+  .hero-quran p{font-size:14px}
+  .hero-quran .cta-row{display:grid;grid-template-columns:1fr}
+  .hero-quran .cta-row .btn{width:100%}
+  .hero-quran .badges{display:none}
+  .hero-art{min-height:270px}
+  .art-arch{height:245px;width:220px}
+  .home-trust-strip{grid-template-columns:1fr;gap:8px;margin-top:12px}
+  .home-trust-strip>div{padding:13px}
+}
+
+/* Image-led homepage photography */
+.hero-quran{background:linear-gradient(115deg,#08291f 0%,#0b5b43 56%,#0c7454 100%)}
+.hero-art{min-height:380px;position:relative;display:block;isolation:isolate;border-radius:24px;overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid rgba(241,212,119,.55)}
+.hero-photo{display:block;width:100%;height:100%;min-height:380px;object-fit:cover;object-position:center;
+  position:absolute;inset:0}
+.hero-art:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(4,30,22,.72));z-index:1}
+.hero-photo-note{position:absolute;z-index:2;left:18px;right:18px;bottom:18px;display:flex;align-items:center;gap:12px;
+  padding:13px 16px;border:1px solid rgba(255,255,255,.22);border-radius:14px;
+  background:rgba(5,42,30,.78);backdrop-filter:blur(10px);color:#fff}
+.hero-photo-note>span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;
+  background:rgba(232,200,90,.18);color:#f1d477;font-size:21px}
+.hero-photo-note b,.hero-photo-note small{display:block}
+.hero-photo-note b{font-size:14px;color:#f7e7b1}
+.hero-photo-note small{font-size:11px;color:rgba(255,255,255,.78);margin-top:3px}
+.course-card{overflow:hidden;padding:0;min-width:245px}
+.course-photo{display:block;width:100%;height:165px;object-fit:cover;background:#e8efe9}
+.course-card-body{padding:14px}
+.course-card h3{margin:9px 0 6px}
+.course-card .price{font-weight:800;color:var(--green)}
+@media(max-width:850px){.hero-art{min-height:310px}.hero-photo{min-height:310px}}
+@media(max-width:620px){.hero-art{min-height:250px;border-radius:18px}.hero-photo{min-height:250px}.course-photo{height:150px}}
