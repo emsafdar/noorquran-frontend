@@ -2358,3 +2358,16 @@ body.home-mode .wrap{width:100%;max-width:none;margin:0;padding:0}
  body.home-mode #view-home .home-hero-copy>p,
  body.home-mode #view-home .home-hero-points{position:relative;z-index:4}
 }
+
+
+/* Footer navigation and minimal social icon links */
+.home-footer-main{align-items:start}
+.home-footer-links,.home-footer-connect{display:flex;flex-direction:column;align-items:flex-start;gap:11px}
+.home-footer-links>b,.home-footer-connect>b{color:#f1d27b;font-size:13px;letter-spacing:.04em;margin-bottom:3px}
+.home-footer-links>a{color:rgba(255,255,255,.82);font-size:13px;text-decoration:none;transition:color .2s ease,transform .2s ease}
+.home-footer-links>a:hover{color:#f2d27b;transform:translateX(3px)}
+.home-social-icons{display:flex;align-items:center;gap:18px;margin:2px 0 0}
+.home-social-icons a{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;color:rgba(255,255,255,.82);background:transparent;border:0;border-radius:0;text-decoration:none;transition:color .2s ease,transform .2s ease}
+.home-social-icons a svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.home-social-icons a:hover{color:#f2d27b;transform:translateY(-3px) scale(1.08)}
+@media(max-width:760px){.home-footer-main{grid-template-columns:1fr 1fr;gap:24px}.home-footer-brand,.home-footer-tag{grid-column:1/-1}.home-footer-links,.home-footer-connect{min-width:0}}
