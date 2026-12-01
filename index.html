@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow36">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow37">
 </head>
 <body>
 
@@ -280,7 +280,7 @@
         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><button class="btn line small" onclick="doUpdateProfile()">Save profile</button><span id="aProfMsg" class="muted"></span></div>
         <div id="settingsTeacherWrap" class="hidden" style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px">
           <h4 style="margin:0">Teaching profile — qualifications</h4>
-          <p class="muted" style="font-size:12px">Parents see this on Home. Same profile as in your Teacher Portal → My Profile.</p>
+          <p class="muted" style="font-size:12px">Parents see this on Home. Same profile as in your Teacher Portal → My Profile. Teacher profile changes require admin approval.</p>
           <div class="row2"><div><label class="f">Experience</label><input id="spExp" placeholder="e.g. 6 years"></div><div><label class="f">Education</label><input id="spEdu" placeholder="e.g. Hifz, Tajweed certification"></div></div>
           <div class="row2"><div><label class="f">Specialty</label><input id="spSpec" placeholder="Hifz & Tajweed"></div><div><label class="f">Languages</label><input id="spLang" placeholder="English, Urdu"></div></div>
           <div class="row2"><div><label class="f">Label / tag</label><input id="spTag" placeholder="Male • Qari"></div><div><label class="f">Subjects you can teach</label><input id="spSubjects" placeholder="e.g. Noorani Qaida, Nazra, Hifz, Tajweed"></div></div>
@@ -463,13 +463,14 @@
         <div id="ttab-profile" class="dash-pane hidden">
           <div class="card" id="cardTeacherProfile">
             <h3 style="margin-top:0">My Teaching Profile</h3>
-            <p class="muted">Parents see this on Home. Keep it updated — you can also edit it from Settings. You start on the <b>waiting list</b>: once the admin assigns your courses you become active staff and appear on Home. Email cannot be changed — it is linked to your account.</p>
+            <p class="muted">These details were collected in your teacher application. Changes are sent to the admin for approval before they go live. Email cannot be changed — it is linked to your account.</p>
             <div id="tpProfStatus" class="muted" style="font-size:13px;margin-bottom:6px"></div>
+            <div class="row2"><div><label class="f">Full name</label><input id="mpName" placeholder="e.g. Ayesha Khan"></div><div><label class="f">WhatsApp number</label><input id="mpPhone" placeholder="+92 300 1234567"></div></div>
             <div class="row2"><div><label class="f">Specialty</label><input id="mpSpec" placeholder="Hifz & Tajweed"></div><div><label class="f">Experience</label><input id="mpExp" placeholder="6 years"></div></div>
             <div class="row2"><div><label class="f">Education</label><input id="mpEdu" placeholder="e.g. Hifz, Tajweed certification"></div><div><label class="f">Languages</label><input id="mpLang" placeholder="English, Urdu"></div></div>
             <div class="row2"><div><label class="f">Label / tag</label><input id="mpTag" placeholder="Male • Qari"></div><div><label class="f">Subjects you can teach</label><input id="mpSubjects" placeholder="e.g. Noorani Qaida, Nazra, Hifz, Tajweed"></div></div>
             <div class="row2"><div><label class="f">Gender</label><select id="mpGender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div><div></div></div>
-            <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green small" onclick="saveMyProfileUI()">Save profile</button><span id="mpMsg" class="muted"></span></div>
+            <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green small" onclick="saveMyProfileUI()">Send changes for approval</button><span id="mpMsg" class="muted"></span></div>
           </div>
         </div>
                 <footer class="portal-foot" aria-label="Portal footer">
@@ -571,6 +572,7 @@
           <div class="mgr-inline-actions" style="margin-top:10px"><input type="file" id="impFile" accept=".json,application/json"><input id="impPw" type="password" placeholder="Temp password (min 6)" style="max-width:220px" autocomplete="new-password"><button class="btn green small" onclick="importUsersFile()">Restore from file</button><span id="impMsg" class="muted"></span></div>
         </div>
         <div id="teacherPending" class="mgr-pending"><span class="muted">Loading.</span></div>
+        <div id="teacherProfileChanges" class="mgr-pending"><span class="muted">Loading profile changes.</span></div>
         <div id="teacherFormWrap" class="hidden mgr-panel">
           <div class="row2"><div><label class="f">Name *</label><input id="mtName" placeholder="e.g. Qari Ahmed Raza"></div><div><label class="f">Label / tag</label><input id="mtTag" placeholder="Male  Qari"></div></div>
           <div class="row2"><div><label class="f">Specialty</label><input id="mtSpec" placeholder="Hifz & Tajweed"></div><div><label class="f">Experience</label><input id="mtExp" placeholder="6 years"></div></div>
@@ -1130,7 +1132,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow36"></script>
-<script src="src/app.js?v=pkgflow36"></script>
+<script src="src/config.js?v=pkgflow37"></script>
+<script src="src/app.js?v=pkgflow37"></script>
 </body>
 </html>

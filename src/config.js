@@ -181,6 +181,13 @@ var RPC = {
   deleteTeacher: function (o) { return del("/api/teachers/" + tid(o.id) + "/").then(function () { return { ok: true }; }); },
   myTeacherProfile: function (o) { return get("/api/teachers/mine/", o); },
   saveMyTeacherProfile: function (o) { return put("/api/teachers/mine/", o); },
+  requestTeacherProfileChange: function (o) { return put("/api/teachers/mine/", o); },
+  listTeacherProfileChanges: function (o) { return get("/api/teachers/profile_changes/", o); },
+  decideTeacherProfileChange: function (o) {
+    return post("/api/teachers/" + tid(o.teacherId || o.id) + "/decide_change/", {
+      approve: o.approve !== false, note: o.note || ""
+    });
+  },
   adminSetTeacherCourses: function (o) {
     return post("/api/teachers/" + tid(o.id) + "/set_courses/", { courses: o.courses || [] })
       .then(function (r) { return { ok: true, teacher: r }; });

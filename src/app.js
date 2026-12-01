@@ -285,7 +285,7 @@ window.switchAdminTab=function(t){
   });
   var ug=document.getElementById("adminUsersGroup"); if(ug){ if(["teachers","students"].indexOf(t)>-1) ug.classList.add("open"); else ug.classList.remove("open"); }
   if(t==="home"&&isAdmin()){ loadTodo(); loadRequests(); }
-  if(t==="teachers"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); }); loadTeacherPending(); }
+  if(t==="teachers"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); }); loadTeacherPending(); loadTeacherProfileChanges(); }
   if(t==="users"&&isAdmin()) loadAdminUsers();
   if(t==="courses"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); }); }
   if(t==="packages"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); }); }
@@ -2283,7 +2283,7 @@ function renderAuth(){
   if($("matForm")) $("matForm").classList.toggle("hidden",!teach);
   if($("payAuth")) $("payAuth").textContent=hasAuth?(admin?"Add monthly salaries; mark paid when transferred.":"Your salary records are below."):"Login to see salary records.";
   if($("payForm")) $("payForm").classList.toggle("hidden",!admin);
-  if(hasAuth){ loadSchedule(); loadQuizzes(); loadHw(); loadMyCerts(); loadFees(); loadInbox(); loadComplaints(); loadMaterials(); loadStudentSelf(); if(isTeacher()){ loadPayrolls(); } if(currentUser&&currentUser.role==="teacher"){ loadTeacherOverview(); } if(isAdmin()){ loadRequests(); loadTodo(); loadTeacherPending(); loadStudents(); } fetchNotifs(); }
+  if(hasAuth){ loadSchedule(); loadQuizzes(); loadHw(); loadMyCerts(); loadFees(); loadInbox(); loadComplaints(); loadMaterials(); loadStudentSelf(); if(isTeacher()){ loadPayrolls(); } if(currentUser&&currentUser.role==="teacher"){ loadTeacherOverview(); } if(isAdmin()){ loadRequests(); loadTodo(); loadTeacherPending(); loadTeacherProfileChanges(); loadStudents(); } fetchNotifs(); }
   try{ applyClassroomRoleUI(); }catch(e){}
   applyLang();}
 window.doSignup=async function(){
@@ -2419,17 +2419,14 @@ window.doChangePassword=async function(){
   }catch(e){ m.textContent=friendlyErr(e); }
 };
 window.doUpdateProfile=async function(){
-  var m=$("aProfMsg"); m.textContent="Saving...";
-  var keep={};
-  ["spSpec","spExp","spEdu","spLang","spTag","spGender","spSubjects","mpSpec","mpExp","mpEdu","mpLang","mpTag","mpGender","mpSubjects"].forEach(function(id){ var el=$(id); if(el) keep[id]=el.value; });
-  _skipTeacherLoad=true;
+  var m=$("aProfMsg");
+  if(currentUser&&currentUser.role==="teacher"){ submitTeacherProfileChange(m); return; }
+  if(m) m.textContent="Saving...";
   try{
     var r=await rpc("updateProfile",authPayload({name:$("aProfName").value.trim(),phone:$("aProfPhone").value.trim()}));
     currentUser=r.user; renderAuth();
-    Object.keys(keep).forEach(function(id){ var el=$(id); if(el&&keep[id]!==undefined) el.value=keep[id]; });
-    var mm=$("aProfMsg"); if(mm) mm.textContent="✓ Profile saved.";
-  }catch(e){ var mm2=$("aProfMsg"); if(mm2) mm2.textContent=friendlyErr(e); }
-  _skipTeacherLoad=false;
+    if(m) m.textContent="✓ Profile saved.";
+  }catch(e){ if(m) m.textContent=friendlyErr(e); }
 };
 window.doRequestReset=async function(){
   var m=$("aFgMsg"); m.textContent="Sending...";
@@ -2579,7 +2576,74 @@ window.adminActivate=async function(id){
   try{ await rpc("adminSetUser",authPayload({id:id,active:true})); toast("Login activated — now assign the role in Users below."); loadAdminUsers(); loadTeacherPending(); loadTodo(); }
   catch(e){ toast(friendlyErr(e)); }
 };
-/* ---------- teacher course assignment (admin) ---------- */
+/* ---------- teacher profile: full identity + approval-gated edits ---------- */
+function teacherProfilePayload(){
+  var get=function(id){ var el=$(id); return el?String(el.value||"").trim():""; };
+  var payload={
+    name:get("mpName"), phone:get("mpPhone"), spec:get("mpSpec"),
+    exp:get("mpExp"), edu:get("mpEdu"), lang:get("mpLang"), tag:get("mpTag"),
+    gender:get("mpGender"), subjects:get("mpSubjects")
+  };
+  if(!payload.name) payload.name=get("aProfName");
+  if(!payload.phone) payload.phone=get("aProfPhone");
+  ["spec","exp","edu","lang","tag","gender","subjects"].forEach(function(f){
+    if(!payload[f]) payload[f]=get("sp"+f.charAt(0).toUpperCase()+f.slice(1));
+  });
+  return payload;
+}
+function teacherPendingNote(pending){
+  if(!pending) return "";
+  return " • <span class='pill pending'>CHANGES PENDING</span> — requested: "+esc(pending.name||"—")+(pending.phone?" • "+esc(pending.phone):"");
+}
+function fillTeacherProfileInputs(values){
+  ["mp","sp"].forEach(function(prefix){
+    var map={Name:"name",Phone:"phone",Spec:"spec",Exp:"exp",Edu:"edu",Lang:"lang",Tag:"tag",Gender:"gender",Subjects:"subjects"};
+    Object.keys(map).forEach(function(suffix){
+      var el=$(prefix+suffix); if(el) el.value=values[map[suffix]]||"";
+    });
+  });
+  if($("aProfName")) $("aProfName").value=values.name||"";
+  if($("aProfPhone")) $("aProfPhone").value=values.phone||"";
+}
+async function submitTeacherProfileChange(msgEl){
+  var m=msgEl||$("mpMsg");
+  var payload=teacherProfilePayload();
+  if(!payload.name){ if(m) m.textContent="Please add your full name."; return; }
+  if(!payload.phone||payload.phone.length<5){ if(m) m.textContent="Please add a valid WhatsApp number."; return; }
+  if(m) m.textContent="Sending for approval...";
+  _skipTeacherLoad=true;
+  try{
+    await rpc("requestTeacherProfileChange",authPayload(payload));
+    _skipTeacherLoad=false;
+    await loadMyProfile();
+    await loadSettingsTeacherProfile();
+    if(m) m.textContent="✓ Sent to the admin for approval — your live profile is unchanged until approved.";
+    toast("Profile changes sent for approval.");
+  }catch(e){
+    _skipTeacherLoad=false;
+    if(m) m.textContent=friendlyErr(e);
+  }
+}
+window.loadTeacherProfileChanges=async function(){
+  var box=$("teacherProfileChanges");
+  if(!box||!isAdmin()) return;
+  try{
+    var r=await rpc("listTeacherProfileChanges",authPayload({}));
+    var list=r.changes||[];
+    if(!list.length){ box.innerHTML="<div class='muted'>No teacher profile changes waiting for approval.</div>"; return; }
+    box.innerHTML="<div class='muted' style='margin:6px 0'>Profile changes awaiting approval.</div>"+list.map(function(c){
+      var details=[c.spec?"Specialty: "+c.spec:"",c.exp?"Experience: "+c.exp:"",c.edu?"Education: "+c.edu:"",c.lang?"Languages: "+c.lang:"",c.subjects?"Subjects: "+c.subjects:""].filter(Boolean).join(" • ");
+      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px;flex-wrap:wrap'><b style='flex:1;min-width:160px'>"+esc(c.name)+"<br><span class='muted' style='font-weight:400'>WhatsApp: "+esc(c.phone||"—")+(details?"<br>"+esc(details):"")+"</span></b><button class='btn green small' onclick=\"decideTeacherProfileChangeUI('"+esc(c.id)+"','"+esc(c.teacherId)+"',true)\">Approve</button> <button class='btn line small' onclick=\"decideTeacherProfileChangeUI('"+esc(c.id)+"','"+esc(c.teacherId)+"',false)\">Reject</button></div>";
+    }).join("");
+  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+};
+window.decideTeacherProfileChangeUI=async function(id,teacherId,approve){
+  try{
+    await rpc("decideTeacherProfileChange",authPayload({id:id,teacherId:teacherId,approve:approve}));
+    toast(approve?"Profile changes approved.":"Profile changes rejected.");
+    loadTeacherProfileChanges(); loadCatalog(); loadTodo();
+  }catch(e){ toast(friendlyErr(e)); }
+};
 window.loadMyProfile=async function(){
   if(typeof _skipTeacherLoad!=="undefined"&&_skipTeacherLoad) return;
   var m=$("mpMsg");
@@ -2587,35 +2651,18 @@ window.loadMyProfile=async function(){
   try{
     var r=await rpc("myTeacherProfile",authPayload({}));
     var t=r.teacher;
-    if($("mpSpec")) $("mpSpec").value=t?(t.spec||""):"";
-    if($("mpExp")) $("mpExp").value=t?(t.exp||""):"";
-    if($("mpEdu")) $("mpEdu").value=t?(t.edu||""):"";
-    if($("mpLang")) $("mpLang").value=t?(t.lang||""):"";
-    if($("mpTag")) $("mpTag").value=t?(t.tag||""):"";
-    if($("mpGender")) $("mpGender").value=t?(t.gender||""):"";
-    if($("mpSubjects")) $("mpSubjects").value=t?(t.subjects||""):"";
-    if($("spSpec")) $("spSpec").value=t?(t.spec||""):"";
-    if($("spExp")) $("spExp").value=t?(t.exp||""):"";
-    if($("spEdu")) $("spEdu").value=t?(t.edu||""):"";
-    if($("spLang")) $("spLang").value=t?(t.lang||""):"";
-    if($("spTag")) $("spTag").value=t?(t.tag||""):"";
-    if($("spGender")) $("spGender").value=t?(t.gender||""):"";
-    if($("spSubjects")) $("spSubjects").value=t?(t.subjects||""):"";
+    fillTeacherProfileInputs({
+      name:r.fullName||(t?t.name:""), phone:r.phone||"",
+      spec:t?t.spec:"", exp:t?t.exp:"", edu:t?t.edu:"", lang:t?t.lang:"",
+      tag:t?t.tag:"", gender:t?t.gender:"", subjects:t?t.subjects:""
+    });
     var st=$("tpProfStatus");
-    if(st) st.innerHTML=t?("Public listing: <b>"+esc(t.name)+"</b>"+(t.courses&&t.courses.length?" • <span class='pill paid'>ACTIVE STAFF</span> — visible on Home":" • <span class='pill pending'>WAITING LIST</span> — admin assigns courses to activate you")):"";
-    if(m) m.textContent=t?"":"No public profile yet — saving creates one.";
-    var sm=$("spMsg"); if(sm) sm.textContent=t?"":"No public profile yet — saving creates one.";
+    if(st) st.innerHTML=t?("Public listing: <b>"+esc(t.name)+"</b>"+(t.courses&&t.courses.length?" • <span class='pill paid'>ACTIVE STAFF</span> — visible on Home":" • <span class='pill pending'>WAITING LIST</span> — admin assigns courses to activate you"))+teacherPendingNote(r.pendingProfile):teacherPendingNote(r.pendingProfile);
+    if(m) m.textContent=r.pendingProfile?"You have changes waiting for admin approval.":(t?"":"No public profile yet — sending changes creates one.");
+    var sm=$("spMsg"); if(sm) sm.textContent=r.pendingProfile?"You have changes waiting for admin approval.":(t?"":"No public profile yet — sending changes creates one.");
   }catch(e){ if(m) m.textContent=friendlyErr(e); }
 };
-window.saveMyProfileUI=async function(){
-  var m=$("mpMsg"); if(m) m.textContent="Saving...";
-  try{
-    await rpc("saveMyTeacherProfile",authPayload({spec:$("mpSpec").value,exp:$("mpExp").value,edu:$("mpEdu")?$("mpEdu").value:"",lang:$("mpLang").value,tag:$("mpTag").value,gender:$("mpGender")?$("mpGender").value:"",subjects:$("mpSubjects")?$("mpSubjects").value:""}));
-    if(m) m.textContent="✓ Saved — visible on Home once the admin assigns your courses.";
-    await loadCatalog(); loadSettingsTeacherProfile(); toast("Profile updated.");
-    loadTeacherOverview();
-  }catch(e){ if(m) m.textContent=friendlyErr(e); }
-};
+window.saveMyProfileUI=function(){ submitTeacherProfileChange($("mpMsg")); };
 var _skipTeacherLoad=false;
 window.loadSettingsTeacherProfile=async function(){
   if(_skipTeacherLoad) return;
@@ -2623,47 +2670,17 @@ window.loadSettingsTeacherProfile=async function(){
   try{
     var r=await rpc("myTeacherProfile",authPayload({}));
     var t=r.teacher;
-    if($("spSpec")) $("spSpec").value=t?(t.spec||""):"";
-    if($("spExp")) $("spExp").value=t?(t.exp||""):"";
-    if($("spEdu")) $("spEdu").value=t?(t.edu||""):"";
-    if($("spLang")) $("spLang").value=t?(t.lang||""):"";
-    if($("spTag")) $("spTag").value=t?(t.tag||""):"";
-    if($("spGender")) $("spGender").value=t?(t.gender||""):"";
-    if($("spSubjects")) $("spSubjects").value=t?(t.subjects||""):"";
+    fillTeacherProfileInputs({
+      name:r.fullName||(t?t.name:""), phone:r.phone||"",
+      spec:t?t.spec:"", exp:t?t.exp:"", edu:t?t.edu:"", lang:t?t.lang:"",
+      tag:t?t.tag:"", gender:t?t.gender:"", subjects:t?t.subjects:""
+    });
+    var sm=$("spMsg");
+    if(sm&&r.pendingProfile) sm.textContent="You have changes waiting for admin approval.";
   }catch(e){}
 };
-window.saveSettingsTeacherProfileUI=async function(){
-  var m=$("spMsg"); if(m) m.textContent="Saving...";
-  try{
-    await rpc("saveMyTeacherProfile",authPayload({spec:$("spSpec").value,exp:$("spExp").value,edu:$("spEdu")?$("spEdu").value:"",lang:$("spLang").value,tag:$("spTag").value,gender:$("spGender")?$("spGender").value:"",subjects:$("spSubjects")?$("spSubjects").value:""}));
-    if(m) m.textContent="✓ Teaching profile saved.";
-    if($("mpSpec")) $("mpSpec").value=$("spSpec").value;
-    if($("mpExp")) $("mpExp").value=$("spExp").value;
-    if($("mpEdu")&&$("spEdu")) $("mpEdu").value=$("spEdu").value;
-    if($("mpLang")) $("mpLang").value=$("spLang").value;
-    if($("mpTag")) $("mpTag").value=$("spTag").value;
-    if($("mpGender")&&$("spGender")) $("mpGender").value=$("spGender").value;
-    if($("mpSubjects")&&$("spSubjects")) $("mpSubjects").value=$("spSubjects").value;
-    await loadCatalog(); toast("Teaching profile updated.");
-  }catch(e){ if(m) m.textContent=friendlyErr(e); }
-};
-window.saveTeacherFullProfileUI=async function(){
-  var m=$("spFullMsg"); if(m) m.textContent="Saving...";
-  var nm=$("aProfName")?$("aProfName").value.trim():"";
-  if(!nm){ if(m) m.textContent="Please add your full name first."; return; }
-  _skipTeacherLoad=true;
-  try{
-    var r=await rpc("updateProfile",authPayload({name:nm,phone:$("aProfPhone")?$("aProfPhone").value.trim():""}));
-    currentUser=r.user;
-    await rpc("saveMyTeacherProfile",authPayload({spec:$("spSpec")?$("spSpec").value:"",exp:$("spExp")?$("spExp").value:"",edu:$("spEdu")?$("spEdu").value:"",lang:$("spLang")?$("spLang").value:"",tag:$("spTag")?$("spTag").value:"",gender:$("spGender")?$("spGender").value:"",subjects:$("spSubjects")?$("spSubjects").value:""}));
-    renderAuth();
-    _skipTeacherLoad=false;
-    if(m) m.textContent="✓ Complete profile saved — visible on Home once the admin assigns your courses.";
-    ["mpSpec","mpExp","mpEdu","mpLang","mpTag","mpGender","mpSubjects"].forEach(function(id){ var a=$(id), b=$("s"+id.slice(1)); if(a&&b) a.value=b.value; });
-    await loadCatalog(); loadMyProfile(); loadTeacherOverview();
-    toast("Profile saved.");
-  }catch(e){ _skipTeacherLoad=false; if(m) m.textContent=friendlyErr(e); }
-};
+window.saveSettingsTeacherProfileUI=function(){ submitTeacherProfileChange($("spMsg")); };
+window.saveTeacherFullProfileUI=function(){ submitTeacherProfileChange($("spFullMsg")); };
 window.togglePwForm=function(){
   var w=$("pwFormWrap"), link=$("pwToggleLink");
   if(!w) return;
