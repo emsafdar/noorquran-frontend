@@ -704,8 +704,8 @@ function renderSite(){
   try{ if((st0.brand||"").trim()) document.title=st0.brand+((st0.tagline||"").trim()?" — "+st0.tagline:""); }catch(e){}
   var kr=$("kpiRow");
   if(kr){
-    var kv=[{v:KPIS.students,l:"Students worldwide"},{v:KPIS.teachers,l:"Certified teachers"},{v:KPIS.rating+"★",l:"Parent rating"},{v:KPIS.countries,l:"Countries served"}];
-    kr.innerHTML=kv.map(function(k){ return "<div class='card'><b>"+esc(String(k.v||"—"))+"</b><span class='muted'>"+esc(k.l)+"</span></div>"; }).join("");
+    var kv=[{v:KPIS.students,l:"Students worldwide"},{v:KPIS.teachers,l:"Certified teachers"},{v:KPIS.rating?KPIS.rating+"★":"",l:"Parent rating"},{v:KPIS.countries,l:"Countries served"}].filter(function(k){return String(k.v||"").trim()!=="";});
+    kr.innerHTML=kv.map(function(k){ return "<div class='card'><b>"+esc(String(k.v))+"</b><span class='muted'>"+esc(k.l)+"</span></div>"; }).join("");
   }
   var fn=$("feeNote");
   if(fn){
