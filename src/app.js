@@ -722,6 +722,20 @@ function renderSite(){
   var nl=$("newsLabel"); if(nl&&(st0.newsLabel||"").trim()) nl.textContent=st0.newsLabel;
   var fb=$("footBrand"); if(fb&&(st0.brand||"").trim()) fb.textContent=st0.brand;
   var ft=$("footTag"); if(ft) ft.textContent=st0.tagline||"";
+  var social=$("homeSocialIcons"), contact=SETTINGS.contact||{};
+  if(social){
+    var socials=[
+      {key:"whatsapp",url:contact.whatsapp,base:"https://wa.me/",label:"WhatsApp",svg:"<path d='M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.4-4.7A8.5 8.5 0 1 1 20.5 11.8Z'/><path d='M8.8 8.1c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .7.5.8 1.2 1.5 2.1 1.9.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.7-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.2-.8 1.6-.5.4-1.1.6-1.8.5-1-.1-2.3-.7-3.8-2-1.3-1.2-2.2-2.7-2.4-3.7-.2-.9.1-1.7.6-2.2Z'/>"},
+      {key:"facebook",url:contact.facebook,label:"Facebook",svg:"<path d='M14 8h3V4h-3c-3 0-5 2-5 5v2H6v4h3v5h4v-5h3l1-4h-4V9c0-.7.3-1 1-1Z'/>"},
+      {key:"instagram",url:contact.instagram,label:"Instagram",svg:"<rect x='3' y='3' width='18' height='18' rx='5'/><circle cx='12' cy='12' r='4'/><path d='M17.5 6.5h.01'/>"},
+      {key:"youtube",url:contact.youtube,label:"YouTube",svg:"<rect x='2' y='5' width='20' height='14' rx='4'/><path d='m10 9 5 3-5 3z'/>"}
+    ];
+    social.innerHTML=socials.filter(function(x){return !!String(x.url||"").trim();}).map(function(x){
+      var url=String(x.url).trim();
+      if(x.key==="whatsapp"&&!/^https?:/i.test(url)) url="https://wa.me/"+url.replace(/[^0-9]/g,"");
+      return "<a href='"+esc(url)+"' target='_blank' rel='noopener noreferrer' aria-label='"+x.label+"' title='"+x.label+"'><svg viewBox='0 0 24 24' aria-hidden='true'>"+x.svg+"</svg></a>";
+    }).join("");
+  }
   var fn2=$("footNote"); if(fn2) fn2.textContent=st0.footerNote||"";
   try{ if((st0.brand||"").trim()) document.title=st0.brand+((st0.tagline||"").trim()?" — "+st0.tagline:""); }catch(e){}
   var kr=$("kpiRow");
