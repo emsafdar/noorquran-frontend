@@ -105,7 +105,7 @@
     <h2 id="sec-reviews">What Families Say</h2>
     <div class="marquee"><div class="marquee-track r-track" id="reviewTrack"></div></div>
     <div class="card" id="sec-review-form" style="margin-top:12px;text-align:center">
-      <h3 style="margin-top:0">Studied with us?</h3>
+      <h3>Studied with us?</h3>
       <p class="muted" style="font-size:12px">Parents &amp; students — share your experience. It appears here after admin approval. Jazakum Allahu Khairan!</p>
       <button class="btn green" onclick="openFbModal('review')">★ Share your experience</button>
     </div>
@@ -127,7 +127,7 @@
   <!-- REGISTER (instant: email+password, logged in at once — self student or parent+children) -->
   <section id="view-register" class="hidden">
     <div class="card" style="max-width:640px;margin:0 auto">
-      <h2 style="margin-top:0">Register</h2>
+      <h2>Register</h2>
       <p class="muted">Create your login in seconds. No waiting for approval — your login works instantly.</p>
       <label class="f">Who is this registration for?</label>
       <div class="row2">
@@ -162,7 +162,7 @@
   <!-- TEACHER APPLICATION: admin approves and creates the login -->
   <section id="view-tregister" class="hidden">
     <div class="card" style="max-width:520px;margin:0 auto">
-      <h2 style="margin-top:0">Apply to Join as a Teacher</h2>
+      <h2>Apply to Join as a Teacher</h2>
       <p class="muted">Send us your details. No login is created automatically — the admin reviews the application, creates your teacher account and shares your login details. Please use the email you want for login.</p>
       <label class="f">Full name *</label><input id="trName" placeholder="e.g. Ayesha Khan">
       <div class="row2"><div><label class="f">Email (for your login) *</label><input id="trEmail" placeholder="you@email.com" autocapitalize="off" autocomplete="email"></div><div><label class="f">WhatsApp number *</label><input id="trPhone" placeholder="+92 300 1234567"></div></div>
@@ -175,7 +175,7 @@
   <!-- CLASSROOM -->
   <section id="view-classroom" class="hidden">
     <div class="card">
-      <h2 style="margin-top:0">Live Video Classroom</h2>
+      <h2>Live Video Classroom</h2>
       <p class="muted" id="classroomIntro">Join your class with the Room ID from your schedule. Allow camera and mic when prompted.</p>
       <div class="row2">
         <div><label class="f">Room ID</label><input id="cRoom" placeholder="e.g. class-123"></div>
@@ -189,7 +189,7 @@
       <div id="roomStatus" class="muted" style="margin-top:8px">Not connected.</div>      <div class="muted" style="margin-top:4px"><span id="connDot" class="acct-dot off" title="connection status"></span> <span id="connTxt">offline</span></div>
     </div>
     <div class="card" id="liveRoomsCard" style="margin-top:12px">
-      <h3 style="margin:0;flex:1">Live now — observe a class</h3>
+      <h3>Live now — observe a class</h3>
       <p class="muted" id="liveRoomsHint">Admins see every live class; parents see their own children's classes; teachers see their own. Join as <b>Observer</b>: your camera stays off and no attendance is marked — and everyone in the room sees that you joined to observe.</p>
       <div id="liveList" style="margin-top:8px"><span class="muted">Login to see live classes.</span></div>
     </div>
@@ -235,7 +235,7 @@
         </div>
       </div>
       <div class="card">
-        <h3 style="margin-top:0">Class Chat</h3>
+        <h3>Class Chat</h3>
         <div class="chatbox" id="chatBox"><div class="muted">Chat appears here. Be kind. Assalamu alaikum!</div></div>
         <div style="display:flex;gap:8px;margin-top:8px"><input id="chatInput" placeholder="Type message... (Enter to send)"><button class="btn green" onclick="sendChat()">Send</button></div>
         <h3>Class checklist</h3>
@@ -254,7 +254,7 @@
   <!-- ACCOUNT -->
   <section id="view-account" class="hidden">
     <div class="card" id="accountCard">
-      <h3 style="margin-top:0">Login to your account</h3>
+      <h3>Login to your account</h3>
       <div id="authLoggedOut">
         <div class="tabs"><button data-atab="login" class="active" onclick="switchAuthTab('login')">Login</button><button data-atab="forgot" onclick="switchAuthTab('forgot')">Forgot password</button></div>
         <div id="atab-login">
@@ -280,7 +280,7 @@
         <div class="row2"><div><label class="f">Full name</label><input id="aProfName" placeholder="e.g. Ahmed Khan"></div><div><label class="f">WhatsApp number</label><input id="aProfPhone" placeholder="+92 ..."></div></div>
         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><button class="btn line small" onclick="doUpdateProfile()">Save profile</button><span id="aProfMsg" class="muted"></span></div>
         <div id="settingsTeacherWrap" class="hidden" style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px">
-          <h4 style="margin:0">Teaching profile — qualifications</h4>
+          <h4>Teaching profile — qualifications</h4>
           <p class="muted" style="font-size:12px">Parents see this on Home. Same profile as in your Teacher Portal → My Profile. Teacher profile changes require admin approval.</p>
           <div class="row2"><div><label class="f">Experience</label><input id="spExp" placeholder="e.g. 6 years"></div><div><label class="f">Education</label><input id="spEdu" placeholder="e.g. Hifz, Tajweed certification"></div></div>
           <div class="row2"><div><label class="f">Specialty</label><input id="spSpec" placeholder="Hifz & Tajweed"></div><div><label class="f">Languages</label><input id="spLang" placeholder="English, Urdu"></div></div>
@@ -290,14 +290,14 @@
           <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green" onclick="saveTeacherFullProfileUI()">Save complete profile</button><span id="spFullMsg" class="muted"></span></div>
           <p class="muted" style="font-size:12px;margin:6px 0 0">Save complete profile stores your name, contact number and teaching profile together.</p>
         </div>
-        <h4 style="margin:14px 0 6px">Password</h4>
+        <h4>Password</h4>
         <a href="javascript:void(0)" id="pwToggleLink" onclick="togglePwForm()">Change password ›</a>
         <div id="pwFormWrap" class="hidden" style="margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:10px">
           <div class="row2"><div><label class="f">Current password</label><input id="aChOld" type="password" autocomplete="current-password"></div><div><label class="f">New password (min 6 chars)</label><input id="aChNew" type="password" autocomplete="new-password"></div></div>
           <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><button class="btn line small" onclick="doChangePassword()">Change password</button><span id="aChMsg" class="muted"></span></div>
         </div>
         <div id="siteSettingsWrap" style="margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:10px">
-          <h4 style="margin:0">Site settings</h4>
+          <h4>Site settings</h4>
           <p class="muted" style="font-size:12px;margin:4px 0 0">More settings coming soon.</p>
         </div>
       </div>
@@ -420,7 +420,7 @@
   <section id="view-teacher" class="hidden portal-wrap">
     <div class="dash-shell">
       <aside class="dash-sidebar">
-                <nav class="dash-nav" id="teacherDashNav">
+        <nav class="dash-nav" id="teacherDashNav">
           <button data-ttab="home" class="active" onclick="switchTeacherTab('home')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="nav-lbl">Home</span><span id="tTodoBadge" class="pill pending hidden"></span></button>
           <button data-ttab="availability" onclick="switchTeacherTab('availability')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span class="nav-lbl">Availability</span></button>
           <button data-ttab="classes" onclick="switchTeacherTab('classes')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 9l6-3v12l-6-3z"/></svg></span><span class="nav-lbl">Classes</span></button>
@@ -449,712 +449,3 @@
         <div id="ttab-quizzes" class="dash-pane hidden">
           <div class="dash-head" style="margin-bottom:10px">
             <div><h2 style="font-size:18px">Quizzes</h2></div>
-            <div class="dash-head-actions"><button id="teacherNewQuizBtn" class="btn green small hidden" onclick="openNewQuizModal()">New Quiz</button></div>
-          </div>
-        </div>
-        <div id="ttab-salary" class="dash-pane hidden"></div>
-        <div id="ttab-feedback" class="dash-pane hidden"></div>
-        <div id="ttab-materials" class="dash-pane hidden"></div>
-        <div id="ttab-profile" class="dash-pane hidden">
-          <div class="card" id="cardTeacherProfile">
-            <h3 style="margin-top:0">My Teaching Profile</h3>
-            <p class="muted">These details were collected in your teacher application. Changes are sent to the admin for approval before they go live. Email cannot be changed — it is linked to your account.</p>
-            <div id="tpProfStatus" class="muted" style="font-size:13px;margin-bottom:6px"></div>
-            <div class="row2"><div><label class="f">Full name</label><input id="mpName" placeholder="e.g. Ayesha Khan"></div><div><label class="f">WhatsApp number</label><input id="mpPhone" placeholder="+92 300 1234567"></div></div>
-            <div class="row2"><div><label class="f">Specialty</label><input id="mpSpec" placeholder="Hifz & Tajweed"></div><div><label class="f">Experience</label><input id="mpExp" placeholder="6 years"></div></div>
-            <div class="row2"><div><label class="f">Education</label><input id="mpEdu" placeholder="e.g. Hifz, Tajweed certification"></div><div><label class="f">Languages</label><input id="mpLang" placeholder="English, Urdu"></div></div>
-            <div class="row2"><div><label class="f">Label / tag</label><input id="mpTag" placeholder="Male • Qari"></div><div><label class="f">Subjects you can teach</label><input id="mpSubjects" placeholder="e.g. Noorani Qaida, Nazra, Hifz, Tajweed"></div></div>
-            <div class="row2"><div><label class="f">Gender</label><select id="mpGender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div><div></div></div>
-            <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green small" onclick="saveMyProfileUI()">Send changes for approval</button><span id="mpMsg" class="muted"></span></div>
-          </div>
-        </div>
-                <footer class="portal-foot" aria-label="Portal footer">
-          <div class="pf-left pf-links">
-            <a href="javascript:void(0)" onclick="footerGo('legalTerms')">Terms</a>
-            <a href="javascript:void(0)" onclick="footerGo('legalPrivacy')">Privacy</a>
-          </div>
-          <div class="pf-mid pf-social">
-            <a class="pf-wa" href="https://wa.me/923000000000" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg></a>
-            <a class="pf-fb" href="#" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
-            <a class="pf-yt" href="#" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg></a>
-            <a class="pf-ig" href="#" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
-            <a class="pf-tt" href="#" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg></a>
-            <a class="pf-li" href="#" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
-          </div>
-          <div class="pf-right"></div>
-        </footer>
-      </div>
-    </div>
-    <div id="cards_teacher" class="hidden" style="display:none"></div>
-  </section>
-
-  <!-- ADMIN PORTAL -->
-  <section id="view-admin" class="hidden portal-wrap">
-    <div class="dash-shell">
-      <aside class="dash-sidebar">
-        <nav class="dash-nav" id="adminDashNav">
-          <button data-adtab="home" class="active" onclick="switchAdminTab('home')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="nav-lbl">Home</span><span id="todoBadge" class="pill pending hidden"></span></button>
-          <button data-adtab="classes" onclick="switchAdminTab('classes')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 9l6-3v12l-6-3z"/></svg></span><span class="nav-lbl">Classes</span></button>
-          <div class="nav-group" id="adminUsersGroup">
-            <button data-adtab="users" class="nav-group-toggle" onclick="switchAdminTab('users')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="nav-lbl">Users</span><span class="nav-caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></span></button>
-            <div class="nav-sub">
-              <button data-adtab="students" onclick="switchAdminTab('students')"><span class="nav-lbl">Students</span></button>
-              <button data-adtab="teachers" onclick="switchAdminTab('teachers')"><span class="nav-lbl">Teachers</span></button>
-            </div>
-          </div>
-          <button data-adtab="finance" onclick="switchAdminTab('finance')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><span class="nav-lbl">Student Fees</span></button>
-          <button data-adtab="salaries" onclick="switchAdminTab('salaries')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span><span class="nav-lbl">Salaries</span></button>
-          <button data-adtab="certificates" onclick="switchAdminTab('certificates')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg></span><span class="nav-lbl">Certificates</span></button>
-          <button data-adtab="courses" onclick="switchAdminTab('courses')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span class="nav-lbl">Courses</span></button>
-          <button data-adtab="packages" onclick="switchAdminTab('packages')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg></span><span class="nav-lbl">Packages</span></button>
-          <button data-adtab="materials" onclick="switchAdminTab('materials')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span><span class="nav-lbl">Materials</span></button>
-          <button data-adtab="reviews" onclick="switchAdminTab('reviews')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span><span class="nav-lbl">Reviews</span></button>
-          <button data-adtab="feedback" onclick="switchAdminTab('feedback')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg></span><span class="nav-lbl">Feedback</span></button>
-          <button data-adtab="website" onclick="switchAdminTab('website')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span class="nav-lbl">Site Settings</span></button>
-          <div class="nav-spacer"></div>
-          <button class="nav-logout" onclick="doLogout()"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span class="nav-lbl">Logout</span></button>
-        </nav>
-      </aside>
-      <div class="dash-main">
-        <div class="dash-head">
-          <div><h2 id="adminDashTitle">Home</h2></div>
-        </div>
-    <div id="atab-home" class="dash-pane">
-      <div class="card" id="cardTodo" style="padding:16px">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
-          <div style="font-size:15px;font-weight:700;color:#1f2d3a">Action items</div>
-          <span id="todoMsg" class="muted" style="font-size:12px"></span>
-        </div>
-        <div id="todoSummary"><span class="muted" style="font-size:13px">Loading…</span></div>
-      </div>
-      <div class="grid2" style="margin-top:12px;gap:12px">
-        <div class="card" id="cardNotifs" style="padding:16px;margin:0">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
-            <div style="font-size:14px;font-weight:700;color:#1f2d3a">Notifications</div>
-            <button class="btn line small" style="padding:3px 8px;font-size:11px" onclick="todoReadAll()">Mark all read</button>
-          </div>
-          <div id="todoNotifs"><span class="muted" style="font-size:13px">Loading…</span></div>
-        </div>
-        <div class="card" id="cardRequests" style="padding:16px;margin:0">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
-            <div style="font-size:14px;font-weight:700;color:#1f2d3a">Requests</div>
-            <span id="rqAdminMsg" class="muted" style="font-size:12px"></span>
-          </div>
-          <div id="reqList"><span class="muted" style="font-size:13px">Loading…</span></div>
-          <div style="margin-top:12px;padding-top:12px;border-top:1px solid #e8edf2">
-            <div style="font-size:13px;font-weight:700;color:#344554;margin-bottom:8px">Trial bookings</div>
-            <div id="trialList"><span class="muted" style="font-size:13px">Loading…</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-<div id="atab-teachers" class="dash-pane hidden">
-      <div class="card mgr-page" id="cardTeacherMgmt">
-        <div class="mgr-head">
-          <div>
-            <h3 class="mgr-title">Teachers</h3>
-            <p class="mgr-sub">Manage staff, assign courses, and review pending profiles.</p>
-          </div>
-          <div class="mgr-head-actions">
-            <button class="btn green small" onclick="toggleTeacherForm()">+ Add Teacher</button>
-            <button class="btn line small" onclick="toggleBackupForm()">Import / Export</button>
-          </div>
-        </div>
-        <div id="userBackupWrap" class="hidden mgr-panel">
-          <h4 class="mgr-panel-title">Backup &amp; restore users</h4>
-          <p class="muted mgr-help">Export users before preview refresh. Restore requires a temporary password.</p>
-          <div class="mgr-inline-actions"><button class="btn line small" onclick="exportUsersFile()">Export users file</button><button class="btn line small" onclick="loadSeedUsers()">Load seed file</button></div>
-          <div class="mgr-inline-actions" style="margin-top:10px"><input type="file" id="impFile" accept=".json,application/json"><input id="impPw" type="password" placeholder="Temp password (min 6)" style="max-width:220px" autocomplete="new-password"><button class="btn green small" onclick="importUsersFile()">Restore from file</button><span id="impMsg" class="muted"></span></div>
-        </div>
-        <div id="teacherPending" class="mgr-pending"><span class="muted">Loading.</span></div>
-        <div id="teacherProfileChanges" class="mgr-pending"><span class="muted">Loading profile changes.</span></div>
-        <div id="teacherFormWrap" class="hidden mgr-panel">
-          <div class="row2"><div><label class="f">Name *</label><input id="mtName" placeholder="e.g. Qari Ahmed Raza"></div><div><label class="f">Label / tag</label><input id="mtTag" placeholder="Male  Qari"></div></div>
-          <div class="row2"><div><label class="f">Specialty</label><input id="mtSpec" placeholder="Hifz & Tajweed"></div><div><label class="f">Experience</label><input id="mtExp" placeholder="6 years"></div></div>
-          <div class="row2"><div><label class="f">Languages</label><input id="mtLang" placeholder="English, Urdu"></div><div><label class="f">Gender</label><select id="mtGender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div></div>
-          <div class="mgr-inline-actions" style="margin-top:10px"><button class="btn green small" id="mtSaveBtn" onclick="saveTeacherForm()">Add Teacher</button><button class="btn line small" onclick="cancelTeacherEdit()">Cancel</button><span id="mtMsg" class="muted"></span></div>
-        </div>
-        <div id="mgrTeachers"></div>
-      </div>
-    </div>
-    <div id="atab-users" class="dash-pane hidden">
-      <div class="card" id="cardAdminUsers" style="margin-top:12px">
-        <h3 style="margin-top:0">Users — approve logins &amp; assign roles</h3>
-        <p class="muted" style="font-size:12px;margin:4px 0 0">Everyone is first a user — admins, teachers, students. Assign roles here.</p>
-        <div id="slotAdminUsers"><span class="muted">Loading…</span></div>
-      </div>
-    </div>
-    <div id="atab-courses" class="dash-pane hidden">
-      <div class="card" id="cardManage" style="margin-top:12px">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <h3 style="margin:0;flex:1">Courses</h3>
-          <button class="btn green small" onclick="toggleCourseForm()">+ Add Course</button>
-        </div>
-        <div id="slotManage"><span class="muted">Loading…</span></div>
-      </div>
-    </div>
-    <div id="atab-reviews" class="dash-pane hidden">
-      <div class="card" id="cardReviews" style="margin-top:12px">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <h3 style="margin:0;flex:1">Reviews</h3>
-          <button class="btn green small" onclick="toggleReviewForm()">+ Add Review</button>
-        </div>
-        <p class="muted" style="font-size:12px;margin:4px 0 0">Parent &amp; student submissions from the "Share your experience" popup arrive hidden — use 👁 to publish. Hide ones you don't want public without deleting them.</p>
-        <div id="mgrReviews" style="margin-top:8px"><span class="muted">Loading…</span></div>
-        <div id="rvFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
-          <div class="row2"><div><label class="f">Reviewer name *</label><input id="rvName" placeholder="e.g. Umm Maryam, UK"></div><div><label class="f">Stars</label><select id="rvStars"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select></div></div>
-          <div><label class="f">Review text *</label><input id="rvText" placeholder="e.g. My son finished Qaida in 4 months..."></div>
-          <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" id="rvSaveBtn" onclick="saveReviewForm()">Add Review</button><button class="btn line small" onclick="cancelReviewEdit()">Cancel edit</button><span id="rvMsg" class="muted"></span></div>
-        </div>
-      </div>
-    </div>
-    <div id="atab-students" class="dash-pane hidden">
-      <div class="card" id="cardStudents" style="margin-top:12px">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <h3 style="margin:0;flex:1">Students <span id="studentCount" class="muted" style="font-size:12px"></span></h3>
-          <button class="btn green small" onclick="toggleStudentForm()">+ Add New Student</button>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:8px"><input id="studentSearch" placeholder="Search name, ID, course, teacher..." oninput="renderStudentRows()"></div>
-        <div id="studentFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
-          <div class="row2"><div><label class="f">Student name *</label><input id="nsName" placeholder="e.g. Ahmed Khan"></div><div><label class="f">Course *</label><select id="nsCourse"></select></div></div>
-          <div class="row2"><div><label class="f">Parent name</label><input id="nsParent" placeholder="e.g. Muhammad Khan"></div><div><label class="f">WhatsApp</label><input id="nsPhone" placeholder="+92 ..."></div></div>
-          <div class="row2"><div><label class="f">Assigned teacher</label><select id="nsTeacher"><option value="">— not assigned —</option></select></div><div><label class="f">Slot</label><input id="nsSlot" placeholder="e.g. Mon–Thu 4–6pm"></div></div>
-          <div class="row2"><div><label class="f">Age</label><input id="nsAge" placeholder="e.g. 9"></div><div><label class="f">Gender</label><select id="nsGender"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option></select></div></div>
-          <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green small" id="nsSaveBtn" onclick="saveStudentForm()">Add Student</button><button class="btn line small" onclick="cancelStudentEdit()">Cancel edit</button><span id="nsMsg" class="muted"></span></div>
-        </div>
-        <div id="studentDetail" class="hidden" style="border:1px solid var(--gold);border-radius:12px;padding:10px;margin-top:8px"></div>
-        <div id="studentList" style="margin-top:8px"><span class="muted">Loading…</span></div>
-      </div>
-    </div>
-    <div id="atab-packages" class="dash-pane hidden">
-      <div class="card" id="cardPackages" style="margin-top:12px">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <h3 style="margin:0;flex:1">Packages</h3>
-          <button class="btn green small" onclick="togglePackageForm()">+ Add Package</button>
-        </div>
-        <p class="muted" style="font-size:12px;margin:4px 0 0">Fee plans shown on Home. Tick ★ Most popular on one plan to feature it.</p>
-        <div id="mgrPackages" style="margin-top:8px"><span class="muted">Loading…</span></div>
-        <div id="pkgFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
-          <div class="row2"><div><label class="f">Package name *</label><input id="pkName" placeholder="e.g. Weekend Hifz"></div><div><label class="f">Price $/month</label><input id="pkPrice" type="number" value="45"></div></div>
-          <div class="row2"><div><label class="f">Days per week</label><input id="pkDays" placeholder="e.g. 3 days / week"></div><div><label class="f">Class length</label><input id="pkLen" placeholder="e.g. 45 min class"></div></div>
-          <div class="row2"><div><label class="f">Duration per class (min) *</label><input id="pkDur" type="number" min="15" max="180" value="30"></div><div><label class="f">Subjects</label><input id="pkSubj" placeholder="e.g. Hifz / Tajweed"></div></div>
-          <div class="row2"><div><label class="f">Reports</label><input id="pkRep" placeholder="e.g. Monthly report + PTM"></div><div><label class="f">Support</label><input id="pkSup" placeholder="e.g. Priority slots"></div></div>
-          <div class="row2"><div><label class="f">Featured</label><div style="margin-top:8px"><label style="font-weight:400;font-size:13px"><input id="pkPop" type="checkbox" style="width:auto"> ★ Most popular</label></div></div><div><label class="f">&nbsp;</label><div class="muted" style="font-size:12px">This duration is copied into each booked class.</div></div></div>
-          <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" id="pkSaveBtn" onclick="savePackageForm()">Add Package</button><button class="btn line small" onclick="cancelPackageEdit()">Cancel edit</button><span id="pkMsg" class="muted"></span></div>
-        </div>
-      </div>
-    </div>
-    <div id="atab-finance" class="dash-pane hidden"></div>
-    <div id="atab-salaries" class="dash-pane hidden"></div>
-    <div id="atab-classes" class="dash-pane hidden"></div>
-    <div id="atab-certificates" class="dash-pane hidden"></div>
-    <div id="atab-materials" class="dash-pane hidden"></div>
-    <div id="atab-feedback" class="dash-pane hidden"></div>
-    <div id="atab-website" class="dash-pane hidden">
-      <div class="card" id="cardSiteContact" style="margin-top:12px">
-        <h3 style="margin:0">Contact &amp; Social</h3>
-        <p class="muted" style="font-size:12px;margin:4px 0 0">WhatsApp number (with country code) + display text + social links. Empty social = "coming soon" note.</p>
-        <div class="row2"><div><label class="f">WhatsApp number *</label><input id="wsWa" placeholder="+923000000000"></div><div><label class="f">Display text</label><input id="wsWaDisplay" placeholder="+92 300 0000000"></div></div>
-        <div class="row2"><div><label class="f">Facebook URL</label><input id="wsFb" placeholder="https://facebook.com/..."></div><div><label class="f">YouTube URL</label><input id="wsYt" placeholder="https://youtube.com/..."></div></div>
-        <div><label class="f">Instagram URL</label><input id="wsIg" placeholder="https://instagram.com/..."></div>
-      </div>
-      <div class="card" id="cardSiteBrand" style="margin-top:12px">
-        <h3 style="margin:0">Site Identity</h3>
-        <p class="muted" style="font-size:12px;margin:4px 0 0">Academy name + tagline shown in the top bar, footer and browser tab. News label prefixes the ticker.</p>
-        <div class="row2"><div><label class="f">Site name *</label><input id="wsBrand" placeholder="Noor-E-Quran"></div><div><label class="f">Tagline</label><input id="wsTagline" placeholder="Learn Quran Online"></div></div>
-        <div class="row2"><div><label class="f">News ticker label</label><input id="wsNewsLabel" placeholder="✦ Daily Dua"></div><div><label class="f">Footer closing line</label><input id="wsFooterNote" placeholder="Jazakum Allahu Khairan"></div></div>
-        <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" onclick="saveSettingsUI()">Save website settings</button><span id="wsMsgBrand" class="muted"></span></div>
-      </div>
-      <div class="card" id="cardSiteHero" style="margin-top:12px">
-        <h3 style="margin:0">Hero &amp; KPIs</h3>
-        <p class="muted" style="font-size:12px;margin:4px 0 0">Headline, badges and the 4 stat cards. Leave a KPI empty for the live-computed value.</p>
-        <div class="row2"><div><label class="f">Headline start</label><input id="wsHeroTitle" placeholder="Learn Quran Online with"></div><div><label class="f">Headline highlight</label><input id="wsHeroHl" placeholder="Certified Qaris & Ustadhas"></div></div>
-        <div><label class="f">Subtext</label><input id="wsHeroSub" placeholder="1-on-1 live video classes..."></div>
-        <div><label class="f">Badges (one per line, max 6)</label><textarea id="wsBadges" rows="4"></textarea></div>
-        <div class="row2"><div><label class="f">KPI students (empty = auto)</label><input id="wsKpiS" placeholder="e.g. 1,200+"></div><div><label class="f">KPI teachers (empty = auto)</label><input id="wsKpiT" placeholder="e.g. 45+"></div></div>
-        <div class="row2"><div><label class="f">KPI rating (empty = avg reviews)</label><input id="wsKpiR" placeholder="e.g. 4.9"></div><div><label class="f">KPI countries</label><input id="wsKpiC" placeholder="e.g. 15+"></div></div>
-      </div>
-      <div class="card" id="cardSitePolicy" style="margin-top:12px">
-        <h3 style="margin:0">Fee &amp; Trial Policy</h3>
-        <p class="muted" style="font-size:12px;margin:4px 0 0">Shown on Home + used by invoicing and trial buttons. Family discount auto-applies to new invoices.</p>
-        <div class="row2"><div><label class="f">Admission fee $</label><input id="wsAdmFee" type="number" min="0" value="10"></div><div><label class="f">Waived?</label><div style="margin-top:8px"><label style="font-weight:400;font-size:13px"><input id="wsAdmWaived" type="checkbox" style="width:auto"> Waived right now</label></div></div></div>
-        <div class="row2"><div><label class="f">Family discount %</label><input id="wsDiscPct" type="number" min="0" max="90" value="20"></div><div><label class="f">Min kids for discount</label><input id="wsDiscKids" type="number" min="2" max="20" value="3"></div></div>
-        <div class="row2"><div><label class="f">Free trial days</label><input id="wsTrialDays" type="number" min="1" max="30" value="3"></div><div><label class="f">Confirm within (hours)</label><input id="wsTrialHours" type="number" min="1" max="168" value="24"></div></div>
-        <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" onclick="saveSettingsUI()">Save website settings</button><span id="wsMsg" class="muted"></span></div>
-      </div>
-      <div class="card" id="cardSiteNews" style="margin-top:12px">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <h3 style="margin:0;flex:1">News Ticker</h3>
-          <button class="btn green small" onclick="toggleNewsForm()">+ Add News</button>
-        </div>
-        <p class="muted" style="font-size:12px;margin:4px 0 0">Scrolling announcements under the top bar. Hidden ones stay saved but don't show.</p>
-        <div id="mgrNews" style="margin-top:8px"><span class="muted">Loading…</span></div>
-        <div id="nwFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
-          <div><label class="f">Headline *</label><input id="nwTitle" placeholder="e.g. Admissions open for Ramadan Hifz batch"></div>
-          <div><label class="f">Detail</label><input id="nwDetail" placeholder="e.g. Limited seats — message us on WhatsApp to enroll."></div>
-          <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" id="nwSaveBtn" onclick="saveNewsForm()">Add News</button><button class="btn line small" onclick="cancelNewsEdit()">Cancel edit</button><span id="nwMsg" class="muted"></span></div>
-        </div>
-      </div>
-      <div class="card" id="cardSiteSteps" style="margin-top:12px">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <h3 style="margin:0;flex:1">How It Works</h3>
-          <button class="btn green small" onclick="toggleStepForm()">+ Add Step</button>
-        </div>
-        <div id="mgrSteps" style="margin-top:8px"><span class="muted">Loading…</span></div>
-        <div id="hsFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
-          <div><label class="f">Step text *</label><input id="hsText" placeholder="e.g. Register in seconds..."></div>
-          <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" id="hsSaveBtn" onclick="saveStepForm()">Add Step</button><button class="btn line small" onclick="cancelStepEdit()">Cancel edit</button><span id="hsMsg" class="muted"></span></div>
-        </div>
-      </div>
-      <div class="card" id="cardSiteFaq" style="margin-top:12px">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <h3 style="margin:0;flex:1">FAQs</h3>
-          <button class="btn green small" onclick="toggleFaqForm()">+ Add FAQ</button>
-        </div>
-        <div id="mgrFaqs" style="margin-top:8px"><span class="muted">Loading…</span></div>
-        <div id="fqFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
-          <div><label class="f">Question *</label><input id="fqQ" placeholder="e.g. What do we need for online class?"></div>
-          <div><label class="f">Answer *</label><textarea id="fqA" rows="3" placeholder="Answer text..."></textarea></div>
-          <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" id="fqSaveBtn" onclick="saveFaqForm()">Add FAQ</button><button class="btn line small" onclick="cancelFaqEdit()">Cancel edit</button><span id="fqMsg" class="muted"></span></div>
-        </div>
-      </div>
-      <div class="card" id="cardSiteSlots" style="margin-top:12px">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <h3 style="margin:0;flex:1">Class Time Slots</h3>
-          <button class="btn green small" onclick="toggleSlotForm()">+ Add Slot</button>
-        </div>
-        <p class="muted" style="font-size:12px;margin:4px 0 0">Used in the trial form's "Preferred time" dropdown.</p>
-        <div id="mgrSlots" style="margin-top:8px"><span class="muted">Loading…</span></div>
-        <div id="slFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
-          <div><label class="f">Slot label *</label><input id="slLabel" placeholder="e.g. Mon–Thu • 4–6pm PKT"></div>
-          <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" id="slSaveBtn" onclick="saveSlotForm()">Add Slot</button><button class="btn line small" onclick="cancelSlotEdit()">Cancel edit</button><span id="slMsg" class="muted"></span></div>
-        </div>
-      </div>
-      <div class="card" id="cardSitePages" style="margin-top:12px">
-        <h3 style="margin:0">Legal Pages</h3>
-        <p class="muted" style="font-size:12px;margin:4px 0 0">Plain text — blank line = new paragraph. Shown on the Legal page once saved.</p>
-        <div class="row2"><div><label class="f">Page</label><select id="pgSelect" onchange="fillPageForm()"></select></div><div><label class="f">Title</label><input id="pgTitle"></div></div>
-        <div><label class="f">Body</label><textarea id="pgBody" rows="8"></textarea></div>
-        <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" onclick="savePageUI()">Save page</button><span id="pgMsg" class="muted"></span></div>
-      </div>
-    </div>
-      </div>
-    </div>
-    <div id="cards_admin" class="hidden" style="display:none"></div>
-  </section>
-
-  <!-- LEGAL -->
-  <section id="view-legal" class="hidden">
-    <div class="card" id="legalTerms"><h2 style="margin-top:0">Terms &amp; Conditions</h2>
-      <p class="muted">Noor-E-Quran provides live online Quran tutoring.</p>
-      <ul style="font-size:14px;line-height:1.8">
-        <li>Classes are 1-on-1 or small groups at mutually agreed times. Reschedule at least 6 hours ahead from your portal.</li>
-        <li>Parents/students join with their Room ID; sharing it with outsiders is not allowed.</li>
-        <li>Teachers follow the provided curriculum (Qaida, Nazra, Hifz, Tajweed) and update progress after each class.</li>
-        <li>Respectful behavior is required from everyone; misconduct may end admission without refund.</li>
-        <li>Certificates are issued only after course completion verified by the teacher.</li>
-      </ul>
-    </div>
-    <div class="card" id="legalPrivacy"><h2 style="margin-top:0">Privacy Policy</h2>
-      <ul style="font-size:14px;line-height:1.8">
-        <li>We store only what the academy needs: names, contact details, admissions, payments, progress and messages.</li>
-        <li>Passwords are stored as salted hashes; sessions expire after 30 days.</li>
-        <li>We never sell personal data. Live classes are not recorded by us.</li>
-        <li>Parents may ask admin to correct or delete their family's data via Messages or WhatsApp.</li>
-      </ul>
-    </div>
-    <div class="card" id="legalRefund"><h2 style="margin-top:0">Fee &amp; Refund Policy</h2>
-      <ul style="font-size:14px;line-height:1.8">
-        <li>Monthly fee is due in advance; invoices appear in your portal with due dates.</li>
-        <li>3-day free trial for new students. Admission fee is non-refundable once classes start.</li>
-        <li>100% refund if no class is delivered within 7 days of payment; proportional refund if the academy cancels a month.</li>
-        <li>Missed classes without notice are not refunded but one makeup class per month is offered.</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- CARD POOL (shared cards live here until JS places them into portals) -->
-  <section id="view-dashboard" class="hidden" style="display:none">
-    <div class="grid2" style="margin-top:12px">
-      <div class="card" id="cardParentKids">
-        <h3 style="margin-top:0">Parent Panel — My Children</h3>
-        <p class="muted">Login with the email used at registration to see your admissions. A phone number alone cannot unlock student records.</p>
-        <div style="display:flex;gap:8px"><button class="btn green" onclick="loadMyRegs()">Load my admissions</button></div>
-        <div id="myRegs" style="margin-top:10px"></div>
-        <h4>Progress</h4>
-        <div style="display:flex;gap:8px"><input id="dStudent" placeholder="Student ID e.g. NQ-1-AB12"><button class="btn line small" onclick="loadProgress()">Check</button></div>
-        <div id="progBox" style="margin-top:10px"></div>
-      </div>
-      <div class="card" id="cardTeacher">
-        <h3 style="margin-top:0">My Students</h3>
-        <p class="muted">Your assigned admissions are below. Use <b>Progress</b> after a class to record Sabaq / Sabqi / Manzil in the classroom.</p>
-        <div id="teacherPanel" class="hidden" style="margin-top:10px">
-          <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><button class="btn green small" onclick="showView('classroom')">Open Classroom</button></div>
-          <div id="allRegs"></div>
-          <div id="manageWrap">
-          <p class="muted" style="font-size:12px">Changes save to the server and appear on Home + Registration instantly for all visitors.</p>
-          <h4 style="margin-top:14px">Manage Courses — fees & details</h4>
-          <div id="mgrCourses"></div>
-          <div id="courseFormWrap" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px">
-            <div class="row2"><div><label class="f">Course name *</label><input id="mcName" placeholder="e.g. Weekend Hifz"></div><div><label class="f">Fee $/month</label><input id="mcFee" type="number" value="40"></div></div>
-            <div class="row2"><div><label class="f">Duration</label><input id="mcDur" placeholder="6 months"></div><div><label class="f">Level</label><input id="mcLevel" placeholder="Intermediate"></div></div>
-            <label class="f">Description</label><input id="mcDesc" placeholder="Short description">
-            <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" id="mcSaveBtn" onclick="saveCourseForm()">Add Course</button><button class="btn line small" onclick="cancelCourseEdit()">Cancel edit</button><span id="mcMsg" class="muted"></span></div>
-          </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="grid2" style="margin-top:12px">
-      <div class="card" id="cardSched">
-        <h3 style="margin-top:0">Class Schedule</h3>
-        <div id="schedAuth" class="muted" style="font-size:13px">Login to see your schedule.</div>
-        <div id="schedStudentMsg" class="hidden muted" style="font-size:12px;margin-bottom:8px">Students don’t schedule classes. Send 2–3 preferred times in <b>Availability</b> below; after a teacher shows interest and you confirm, admin assigns the class. It appears here automatically.</div>
-        <div id="schedForm" class="hidden">
-          <div class="row2"><div><label class="f">Class type</label><select id="scType" onchange="scTypeUI()"><option value="individual">👤 Individual — 1 teacher + 1 student</option><option value="group">👥 Group — 1 teacher + many students</option></select></div><div><label class="f">Date &amp; time</label><input id="scWhen" type="datetime-local"></div></div>
-          <div class="row2"><div><label class="f">Duration (min)</label><select id="scDur"><option value="30">30</option><option value="45">45</option><option value="60">60</option></select></div><div><label class="f">Course</label><select id="scCourse"></select></div></div>
-          <div id="scIndRow" class="row2"><div><label class="f">Student (individual class)</label><select id="scStudent"><option value="">— select —</option></select></div><div><label class="f">Teacher</label><select id="scTeacher"><option value="">— assigned teacher / auto —</option></select></div></div>
-          <div id="scGrpRow" class="hidden"><div class="row2"><div><label class="f">Group title</label><input id="scTitle" placeholder="e.g. Weekend Hifz Circle"></div><div><label class="f">Seats</label><select id="scSeats"><option value="5">5 — small group</option><option value="10">10 — group</option><option value="20">20 — large halaqah</option><option value="2">2</option></select></div></div>
-          <div class="row2"><div><label class="f">Teacher</label><select id="scTeacherG"><option value="">— auto-reserve by course —</option></select></div></div></div>
-          <div class="row2"><div><label class="f">Room ID (auto if empty — shared with class)</label><input id="scRoom" placeholder="auto if empty"></div><div><label class="f">&nbsp;</label><div class="muted" style="font-size:12px">Same Room ID joins teacher + all students.</div></div></div>
-          <div id="scIndHint" class="muted" style="font-size:12px">Admins: pick a student + time. Leave Teacher blank to use that student's assigned teacher, or auto-reserve a published teacher for the course. Nobody free → the class is saved as REQUESTED for staff to assign.</div>
-          <div id="scGrpHint" class="muted hidden" style="font-size:12px">Groups: publish a course + slot + seats. Parents/students book seats below. A group with no teacher stays REQUESTED until staff assigns one.</div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn green small" id="scCreateBtn" onclick="createLesson()">Schedule class</button><button class="btn line small" id="scReqBtn" onclick="requestLessonUI()">Request class</button></div>
-          <div id="scMsg" class="muted" style="margin-top:6px"></div>
-        </div>        <div id="schedList" style="margin-top:10px"></div>
-      </div>
-      <div class="card" id="cardAvailability" style="margin-top:12px">
-        <h3 style="margin-top:0">Availability &amp; Class Timetable</h3>
-        <p class="muted" id="avIntro" style="font-size:12px;margin:4px 0 10px">Choose your course, then pick a package or send custom availability. Each course locks for 30 days after scheduling; other courses stay editable.</p>
-        <div id="avLockBanner" class="av-lock-banner hidden"></div>
-        <div id="avFamilyTop" class="hidden">
-          <div class="row2"><div id="avStudentWrap"><label class="f">Student</label><select id="avStudent"><option value="">— my student —</option></select></div><div><label class="f">Course</label><select id="avCourse" onchange="avCourseChanged()"></select></div></div>
-          <div id="avCourseHint" class="muted hidden" style="font-size:12px;margin-top:4px">Changing a course's availability locks that course for the next 30 days. Other courses stay editable.</div>
-        </div>
-        <div id="avFamily" class="hidden">
-          <div class="av-course-label">Course: <b id="avCourseLabelText">—</b></div>
-          <div id="avPackageWrap" style="margin-top:8px">
-            <div class="av-tt-title">Packages</div>
-            <select id="avPackage" class="hidden" onchange="avPackageUI()"><option value="">— select package —</option></select>
-            <div id="avPackageList" class="av-package-list"></div>
-            <div class="muted" style="font-size:12px;margin-top:6px">Select a package to generate its fee voucher.</div>
-          </div>
-          <div id="avCustomWrap" class="av-timetable" style="margin-top:10px">
-            <div class="av-custom-title">Custom Package</div>
-            <div id="avCustomPrices" class="av-price-row">
-              <label class="av-price-card"><input type="radio" name="avCustomDuration" value="30" onchange="avCustomDurationUI()"><div><b>30 Minutes</b><span>50$</span></div></label>
-              <label class="av-price-card"><input type="radio" name="avCustomDuration" value="60" onchange="avCustomDurationUI()"><div><b>60 Minutes</b><span>80$</span></div></label>
-            </div>
-            <div id="avCustomFields" class="hidden">
-              <div class="row2"><div><label class="f">Days per week</label><div id="avCustomDayCount" class="muted" style="margin-top:8px">0 selected</div></div><div><label class="f">Note for teacher/admin</label><input id="avNote" placeholder="e.g. Beginner, needs extra patience"></div></div>
-              <label class="f" style="margin-top:8px">Choose days *</label>
-              <div id="avCustomDays" style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px">
-                <label class="av-day-check"><input type="checkbox" value="0" onchange="avCustomDaysUI()"> Mon</label>
-                <label class="av-day-check"><input type="checkbox" value="1" onchange="avCustomDaysUI()"> Tue</label>
-                <label class="av-day-check"><input type="checkbox" value="2" onchange="avCustomDaysUI()"> Wed</label>
-                <label class="av-day-check"><input type="checkbox" value="3" onchange="avCustomDaysUI()"> Thu</label>
-                <label class="av-day-check"><input type="checkbox" value="4" onchange="avCustomDaysUI()"> Fri</label>
-                <label class="av-day-check"><input type="checkbox" value="5" onchange="avCustomDaysUI()"> Sat</label>
-                <label class="av-day-check"><input type="checkbox" value="6" onchange="avCustomDaysUI()"> Sun</label>
-              </div>
-              <label class="f">Preferred time slots * <span class="muted" style="font-weight:400">(up to 3)</span></label>
-              <div class="av-slot-grid">
-                <div><label class="f">Time slot 1</label><input id="avCustomTime1" type="time" value="17:00"></div>
-                <div><label class="f">Time slot 2</label><input id="avCustomTime2" type="time" value=""></div>
-                <div><label class="f">Time slot 3</label><input id="avCustomTime3" type="time" value=""></div>
-              </div>
-              <div class="muted" style="font-size:12px;margin-top:6px">Choose days and select time slots. No date is needed; classes repeat weekly.</div>
-            </div>
-            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn green small" id="avSubmitBtn" onclick="submitAvailabilityRequest()">Select a custom duration</button></div>
-          </div>
-          <div style="margin-top:8px"><span id="avMsg" class="muted"></span></div>
-        </div>
-        <div id="avTeacher" class="hidden"><p class="muted" style="font-size:12px">Open requests for your assigned courses. Select the timeslot checkboxes you can teach, then save. Families never see your name until admin assigns you.</p></div>
-        <div id="avAdmin" class="hidden"><p class="muted" style="font-size:12px">Green = at least one teacher interested. Choose any published teacher — the family only sees the final name.</p></div>
-        <div id="avFamilyList" style="margin-top:10px"></div>
-      </div>
-      <div class="card" id="cardQuiz">
-        <h3 style="margin-top:0">Quizzes</h3>
-        <div id="quizAuth" class="muted" style="font-size:13px">Login to take quizzes. Teachers create them here.</div>
-        <div id="quizList"></div>
-      </div>
-    </div>
-    <div class="grid2" style="margin-top:12px">
-      <div class="card" id="cardFees">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <h3 style="margin:0;flex:1">Fees &amp; Dues</h3>
-          <button id="adminNewFeeBtn" class="btn green small hidden" onclick="openFeeModal()">New Fee</button>
-        </div>
-        <div id="feeAuth" class="muted" style="font-size:13px">Login to see fee invoices.</div>
-        <div id="feeTotal" style="font-size:14px;margin-bottom:6px"></div>
-        <div id="feeList"></div>
-      </div>
-      <div class="card" id="cardHw">
-        <h3 style="margin-top:0">Homework</h3>
-        <div id="hwAuth" class="muted" style="font-size:13px">Login to see homework.</div>
-        <div id="hwForm" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">
-          <div class="row2"><div><label class="f">Student</label><select id="hwStudent"><option value="">— select —</option></select></div><div><label class="f">Title</label><input id="hwTitle" placeholder="e.g. Revise Surah Fatiha"></div></div>
-          <label class="f">Details</label><textarea id="hwDesc" rows="2" placeholder="Recite 10 times, practice Madd..."></textarea>
-          <div style="margin-top:8px"><button class="btn green small" onclick="createAssignment()">Assign homework</button> <span id="hwMsg" class="muted"></span></div>
-        </div>
-        <div id="hwList"></div>
-      </div>
-      <div class="card" id="cardCerts">
-        <h3 style="margin-top:0">Certificates</h3>
-        <div id="certAuth" class="muted" style="font-size:13px">Teachers issue completion certificates with a verifiable code.</div>
-        <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
-          <button id="certAddBtn" class="btn green small hidden" onclick="toggleCertFormUI()">Add certificate</button>
-          <span id="certAdminMsg" class="muted"></span>
-        </div>
-        <div id="certForm" class="hidden">
-          <div class="row2"><div><label class="f">Student</label><select id="cfStudent"><option value="">— select —</option></select></div><div><label class="f">Course</label><select id="cfCourse"></select></div></div>
-          <label class="f">Note (optional)</label><input id="cfNote" placeholder="Completed with excellent Tajweed">
-          <div style="margin-top:8px"><button class="btn green small" onclick="issueCertUI()">Issue certificate</button> <span id="cfMsg" class="muted"></span></div>
-        </div>
-        <div id="adminCertList" style="margin-top:8px"></div>
-        <div id="myCerts" style="margin-top:8px"></div>
-      </div>
-    </div>
-
-    <div class="grid2" style="margin-top:12px">
-      <div class="card" id="cardGroup">
-        <h3 style="margin-top:0">Group Classes</h3>
-        <p class="muted">Teachers can open a group halaqah: schedule with several seats and one shared Room ID — every student joins the same room and sees all videos. 1-on-1 classes work exactly as before.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn green small" onclick="goPortal();setTimeout(function(){var el=document.getElementById('scTitle');if(el){el.scrollIntoView();el.focus();}},450)">Schedule a group class</button><button class="btn line small" onclick="showView('classroom')">Open Classroom</button></div>
-        <p class="muted" style="font-size:12px;margin-top:8px">Tip: parents — pick a class with 👥 seats in Class Schedule and press Join.</p>
-      </div>
-    </div>
-    <div class="card" id="cardComplaint" style="margin-top:12px">
-      <h3 style="margin-top:0">Feedback &amp; Complaints</h3>
-      <div id="compAuth" class="muted" style="font-size:13px">Login to send feedback or complain to admin.</div>
-      <div id="compModalBtns" class="hidden" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-        <button class="btn green small" onclick="openFbModal('feedback')">✉ Send Feedback</button>
-        <button class="btn line small" onclick="openFbModal('review')">★ Write a Review</button>
-      </div>
-      <div id="compForm" class="hidden">
-        <div class="row2"><div><label class="f">Type</label><select id="cpKind"><option value="feedback">Feedback / suggestion</option><option value="complaint">Complaint</option></select></div><div><label class="f">About (optional)</label><select id="cpAgainst"><option value="">General (to admin)</option></select></div></div>
-        <label class="f">Message</label><textarea id="cpText" rows="3" placeholder="Write clearly — what happened, when?"></textarea>
-        <div style="margin-top:8px"><button class="btn green small" onclick="fileComplaintUI()">Send to admin</button> <span id="cpMsg" class="muted"></span></div>
-      </div>
-      <div id="compList" style="margin-top:8px"></div>
-    </div>
-    <div class="card" id="cardMaterial" style="margin-top:12px">
-      <h3 style="margin-top:0">Teaching Materials</h3>
-      <div id="matAuth" class="muted" style="font-size:13px">Login to see Qaida pages, revision sheets and links from your teachers.</div>
-      <div id="matForm" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">
-        <label class="f">Title</label><input id="mtTitle2" placeholder="e.g. Noorani Qaida Lesson 3 — Huroof">
-        <div class="row2"><div><label class="f">Course</label><select id="mtCourse"></select></div><div><label class="f">Type</label><select id="mtKind"><option value="text">Text / lesson notes</option><option value="link">Link</option><option value="video">Video link</option></select></div></div>
-        <label class="f">Text (or details)</label><textarea id="mtBody" rows="3" placeholder="Lesson content, practice instructions..."></textarea>
-        <label class="f">URL (for link / video)</label><input id="mtUrl" placeholder="https://...">
-        <div style="margin-top:8px"><button class="btn green small" onclick="saveMaterialUI()">Publish material</button> <span id="mtMsg2" class="muted"></span></div>
-      </div>
-      <div id="matList"></div>
-    </div>
-    <div class="card" id="cardPay" style="margin-top:12px">
-      <h3 style="margin-top:0">Teacher Salaries</h3>
-      <div id="payAuth" class="muted" style="font-size:13px">Login to see salary records.</div>
-      <div id="payForm" class="hidden" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px">
-        <div class="row2"><div><label class="f">Teacher</label><select id="prTeacher"></select></div><div><label class="f">Amount $</label><input id="prAmount" type="number" min="1" value="200"></div></div>
-        <div class="row2"><div><label class="f">Period</label><input id="prPeriod" placeholder="e.g. November 2026"></div><div><label class="f">Note</label><input id="payrollNote" placeholder="e.g. 40 classes"></div></div>
-        <div style="margin-top:8px"><button class="btn green small" onclick="savePayrollUI()">Add salary</button> <span id="payrollMsg" class="muted"></span></div>
-      </div>
-      <div id="payTotal" style="font-size:14px;margin-bottom:6px"></div>
-      <div id="payList"></div>
-    </div>
-
-  </section>
-</div>
-<footer class="site-footer">
-  <div class="foot-in">
-    <div class="foot-grid">
-      <div class="foot-col">
-        <h4>Explore</h4>
-        <a href="javascript:void(0)" onclick="footerGo('sec-courses')">Courses</a>
-        <a href="javascript:void(0)" onclick="footerGo('sec-teachers')">Our Teachers</a>
-        <a href="javascript:void(0)" onclick="footerGo('sec-faq')">FAQs</a>
-        <a href="javascript:void(0)" class="foot-hot" onclick="showView('tregister')">★ Join as a Teacher</a>
-      </div>
-      <div class="foot-col">
-        <h4>Policies</h4>
-        <a href="javascript:void(0)" onclick="showView('legal')">Terms &amp; Conditions</a>
-        <a href="javascript:void(0)" onclick="showView('legal')">Privacy Policy</a>
-        <a href="javascript:void(0)" onclick="showView('legal')">Fee &amp; Refund Policy</a>
-      </div>
-      <div class="foot-col">
-        <h4>Follow Us</h4>
-        <div class="foot-social">
-          <a id="footWaLink" href="https://wa.me/923000000000" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg></a>
-          <a href="javascript:void(0)" id="socFb" onclick="toast('Our Facebook page is coming soon - reach us on WhatsApp.')" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
-          <a href="javascript:void(0)" id="socYt" onclick="toast('Our YouTube channel is coming soon - reach us on WhatsApp.')" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg></a>
-          <a href="javascript:void(0)" id="socIg" onclick="toast('Our Instagram page is coming soon - reach us on WhatsApp.')" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
-          <a href="javascript:void(0)" id="socTt" onclick="toast('Our TikTok page is coming soon - reach us on WhatsApp.')" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg></a>
-          <a href="javascript:void(0)" id="socLi" onclick="toast('Our LinkedIn page is coming soon - reach us on WhatsApp.')" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
-        </div>
-        <p class="foot-wa" id="footWaTxt">WhatsApp: +92 300 0000000</p>
-      </div>
-    </div>
-    <div class="foot-base" dir="ltr">© <span id="footYear">2026</span> <span id="footBrand">Noor-E-Quran</span> • <span id="footTag">Learn Quran Online</span> • Demo payments only • <span id="footNote">Jazakum Allahu Khairan</span></div>
-  </div>
-</footer>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<div id="trialWidget">
-  <div id="trialPopup" class="trial-popup hidden">
-    <div style="display:flex;align-items:center;gap:8px">
-      <h3 style="margin:0;flex:1">Free Trial Class</h3>
-      <button class="trial-x" onclick="toggleTrialPopup(false)" aria-label="Close">✕</button>
-    </div>
-    <p class="muted" style="font-size:12px" id="trialDesc">No payment needed for trial. We call you to confirm timing.</p>
-    <label class="f">Parent / Student name</label><input id="trialNameInput" placeholder="e.g. Ahmed Khan">
-    <div class="row2"><div><label class="f">WhatsApp</label><input id="trialPhoneInput" placeholder="+92 ..."></div><div><label class="f">Course</label><select id="trialCourseInput"></select></div></div>
-    <label class="f">Preferred time</label><select id="trialSlotInput"></select>
-    <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn green" id="trialBtn" onclick="bookTrial()">Get Free Trial</button><span id="trialMsg" class="muted"></span></div>
-  </div>
-  <button id="trialBubble" onclick="toggleTrialPopup(true)">🎓 <span>Free Trial</span></button>
-</div>
-<div id="fbModal" class="modal-ov hidden" onclick="if(event.target===this)closeFbModal()">
-  <div class="modal-box" role="dialog" aria-modal="true">
-    <div style="display:flex;align-items:center;gap:8px">
-      <h3 style="margin:0;flex:1">Share with us</h3>
-      <button class="trial-x" onclick="closeFbModal()" aria-label="Close">✕</button>
-    </div>
-    <div id="fbTabs" class="hidden" style="display:flex;gap:6px;margin:10px 0">
-      <button class="btn line small" id="fbTabReview" onclick="fbTab('review')">★ Review</button>
-      <button class="btn line small" id="fbTabFeedback" onclick="fbTab('feedback')">✉ Feedback</button>
-    </div>
-    <div id="fbPaneLogin" class="hidden">
-      <p class="muted" style="font-size:13px">Please login as a <b>parent</b> or <b>student</b> to share a review or send feedback.</p>
-      <button class="btn green" onclick="closeFbModal();showView('account')">Login</button>
-    </div>
-    <div id="fbPaneDeny" class="hidden">
-      <p class="muted" style="font-size:13px">Reviews and feedback here are for <b>parents &amp; students</b>. Teachers — please use the Feedback card in your portal; admins manage everything in the Admin panel.</p>
-    </div>
-    <div id="fbPaneReview" class="hidden">
-      <div class="row2"><div><label class="f">Your name *</label><input id="prName" placeholder="e.g. Umm Maryam, UK"></div><div><label class="f">Stars</label><select id="prStars"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select></div></div>
-      <div><label class="f">Your review * (min 10 characters)</label><textarea id="prText" rows="3" placeholder="e.g. My son finished Qaida in 4 months..."></textarea></div>
-      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green" onclick="submitReviewUI()">Submit Review</button><span id="reviewMsg" class="muted"></span></div>
-      <p class="muted" style="font-size:12px">Appears on Home after admin approval.</p>
-    </div>
-    <div id="fbPaneFeedback" class="hidden">
-      <div><label class="f">Type</label><select id="fbKind"><option value="feedback">Feedback / suggestion</option><option value="complaint">Complaint</option></select></div>
-      <div><label class="f">Message *</label><textarea id="fbText" rows="3" placeholder="Write clearly — what happened, when?"></textarea></div>
-      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn green" onclick="fileFeedbackUI()">Send to admin</button><span id="fbMsg" class="muted"></span></div>
-    </div>
-  </div>
-</div>
-
-<div id="newQuizModal" class="modal-ov hidden" onclick="if(event.target===this)closeNewQuizModal()">
-  <div class="modal-box" role="dialog" aria-modal="true" style="width:min(760px,calc(100vw - 32px));max-height:88vh;overflow:auto">
-    <div style="display:flex;align-items:center;gap:8px">
-      <h3 style="margin:0;flex:1">New Quiz</h3>
-      <button class="trial-x" onclick="closeNewQuizModal()" aria-label="Close">✕</button>
-    </div>
-    <p class="muted" style="font-size:12px;margin:6px 0 10px">Choose a course, add questions, and mark the correct answer. The quiz is saved as a draft and only becomes visible when you send it from the Draft Quizzes list — every student enrolled in that course is notified. Answers stay hidden from students and are used for automatic grading.</p>
-    <div class="row2">
-      <div><label class="f">Quiz title</label><input id="nqzTitle" placeholder="e.g. Tajweed Basics"></div>
-      <div><label class="f">Course</label><select id="nqzCourse"></select></div>
-    </div>
-    <div id="nqzQs"></div>
-    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
-      <button class="btn line small" onclick="addNewQuizQ()">+ Add question</button>
-      <button class="btn green small" onclick="submitNewQuiz()">Create quiz</button>
-      <span id="nqzMsg" class="muted"></span>
-    </div>
-  </div>
-</div>
-
-<div id="quizModal" class="modal-ov hidden" onclick="if(event.target===this)closeQuizModal()">
-  <div class="modal-box" role="dialog" aria-modal="true" style="width:min(680px,calc(100vw - 32px))">
-    <div style="display:flex;align-items:center;gap:8px">
-      <h3 id="quizModalTitle" style="margin:0;flex:1">Quiz</h3>
-      <button class="trial-x" onclick="closeQuizModal()" aria-label="Close">✕</button>
-    </div>
-    <div id="quizModalBody" style="margin-top:10px"></div>
-    <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap">
-      <button class="btn green" onclick="submitQuizModal()">Submit quiz</button>
-      <span id="quizModalMsg" class="muted"></span>
-    </div>
-  </div>
-</div>
-
-<div id="feeModal" class="modal-ov hidden" onclick="if(event.target===this)closeFeeModal()">
-  <div class="modal-box" role="dialog" aria-modal="true" style="width:min(680px,calc(100vw - 32px))">
-    <div style="display:flex;align-items:center;gap:8px">
-      <h3 style="margin:0;flex:1">New Fee</h3>
-      <button class="trial-x" onclick="closeFeeModal()" aria-label="Close">✕</button>
-    </div>
-    <div style="margin-top:10px">
-      <div class="row2">
-        <div><label class="f">Fee title</label><input id="nfTitle" placeholder="e.g. Absence fine"></div>
-        <div><label class="f">Amount $</label><input id="nfAmount" type="number" min="1" value="20"></div>
-      </div>
-      <div class="row2">
-        <div><label class="f">Due date</label><input id="nfDue" type="date"></div>
-        <div><label class="f">Who pays</label><select id="nfAudience" onchange="syncFeeAudienceUI()">
-          <option value="all">All students</option>
-          <option value="course">Students in a course</option>
-          <option value="unpaid">Students with unpaid fees</option>
-          <option value="terminated">Terminated students</option>
-          <option value="students">Selected students</option>
-        </select></div>
-      </div>
-      <div id="nfCourseWrap" class="hidden"><label class="f">Course</label><select id="nfCourse" onchange="updateFeePreview()"></select></div>
-      <div style="margin-top:8px"><label class="f">Student status</label><select id="nfStatus" onchange="updateFeePreview()"><option value="any">Any status</option><option value="active">Active only</option><option value="terminated">Terminated only</option></select></div>
-      <label class="f">Note (optional)</label><input id="nfNote" placeholder="e.g. Missed class on 30 Nov">
-      <div id="nfStudentWrap" class="hidden" style="margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px;max-height:230px;overflow:auto">
-        <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input id="nfStudentSearch" placeholder="Search student" oninput="renderFeeModalStudents()" style="flex:1"><button class="btn line small" onclick="selectAllFeeStudents()">Select all shown</button></div>
-        <div id="nfStudentList"></div>
-      </div>
-      <div id="nfPreview" class="muted" style="font-size:12px;margin-top:8px"></div>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap">
-      <button class="btn green" onclick="submitFeeModal()">Create fees</button>
-      <span id="nfMsg" class="muted"></span>
-    </div>
-  </div>
-</div>
-
-<!-- Bottom-right messaging dock: available in every logged-in portal. -->
-<div id="chatDock" class="chat-dock hidden">
-  <button id="chatFab" class="chat-fab" onclick="toggleChatDock()" aria-label="Open messages" aria-expanded="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-    <span id="chatFabBadge" class="hidden">0</span>
-  </button>
-  <aside id="chatDrawer" class="chat-drawer hidden" aria-label="Messages">
-    <div class="chat-drawer-head">
-      <b>Messages</b>
-      <span id="inboxUnread" class="hidden">0</span>
-      <button class="chat-min" onclick="minimizeChatDock()" aria-label="Minimize messages">−</button>
-    </div>
-    <div class="chat-drawer-body">
-      <!-- Conversation list + active view -->
-      <div id="convSearchWrap" style="margin-bottom:8px;position:relative;">
-        <input id="convSearch" type="search" placeholder="Search conversations…" style="width:100%;padding:8px 10px 8px 34px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:13px;color:var(--ink)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-      </div>
-      <div id="convEmpty" class="hidden" style="padding:20px;text-align:center;color:var(--muted);font-size:13px">No conversations yet.</div>
-      <div id="convList" style="display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto;"></div>
-      <!-- Active conversation (shown when a conversation is selected) -->
-      <div id="convActive" class="hidden" style="display:flex;flex-direction:column;height:100%;">
-        <div id="convHeader" style="padding:8px 10px;border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink);">
-          <div id="convAvatar" style="width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px">A</div>
-          <div id="convName" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Contact</div>
-          <span id="convStatus" style="font-size:11px;color:var(--muted)">Online</span>
-        </div>
-        <div id="convMessages" class="chatbox" style="flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;"><div class="muted" style="align-self:center">No messages yet.</div></div>
-        <div id="convCompose" style="padding:8px 10px;border-top:1px solid var(--line);background:#fff;display:flex;gap:8px;align-items:flex-end;">
-          <input id="convInput" type="text" placeholder="Type a message…" style="flex:1;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:13px;color:var(--ink)">
-          <button class="btn green" onclick="sendConvMsg()" style="padding:10px 16px;font-size:13px">Send</button>
-        </div>
-        <div id="convMsg" class="muted" style="padding:6px 10px;font-size:12px;min-height:18px"></div>
-      </div>
-    </div>
-  </aside>
-</div>
-
-<!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
-     window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow38"></script>
-<script src="src/app.js?v=pkgflow38"></script>
-</body>
-</html>
