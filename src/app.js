@@ -613,7 +613,7 @@ function renderStatic(){
   if(cg){ cg.innerHTML=""; activeCourses().forEach(function(c){
     var d=document.createElement("div"); d.className="card course-card";
     d.innerHTML="<span class='tag'>"+esc(c.level||"")+"</span> <span class='tag'>"+esc(c.dur||"")+"</span><h3>"+esc(c.name)+"</h3><div class='muted'>"+esc(c.desc||"")+"</div><div class='price' style='margin:8px 0'>$"+esc(String(c.fee))+ " / month</div><button class='btn line small'>Choose "+esc(c.name)+"</button>";
-    d.querySelector("button").onclick=function(){ showView("register"); var s=$("rgCourse")||$("rqCourse"); if(s){ s.value=c.name; try{regCourseUI();}catch(e){} } };
+    d.querySelector("button").onclick=function(){ showView("register"); var s=$("rgCourse"); if(s) s.value=c.name; };
     cg.appendChild(d);
   });}
   var tg=$("teacherGrid");
@@ -649,12 +649,11 @@ function renderStatic(){
     }).join("");
     if(rt.children.length) rt.innerHTML+=rt.innerHTML;
   }
-  var tc=$("trialCourseInput"), rc=$("rgCourse")||$("rqCourse");
+  var tc=$("trialCourseInput"), rc=$("rgCourse");
   var prevTrial=tc?tc.value:"", prevReg=rc?rc.value:"";
   [tc,rc].forEach(function(sel){ if(!sel) return; sel.innerHTML=""; activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name+" — $"+c.fee+"/mo"; sel.appendChild(o); }); });
   if(tc&&prevTrial) tc.value=prevTrial;
   if(rc&&prevReg) rc.value=prevReg;
-  fillPackageSelect($("rgPackage")||$("rqPackage"), true, ($("rgCourse")||$("rqCourse")||{}).value, true);
   fillPackageSelect($("avPackage"), true);
   var mc=$("mtCourse");
   if(mc){ var pm=mc.value; mc.innerHTML=""; activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name; mc.appendChild(o); }); if(pm) mc.value=pm; }
@@ -2284,7 +2283,6 @@ window.regKindUI=function(){
   var kind=regKind();
   var s=$("regSelf"), f=$("regFamily"); if(!s||!f) return;
   s.classList.toggle("hidden",kind!=="self"); f.classList.toggle("hidden",kind!=="family");
-  if(kind==="self"){ try{ regCourseUI(); }catch(e){} }
   if(kind==="family"){
     var attached=currentUser&&currentUser.role==="parent";
     var pf=$("regParentFields"), an=$("regAttachNote");
@@ -2299,7 +2297,7 @@ window.regKidsUI=function(){
   var n=Math.max(1,Math.min(6,parseInt(nin.value,10)||1)); nin.value=n;
   var old=[];
   box.querySelectorAll(".kid").forEach(function(k){
-    old.push({name:k.querySelector(".rkn").value,age:k.querySelector(".rka").value,gender:k.querySelector(".rkg").value,course:k.querySelector(".rkc").value,package:k.querySelector(".rkk").value,password:k.querySelector(".rkp").value,customDur:k.querySelector(".rkcd")?k.querySelector(".rkcd").value:30,s1:k.querySelector(".rks1")?k.querySelector(".rks1").value:"",s2:k.querySelector(".rks2")?k.querySelector(".rks2").value:"",s3:k.querySelector(".rks3")?k.querySelector(".rks3").value:"",s4:k.querySelector(".rks4")?k.querySelector(".rks4").value:""});
+    old.push({name:k.querySelector(".rkn").value,age:k.querySelector(".rka").value,gender:k.querySelector(".rkg").value,course:k.querySelector(".rkc").value,password:k.querySelector(".rkp").value});
   });
   box.innerHTML="";
   var courses=activeCourses().map(function(c){return c.name;});
@@ -2312,28 +2310,14 @@ window.regKidsUI=function(){
       d.innerHTML="<b>Child "+(idx+1)+"</b>"+
         "<div class='row2' style='margin-top:6px'><div><label class='f'>Child's full name *</label><input class='rkn' placeholder='e.g. Fatima Ahmed'></div><div><label class='f'>Age</label><input class='rka' placeholder='e.g. 8'></div></div>"+
         "<div class='row2'><div><label class='f'>Gender</label><select class='rkg'><option value=''>Select</option><option>Male</option><option>Female</option></select></div><div><label class='f'>Child password (min 4 chars) *</label><input class='rkp' type='password' placeholder='Student ID + this password'></div></div>"+
-        "<div class='row2'><div><label class='f'>Course *</label><select class='rkc'></select></div><div><label class='f'>Package *</label><select class='rkk'></select></div></div>"+
-        "<div class='rkPkgInfo' style='margin-top:6px'></div>"+
-        "<div class='rkCustom hidden' style='margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px'><label class='f' style='margin-top:0'>Custom duration (min)</label><input class='rkcd' type='number' min='15' max='180' value='30'><p class='muted' style='font-size:12px;margin:6px 0'>Add at least 3 preferred slots. Admin arranges teacher availability; voucher generated after assignment.</p><div class='row2'><div><label class='f'>Slot 1 *</label><input class='rks1' placeholder='Mon 5:00 PM'></div><div><label class='f'>Slot 2 *</label><input class='rks2' placeholder='Wed 5:00 PM'></div></div><div class='row2'><div><label class='f'>Slot 3 *</label><input class='rks3' placeholder='Fri 5:00 PM'></div><div><label class='f'>Slot 4</label><input class='rks4' placeholder='Optional'></div></div></div>";
+        "<div><label class='f'>Course *</label><select class='rkc'></select></div>"+
+        "<p class='muted' style='font-size:12px;margin:6px 0 0'>Package and timetable are chosen in Availability after registration.</p>";
       box.appendChild(d);
-      var csel=d.querySelector(".rkc"), psel=d.querySelector(".rkk");
+      var csel=d.querySelector(".rkc");
       courses.forEach(function(c){ var op=document.createElement("option"); op.value=c; op.textContent=c; csel.appendChild(op); });
       if(o.course) csel.value=o.course;
-      function syncKidPkg(){
-        fillPackageSelect(psel, true, csel.value, true);
-        if(o.package && Array.prototype.some.call(psel.options,function(op){return op.value===o.package;})) { psel.value=o.package; o.package=""; }
-        var mode=psel.value==="__custom__"?"custom":"fixed";
-        d.querySelector(".rkCustom").classList.toggle("hidden", mode!=="custom");
-        var info=d.querySelector(".rkPkgInfo");
-        if(mode==="custom") info.innerHTML="<div class='muted' style='font-size:12px'>Custom package: admin arranges teacher availability; voucher after assignment.</div>";
-        else { var meta=selectedPackageMeta(psel); info.innerHTML=""; if(meta){ var tmp=document.createElement('div'); tmp.id='__tmp_pkg_'+idx; info.appendChild(tmp); renderPackageInfo(tmp.id,meta,'fixed'); tmp.removeAttribute('id'); } else info.innerHTML="<div class='muted' style='font-size:12px'>Select a package.</div>"; }
-      }
-      csel.onchange=syncKidPkg; psel.onchange=syncKidPkg;
       d.querySelector(".rkn").value=o.name||""; d.querySelector(".rka").value=o.age||""; d.querySelector(".rkg").value=o.gender||"";
-      d.querySelector(".rkp").value=o.password||""; d.querySelector(".rkcd").value=o.customDur||30;
-      d.querySelector(".rks1").value=o.s1||""; d.querySelector(".rks2").value=o.s2||""; d.querySelector(".rks3").value=o.s3||""; d.querySelector(".rks4").value=o.s4||"";
-      syncKidPkg();
-      if(o.package) { psel.value=o.package; psel.onchange(); }
+      d.querySelector(".rkp").value=o.password||"";
     })(i);
   }
   try{ applyLang(); }catch(e){}
@@ -2341,11 +2325,7 @@ window.regKidsUI=function(){
 function regKidData(){
   var kids=[];
   document.querySelectorAll("#regKids .kid").forEach(function(k){
-    var pkg=k.querySelector(".rkk").value;
-    var custom=pkg==="__custom__";
-    var slots=[];
-    if(custom){ ["rks1","rks2","rks3","rks4"].forEach(function(c){ var v=k.querySelector("."+c).value.trim(); if(v) slots.push({label:v}); }); }
-    kids.push({name:k.querySelector(".rkn").value.trim(),age:k.querySelector(".rka").value.trim(),gender:k.querySelector(".rkg").value,course:k.querySelector(".rkc").value,package:custom?"":pkg,customPackage:custom,customSlots:slots,durationMin:+(k.querySelector(".rkcd")?k.querySelector(".rkcd").value:30)||30,password:k.querySelector(".rkp").value});
+    kids.push({name:k.querySelector(".rkn").value.trim(),age:k.querySelector(".rka").value.trim(),gender:k.querySelector(".rkg").value,course:k.querySelector(".rkc").value,password:k.querySelector(".rkp").value});
   });
   return kids;
 }
@@ -2357,25 +2337,15 @@ window.familySignupUI=async function(){
   if(kind==="self"){
     var m=$("rgMsg");
     var name=$("rgName").value.trim(), email=$("rgEmail").value.trim(), pw=$("rgPw").value;
-    var course=$("rgCourse")?$("rgCourse").value:($("rqCourse")?$("rqCourse").value:"");
-    var pkgSel=$("rgPackage")||$("rqPackage");
-    var pkgVal=pkgSel?pkgSel.value:"";
-    var custom=pkgVal==="__custom__";
-    var customSlots=[];
-    if(custom){ ["rgSlot1","rgSlot2","rgSlot3","rgSlot4"].forEach(function(id){ var v=$(id)?$(id).value.trim():""; if(v) customSlots.push({label:v}); }); }
+    var course=$("rgCourse")?$("rgCourse").value:"";
     if(!name||!email||!pw||!course){ fail("rgMsg","Please add name, email, password and course."); return; }
-    if(!custom && !pkgVal){ fail("rgMsg","Please select a package or create a custom package."); return; }
-    if(custom && customSlots.length<3){ fail("rgMsg","Custom package needs at least 3 preferred time slots."); return; }
     if(m) m.innerHTML="<span class='spin'></span> Creating your account...";
     try{
       var payload={kind:"self",name:name,email:email,phone:$("rgPhone").value.trim(),password:pw,course:course,age:$("rgAge").value.trim(),gender:$("rgGender").value};
-      if(custom){ payload.customPackage=true; payload.customSlots=customSlots; payload.durationMin=+($("rgCustomDur")?$("rgCustomDur").value:30)||30; }
-      else payload.package=pkgVal;
       var r=await rpc("familySignup",payload);
       setAuth(r.token,r.user); if(m) m.textContent="";
       var st=r.students[0];
-      var extra=st.invoiceRef?("<br><span class='muted'>Fee voucher: <b>"+esc(st.invoiceRef)+"</b> ($"+esc(st.invoiceAmount||0)+"). Pay fee to start class.</span>"):"<br><span class='muted'>Custom package submitted. Admin will arrange teacher availability; voucher will be generated after assignment.</span>";
-      showSummary("✓ <b>Welcome, "+esc(r.user.name)+"!</b> Your student account is ready.<br><span class='muted'>Student ID: <b>"+esc(st.id)+"</b> · "+esc(st.course)+(st.packageName?" · "+esc(st.packageName):"")+"</span>"+extra);
+      showSummary("✓ <b>Welcome, "+esc(r.user.name)+"!</b> Your student account is ready.<br><span class='muted'>Student ID: <b>"+esc(st.id)+"</b> · "+esc(st.course)+"</span><br><span class='muted'>Open Availability to choose a package and send your preferred times.</span>");
       toast("Account created - Assalamu alaikum!");
     }catch(e){ fail("rgMsg",friendlyErr(e)); }
     return;
@@ -2385,8 +2355,6 @@ window.familySignupUI=async function(){
   for(var i=0;i<kids.length;i++){
     if(!kids[i].name||!kids[i].course){ fail("rgFamMsg","Child "+(i+1)+": name + course required."); return; }
     if(!kids[i].password||kids[i].password.length<4){ fail("rgFamMsg","Child "+(i+1)+": password needs min 4 chars."); return; }
-    if(!kids[i].customPackage && !kids[i].package){ fail("rgFamMsg","Child "+(i+1)+": select a package or custom package."); return; }
-    if(kids[i].customPackage && (!kids[i].customSlots||kids[i].customSlots.length<3)){ fail("rgFamMsg","Child "+(i+1)+": custom package needs at least 3 slots."); return; }
   }
   var fm=$("rgFamMsg");
   try{
@@ -2398,7 +2366,7 @@ window.familySignupUI=async function(){
       setAuth(pr.token,pr.user);
       var made=pr.students||[];
       showSummary("✓ <b>Family accounts ready!</b> You are logged in as parent ("+esc(currentUser.email||currentUser.name)+").<br>"+
-        made.map(function(s){ var extra=s.invoiceRef?("Fee voucher <b>"+esc(s.invoiceRef)+"</b> ($"+esc(s.invoiceAmount||0)+") - pay to start class."): (s.packageMode==="custom"?"Custom package submitted - voucher after teacher assignment.":""); return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'><b>"+esc(s.name)+"</b> <span class='muted'>"+esc(s.course)+(s.packageName?" · "+esc(s.packageName):"")+"</span><br><span class='muted'>Student ID: <b>"+esc(s.id)+"</b>. "+extra+"</span></div>"; }).join(""));
+        made.map(function(s){ return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'><b>"+esc(s.name)+"</b> <span class='muted'>"+esc(s.course)+"</span><br><span class='muted'>Student ID: <b>"+esc(s.id)+"</b>. Choose a package in Availability.</span></div>"; }).join(""));
       toast(made.length+" child account(s) created.");
       return;
     }
@@ -2407,8 +2375,6 @@ window.familySignupUI=async function(){
       if(fm) fm.innerHTML="<span class='spin'></span> Creating child "+(k+1)+" of "+kids.length+"...";
       try{
         var childPayload={name:kids[k].name,age:kids[k].age,gender:kids[k].gender,course:kids[k].course,password:kids[k].password};
-        if(kids[k].customPackage){ childPayload.customPackage=true; childPayload.customSlots=kids[k].customSlots||[]; childPayload.durationMin=kids[k].durationMin||30; }
-        else childPayload.package=kids[k].package;
         var cr=await rpc("addChild",authPayload(childPayload));
         made.push(cr.student);
       }catch(e){ errs.push(kids[k].name+": "+friendlyErr(e)); }
@@ -2416,7 +2382,7 @@ window.familySignupUI=async function(){
     if(fm) fm.textContent="";
     if(!made.length){ fail("rgFamMsg",errs[0]||"Could not create children."); return; }
     showSummary("✓ <b>Family accounts ready!</b> You are logged in as parent ("+esc(currentUser.email||currentUser.name)+").<br>"+
-      made.map(function(s){ var extra=s.invoiceRef?("Fee voucher <b>"+esc(s.invoiceRef)+"</b> ($"+esc(s.invoiceAmount||0)+") - pay to start class."): (s.packageMode==="custom"?"Custom package submitted - voucher after teacher assignment.":""); return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'><b>"+esc(s.name)+"</b> <span class='muted'>"+esc(s.course)+(s.packageName?" · "+esc(s.packageName):"")+"</span><br><span class='muted'>Student ID: <b>"+esc(s.id)+"</b>. "+extra+"</span></div>"; }).join("")+
+      made.map(function(s){ return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'><b>"+esc(s.name)+"</b> <span class='muted'>"+esc(s.course)+"</span><br><span class='muted'>Student ID: <b>"+esc(s.id)+"</b>. Choose a package in Availability.</span></div>"; }).join("")+
       (errs.length?"<span class='muted'>Not created: "+esc(errs.join("; "))+"</span>":""));
     toast(made.length+" child account(s) created.");
   }catch(e){ fail("rgFamMsg",friendlyErr(e)); }
