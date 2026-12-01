@@ -82,7 +82,7 @@ var SETTINGS=mergeSettings(null), FAQS=FALLBACK_FAQS.slice(), SLOTLIST=[], STEPS
 var editingTeacherId="", editingCourseId="", editingPackageId="", editingReviewId="", editingFaqId="", editingSlotId="", editingStepId="", editingNewsId="";
 var authToken="", currentUser=null, currentView="home";
 // Restore auth state from stored token
-try{ if(localStorage.getItem("nq_token")){ currentUser={}; }catch(e){}
+try{ if(localStorage.getItem("nq_token")){ currentUser={}; }}catch(e){}
 try{ authToken=localStorage.getItem("nq_token")||""; }catch(e){}
 function authPayload(extra){
   var o={}; if(extra) for(var k in extra) o[k]=extra[k];
