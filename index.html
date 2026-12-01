@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow33">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow34">
 </head>
 <body>
 
@@ -60,16 +60,14 @@
         <span class="hn-bell"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6v5.2l-1.7 2.3A1 1 0 0 0 5.1 17h13.8a1 1 0 0 0 .8-1.5L18 13.2V8a6 6 0 0 0-6-6zm0 20a2.2 2.2 0 0 0 2.2-2H9.8A2.2 2.2 0 0 0 12 22z"/></svg></span>
         <b>Notifications</b>
         <span id="homeNotifCount" class="pill pending">0 new</span>
-        <span class="hn-toggle">Hover to open</span>
+        <span class="hn-toggle">Click to open</span>
       </div>
       <div id="homeNotifBody" class="home-notif-body">
         <div class="home-notif-actions">
           <button class="btn line small" onclick="markAllRead()">Mark all read</button>
+          <button id="hnMoreBtn" class="btn line small hidden" onclick="toggleNotifShowAll()">View all</button>
         </div>
-        <div class="hn-section-title">Latest</div>
-        <div id="homeNotifFresh" class="hn-fresh"><span class="muted">Login to see notifications.</span></div>
-        <div class="hn-section-title">Earlier</div>
-        <div id="homeNotifOld" class="hn-old"></div>
+        <div id="homeNotifList" class="hn-list"><span class="muted">Login to see notifications.</span></div>
       </div>
     </div>
 
@@ -1134,7 +1132,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow33"></script>
-<script src="src/app.js?v=pkgflow33"></script>
+<script src="src/config.js?v=pkgflow34"></script>
+<script src="src/app.js?v=pkgflow34"></script>
 </body>
 </html>

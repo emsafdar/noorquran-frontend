@@ -2914,50 +2914,75 @@ function applyLang(){
   }
 }
 
-/* ---------- notifications ---------- */
-var notifTimer=null;
+/* ---------- notifications ----------
+   Compact by design: opens only on click, shows unread first (max 6),
+   and keeps older/read items behind an explicit "View all" toggle. */
+var notifTimer=null, notifShowAll=false, notifAll=[];
+function nqAgo(ts){
+  var sec=Math.max(0,Math.floor((Date.now()-(+ts||0))/1000));
+  if(sec<60) return "now";
+  if(sec<3600) return Math.floor(sec/60)+"m";
+  if(sec<86400) return Math.floor(sec/3600)+"h";
+  if(sec<172800) return "yesterday";
+  return Math.floor(sec/86400)+"d";
+}
 window.toggleHomeNotif=function(e){
   var w=$("homeNotifWidget"); if(!w) return;
   if(e && e.target && e.target.closest && e.target.closest(".home-notif-actions")) return;
   w.classList.toggle("open");
 };
-window.toggleHnText=function(btn){
-  if(!btn) return;
-  var item=btn.closest(".hn-item"), t=item&&item.querySelector(".hn-text");
-  if(t) t.classList.toggle("expanded");
-  btn.textContent=(btn.textContent||"").indexOf("Read more")>=0?"Show less":"Read more";
+try{ document.addEventListener("click",function(e){
+  var w=$("homeNotifWidget");
+  if(w && w.classList.contains("open") && e.target && !w.contains(e.target)) w.classList.remove("open");
+}); }catch(e){}
+window.toggleNotifShowAll=function(){
+  notifShowAll=!notifShowAll;
+  renderNotifList();
 };
+function renderNotifList(){
+  var box=$("homeNotifList"), more=$("hnMoreBtn");
+  if(!box) return;
+  var all=notifAll||[];
+  var unread=all.filter(function(n){ return !n.read; });
+  var src=notifShowAll?all:unread;
+  var limit=notifShowAll?30:6;
+  var shown=src.slice(0,limit);
+  if(!shown.length){
+    box.innerHTML="<div class='hn-empty muted'>"+(notifShowAll?"No notifications yet.":"All caught up — nothing unread.")+"</div>";
+  }else{
+    box.innerHTML=shown.map(function(n){
+      var kind=String(n.kind||"notice");
+      return "<div class='hn-item"+(!n.read?" unread":"")+"' title='"+esc(n.text||"")+"' onclick=\"markOneRead('"+esc(n.id)+"')\">"+
+        "<span class='hn-kind'>"+esc(kind)+"</span>"+
+        "<span class='hn-text'>"+esc(n.text||"")+"</span>"+
+        "<span class='hn-time'>"+nqAgo(n.ts)+"</span>"+
+      "</div>";
+    }).join("")+((src.length>limit)?"<div class='hn-empty muted'>Showing "+limit+" of "+src.length+" — use View all for more.</div>":"");
+  }
+  if(more){
+    more.classList.toggle("hidden",!all.length);
+    more.textContent=notifShowAll?"Show unread":"View all ("+all.length+")";
+  }
+}
 window.markAllRead=async function(){
   if(!authToken) return;
-  try{ await rpc("markNotifRead",authPayload({id:"all"})); fetchNotifs(); }catch(e){ toast(friendlyErr(e)); }
+  try{ await rpc("markNotifRead",authPayload({id:"all"})); notifShowAll=false; fetchNotifs(); }
+  catch(e){ toast(friendlyErr(e)); }
 };
-function hnItemHtml(n){
-  var unread=!n.read;
-  return "<div class='hn-item"+(unread?" unread":"")+"'>"+
-    "<div class='hn-meta'><b>"+esc(n.kind)+"</b><span>"+new Date(n.ts).toLocaleString()+"</span>"+(unread?"<span class='pill pending'>new</span>":"")+"</div>"+
-    "<div class='hn-text' onclick=\"markOneRead('"+esc(n.id)+"')\">"+esc(n.text)+"</div>"+
-    "<div class='hn-actions'>"+
-      "<button class='btn line small' onclick=\"toggleHnText(this)\">Read more</button>"+
-      (unread?"<button class='btn line small' onclick=\"markOneRead('"+esc(n.id)+"')\">Mark read</button>":"")+
-    "</div></div>";
-}
 window.fetchNotifs=fetchNotifs;
 async function fetchNotifs(){
   if(!authToken){
-    var hf0=$("homeNotifFresh"), ho0=$("homeNotifOld"), hc0=$("homeNotifCount");
-    if(hf0) hf0.innerHTML="<span class='muted'>Login to see notifications.</span>";
-    if(ho0) ho0.innerHTML="";
+    var hc0=$("homeNotifCount");
     if(hc0) hc0.textContent="0 new";
+    notifAll=[]; renderNotifList();
     return;
   }
   try{
     var r=await rpc("listNotifications",authPayload({}));
-    var all=r.notifications||[];
-    var fresh=all.slice(0,3), old=all.slice(3);
-    var hf=$("homeNotifFresh"), ho=$("homeNotifOld"), hc=$("homeNotifCount");
+    notifAll=r.notifications||[];
+    var hc=$("homeNotifCount");
     if(hc) hc.textContent=(r.unread||0)+" new";
-    if(hf) hf.innerHTML=fresh.length?fresh.map(hnItemHtml).join(""):"<span class='muted'>No notifications yet.</span>";
-    if(ho) ho.innerHTML=old.length?old.map(hnItemHtml).join(""):"<span class='muted' style='font-size:11px'>No earlier notifications.</span>";
+    renderNotifList();
   }catch(e){}
 }
 window.markOneRead=async function(id){
