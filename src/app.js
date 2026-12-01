@@ -160,6 +160,7 @@ function closeTopMenus(except){
   try{
     if(except!=="acct"){ var a=$("accountMenu"); if(a) a.classList.add("hidden"); var ab=$("accountBtn"); if(ab) ab.setAttribute("aria-expanded","false"); }
     if(except!=="lang"){ var l=$("langMenu"); if(l) l.classList.add("hidden"); var lb=$("langBtn"); if(lb) lb.setAttribute("aria-expanded","false"); }
+    if(except!=="notif"){ var np=$("notifPanel"); if(np) np.classList.add("hidden"); var nb=$("notifBellBtn"); if(nb) nb.setAttribute("aria-expanded","false"); }
   }catch(e){}
 }
 window.closeTopMenus=closeTopMenus;
@@ -178,6 +179,15 @@ window.toggleLangMenu=function(ev){
   closeTopMenus("lang");
   if(willOpen){ m.classList.remove("hidden"); var lb2=$("langBtn"); if(lb2) lb2.setAttribute("aria-expanded","true"); }
   else { m.classList.add("hidden"); var lb3=$("langBtn"); if(lb3) lb3.setAttribute("aria-expanded","false"); }
+};
+window.toggleNotifPanel=function(ev){
+  try{ if(ev&&ev.stopPropagation) ev.stopPropagation(); }catch(e){}
+  var p=$("notifPanel"); if(!p) return;
+  var willOpen=p.classList.contains("hidden");
+  closeTopMenus("notif");
+  var bell=$("notifBellBtn");
+  if(willOpen){ p.classList.remove("hidden"); if(bell) bell.setAttribute("aria-expanded","true"); fetchNotifs(); }
+  else { p.classList.add("hidden"); if(bell) bell.setAttribute("aria-expanded","false"); }
 };
 window.setLangUI=function(l){ try{ closeTopMenus(); }catch(e){} setLang(l); };
 document.addEventListener("click",function(ev){
@@ -2207,10 +2217,10 @@ function renderAuth(){
   renderNav();
   try{ updateTrialVisibility(); }catch(e){}
   try{
-    var aw=$("accountWelcome"), ab=$("accountBtn"), hw=$("homeNotifWidget");
+    var aw=$("accountWelcome"), ab=$("accountBtn"), nb=$("notifBellBtn");
     if(aw){ aw.innerHTML=currentUser?("<span>Welcome</span><b>"+esc(currentUser.name)+"</b>"):""; aw.classList.toggle("hidden",!currentUser); }
     if(ab){ ab.classList.toggle("hidden",!!currentUser); }
-    if(hw) hw.classList.toggle("hidden",!currentUser);
+    if(nb) nb.classList.toggle("hidden",!currentUser);
   }catch(e2){}
   if(currentUser){
     var sp0=$("setupPanel"); if(sp0) sp0.classList.add("hidden");
@@ -2227,6 +2237,7 @@ function renderAuth(){
     if(out) out.classList.remove("hidden"); if(inn) inn.classList.add("hidden");
     if(adm) adm.classList.add("hidden");
     var top=$("acctTop"); if(top) top.textContent="Login";
+    try{ closeTopMenus(); }catch(e){}
 
     try{ var pg1=$("acctPageNotifs"); if(pg1) pg1.innerHTML="<span class='muted'>Login to see notifications.</span>"; }catch(e2){}
   }
@@ -2261,7 +2272,7 @@ function renderAuth(){
     if(!teach) qAuth.textContent=hasAuth?(currentUser&&currentUser.role==="student"?"Solve pending quizzes below. Your results appear under Solved Quizzes.":"Take your quizzes below."):"Login to see quizzes.";
   }
   if($("hwAuth")) $("hwAuth").textContent=hasAuth?(teach?"Assign homework, review submitted work, grade it.":"Your homework is below. Submit completed work here."):"Login to see homework.";
-  if($("certAuth")) $("certAuth").textContent=admin?"All issued certificates are listed below. Add one or verify a code from Home.":hasAuth?(teach?"Issue completion certificates with a verifiable code. Verify any code on Home.":"Your completion certificates appear here. You can also verify any code on Home."):"Login to see certificates.";  if($("feeAuth")) $("feeAuth").textContent=admin?"Review fee invoices and record manual payments here. Use New Fee at the top to charge a group.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
+  if($("certAuth")) $("certAuth").textContent=admin?"All issued certificates are listed below. Add one or verify a code from Home.":hasAuth?(teach?"Issue completion certificates with a verifiable code. Verify any code on Home.":"Your completion certificates appear here. You can also verify any code on Home."):"Login to see certificates.";  if($("feeAuth")) $("feeAuth").textContent=admin?"Review fee invoices and record manual payments here. Use New Fee here to charge a group.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
   if($("adminNewFeeBtn")) $("adminNewFeeBtn").classList.toggle("hidden",!admin);
   if($("inboxAuth")) $("inboxAuth").textContent=hasAuth?"Private messages with your academy contacts.":"Login to send and receive messages.";
   if($("inboxBox")) $("inboxBox").classList.toggle("hidden",!hasAuth);
@@ -2881,7 +2892,7 @@ function applyLang(){
 }
 
 /* ---------- notifications ----------
-   Compact by design: opens only on click, shows unread first (max 6),
+   Header bell panel: opens only on click, shows unread first (max 6),
    and keeps older/read items behind an explicit "View all" toggle. */
 var notifTimer=null, notifShowAll=false, notifAll=[];
 function nqAgo(ts){
@@ -2892,21 +2903,12 @@ function nqAgo(ts){
   if(sec<172800) return "yesterday";
   return Math.floor(sec/86400)+"d";
 }
-window.toggleHomeNotif=function(e){
-  var w=$("homeNotifWidget"); if(!w) return;
-  if(e && e.target && e.target.closest && e.target.closest(".home-notif-actions")) return;
-  w.classList.toggle("open");
-};
-try{ document.addEventListener("click",function(e){
-  var w=$("homeNotifWidget");
-  if(w && w.classList.contains("open") && e.target && !w.contains(e.target)) w.classList.remove("open");
-}); }catch(e){}
 window.toggleNotifShowAll=function(){
   notifShowAll=!notifShowAll;
   renderNotifList();
 };
 function renderNotifList(){
-  var box=$("homeNotifList"), more=$("hnMoreBtn");
+  var box=$("notifList"), more=$("notifMoreBtn"), count=$("notifPanelCount");
   if(!box) return;
   var all=notifAll||[];
   var unread=all.filter(function(n){ return !n.read; });
@@ -2929,6 +2931,7 @@ function renderNotifList(){
     more.classList.toggle("hidden",!all.length);
     more.textContent=notifShowAll?"Show unread":"View all ("+all.length+")";
   }
+  if(count) count.textContent=unread.length+" new";
 }
 window.markAllRead=async function(){
   if(!authToken) return;
@@ -2937,17 +2940,20 @@ window.markAllRead=async function(){
 };
 window.fetchNotifs=fetchNotifs;
 async function fetchNotifs(){
+  var badge=$("bellBadge");
   if(!authToken){
-    var hc0=$("homeNotifCount");
-    if(hc0) hc0.textContent="0 new";
+    if(badge) badge.classList.add("hidden");
     notifAll=[]; renderNotifList();
     return;
   }
   try{
     var r=await rpc("listNotifications",authPayload({}));
     notifAll=r.notifications||[];
-    var hc=$("homeNotifCount");
-    if(hc) hc.textContent=(r.unread||0)+" new";
+    var unread=+r.unread||0;
+    if(badge){
+      if(unread>0){ badge.textContent=String(Math.min(99,unread)); badge.classList.remove("hidden"); }
+      else badge.classList.add("hidden");
+    }
     renderNotifList();
   }catch(e){}
 }
