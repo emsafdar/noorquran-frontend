@@ -13,9 +13,9 @@
 <div class="home-public-header">
   <div class="home-topline"><div class="home-top-inner"><span>✉ info@noorequran.com</span><span>☎ +92 300 123 4667</span><div class="home-top-right"><button onclick="showView('account')">♙ Login</button><span>|</span><button onclick="showView('register')">Register</button><span class="home-language">◎ English⌄</span></div></div></div>
   <div class="home-nav"><button class="home-brand" onclick="showView('home')" aria-label="Noor-E-Quran home"><span class="home-brand-mark">۞</span><span><b>Noor-E-Quran</b><small>Learn · Practice · Excel</small></span></button>
-    <nav><a class="selected" href="#view-home">Home</a><a href="#sec-courses">Courses⌄</a><a href="#sec-teachers">Our Teachers</a><a href="#home-why">About Us</a><a href="#home-testimonial">Testimonials</a><a href="#sec-faq">FAQs</a><a href="#home-contact">Contact</a></nav>
+    <nav id="home-primary-nav"><a class="selected" href="#view-home">Home</a><a href="#sec-courses">Courses⌄</a><a href="#sec-teachers">Our Teachers</a><a href="#home-why">About Us</a><a href="#home-testimonial">Testimonials</a><a href="#sec-faq">FAQs</a><a href="#home-contact">Contact</a></nav>
     <button class="home-trial-nav" onclick="openTrialPopup()">Start Free Trial <span>▶</span></button>
-    <button class="home-mobile-menu" onclick="document.querySelector('.home-nav nav').classList.toggle('open')" aria-label="Open menu">☰</button>
+    <button class="home-mobile-menu" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="home-primary-nav">☰</button>
   </div>
 </div>
 <header class="site-header">
