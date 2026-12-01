@@ -1414,3 +1414,26 @@ body.portal-mode .chat-drawer-head{
   .home-trust-strip{grid-template-columns:1fr;gap:8px;margin-top:12px}
   .home-trust-strip>div{padding:13px}
 }
+
+/* Image-led homepage photography */
+.hero-quran{background:linear-gradient(115deg,#08291f 0%,#0b5b43 56%,#0c7454 100%)}
+.hero-art{min-height:380px;position:relative;display:block;isolation:isolate;border-radius:24px;overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.28);border:1px solid rgba(241,212,119,.55)}
+.hero-photo{display:block;width:100%;height:100%;min-height:380px;object-fit:cover;object-position:center;
+  position:absolute;inset:0}
+.hero-art:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(4,30,22,.72));z-index:1}
+.hero-photo-note{position:absolute;z-index:2;left:18px;right:18px;bottom:18px;display:flex;align-items:center;gap:12px;
+  padding:13px 16px;border:1px solid rgba(255,255,255,.22);border-radius:14px;
+  background:rgba(5,42,30,.78);backdrop-filter:blur(10px);color:#fff}
+.hero-photo-note>span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;
+  background:rgba(232,200,90,.18);color:#f1d477;font-size:21px}
+.hero-photo-note b,.hero-photo-note small{display:block}
+.hero-photo-note b{font-size:14px;color:#f7e7b1}
+.hero-photo-note small{font-size:11px;color:rgba(255,255,255,.78);margin-top:3px}
+.course-card{overflow:hidden;padding:0;min-width:245px}
+.course-photo{display:block;width:100%;height:165px;object-fit:cover;background:#e8efe9}
+.course-card-body{padding:14px}
+.course-card h3{margin:9px 0 6px}
+.course-card .price{font-weight:800;color:var(--green)}
+@media(max-width:850px){.hero-art{min-height:310px}.hero-photo{min-height:310px}}
+@media(max-width:620px){.hero-art{min-height:250px;border-radius:18px}.hero-photo{min-height:250px}.course-photo{height:150px}}
