@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=pkgflow40">
+<link rel="stylesheet" href="src/styles.css?v=pkgflow42">
 </head>
 <body>
 
@@ -526,24 +526,15 @@
         </div>
         <div id="todoSummary"><span class="muted" style="font-size:13px">Loading…</span></div>
       </div>
-      <div class="grid2" style="margin-top:12px;gap:12px">
-        <div class="card" id="cardNotifs" style="padding:16px;margin:0">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
-            <div style="font-size:14px;font-weight:700;color:#1f2d3a">Notifications</div>
-            <button class="btn line small" style="padding:3px 8px;font-size:11px" onclick="todoReadAll()">Mark all read</button>
-          </div>
-          <div id="todoNotifs"><span class="muted" style="font-size:13px">Loading…</span></div>
+      <div class="card" id="cardRequests" style="padding:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+          <div style="font-size:14px;font-weight:700;color:#1f2d3a">Requests</div>
+          <span id="rqAdminMsg" class="muted" style="font-size:12px"></span>
         </div>
-        <div class="card" id="cardRequests" style="padding:16px;margin:0">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
-            <div style="font-size:14px;font-weight:700;color:#1f2d3a">Requests</div>
-            <span id="rqAdminMsg" class="muted" style="font-size:12px"></span>
-          </div>
-          <div id="reqList"><span class="muted" style="font-size:13px">Loading…</span></div>
-          <div style="margin-top:12px;padding-top:12px;border-top:1px solid #e8edf2">
-            <div style="font-size:13px;font-weight:700;color:#344554;margin-bottom:8px">Trial bookings</div>
-            <div id="trialList"><span class="muted" style="font-size:13px">Loading…</span></div>
-          </div>
+        <div id="reqList"><span class="muted" style="font-size:13px">Loading…</span></div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid #e8edf2">
+          <div style="font-size:13px;font-weight:700;color:#344554;margin-bottom:8px">Trial bookings</div>
+          <div id="trialList"><span class="muted" style="font-size:13px">Loading…</span></div>
         </div>
       </div>
     </div>
@@ -1140,7 +1131,7 @@
 
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
-<script src="src/config.js?v=pkgflow40"></script>
-<script src="src/app.js?v=pkgflow40"></script>
+<script src="src/config.js?v=pkgflow41"></script>
+<script src="src/app.js?v=pkgflow41"></script>
 </body>
 </html>

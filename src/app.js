@@ -2518,7 +2518,7 @@ window.decideRequestUI=async function(id,approve){
 };
 /* ---------- admin to-do frontpage ---------- */
 window.loadTodo=async function(){
-  var box=$("todoSummary"), msg=$("todoMsg"), feed=$("todoNotifs"), badge=$("todoBadge");
+  var box=$("todoSummary"), msg=$("todoMsg"), badge=$("todoBadge");
   if(!isAdmin()||!box) return;
   if(msg) msg.textContent="";
   var t={req:0,trials:0,teachers:0,profiles:0,feeN:0,feeDue:0,payN:0,payDue:0,comp:0,lessons:0};
@@ -2545,22 +2545,6 @@ window.loadTodo=async function(){
   var total=t.req+t.trials+t.teachers+t.profiles+t.feeN+t.payN+t.comp+t.lessons;
   if(badge){ if(total>0){ badge.textContent=String(Math.min(99,total)); badge.classList.remove("hidden"); } else { badge.textContent=""; badge.classList.add("hidden"); } }
   if(msg) msg.textContent="";
-  if(feed){
-    try{
-      var n=await rpc("listNotifications",authPayload({}));
-      feed.innerHTML=n.notifications.length?n.notifications.slice(0,8).map(function(x){
-        return "<div style='display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #eef2f5;font-size:12px;"+(x.read?"opacity:.55":"")+"'><div style='flex:1;min-width:0'><span style='font-weight:600;color:#344554'>"+esc(x.kind)+"</span> <span style='color:#5f6f7f'>"+esc(x.text)+"</span><div class='muted' style='font-size:11px;margin-top:1px'>"+new Date(x.ts).toLocaleString()+"</div></div>"+(x.read?"":"<button class='btn line small' style='padding:2px 7px;font-size:11px;flex:0 0 auto' onclick=\"todoRead('"+x.id+"')\">Read</button>")+"</div>";
-      }).join(""):"<span class='muted' style='font-size:12px'>No notifications.</span>";
-    }catch(e){ feed.innerHTML="<span class='muted'>Couldn't load notifications.</span>"; }
-  }
-};
-window.todoRead=async function(id){
-  try{ await rpc("markNotifRead",authPayload({id:id})); }catch(e){}
-  fetchNotifs(); loadTodo();
-};
-window.todoReadAll=async function(){
-  try{ await rpc("markNotifRead",authPayload({id:"all"})); fetchNotifs(); }catch(e){ toast(friendlyErr(e)); }
-  loadTodo();
 };
 /* ---------- teachers tab: pending logins + teacher self-profile ---------- */
 window.loadTeacherPending=async function(){

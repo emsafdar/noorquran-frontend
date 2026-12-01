@@ -388,7 +388,7 @@ body.portal-mode{
   --dash-shadow:0 1px 3px rgba(15,23,42,.05),0 1px 2px rgba(15,23,42,.03);
   background:var(--dash-bg);
   color:var(--dash-ink);
-  overflow-x:hidden;
+  overflow-x:clip;
   -webkit-font-smoothing:antialiased;
 }
 body.portal-mode .news-ticker,
@@ -397,6 +397,9 @@ body.portal-mode #fbModal,
 body.portal-mode .site-footer{display:none!important}
 
 /* Portal Topbar & Language Bar */
+body.portal-mode .site-header{
+  position:sticky;top:0;z-index:100;
+}
 body.portal-mode .topbar{
   position:sticky;top:0;z-index:100;
   background:linear-gradient(135deg,#0f1916 0%,#162420 100%);
@@ -408,7 +411,7 @@ body.portal-mode .langbar{
   border-bottom:1px solid rgba(255,255,255,.08);
 }
 body.portal-mode .langbar-in{max-width:none;padding:0 22px}
-body.portal-mode .topbar-in{max-width:none;padding:0 22px;height:62px}
+body.portal-mode .topbar-in{max-width:none;padding:0 22px;height:62px;flex-wrap:nowrap}
 body.portal-mode .brand{color:#f8fafc;letter-spacing:-.01em}
 body.portal-mode .brand small{color:#9fb2aa;font-weight:500}
 body.portal-mode .brand-mark{
@@ -836,14 +839,14 @@ body.portal-mode .modal-box .pill{
 }
 
 /* Admin Dashboard (#view-admin) */
-#cardTodo,#cardNotifs,#cardRequests{border-radius:var(--dash-radius)}
-#todoSummary>div,#todoNotifs>div{
+#cardTodo,#cardRequests{border-radius:var(--dash-radius)}
+#todoSummary>div{
   padding:9px 8px!important;margin:0 -8px;border-radius:8px;
   border-bottom:1px solid #edf2f7!important;
   transition:background .12s ease;
 }
-#todoSummary>div:last-child,#todoNotifs>div:last-child{border-bottom:0!important}
-#todoSummary>div:hover,#todoNotifs>div:hover{background:#f8fafc}
+#todoSummary>div:last-child{border-bottom:0!important}
+#todoSummary>div:hover{background:#f8fafc}
 #todoSummary{font-variant-numeric:tabular-nums}
 #reqList>div,#trialList>div{
   border-radius:10px;border-color:#e2e8f0;
