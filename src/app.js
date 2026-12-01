@@ -81,6 +81,8 @@ var COURSES=FALLBACK_COURSES.slice(), TEACHERS=FALLBACK_TEACHERS.slice(), PACKAG
 var SETTINGS=mergeSettings(null), FAQS=FALLBACK_FAQS.slice(), SLOTLIST=[], STEPS=FALLBACK_STEPS.slice(), NEWS=FALLBACK_NEWS.slice(), PAGES=[], KPIS={students:"",teachers:"",rating:"4.9",countries:"15+"};
 var editingTeacherId="", editingCourseId="", editingPackageId="", editingReviewId="", editingFaqId="", editingSlotId="", editingStepId="", editingNewsId="";
 var authToken="", currentUser=null, currentView="home";
+// Restore auth state from stored token
+try{ if(localStorage.getItem("nq_token")){ currentUser={}; }catch(e){}
 try{ authToken=localStorage.getItem("nq_token")||""; }catch(e){}
 function authPayload(extra){
   var o={}; if(extra) for(var k in extra) o[k]=extra[k];
@@ -189,6 +191,30 @@ window.toggleNotifPanel=function(ev){
   if(willOpen){ p.classList.remove("hidden"); if(bell) bell.setAttribute("aria-expanded","true"); fetchNotifs(); }
   else { p.classList.add("hidden"); if(bell) bell.setAttribute("aria-expanded","false"); }
 };
+
+// When a notification item is clicked, open that conversation and close the panel
+document.addEventListener("click", function(ev){
+  try{
+    if(ev.target&&ev.target.closest&&ev.target.closest(".notif-item")){
+      var notif=ev.target.closest(".notif-item");
+      var uid=notif.getAttribute("data-uid");
+      var name=notif.getAttribute("data-name");
+      if(uid){ openThread(uid, true); }
+      window.toggleNotifPanel();
+    }
+  }catch(e){}
+});
+
+// Make message panel responsive - ensure proper width on all devices
+(function(){
+  var dw=$("chatDrawer"); if(!dw) return;
+  dw.style.maxWidth="360px"; dw.style.flexShrink="0";
+  // Adjust send button width when drawer resizes
+  window.addEventListener("resize", function(){
+    if(!dw.classList.contains("open")) return;
+    var input=$("messageInput"); if(input) input.style.flex="1 1 auto";
+  });
+})();
 window.setLangUI=function(l){ try{ closeTopMenus(); }catch(e){} setLang(l); };
 document.addEventListener("click",function(ev){
   try{

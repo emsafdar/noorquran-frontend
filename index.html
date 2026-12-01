@@ -1126,13 +1126,26 @@
       <button class="chat-min" onclick="minimizeChatDock()" aria-label="Minimize messages">−</button>
     </div>
     <div class="chat-drawer-body">
-      <div id="inboxAuth" class="muted" style="font-size:13px">Login to message teachers / parents.</div>
-      <div id="inboxBox" class="hidden">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><select id="inContact" style="flex:1;min-width:180px"></select></div>
-        <div id="threadList" style="margin-bottom:8px"></div>
-        <div class="chatbox" id="msgBox" style="height:240px"><div class="muted">Select a contact above to read messages.</div></div>
-        <div style="display:flex;gap:8px;margin-top:8px"><input id="msgInput" placeholder="Write message... (Enter to send)"><button class="btn green" onclick="sendMsgUI()">Send</button></div>
-        <div id="inboxMsg" class="muted" style="margin-top:6px"></div>
+      <!-- Conversation list + active view -->
+      <div id="convSearchWrap" style="margin-bottom:8px;position:relative;">
+        <input id="convSearch" type="search" placeholder="Search conversations…" style="width:100%;padding:8px 10px 8px 34px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:13px;color:var(--ink)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+      </div>
+      <div id="convEmpty" class="hidden" style="padding:20px;text-align:center;color:var(--muted);font-size:13px">No conversations yet.</div>
+      <div id="convList" style="display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto;"></div>
+      <!-- Active conversation (shown when a conversation is selected) -->
+      <div id="convActive" class="hidden" style="display:flex;flex-direction:column;height:100%;">
+        <div id="convHeader" style="padding:8px 10px;border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink);">
+          <div id="convAvatar" style="width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px">A</div>
+          <div id="convName" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Contact</div>
+          <span id="convStatus" style="font-size:11px;color:var(--muted)">Online</span>
+        </div>
+        <div id="convMessages" class="chatbox" style="flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;"><div class="muted" style="align-self:center">No messages yet.</div></div>
+        <div id="convCompose" style="padding:8px 10px;border-top:1px solid var(--line);background:#fff;display:flex;gap:8px;align-items:flex-end;">
+          <input id="convInput" type="text" placeholder="Type a message…" style="flex:1;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:13px;color:var(--ink)">
+          <button class="btn green" onclick="sendConvMsg()" style="padding:10px 16px;font-size:13px">Send</button>
+        </div>
+        <div id="convMsg" class="muted" style="padding:6px 10px;font-size:12px;min-height:18px"></div>
       </div>
     </div>
   </aside>
