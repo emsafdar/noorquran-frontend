@@ -2882,7 +2882,7 @@ window.loadTeacherPending=async function(){
   var box=$("teacherPending"); if(!box||!isAdmin()) return;
   try{
     var r=await rpc("adminListUsers",authPayload({}));
-    var pend=r.users.filter(function(u){return u.active===false;});
+    var pend=r.users.filter(function(u){return u.role==="teacher"&&u.active===false;});
     if(!pend.length){ box.innerHTML="<div class='muted'>No logins waiting for approval.</div>"; return; }
     box.innerHTML="<div class='muted' style='margin:6px 0'>"+pend.length+" login(s) waiting — activate first, then assign the teacher role in Users below.</div>"+pend.map(function(u){
       return "<div style='display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px;flex-wrap:wrap'><b style='flex:1;min-width:160px'>"+esc(u.name)+"<br><span class='muted' style='font-weight:400'>"+esc(u.email)+(u.phone?" • "+esc(u.phone):"")+"</span></b><button class='btn line small' onclick=\"adminActivate('"+u.id+"')\">Activate login</button><button class='btn green small' onclick=\"adminApprove('"+u.id+"')\">Approve as teacher</button></div>";
@@ -3029,7 +3029,7 @@ window.loadAdminUsers=async function(opts){
       "<td><select data-urole='"+u.id+"'><option value='parent'"+(u.role==="parent"?" selected":"")+">parent</option><option value='student'"+(u.role==="student"?" selected":"")+">student</option><option value='teacher'"+(u.role==="teacher"?" selected":"")+">teacher</option><option value='admin'"+(u.role==="admin"?" selected":"")+">admin</option></select></td>"+
       "<td>"+(u.active===false?"<span class='pill pending'>PENDING/DISABLED</span>":"<span class='pill paid'>ACTIVE</span>")+"</td>"+
       "<td><button class='btn line small' onclick=\"adminSaveUser('"+u.id+"')\">Save</button> "+
-      (u.active===false?"<button class='btn green small' onclick=\"adminApprove('"+u.id+"')\">Approve</button> ":"")+
+      (u.active===false?(u.role==="teacher"?"<button class='btn green small' onclick="adminApprove('"+u.id+"')">Approve teacher</button> ":"<button class='btn green small' onclick="adminActivate('"+u.id+"')">Activate</button> "):"")+
       "<button class='btn line small' onclick=\"adminPwReset('"+u.id+"')\">Reset pw</button></td></tr>";
     }).join("")+"</table></div>";
     nqSnapshot(["adminUsers"]);
