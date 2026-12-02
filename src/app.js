@@ -1434,8 +1434,13 @@ window.loadParentLiveProgress=async function(){
     var results=await Promise.all([rpc("getProgress",authPayload({studentId:sid})),rpc("listLessons",authPayload({from:Date.now()-90*86400000,to:Date.now()+7*86400000}))]);
     var p=results[0].progress||{}, lessons=(results[1].lessons||[]).filter(function(L){return L.studentId===sid||(L.students||[]).some(function(st){return st.studentId===sid;});}).sort(function(a,b){return (+b.startTs||0)-(+a.startTs||0);});
     var latest=lessons.find(function(L){return L.progressReport||L.homeworkDetail||L.teacherRemarks;});
-    box.innerHTML="<div><b>Attendance:</b> "+esc(String(p.attendance||0))+" classes</div>"+
-      "<div><b>Sabaq:</b> "+esc(p.sabaq||"—")+" · <b>Sabqi:</b> "+esc(p.sabqi||"—")+" · <b>Manzil:</b> "+esc(p.manzil||"—")+"</div>"+
+    var attendanceRows=lessons.slice(0,5).map(function(L){
+      var present=!!(L.attended&&L.attended[sid]);
+      return "<div class='muted' style='font-size:12px;margin-top:3px'>"+esc(fmtWhen(L.startTs))+" · "+esc(L.course||"Class")+" · "+(present?"Present recorded":"Attendance not recorded")+"</div>";
+    }).join("");
+    box.innerHTML="<div><b>Attendance:</b> "+esc(String(p.attendance||0))+" classes attended</div>"+
+      (attendanceRows?"<div style='margin-top:5px'><b>Recent class attendance</b>"+attendanceRows+"</div>":"")+
+      "<div style='margin-top:5px'><b>Sabaq:</b> "+esc(p.sabaq||"—")+" · <b>Sabqi:</b> "+esc(p.sabqi||"—")+" · <b>Manzil:</b> "+esc(p.manzil||"—")+"</div>"+
       (latest?"<div style='margin-top:6px'><b>Latest class report:</b> "+esc(latest.progressReport||"—")+"</div><div><b>Homework:</b> "+esc(latest.homeworkDetail||"—")+"</div>"+(latest.teacherRemarks?"<div><b>Teacher remarks:</b> "+esc(latest.teacherRemarks)+"</div>":""):"<div class='muted' style='margin-top:6px'>No class report submitted yet.</div>")+
       (room?"<div class='muted' style='margin-top:6px'>Live now: "+esc(room.course||"Class")+" with "+esc(room.teacher||"teacher")+"</div>":"<div class='muted' style='margin-top:6px'>No live class for this child right now.</div>");
   }catch(e){box.textContent=friendlyErr(e);}
