@@ -245,7 +245,7 @@ function applyScheduleFormRoleUI(){
   var auth=$("schedAuth");
   if(auth) auth.textContent=!currentUser?"Login to see your schedule.":(
     admin?"Classes are generated from packages and availability. Review, join as observer, or cancel a class here.":
-    currentUser.role==="teacher"?"Your upcoming classes are below. Start class from its scheduled time; scheduling is handled by admin.":
+    currentUser.role==="teacher"?"Your upcoming classes are below. Join any scheduled class during its fixed time; it starts and ends automatically.":
     currentUser.role==="student"?"Your upcoming classes are below. To get a class, send 2–3 preferred times in Availability.":
     "Your upcoming classes are below.");
 }
@@ -1364,6 +1364,13 @@ function sendSync(data){
 function onServerMsg(raw){
   var m=null; try{ m=JSON.parse(typeof raw==="string"?raw:new TextDecoder().decode(raw)); }catch(e){ return; }
   if(!m||!m.kind) return;
+  if(m.kind==="class_ended"){
+    toast("This class has ended at its scheduled time.");
+    addChat("System","Class ended automatically at the scheduled end time.");
+    currentLessonId="";
+    leaveClass();
+    return;
+  }
   if(m.kind==="error"&&m.error==="child_not_in_class"){
     toast(m.message||"Select your own child who is enrolled in this class.");
     try{leaveClass();}catch(e){}
@@ -2003,21 +2010,18 @@ window.saveProgress=async function(){
     m.textContent="✓ Saved."; toast("Progress saved.");
   }catch(e){ m.textContent=friendlyErr(e); }
 };
-window.endCurrentClass=async function(){
+window.submitClassReport=async function(){
   var msg=$("endClassMsg");
-  if(!isTeacher()){if(msg)msg.textContent="Only the assigned teacher can end this class.";return;}
-  if(!currentLessonId){if(msg)msg.textContent="Start this lesson from your scheduled Classes list first.";return;}
+  if(!isTeacher()){if(msg)msg.textContent="Only the assigned teacher can submit the class report.";return;}
+  if(!currentLessonId){if(msg)msg.textContent="Open this lesson from your scheduled Classes list first.";return;}
   var report=String(($("classProgressReport")||{}).value||"").trim();
   var homework=String(($("classHomeworkDetail")||{}).value||"").trim();
   if(!report||!homework){if(msg)msg.textContent="Both the class progress report and homework details are required.";return;}
-  if(msg)msg.textContent="Submitting report and homework...";
+  if(msg)msg.textContent="Saving report and assigning homework...";
   try{
     await rpc("endLesson",authPayload({id:currentLessonId,progressReport:report,homeworkDetail:homework,teacherRemarks:($("classTeacherRemarks")||{}).value||""}));
-    if(msg)msg.textContent="✓ Report saved, homework assigned, and class ended.";
-    toast("Class ended successfully.");
-    currentLessonId="";
-    leaveClass();
-    loadTeacherClassQueue();
+    if(msg)msg.textContent="✓ Report saved and homework assigned.";
+    toast("Class report saved.");
     loadSchedule();loadHw();
   }catch(e){if(msg)msg.textContent=friendlyErr(e);}
 };
@@ -2041,9 +2045,8 @@ function classIsOpen(L){
   var st=Number(L&&L.startTs||0), dur=Math.max(30,Number(L&&L.durMin||30));
   var status=String((L&&L.status)||"").toLowerCase();
   if(!st || ["scheduled","live"].indexOf(status)<0) return false;
-  if(status==="live") return true;
   var now=Date.now();
-  return now>=st && now<=st+dur*60000;
+  return now>=st && now<st+dur*60000;
 }
 function portalStartButton(L, sid, room, role){
   var open=classIsOpen(L);
@@ -2056,7 +2059,7 @@ function portalStartButton(L, sid, room, role){
     "data-lesson-id='"+esc(L&&L.id||"")+"' data-students='"+esc(JSON.stringify(roster))+"'";
   return "<button class='btn "+(open?"green":"line")+" small'"+(open?"":" disabled")+
     " title='"+esc(open?"Class is open now":"Enabled at class time")+"' "+attrs+
-    " onclick=\"portalStartClass(this)\">Start class</button>";
+    " onclick=\"portalStartClass(this)\">Join class</button>";
 }
 function teacherQueuePowerButton(L, sid, room, state){
   var open=classIsOpen(L), roster=(L&&L.students instanceof Array)?L.students:[];
@@ -2097,7 +2100,7 @@ window.updateStartClassButtons=function(){
     var dur=Math.max(30,Number(btn.getAttribute("data-dur")||30));
     var status=String(btn.getAttribute("data-status")||"").toLowerCase();
     var open=!!st && (status==="live" || (["cancelled","canceled","ended"].indexOf(status)<0 &&
-      Date.now()>=st && Date.now()<=st+dur*60000));
+      Date.now()>=st && Date.now()<st+dur*60000));
     btn.disabled=!open;
     btn.classList.toggle("green",open);
     btn.classList.toggle("line",!open);
