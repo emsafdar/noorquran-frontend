@@ -3782,9 +3782,12 @@ function avClassTable(x, opts){
 function avRegCourse(r){
   return (r && (r.course || (r.packageSnapshot && r.packageSnapshot.courseName))) || "";
 }
-function avLockInfo(regs, course){
-  var now=Date.now(), wanted=String(course||"").trim().toLowerCase(), best=null;
+function avLockInfo(regs, course, studentId){
+  var now=Date.now(), wanted=String(course||"").trim().toLowerCase(), sid=String(studentId||"").trim(), best=null;
   (regs||[]).forEach(function(r){
+    // A timetable lock belongs to one child, not every sibling enrolled
+    // in the same course under the family account.
+    if(sid && String(r&&r.id||"").trim()!==sid) return;
     var name=avRegCourse(r);
     if(wanted && String(name||"").trim().toLowerCase()!==wanted) return;
     var until=Number(r&&r.lockUntilTs||0);
@@ -4104,7 +4107,8 @@ window.loadAvailability=async function(opts){
     if(!staff&&!(opts.background&&nqRefreshBlocked(guards))) fillAvForms(regs);
     // Only the selected course is locked. Other enrolled courses stay editable.
     var course=($("avCourse")||{}).value||"";
-    var lock=staff?null:avLockInfo(regs, course);
+    var selectedStudent=($("avStudent")||{}).value||"";
+    var lock=staff?null:avLockInfo(regs, course, selectedStudent);
     if(fam) fam.classList.toggle("hidden",staff||!!lock);
     if(famTop) famTop.classList.toggle("hidden",staff);
     if(teach) teach.classList.toggle("hidden",currentUser.role!=="teacher");
