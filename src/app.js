@@ -1535,8 +1535,8 @@ async function handleSignal(from,payload){
       await pc2.setRemoteDescription({type:"answer",sdp:payload.sdp});
       await flushIceCandidates(from,pc2);
     }else if(payload.type==="candidate"&&payload.candidate){
-      var pc3=peers[from]; if(!pc3) return;
-      if(!pc3.remoteDescription||!pc3.remoteDescription.type){
+      var pc3=peers[from];
+      if(!pc3||!pc3.remoteDescription||!pc3.remoteDescription.type){
         pendingIce[from]=pendingIce[from]||[];
         if(pendingIce[from].length<100) pendingIce[from].push(payload.candidate);
       }else{
