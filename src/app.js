@@ -3964,13 +3964,11 @@ window.loadSchedule=async function(){
       var isStudent=currentUser.role==="student";
       var canCancel=staff && ["scheduled","requested"].indexOf(String(L.status||""))>-1 && (+L.startTs||0)>Date.now()+10*60000;
       var cancelLabel=currentUser&&currentUser.role==="admin"?"Cancel class":"Cancel lesson";
-      var isParent=currentUser.role==="parent";
-      var isStudent=currentUser.role==="student";
       var ownGroupCodes=roster.filter(function(x){return !!myIds[x.studentId];})
         .map(function(x){return x.studentId;}).filter(Boolean);
       var rowSid=roster.length===1?roster[0].studentId:
         (L.studentId||(ownGroupCodes.length===1?ownGroupCodes[0]:""));
-      var canJoinNow=joinable&&(!isGroup||!isParent||enrolled);
+      var canJoinNow=joinable&&(!isGroup||enrolled||(!isParent&&!isStudent));
       var joinControl="";
       if(canJoinNow){
         if(isGroup&&isParent&&ownGroupCodes.length>1){
