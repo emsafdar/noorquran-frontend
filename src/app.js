@@ -1272,15 +1272,14 @@ function onServerMsg(raw){
     if(m.you) myId=String(m.you).slice(0,32);
     (m.members||[]).forEach(function(p){ if(p&&p.id) peerNames[p.id]=((p.name||"Peer")+" ("+(p.role||"")+")"); });
     updatePeers(m.members||[]);
-    m.members.forEach(function(p){
-      if(p.id&&p.id!==myId&&myId>p.id) createOffer(p.id);
-    });
+    /* Existing peers initiate when they receive the new member's presence
+     * event. This also works when room members are on different workers. */
   }else if(m.kind==="presence"){
     if(m.event==="join"){
       if(m.clientId) peerNames[m.clientId]=((m.name||"Peer")+" ("+(m.role||"")+")");
       toast((m.name||"Peer")+" joined ("+(m.role||"")+")");
       addChat("System",(m.name||"Peer")+" joined.");
-      if(m.clientId&&m.clientId!==myId&&myId>m.clientId) createOffer(m.clientId);
+      if(m.clientId&&m.clientId!==myId) createOffer(m.clientId);
       refreshPeerCount();
     }else if(m.event==="leave"){
       if(m.clientId&&peers[m.clientId]){ try{peers[m.clientId].close();}catch(e){} delete peers[m.clientId]; }
@@ -1291,6 +1290,7 @@ function onServerMsg(raw){
     }
   }else if(m.kind==="signal"){
     if(m.to&&m.to!==myId) return;
+    if(m.from) peerNames[m.from]=((m.fromName||"Peer")+" ("+(m.role||"")+")");
     handleSignal(m.from,m.payload);
   }else if(m.kind==="chat"){
     if(m.fromId===myId) return;
