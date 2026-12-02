@@ -294,7 +294,8 @@ var RPC = {
   listBookings: function (o) { return get("/api/bookings/", o); },
   decideBooking: function (o) {
     return post("/api/bookings/" + o.id + "/decide/", {
-      approve: o.approve, startTs: o.startTs, durMin: o.durMin, teacher: o.teacher
+      approve: o.approve, studentId: o.studentId, startTs: o.startTs,
+      durMin: o.durMin, teacher: o.teacher
     });
   },
 
