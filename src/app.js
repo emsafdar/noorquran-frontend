@@ -4353,17 +4353,15 @@ window.loadQuizzes=async function(){
       "<span class='muted'>No quizzes sent yet.</span>";
 
     if(currentUser.role==="parent"){
-      publishedHtml=sentQs.length?sentQs.map(function(q){
-        return quizCard(q,false).replace("</div>","<div style='margin-top:8px'><button class='btn green small' onclick='openQuizModal(\""+esc(q.id)+"\")'>Start for a child</button></div></div>");
-      }).join(""):publishedHtml;
       var parentResults=attempts.length?attempts.map(function(a){
-        return "<div style='border:1px solid var(--line);border-radius:10px;padding:9px;margin:6px 0'>"+
-          "<b>"+esc(a.studentName||"Child")+"</b> · "+esc(a.quizTitle||"Quiz")+
-          "<div class='muted' style='font-size:12px'>"+esc(a.course||"")+" · Score "+(+a.score||0)+"/"+(+a.total||0)+
+        var score=+a.score||0, total=+a.total||0;
+        return "<div style='border:1px solid var(--line);border-radius:10px;padding:10px;margin:7px 0'>"+
+          "<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><b style='flex:1'>"+esc(a.quizTitle||"Quiz")+"</b><span class='pill paid'>Marked</span></div>"+
+          "<div style='margin-top:5px'><b>"+esc(a.studentName||"Child")+"</b></div>"+
+          "<div class='muted' style='font-size:12px'>"+esc(a.course||"")+" · Result: <b>"+score+"/"+total+"</b> ("+(total?Math.round(score/total*100):0)+"%)"+
           (a.ts?" · "+esc(fmtWhen(a.ts)):"")+"</div></div>";
-      }).join(""):"<span class='muted'>No quiz submissions yet.</span>";
-      box.innerHTML=quizGroupHtml("Published Quizzes",publishedHtml)+
-        quizGroupHtml("Children's Quiz Results",parentResults);
+      }).join(""):"<span class='muted'>No marked quizzes or results yet.</span>";
+      box.innerHTML=quizGroupHtml("Children's Marked Quizzes & Results",parentResults);
       return;
     }
 
