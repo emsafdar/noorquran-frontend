@@ -45,7 +45,12 @@
       <div class="top-actions">
         <div class="acct-wrap">
           <span id="accountWelcome" class="acct-welcome hidden"></span>
-          <button id="homeDashboardBtn" class="top-auth-btn home-dashboard-btn hidden" onclick="goPortal()">My Dashboard</button>
+          <div id="homeHeaderActions" class="home-header-actions hidden">
+            <button id="homeDashboardBtn" class="home-dashboard-btn" onclick="goPortal()">My Dashboard</button>
+            <button id="homeLogoutBtn" class="home-logout-btn" onclick="doLogout()" aria-label="Logout" title="Logout">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+            </button>
+          </div>
           <div id="topAuth" class="top-auth hidden">
             <button id="authLoginBtn" class="top-auth-btn" onclick="showView('account')" aria-label="Login">Login</button>
             <button id="authRegBtn" class="top-auth-btn" onclick="showView('register')">Register</button>
