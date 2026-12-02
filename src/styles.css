@@ -1226,16 +1226,26 @@ body.portal-mode .chat-drawer-head{
   .dash-nav .nav-ico{width:auto}
   .dash-nav .nav-sub{margin-left:0;padding:4px 4px 6px;border-left:0}
   .dash-nav .nav-sub button{justify-content:center;padding:7px 4px;font-size:11px}
-  .dash-sidebar:hover{width:240px;box-shadow:6px 0 26px rgba(0,0,0,.28)}
-  .dash-sidebar:hover .dash-nav{padding:12px 10px}
+  .dash-sidebar:hover,
+  .dash-sidebar:focus-within{width:240px;box-shadow:6px 0 26px rgba(0,0,0,.28)}
+  .dash-sidebar:hover .dash-nav,
+  .dash-sidebar:focus-within .dash-nav{padding:12px 10px}
   .dash-sidebar:hover .dash-nav button,
-  .dash-sidebar:hover .nav-group-toggle{justify-content:flex-start;padding:9px 12px}
-  .dash-sidebar:hover .dash-nav .nav-lbl{display:block}
-  .dash-sidebar:hover .nav-group-toggle .nav-caret{display:inline-flex}
-  .dash-sidebar:hover .dash-nav .pill{display:inline-flex}
-  .dash-sidebar:hover .dash-nav .nav-ico{width:20px}
-  .dash-sidebar:hover .nav-sub{margin-left:20px;padding:2px 0 2px 12px;border-left:1px solid rgba(255,255,255,.12)}
-  .dash-sidebar:hover .nav-sub button{justify-content:flex-start;padding:7px 10px;font-size:12.5px}
+  .dash-sidebar:hover .nav-group-toggle,
+  .dash-sidebar:focus-within .dash-nav button,
+  .dash-sidebar:focus-within .nav-group-toggle{justify-content:flex-start;padding:9px 12px}
+  .dash-sidebar:hover .dash-nav .nav-lbl,
+  .dash-sidebar:focus-within .dash-nav .nav-lbl{display:block}
+  .dash-sidebar:hover .nav-group-toggle .nav-caret,
+  .dash-sidebar:focus-within .nav-group-toggle .nav-caret{display:inline-flex}
+  .dash-sidebar:hover .dash-nav .pill,
+  .dash-sidebar:focus-within .dash-nav .pill{display:inline-flex}
+  .dash-sidebar:hover .dash-nav .nav-ico,
+  .dash-sidebar:focus-within .dash-nav .nav-ico{width:20px}
+  .dash-sidebar:hover .nav-sub,
+  .dash-sidebar:focus-within .nav-sub{margin-left:20px;padding:2px 0 2px 12px;border-left:1px solid rgba(255,255,255,.12)}
+  .dash-sidebar:hover .nav-sub button,
+  .dash-sidebar:focus-within .nav-sub button{justify-content:flex-start;padding:7px 10px;font-size:12.5px}
   .dash-main{padding:18px 14px 26px}
   .dash-head h2{font-size:20px}
 }
@@ -1268,13 +1278,15 @@ body.portal-mode .chat-drawer-head{
   body.portal-mode #accountName{display:none!important}
   .dash-shell{--sbw:62px;grid-template-columns:62px minmax(0,1fr)}
   .dash-sidebar{width:62px}
-  .dash-sidebar:hover{width:62px;box-shadow:none}
-  .dash-sidebar:hover .dash-nav{padding:10px 8px}
-  .dash-sidebar:hover .dash-nav button,.dash-sidebar:hover .nav-group-toggle{justify-content:center;padding:10px 8px}
-  .dash-sidebar:hover .dash-nav .nav-lbl,.dash-sidebar:hover .dash-nav .pill,.dash-sidebar:hover .nav-group-toggle .nav-caret{display:none}
-  .dash-sidebar:hover .dash-nav .nav-ico{width:auto}
-  .dash-sidebar:hover .nav-sub{margin-left:0;padding:4px 4px 6px;border-left:0}
-  .dash-sidebar:hover .nav-sub button{justify-content:center;padding:7px 4px;font-size:11px}
+  .dash-sidebar:hover,.dash-sidebar:focus-within{width:62px;box-shadow:none}
+  .dash-sidebar:hover .dash-nav,.dash-sidebar:focus-within .dash-nav{padding:10px 8px}
+  .dash-sidebar:hover .dash-nav button,.dash-sidebar:hover .nav-group-toggle,
+  .dash-sidebar:focus-within .dash-nav button,.dash-sidebar:focus-within .nav-group-toggle{justify-content:center;padding:10px 8px}
+  .dash-sidebar:hover .dash-nav .nav-lbl,.dash-sidebar:hover .dash-nav .pill,.dash-sidebar:hover .nav-group-toggle .nav-caret,
+  .dash-sidebar:focus-within .dash-nav .nav-lbl,.dash-sidebar:focus-within .dash-nav .pill,.dash-sidebar:focus-within .nav-group-toggle .nav-caret{display:none}
+  .dash-sidebar:hover .dash-nav .nav-ico,.dash-sidebar:focus-within .dash-nav .nav-ico{width:auto}
+  .dash-sidebar:hover .nav-sub,.dash-sidebar:focus-within .nav-sub{margin-left:0;padding:4px 4px 6px;border-left:0}
+  .dash-sidebar:hover .nav-sub button,.dash-sidebar:focus-within .nav-sub button{justify-content:center;padding:7px 4px;font-size:11px}
   .dash-stats,.st-stats,.st-progress-grid{grid-template-columns:1fr 1fr;gap:9px}
   .st-hero-actions{width:100%}
   .st-hero-actions .btn{flex:1}
