@@ -4775,7 +4775,7 @@ window.saveStudentForm=async function(){
       await loadRequests();
       var studentField=$("tbs_"+bookingId);
       if(studentField) studentField.value=r.id;
-      toast("Login-ready student admission created. Share any new temporary password privately.");
+      toast(r.existing?"Existing student admission linked to the trial request.":"Login-ready student admission created. Share any new temporary password privately.");
     }else{
       m.textContent="✓ Saved — Student ID "+r.id;
       toast("Student saved.");
