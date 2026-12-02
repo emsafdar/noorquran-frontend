@@ -2541,3 +2541,74 @@ body.portal-mode .home-public-header{display:none!important}
   .topbar-in{flex-wrap:nowrap;row-gap:0}
   .top-actions{order:0;flex-basis:auto}
 }
+
+
+/* Refined public header palette — ivory, deep Quran green and warm gold */
+body:not(.portal-mode) .topbar{
+  background:#fffdf8;
+  color:#123126;
+  border-bottom:1px solid #e8e5d9;
+  box-shadow:0 4px 16px rgba(7,61,45,.045);
+}
+body:not(.portal-mode) .langbar{
+  background:linear-gradient(105deg,#052f23 0%,#073d2d 58%,#0b6042 100%);
+  border-bottom:1px solid rgba(215,174,85,.38);
+}
+body:not(.portal-mode) .top-contact{color:#e9f2eb}
+body:not(.portal-mode) .lang-btn{
+  color:#f4e7c2;
+  border-color:rgba(215,174,85,.55);
+  background:rgba(255,255,255,.055);
+  border-radius:7px;
+}
+body:not(.portal-mode) .lang-btn:hover{
+  color:#fff;
+  border-color:#d7ae55;
+  background:rgba(215,174,85,.13);
+}
+body:not(.portal-mode) .brand{color:#073d2d}
+body:not(.portal-mode) .brand small{color:#68796f;opacity:1}
+body:not(.portal-mode) .brand-mark{
+  background:linear-gradient(145deg,#edf4ee,#dcebe2);
+  color:#07583b;
+  box-shadow:inset 0 0 0 1px rgba(7,88,59,.08);
+}
+body:not(.portal-mode) .top-auth-btn{
+  background:#07583b;
+  color:#fff;
+  border:1px solid #07583b;
+  box-shadow:0 3px 9px rgba(7,88,59,.12);
+}
+body:not(.portal-mode) .top-auth-btn:hover{
+  background:#0b6b4f;
+  border-color:#0b6b4f;
+}
+.home-header-actions{display:flex;align-items:center;gap:8px}
+.home-dashboard-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:40px;padding:0 18px;border-radius:7px;
+  border:1px solid #07583b;background:#07583b;color:#fff;
+  font-size:12px;font-weight:700;letter-spacing:.01em;
+  cursor:pointer;white-space:nowrap;
+  box-shadow:0 3px 10px rgba(7,88,59,.13);
+  transition:background .18s,border-color .18s,transform .18s,box-shadow .18s;
+}
+.home-dashboard-btn:hover{
+  background:#0b6b4f;border-color:#0b6b4f;
+  transform:translateY(-1px);box-shadow:0 5px 13px rgba(7,88,59,.18);
+}
+.home-logout-btn{
+  width:40px;height:40px;display:inline-grid;place-items:center;
+  padding:0;border-radius:7px;cursor:pointer;
+  border:1px solid #d7ae55;background:#f8f6ef;color:#07583b;
+  transition:background .18s,color .18s,border-color .18s,transform .18s;
+}
+.home-logout-btn svg{width:18px;height:18px}
+.home-logout-btn:hover{
+  background:#d7ae55;color:#073d2d;border-color:#c69b3f;transform:translateY(-1px);
+}
+@media(max-width:560px){
+  .home-header-actions{gap:5px}
+  .home-dashboard-btn{min-height:36px;padding:0 11px;font-size:10.5px}
+  .home-logout-btn{width:36px;height:36px}
+}
