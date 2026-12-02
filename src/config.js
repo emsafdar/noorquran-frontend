@@ -473,6 +473,22 @@ NQSocket.prototype.addEventListener = function (type, cb) {
   if (this._listeners[type]) this._listeners[type].push(cb);
 };
 
+/* Start (or switch) the classroom connection only after app.js supplies a
+ * real lesson room. RPC calls create this adapter too, but must not connect
+ * to a fake "lobby" room. */
+NQSocket.prototype.connect = function (room) {
+  var next = String(room || "lobby");
+  if (this._room !== next) {
+    this._room = next;
+    if (this._ws) {
+      var old = this._ws;
+      this._ws = null;
+      try { old.close(); } catch (e) {}
+    }
+  }
+  this._connect();
+};
+
 NQSocket.prototype.removeEventListener = function (type, cb) {
   var list = this._listeners[type] || [];
   var i = list.indexOf(cb);
