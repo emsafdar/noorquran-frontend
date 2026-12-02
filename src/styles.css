@@ -2656,3 +2656,25 @@ body.classroom-modal-open>main{pointer-events:none}
   .classroom-modal-header span{font-size:11px}
   .classroom-modal-body{padding:6px}
 }
+
+/* Parent fees: responsive invoice table */
+.fee-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.fee-table{width:100%;border-collapse:collapse;min-width:850px;font-size:13px;text-align:left}
+.fee-table th{padding:11px 10px;background:#f1f6f2;color:#244b39;font-weight:700;white-space:nowrap;border-bottom:1px solid var(--line)}
+.fee-table td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.fee-table tbody tr:last-child td{border-bottom:0}
+.fee-table td small{display:block;margin-top:4px;color:var(--muted,#68756d);font-size:11px;line-height:1.4}
+.fee-table .fee-overdue{color:#a22;font-weight:700}
+@media(max-width:760px){
+  .fee-table-wrap{overflow:visible;border:0;background:transparent}
+  .fee-table{display:block;min-width:0;border-collapse:separate;border-spacing:0}
+  .fee-table thead{display:none}
+  .fee-table tbody{display:grid;gap:10px}
+  .fee-table tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .fee-table td{display:block;min-width:0;padding:8px 0;border:0;border-bottom:1px solid #edf1ed;overflow-wrap:anywhere}
+  .fee-table td:before{content:attr(data-label);display:block;margin-bottom:4px;color:#64746a;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .fee-table td:first-child{grid-column:1/-1}
+  .fee-table td:last-child{grid-column:1/-1;border-bottom:0}
+  .fee-table td[colspan]{grid-column:1/-1}
+  .fee-table .btn{white-space:normal}
+}
