@@ -2041,7 +2041,7 @@ function lessonCancelled(L){
   return status==="cancelled"||status==="canceled";
 }
 function classIsOpen(L){
-  var st=Number(L&&L.startTs||0), dur=Math.max(30,Number(L&&L.durMin||30));
+  var st=Number(L&&L.startTs||0), dur=Math.max(1,Number(L&&L.durMin||30));
   var status=String((L&&L.status)||"").toLowerCase();
   if(!st || ["scheduled","live"].indexOf(status)<0) return false;
   var now=Date.now();
@@ -2096,7 +2096,7 @@ window.teacherStartClass=function(btn){ return portalStartClass(btn, "teacher");
 window.updateStartClassButtons=function(){
   document.querySelectorAll("[data-start-class='1']").forEach(function(btn){
     var st=Number(btn.getAttribute("data-start-ts")||0);
-    var dur=Math.max(30,Number(btn.getAttribute("data-dur")||30));
+    var dur=Math.max(1,Number(btn.getAttribute("data-dur")||30));
     var status=String(btn.getAttribute("data-status")||"").toLowerCase();
     var open=!!st && (status==="live" || (["cancelled","canceled","ended"].indexOf(status)<0 &&
       Date.now()>=st && Date.now()<st+dur*60000));
