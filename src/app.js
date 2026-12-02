@@ -1069,9 +1069,10 @@ window.selectAyah=function(i,emit){
   if(!readerVerses||i<0||i>=readerVerses.length) return;
   ayahIdx=i; renderQuran();
   if(emit&&currentRole!=="observer"&&currentRoom&&socketOpen) sendSync({kind:"highlight",surah:readerSurah,ayah:ayahIdx});
-  if(emit){ var ap=$("autoPlayChk"); if(!ap||ap.checked) playAyahAudio(true); }
+  if(emit&&currentRole!=="observer"){ var ap=$("autoPlayChk"); if(!ap||ap.checked) playAyahAudio(true); }
 };
 window.syncAyah=function(){
+  if(currentRole==="observer") return;
   sendSync({kind:"ayah",surah:readerSurah,ayah:ayahIdx});
   if(currentRoom&&socketOpen) sendSync({kind:"highlight",surah:readerSurah,ayah:ayahIdx});
   toast("Ayah synced to peer: Surah "+readerSurah+" ayah "+(ayahIdx+1));
@@ -1081,6 +1082,7 @@ function stopAyahAudio(){ try{ var a=$("ayahAudio"); if(a){ a.pause(); } var b=$
 function reciterFolder(){ var s=$("reciterSel"); return (s&&s.value)||"Alafasy_128kbps"; }
 function playSpeed(){ var s=$("speedSel"); return (s&&+s.value)||1; }
 window.playAyahAudio=function(quiet){
+  if(currentRole==="observer") return;
   var a=$("ayahAudio"); if(!a||!readerVerses||typeof readerSurah!=="number") { if(!quiet) toast("Audio needs a numbered surah (online)."); return; }
   var url="https://everyayah.com/data/"+reciterFolder()+"/"+pad3(readerSurah)+pad3(ayahIdx+1)+".mp3";
   var btn=$("ayahAudioBtn");
@@ -1100,6 +1102,7 @@ window.playAyahAudio=function(quiet){
 function reciterName(){ var s=$("reciterSel"); if(!s) return "Alafasy"; return s.options[s.selectedIndex]?s.options[s.selectedIndex].text:"Alafasy"; }
 function setVoiceStatus(t){ var v=$("voiceStatus"); if(v) v.textContent=t; }
 window.speakTranslation=function(){
+  if(currentRole==="observer") return;
   try{
     if(!("speechSynthesis" in window)){ toast("Translation voice not supported in this browser."); return; }
     if(window.speechSynthesis.speaking){ window.speechSynthesis.cancel(); setVoiceStatus("🔊 Translation voice stopped."); return; }
@@ -1115,6 +1118,7 @@ window.speakTranslation=function(){
 /* ---------- book page + pointer highlighter ---------- */
 var ptrOn=false, lastPtrSend=0, peerPtrTimer=null;
 window.toggleBookPage=function(){
+  if(currentRole==="observer") return;
   var w=$("bookWrap"); if(!w) return;
   w.classList.toggle("bookpage");
   var on=w.classList.contains("bookpage");
@@ -1122,6 +1126,7 @@ window.toggleBookPage=function(){
   toast(on?"Book page view — like a Mushaf page.":"Normal reader view.");
 };
 window.togglePointer=function(){
+  if(currentRole==="observer") return;
   ptrOn=!ptrOn;
   var b=$("ptrBtn"); if(b) b.textContent=ptrOn?"👆 Pointer: on":"👆 Pointer: off";
   var o=$("ownPointer"); if(o) o.classList.toggle("hidden",!ptrOn);
@@ -1263,6 +1268,7 @@ window.sendChat=function(){
   if(s&&socketOpen&&currentRoom){ try{ s.send(JSON.stringify({t:"chat",room:currentRoom,fromName:$("cName").value||"Guest",fromId:myId,text:t})); }catch(e){} }
 };
 function sendSync(data){
+  if(currentRole==="observer") return;
   var s=ensureSocket();
   if(s&&socketOpen&&currentRoom){ try{ s.send(JSON.stringify({t:"sync",room:currentRoom,fromId:myId,data:data})); }catch(e){} }
 }
@@ -1280,7 +1286,7 @@ function onServerMsg(raw){
       if(m.clientId) peerNames[m.clientId]=((m.name||"Peer")+" ("+(m.role||"")+")");
       toast((m.name||"Peer")+" joined ("+(m.role||"")+")");
       addChat("System",(m.name||"Peer")+" joined.");
-      if(m.clientId&&m.clientId!==myId) createOffer(m.clientId);
+      if(m.clientId&&m.clientId!==myId&&currentRole!=="observer") createOffer(m.clientId);
       refreshPeerCount();
     }else if(m.event==="leave"){
       if(m.clientId&&peers[m.clientId]){ try{peers[m.clientId].close();}catch(e){} delete peers[m.clientId]; }
@@ -1484,9 +1490,25 @@ function applyClassroomRoleUI(){
   var nameInput=$("cName"); if(nameInput){if(currentUser){nameInput.value=currentUser.name||"";if(nameInput.parentElement)nameInput.parentElement.classList.add("hidden");}else if(nameInput.parentElement)nameInput.parentElement.classList.remove("hidden");}
   if(roleSel&&currentUser&&roleSel.parentElement) roleSel.parentElement.classList.add("hidden");
   var intro=$("classroomIntro");
-  if(intro) intro.textContent=isParent?"Choose your child's live class below to observe. Your camera, microphone, chat and classroom controls are disabled.":(isAdmin?"Monitor active classes as an observer. Your camera and microphone stay off.":(isStudent?"Join your scheduled class with the Room ID shown in Classes. Allow camera and mic when prompted.":"Join your class from the scheduled Classes list."));
+  if(intro) intro.textContent=isParent?"Select your child and choose Observe live class. You can watch the teacher and student; your camera, microphone and classroom controls are disabled.":(isAdmin?"Monitor active classes as an observer. Your camera and microphone stay off.":(isStudent?"Join your scheduled class with the Room ID shown in Classes. Allow camera and mic when prompted.":"Join your class from the scheduled Classes list."));
   var liveCard=$("liveRoomsCard");
   if(liveCard) liveCard.classList.toggle("hidden",!!isStudent);
+  var roomRow=$("cRoom")&&$("cRoom").parentElement&&$("cRoom").parentElement.parentElement;
+  if(roomRow) roomRow.classList.toggle("hidden",!!isParent);
+  if(isParent){
+    var liveList=$("liveList"); if(liveList) liveList.classList.add("hidden");
+    var localTile=$("localVideo")&&$("localVideo").closest(".video-tile"); if(localTile) localTile.classList.add("hidden");
+    var grid=$("videoGrid"); if(grid) grid.classList.add("observer-mode");
+    ["quranActionControls","quranOptionsControls","teacherReaderTools"].forEach(function(id){var el=$(id);if(el)el.classList.add("hidden");});
+    var quran=$("bookWrap"); if(quran){quran.style.pointerEvents="none";quran.style.userSelect="none";}
+    var boardTab=document.querySelector('[data-tab="board"]'); if(boardTab) boardTab.classList.add("hidden");
+    var boardPane=$("tab-board"); if(boardPane) boardPane.classList.add("hidden");
+    if(!currentRoom&&$("roomStatus")) $("roomStatus").textContent="Select your child below to check for a live class.";
+  }else{
+    var localTile2=$("localVideo")&&$("localVideo").closest(".video-tile"); if(localTile2) localTile2.classList.remove("hidden");
+    var grid2=$("videoGrid"); if(grid2) grid2.classList.remove("observer-mode");
+    var quran2=$("bookWrap"); if(quran2){quran2.style.pointerEvents="";quran2.style.userSelect="";}
+  }
   var progTab=$("tab-progress"), progBtn=$("tabBtnProgress");
   if(progTab) progTab.classList.toggle("hidden",!!isReadOnly);
   if(progBtn) progBtn.classList.toggle("hidden",!!isReadOnly);
@@ -1733,6 +1755,7 @@ function drawRemote(d){
   bctx.strokeStyle=d.color||"#0b6b4f"; bctx.beginPath(); bctx.moveTo(d.x0,d.y0); bctx.lineTo(d.x1,d.y1); bctx.stroke();
 }
 window.clearBoard=function(emit){
+  if(currentRole==="observer") return;
   var c=$("whiteboard"); if(!c) return;
   bctx.clearRect(0,0,c.width,c.height);
   if(emit) sendSync({kind:"clear"});
