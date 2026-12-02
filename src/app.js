@@ -1408,7 +1408,7 @@ window.loadLiveRooms=async function(){
         if(previous&&Array.prototype.some.call(select.options,function(o){return o.value===previous;})) select.value=previous;
       }
       if(!rooms.length) box.innerHTML="<span class='muted'>None of your children's classes is live right now.</span>";
-      else box.innerHTML=rooms.map(function(x){return "<div class='muted' style='margin:4px 0'>"+esc(x.student||"Child")+" · "+esc(x.course||"Class")+" · "+esc(x.teacher||"Teacher")+" — LIVE</div>";}).join("");
+      else box.innerHTML=rooms.map(function(x){return "<div class='muted' style='margin:4px 0'>"+esc(x.student||"Child")+" · "+esc(x.course||"Class")+" · "+esc(x.teacher||"Teacher")+" — "+(x.status==="live"?"LIVE":"Starting soon")+"</div>";}).join("");
       window.parentLiveRoomMap=map;
       loadParentLiveProgress();
       return;
@@ -1420,7 +1420,7 @@ window.loadLiveRooms=async function(){
       var title=x.course||"Live class";
       var sub=x.student||x.teacher||x.short;
       return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
-        "<b>"+esc(title)+"</b> <span class='pill paid'>LIVE</span><br><span class='muted'>"+esc(sub)+ago+"</span><br>"+
+        "<b>"+esc(title)+"</b> <span class='pill paid'>"+(x.status==="live"?"LIVE":"STARTING SOON")+"</span><br><span class='muted'>"+esc(sub)+ago+"</span><br>"+
         "<div style='margin-top:6px'><button class='btn line small' onclick=\"observeRoom('"+esc(x.short)+"')\">Observe class</button></div></div>";
     }).join("");
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
@@ -1442,7 +1442,7 @@ window.loadParentLiveProgress=async function(){
       (attendanceRows?"<div style='margin-top:5px'><b>Recent class attendance</b>"+attendanceRows+"</div>":"")+
       "<div style='margin-top:5px'><b>Sabaq:</b> "+esc(p.sabaq||"—")+" · <b>Sabqi:</b> "+esc(p.sabqi||"—")+" · <b>Manzil:</b> "+esc(p.manzil||"—")+"</div>"+
       (latest?"<div style='margin-top:6px'><b>Latest class report:</b> "+esc(latest.progressReport||"—")+"</div><div><b>Homework:</b> "+esc(latest.homeworkDetail||"—")+"</div>"+(latest.teacherRemarks?"<div><b>Teacher remarks:</b> "+esc(latest.teacherRemarks)+"</div>":""):"<div class='muted' style='margin-top:6px'>No class report submitted yet.</div>")+
-      (room?"<div class='muted' style='margin-top:6px'>Live now: "+esc(room.course||"Class")+" with "+esc(room.teacher||"teacher")+"</div>":"<div class='muted' style='margin-top:6px'>No live class for this child right now.</div>");
+      (room?"<div class='muted' style='margin-top:6px'>"+(room.status==="live"?"Live now: ":"Starting soon: ")+esc(room.course||"Class")+" with "+esc(room.teacher||"teacher")+"</div>":"<div class='muted' style='margin-top:6px'>No live class for this child right now.</div>");
   }catch(e){box.textContent=friendlyErr(e);}
 };
 window.parentObserveSelected=function(){
