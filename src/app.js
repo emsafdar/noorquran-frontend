@@ -1840,6 +1840,7 @@ function classIsOpen(L){
   var st=Number(L&&L.startTs||0), dur=Math.max(30,Number(L&&L.durMin||30));
   var status=String((L&&L.status)||"").toLowerCase();
   if(!st || ["scheduled","live"].indexOf(status)<0) return false;
+  if(status==="live") return true;
   var now=Date.now();
   return now>=st && now<=st+dur*60000;
 }
@@ -1888,8 +1889,8 @@ window.updateStartClassButtons=function(){
     var st=Number(btn.getAttribute("data-start-ts")||0);
     var dur=Math.max(30,Number(btn.getAttribute("data-dur")||30));
     var status=String(btn.getAttribute("data-status")||"").toLowerCase();
-    var open=!!st && ["cancelled","canceled","ended"].indexOf(status)<0 &&
-      Date.now()>=st && Date.now()<=st+dur*60000;
+    var open=!!st && (status==="live" || (["cancelled","canceled","ended"].indexOf(status)<0 &&
+      Date.now()>=st && Date.now()<=st+dur*60000));
     btn.disabled=!open;
     btn.classList.toggle("green",open);
     btn.classList.toggle("line",!open);
