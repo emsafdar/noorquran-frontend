@@ -422,6 +422,16 @@ function liveClassRoleForUser(){
   return currentUser&&["admin","teacher","student","parent"].indexOf(currentUser.role)>=0?currentUser.role:"";
 }
 window.showView=function(name){
+  if(name!=="register"&&addChildMode) addChildMode=false;
+  if(name==="register"&&!addChildMode){
+    var rt=$("regTitle"),ri=$("regIntro"),rc=$("regChildCount"),rs=$("regSelf"),rk=$("regKindChoices"),rb=$("rgBtnFam");
+    if(rt) rt.textContent="Register";
+    if(ri) ri.textContent="Create your login in seconds. No waiting for approval — your login works instantly.";
+    if(rc) rc.classList.remove("hidden");
+    if(rs) rs.classList.remove("hidden");
+    if(rk) rk.classList.remove("hidden");
+    if(rb) rb.textContent="Create family accounts";
+  }
   var classroomRequested=name==="classroom";
   var portalRole=classroomRequested&&currentUser?(
     currentUser.role==="admin"?"admin":
