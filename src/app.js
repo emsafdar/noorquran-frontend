@@ -1706,7 +1706,15 @@ window.saveProgress=async function(){
   var m=$("progressMsg"); m.textContent="Saving...";
   if(!isTeacher()){ m.textContent="Only teachers can save progress."; return; }
   try{
-    await rpc("updateProgress",authPayload({studentId:$("prStudent").value.trim(),sabaq:$("prSabaq").value,sabqi:$("prSabqi").value,manzil:$("prManzil").value,attendance:+$("prAtt").value||0,note:$("progressNote").value}));
+    var progressPayload={studentId:$("prStudent").value.trim(),sabaq:$("prSabaq").value,
+      sabqi:$("prSabqi").value,manzil:$("prManzil").value,note:$("progressNote").value};
+    var attendanceInput=$("prAtt");
+    if(attendanceInput&&attendanceInput.dataset.original!==undefined&&
+       String(attendanceInput.value)!==attendanceInput.dataset.original){
+      progressPayload.attendance=+attendanceInput.value||0;
+    }
+    await rpc("updateProgress",authPayload(progressPayload));
+    if(attendanceInput) attendanceInput.dataset.original=String(attendanceInput.value);
     m.textContent="✓ Saved."; toast("Progress saved.");
   }catch(e){ m.textContent=friendlyErr(e); }
 };
@@ -1790,7 +1798,10 @@ async function loadClassroomProgress(sid){
   try{
     var r=await rpc("getProgress",{studentId:sid});
     var p=r.progress||{};
-    if($("prAtt")) $("prAtt").value=p.attendance||0;
+    if($("prAtt")){
+      $("prAtt").value=p.attendance||0;
+      $("prAtt").dataset.original=String(p.attendance||0);
+    }
     if($("prSabaq")) $("prSabaq").value=p.sabaq||"";
     if($("prSabqi")) $("prSabqi").value=p.sabqi||"";
     if($("prManzil")) $("prManzil").value=p.manzil||"";
@@ -4982,12 +4993,24 @@ window.viewStudent=async function(sid){
       "<div class='row2'><div><label class='f'>Manzil</label><input id='sdManzil' value='"+esc(p.manzil||"")+"'></div><div><label class='f'>Attendance (total)</label><input id='sdAtt' type='number' value='"+esc(String(p.attendance||0))+"'></div></div>"+
       "<label class='f'>Teacher note</label><input id='sdNote' value='"+esc(p.note||"")+"'>"+
       "<div style='display:flex;gap:8px;margin-top:8px;align-items:center'><button class='btn green small' onclick=\"saveStudentProgress('"+esc(sid)+"')\">Save progress</button><span id='sdMsg' class='muted'></span></div>";
+    if($("sdAtt")) $("sdAtt").dataset.original=String(p.attendance||0);
   }catch(e){ d.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span> <button class='btn line small' onclick=\"closeStudentDetail()\">Close</button>"; }
 };
 window.saveStudentProgress=async function(sid){
   var m=$("sdMsg"); if(m) m.textContent="Saving...";
-  try{ await rpc("updateProgress",authPayload({studentId:sid,sabaq:$("sdSabaq").value,sabqi:$("sdSabqi").value,manzil:$("sdManzil").value,attendance:+$("sdAtt").value||0,note:$("sdNote").value})); if(m) m.textContent="✓ Saved."; toast("Progress saved."); }
-  catch(e){ if(m) m.textContent=friendlyErr(e); }
+  try{
+    var payload={studentId:sid,sabaq:$("sdSabaq").value,sabqi:$("sdSabqi").value,
+      manzil:$("sdManzil").value,note:$("sdNote").value};
+    var attendanceInput=$("sdAtt");
+    if(attendanceInput&&attendanceInput.dataset.original!==undefined&&
+       String(attendanceInput.value)!==attendanceInput.dataset.original){
+      payload.attendance=+attendanceInput.value||0;
+    }
+    await rpc("updateProgress",authPayload(payload));
+    if(attendanceInput) attendanceInput.dataset.original=String(attendanceInput.value);
+    if(m) m.textContent="✓ Saved.";
+    toast("Progress saved.");
+  }catch(e){ if(m) m.textContent=friendlyErr(e); }
 };
 
 /* ---------- student home dashboard ---------- */
