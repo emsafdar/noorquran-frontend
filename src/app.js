@@ -1391,7 +1391,9 @@ function addChat(who,text){
   if(box.querySelector(".muted")&&box.children.length===1) box.innerHTML="";
   var d=document.createElement("div"); d.className="chatmsg";
   d.innerHTML="<b>"+esc(who)+":</b> "+esc(text);
-  box.appendChild(d); box.scrollTop=box.scrollHeight;\n  var drawer=$("classChatDrawer");\n  if(who!=="You"&&(!drawer||drawer.classList.contains("hidden")||!drawer.classList.contains("open"))){classChatUnreadCount++;updateClassChatUnread();}
+  box.appendChild(d); box.scrollTop=box.scrollHeight;
+  var drawer=$("classChatDrawer");
+  if(who!=="You"&&(!drawer||drawer.classList.contains("hidden")||!drawer.classList.contains("open"))){classChatUnreadCount++;updateClassChatUnread();}
 }
 window.sendChat=function(){
   var inp=$("chatInput"); var t=inp.value.trim(); if(!t) return;
