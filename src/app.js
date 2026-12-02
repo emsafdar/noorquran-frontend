@@ -332,6 +332,9 @@ window.switchParentTab=function(t){
   if(!PARENT_PANES[t]) t="children";
   currentParentTab=t;
   var groupTip=$("groupClassTip"); if(groupTip) groupTip.classList.remove("hidden");
+  var avIntro=$("avIntro"), avTitle=$("cardAvailability")&&$("cardAvailability").querySelector("h3");
+  if(avTitle) avTitle.textContent="Availability & Class Timetable";
+  if(avIntro) avIntro.textContent="Choose your course, then pick a package or send custom availability. Each course locks for 30 days after scheduling; other courses stay editable.";
   Object.keys(PARENT_PANES).forEach(function(k){ var el=$("ptab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
   document.querySelectorAll("[data-ptab]").forEach(function(b){ b.classList.toggle("active",b.getAttribute("data-ptab")===t); });
   try{
@@ -351,6 +354,10 @@ window.switchParentTab=function(t){
 window.switchStudentTab=function(t){
   if(!STUDENT_PANES[t]) t="home";
   currentStudentTab=t;
+  var avIntro=$("avIntro"), avTitle=$("cardAvailability")&&$("cardAvailability").querySelector("h3");
+  if(avTitle) avTitle.textContent="Availability & Class Timetable";
+  if(avIntro) avIntro.textContent="Choose your course, then pick a package or send custom availability. Each course locks for 30 days after scheduling; other courses stay editable.";
+  var groupTip=$("groupClassTip"); if(groupTip) groupTip.classList.add("hidden");
   Object.keys(STUDENT_PANES).forEach(function(k){ var el=$("stab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
   document.querySelectorAll("[data-stab]").forEach(function(b){ b.classList.toggle("active",b.getAttribute("data-stab")===t); });
   try{
