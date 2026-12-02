@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=classroom-focus-2026-12-03-v1">
+<link rel="stylesheet" href="src/styles.css?v=class-chat-drawer-2026-12-03-v1">
 </head>
 <body class="home-mode public-mode">
 
@@ -248,20 +248,24 @@
           <button class="btn green small" onclick="submitClassReport()">Submit report &amp; assign homework</button> <span id="endClassMsg" class="muted"></span>
         </div>
       </div>
-      <div class="card">
-        <h3 class="class-chat-title" style="margin-top:0">Chat</h3>
-        <div class="chatbox" id="chatBox"><div class="muted">Chat appears here. Be kind. Assalamu alaikum!</div></div>
-        <div style="display:flex;gap:8px;margin-top:8px"><input id="chatInput" placeholder="Type message... (Enter to send)"><button class="btn green" onclick="sendChat()">Send</button></div>
-        <h3 class="classroom-extra-title">Class checklist</h3>
-        <ul class="muted classroom-extra-list" style="font-size:13px;line-height:1.7">
-          <li>☐ Dua at start, attendance marked</li>
-          <li>☐ Sabaq recited twice by student</li>
-          <li>☐ Tajweed correction (Makharij, Madd, Ghunnah)</li>
-          <li>☐ Homework set + synced ayah confirmed</li>
-        </ul>
-        <h3 class="classroom-extra-title">Troubleshooting</h3>
-        <p class="muted classroom-extra-help" style="font-size:13px">No remote video? Both must use same Room ID, allow camera, use Chrome/HTTPS. If server offline you still see your own camera (practice mode). Re-join generates a fresh connection.</p>
+    </div>
+    <div class="class-chat-launcher">
+      <button type="button" class="btn line class-chat-toggle" id="classChatToggle" onclick="toggleClassChat()" aria-controls="classChatDrawer" aria-expanded="false">
+        <span aria-hidden="true">💬</span> Class chat <span class="class-chat-unread hidden" id="classChatUnread">0</span>
+      </button>
+    </div>
+    <div class="class-chat-backdrop hidden" id="classChatBackdrop" onclick="closeClassChat()" aria-hidden="true"></div>
+    <aside class="class-chat-drawer hidden" id="classChatDrawer" role="dialog" aria-modal="true" aria-labelledby="classChatTitle">
+      <div class="class-chat-drawer-head">
+        <div><h3 id="classChatTitle">Class chat</h3><p>Messages for this lesson</p></div>
+        <button type="button" class="class-chat-close" onclick="closeClassChat()" aria-label="Close class chat">×</button>
       </div>
+      <div class="chatbox" id="chatBox"><div class="muted">Chat appears here. Be kind. Assalamu alaikum!</div></div>
+      <form class="class-chat-compose" onsubmit="event.preventDefault();sendChat()">
+        <input id="chatInput" placeholder="Write a message…" aria-label="Write a class chat message" autocomplete="off">
+        <button type="submit" class="btn green">Send</button>
+      </form>
+    </aside>
     </div>
   </section>
 
