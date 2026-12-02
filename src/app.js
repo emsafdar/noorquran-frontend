@@ -1909,8 +1909,8 @@ window.loadMyRegs=async function(){
           return (L.students||[]).some(function(st){return String(st.studentId||"")===String(x.id);});
         });
         var action=hasScheduled
-          ? "<button class='btn line small' onclick=\\"openChildClasses('"+esc(x.id)+"')\\">View classes</button>"
-          : "<button class='btn green small' onclick=\\"openChildAvailability('"+esc(x.id)+"')\\">Choose a package</button>";
+          ? "<button class='btn line small' onclick=\"openChildClasses('"+esc(x.id)+"')\">View classes</button>"
+          : "<button class='btn green small' onclick=\"openChildAvailability('"+esc(x.id)+"')\">Choose a package</button>";
         return "<tr><td><b>"+esc(x.studentName||"—")+"</b></td><td>"+esc(x.id||"—")+"</td><td>"+esc(x.course||"—")+"</td><td>"+esc(x.teacher||"Not assigned")+"</td><td>"+action+"</td></tr>";
       }).join("")+
       "</tbody></table></div>";
