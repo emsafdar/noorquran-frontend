@@ -2491,13 +2491,16 @@ window.delReview=async function(id){
 };
 /* public review form on Home — pending until admin publishes */
 window.submitReviewUI=async function(){
-  var m=$("reviewMsg"); if(m) m.textContent="Sending...";
-  var name=$("prName").value.trim(), text=$("prText").value.trim(), stars=+$("prStars").value||5;
+  var m=$("reviewMsg"), nameField=$("prName"), textField=$("prText"), starsField=$("prStars");
+  if(!fbAllowed()){ if(m) m.textContent="Please log in with a parent or student account."; return; }
+  if(!nameField||!textField||!starsField){ if(m) m.textContent="The review form is incomplete. Please refresh and try again."; return; }
+  var name=nameField.value.trim(), reviewText=textField.value.trim(), stars=+starsField.value||5;
   if(name.length<2){ if(m) m.textContent="Please add your name."; return; }
-  if(text.length<10){ if(m) m.textContent="Please write a little more (min 10 characters)."; return; }
+  if(reviewText.length<10){ if(m) m.textContent="Please write a little more (min 10 characters)."; return; }
+  if(m) m.textContent="Submitting...";
   try{
-    await rpc("submitReview",authPayload({name:name,text:text,stars:stars}));
-    $("prText").value="";
+    await rpc("submitReview",authPayload({name:name,text:reviewText,stars:stars}));
+    textField.value="";
     if(m) m.textContent="✓ Jazakum Allahu Khairan! Your review will appear after admin approval.";
     toast("Review submitted for approval.");
   }catch(e){ if(m) m.textContent=friendlyErr(e); }
@@ -2514,6 +2517,9 @@ window.fbTab=function(t){
 };
 window.openFbModal=function(tab){
   var ov=$("fbModal"); if(!ov){ toast("The review form could not be loaded. Please refresh the page."); return; }
+  // The modal is authored inside the Home view. Move it to body so it remains
+  // visible when a parent opens it from the separately-mounted dashboard.
+  if(ov.parentNode!==document.body) document.body.appendChild(ov);
   var login=$("fbPaneLogin"), deny=$("fbPaneDeny"), tabs=$("fbTabs");
   var ok=fbAllowed();
   if(login) login.classList.toggle("hidden",!!currentUser);
@@ -2535,14 +2541,18 @@ window.openFbModal=function(tab){
 };
 window.closeFbModal=function(){ var ov=$("fbModal"); if(ov) ov.classList.add("hidden"); };
 window.fileFeedbackUI=async function(){
-  var m=$("fbMsg"); if(m) m.textContent="Sending...";
-  var t=$("fbText").value.trim();
+  var m=$("fbMsg"), field=$("fbText"), kind=$("fbKind");
+  if(!fbAllowed()){ if(m) m.textContent="Please log in with a parent or student account."; return; }
+  if(!field||!kind){ if(m) m.textContent="The feedback form is incomplete. Please refresh and try again."; return; }
+  var t=field.value.trim();
   if(!t){ if(m) m.textContent="Write your message first."; return; }
+  if(m) m.textContent="Sending...";
   try{
-    await rpc("fileComplaint",authPayload({kind:$("fbKind").value,againstUid:"",text:t}));
-    $("fbText").value="";
+    await rpc("fileComplaint",authPayload({kind:kind.value,againstUid:"",text:t}));
+    field.value="";
     if(m) m.textContent="✓ Sent. Admin will review and reply in your portal under Feedback.";
-    loadComplaints(); toast("Sent to admin.");
+    if(typeof loadComplaints==="function") loadComplaints();
+    toast("Feedback sent to admin.");
   }catch(e){ if(m) m.textContent=friendlyErr(e); }
 };
 /* ----- website content: faqs ----- */
