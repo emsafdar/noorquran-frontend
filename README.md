@@ -59,6 +59,27 @@ Use HTTPS/WSS in production, otherwise browsers block camera/mic in the
 classroom. Editing `index.html` or `src/config.js` on GitHub will redeploy
 the Cloudflare site automatically.
 
+### Classroom video reliability (STUN/TURN)
+
+The browser uses Google's public STUN server by default. Some school, office,
+mobile and carrier networks block direct peer-to-peer media; for those users,
+configure a TURN service with short-lived credentials. Define
+`window.NQ_ICE_SERVERS` in a script before `src/app.js` loads, for example:
+
+```js
+window.NQ_ICE_SERVERS = [
+  { urls: "stun:stun.l.google.com:19302" },
+  {
+    urls: "turn:YOUR_TURN_HOST:3478",
+    username: "SHORT_LIVED_USERNAME",
+    credential: "SHORT_LIVED_CREDENTIAL"
+  }
+];
+```
+
+Do not commit permanent TURN credentials to this public repository. Issue
+time-limited credentials from your TURN provider/server.
+
 ## Local test (optional, needs Python only for serving files)
 
 ```bash
