@@ -1464,6 +1464,7 @@ window.observeRoom=function(roomShort){
   var cr=$("cRoom"); if(cr) cr.value=roomShort;
   var role=$("cRole"); if(role) role.value="observer";
   if($("cName")&&!$("cName").value&&currentUser) $("cName").value=currentUser.name;
+  var parentLeave=$("parentLeaveBtn"); if(parentLeave&&currentUser&&currentUser.role==="parent") parentLeave.classList.remove("hidden");
   joinClass();
 };
 function applyClassroomRoleUI(){
@@ -1627,7 +1628,9 @@ window.leaveClass=function(){
   $("localVideo").srcObject=null; var __rt2=$("remoteTiles"); if(__rt2) __rt2.innerHTML=""; peerNames={};
   try{ dropWaitTile("tile-wait-teacher"); dropWaitTile("tile-wait-student"); }catch(e){}
   currentRoom="";
-  $("joinBtn").disabled=false; $("leaveBtn").disabled=true; var jb=$("joinBtnStudent"), lb=$("leaveBtnStudent"); if(jb) jb.disabled=false; if(lb) lb.disabled=true;  $("roomStatus").textContent="Left. Enter Room ID to re-join.";
+  $("joinBtn").disabled=false; $("leaveBtn").disabled=true; var jb=$("joinBtnStudent"), lb=$("leaveBtnStudent"); if(jb) jb.disabled=false; if(lb) lb.disabled=true;
+  var parentLeave=$("parentLeaveBtn"); if(parentLeave) parentLeave.classList.add("hidden");
+  $("roomStatus").textContent=(currentUser&&currentUser.role==="parent")?"Not observing. Select a child with a live class.":"Left. Enter Room ID to re-join.";
   refreshPeerCount();
 };
 function makePeer(peerId){
