@@ -315,6 +315,7 @@ var RPC = {
     return post("/api/lessons/" + id + "/leave_group/", { studentId: o.studentId });
   },
   cancelLesson: function (o) { return post("/api/lessons/" + lid(o.id) + "/cancel/", {}); },
+  endLesson: function (o) { return post("/api/lessons/" + lid(o.id) + "/end/", { progressReport: o.progressReport, homeworkDetail: o.homeworkDetail, teacherRemarks: o.teacherRemarks }); },
   listLessons: function (o) { return get("/api/lessons/", o, ["from", "to"]); },
 
   /* ---- availability → teacher interest → private assignment ---- */
@@ -357,6 +358,7 @@ var RPC = {
     });
   },
   myAttempts: function (o) { return get("/api/attempts/", o, ["studentId", "student_code"]); },
+  remarkAttempt: function (o) { return post("/api/attempts/" + aid(o.id) + "/remark/", { remarks: o.remarks }); },
   saveAssignment: function (o) {
     var b = bodySansToken(o);
     if (b.id) return wrap("assignment", patch("/api/assignments/" + hid(b.id) + "/", b));
