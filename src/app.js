@@ -158,7 +158,7 @@ try{ if(localStorage.getItem('nq-dash-collapsed')==='1') document.body.classList
 window.toggleNavGroup=function(id){ var g=document.getElementById(id); if(g) g.classList.toggle("open"); };
 function closeTopMenus(except){
   try{
-    if(except!=="acct"){ var a=$("accountMenu"); if(a) a.classList.add("hidden"); var ab=$("accountBtn"); if(ab) ab.setAttribute("aria-expanded","false"); }
+    if(except!=="acct"){ var a=$("accountMenu"); if(a) a.classList.add("hidden"); var ab=$("accountBtn"); if(ab) ab.setAttribute("aria-expanded","false"); var pu=$("portalUserBtn"); if(pu) pu.setAttribute("aria-expanded","false"); }
     if(except!=="lang"){ var l=$("langMenu"); if(l) l.classList.add("hidden"); var lb=$("langBtn"); if(lb) lb.setAttribute("aria-expanded","false"); }
     if(except!=="notif"){ var np=$("notifPanel"); if(np) np.classList.add("hidden"); var nb=$("notifBellBtn"); if(nb) nb.setAttribute("aria-expanded","false"); }
   }catch(e){}
@@ -169,8 +169,8 @@ window.toggleAccountMenu=function(ev){
   var m=$("accountMenu"); if(!m) return;
   var willOpen=m.classList.contains("hidden");
   closeTopMenus("acct");
-  if(willOpen){ buildAccountMenu(); m.classList.remove("hidden"); var ab=$("accountBtn"); if(ab) ab.setAttribute("aria-expanded","true"); if(currentUser) fetchNotifs(); }
-  else { m.classList.add("hidden"); var ab2=$("accountBtn"); if(ab2) ab2.setAttribute("aria-expanded","false"); }
+  if(willOpen){ buildAccountMenu(); m.classList.remove("hidden"); var ab=$("accountBtn"); if(ab) ab.setAttribute("aria-expanded","true"); var pu=$("portalUserBtn"); if(pu) pu.setAttribute("aria-expanded","true"); if(currentUser) fetchNotifs(); }
+  else { m.classList.add("hidden"); var ab2=$("accountBtn"); if(ab2) ab2.setAttribute("aria-expanded","false"); var pu2=$("portalUserBtn"); if(pu2) pu2.setAttribute("aria-expanded","false"); }
 };
 window.toggleLangMenu=function(ev){
   try{ if(ev&&ev.stopPropagation) ev.stopPropagation(); }catch(e){}
@@ -261,6 +261,81 @@ var TEACHER_PANES={
 };
 var currentAdminTab="home";
 var currentTeacherTab="home";
+var PORTAL_PAGE_META={
+  parent:{label:"Parent",pages:{
+    children:{title:"My Children",sub:"Progress and learning details"},
+    availability:{title:"Availability",sub:"Preferred class days and times"},
+    classes:{title:"Classes",sub:"Upcoming classes and joining details"},
+    homework:{title:"Homework",sub:"Assignments and submissions"},
+    quizzes:{title:"Quizzes",sub:"Results and pending quizzes"},
+    fees:{title:"Fees",sub:"Invoices and payment status"},
+    certs:{title:"Certificates",sub:"Issued certificates"},
+    feedback:{title:"Feedback",sub:"Feedback and complaints"},
+    materials:{title:"Materials",sub:"Notes, PDFs and class resources"}
+  }},
+  student:{label:"Student",pages:{
+    home:{title:"Home",sub:"Your learning space"},
+    availability:{title:"Availability",sub:"Preferred class days and times"},
+    classes:{title:"My Classes",sub:"Upcoming classes and joining details"},
+    homework:{title:"Homework",sub:"Assignments and submissions"},
+    quizzes:{title:"Quizzes",sub:"Results and pending quizzes"},
+    materials:{title:"Materials",sub:"Notes, PDFs and class resources"},
+    certs:{title:"Certificates",sub:"Issued certificates"},
+    fees:{title:"Fees",sub:"Invoices and payment status"},
+    feedback:{title:"Feedback",sub:"Feedback and complaints"}
+  }},
+  teacher:{label:"Teacher",pages:{
+    home:{title:"Home",sub:"Your teaching overview"},
+    availability:{title:"Availability",sub:"Your available teaching times"},
+    students:{title:"My Students",sub:"Learners assigned to you"},
+    classes:{title:"Classes",sub:"Upcoming classes and start links"},
+    homework:{title:"Homework",sub:"Assignments and grading"},
+    quizzes:{title:"Quizzes",sub:"Create quizzes and review results"},
+    materials:{title:"Materials",sub:"Share notes, PDFs and links"},
+    salary:{title:"Salary",sub:"Payroll records"},
+    feedback:{title:"Feedback",sub:"Feedback and complaints"},
+    profile:{title:"My Profile",sub:"Teaching details and approval status"}
+  }},
+  admin:{label:"Admin",pages:{
+    home:{title:"Home",sub:"Academy overview and action items"},
+    classes:{title:"Classes",sub:"Scheduling, availability and live classes"},
+    users:{title:"Users",sub:"Accounts and role access"},
+    students:{title:"Students",sub:"Student records and progress"},
+    teachers:{title:"Teachers",sub:"Staff, courses and profile approvals"},
+    finance:{title:"Student Fees",sub:"Invoices and payment status"},
+    salaries:{title:"Salaries",sub:"Teacher payroll records"},
+    certificates:{title:"Certificates",sub:"Issue and verify certificates"},
+    courses:{title:"Courses",sub:"Course catalogue"},
+    packages:{title:"Packages",sub:"Fee plans and timetables"},
+    materials:{title:"Materials",sub:"Shared learning resources"},
+    reviews:{title:"Reviews",sub:"Published and pending reviews"},
+    feedback:{title:"Feedback",sub:"Feedback and complaints"},
+    website:{title:"Site Settings",sub:"Brand, contact and homepage content"}
+  }}
+};
+function updatePortalHeader(view, tab){
+  var meta=PORTAL_PAGE_META[view]; if(!meta) return;
+  var page=meta.pages[tab]||meta.pages[Object.keys(meta.pages)[0]]||{};
+  var box=$("portalHeading"), role=$("portalRole"), title=$("portalPageTitle"), sub=$("portalPageSub");
+  if(box){ box.setAttribute("data-role",view); }
+  if(role) role.textContent=meta.label;
+  if(title) title.textContent=page.title||"Dashboard";
+  if(sub) sub.textContent=page.sub||"";
+}
+function accountInitials(name){
+  var parts=String(name||"").trim().split(/\s+/).filter(Boolean);
+  if(!parts.length) return "N";
+  return (parts[0].charAt(0)+(parts.length>1?parts[parts.length-1].charAt(0):"")).toUpperCase();
+}
+function syncPortalLangChrome(on){
+  var wrap=document.querySelector(".lang-wrap"); if(!wrap) return;
+  var host=on?document.querySelector(".top-actions"):document.querySelector(".langbar-in");
+  if(!host||wrap.parentNode===host) return;
+  if(on){
+    var acct=host.querySelector(".acct-wrap");
+    if(acct) host.insertBefore(wrap,acct); else host.appendChild(wrap);
+  }else host.appendChild(wrap);
+}
 function applyScheduleFormRoleUI(){
   var admin=isAdmin();
   // Scheduling happens in Availability; Classes is only a review/action list.
@@ -278,6 +353,7 @@ window.switchAdminTab=function(t){
   currentAdminTab=t;
   var labels={home:"Home",teachers:"Teachers",users:"Users",courses:"Courses",packages:"Packages",reviews:"Reviews",students:"Students",finance:"Student Fees",salaries:"Salaries",classes:"Classes",certificates:"Certificates",materials:"Materials",feedback:"Feedback",website:"Site Settings"};
   var title=$("adminDashTitle"); if(title) title.textContent=labels[t]||"Home";
+  updatePortalHeader("admin",t);
   Object.keys(ADMIN_PANES).forEach(function(k){ var el=$("atab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
   document.querySelectorAll("[data-adtab]").forEach(function(b){
     b.classList.toggle("active",b.getAttribute("data-adtab")===t);
@@ -301,6 +377,7 @@ window.switchTeacherTab=function(t){
   currentTeacherTab=t;
   var labels={home:"Home",availability:"Availability",students:"My Students",classes:"Classes",homework:"Homework",quizzes:"Quizzes",salary:"Salary",inbox:"Messages",feedback:"Feedback",materials:"Materials",profile:"My Profile"};
   var title=$("teacherDashTitle"); if(title) title.textContent=labels[t]||"Home";
+  updatePortalHeader("teacher",t);
   var tv=$("view-teacher");
   if(tv){
     tv.querySelectorAll(".dash-pane[id^='ttab-']").forEach(function(el){
@@ -331,6 +408,7 @@ window.switchTeacherTab=function(t){
 window.switchParentTab=function(t){
   if(!PARENT_PANES[t]) t="children";
   currentParentTab=t;
+  updatePortalHeader("parent",t);
   Object.keys(PARENT_PANES).forEach(function(k){ var el=$("ptab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
   document.querySelectorAll("[data-ptab]").forEach(function(b){ b.classList.toggle("active",b.getAttribute("data-ptab")===t); });
   try{
@@ -350,6 +428,7 @@ window.switchParentTab=function(t){
 window.switchStudentTab=function(t){
   if(!STUDENT_PANES[t]) t="home";
   currentStudentTab=t;
+  updatePortalHeader("student",t);
   Object.keys(STUDENT_PANES).forEach(function(k){ var el=$("stab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
   document.querySelectorAll("[data-stab]").forEach(function(b){ b.classList.toggle("active",b.getAttribute("data-stab")===t); });
   try{
@@ -432,6 +511,11 @@ window.showView=function(name){
   document.body.classList.toggle("portal-mode",portalMode);
   document.body.classList.toggle("home-mode",name==="home");
   document.body.classList.toggle("public-mode",publicMode);
+  syncPortalLangChrome(portalMode);
+  if(portalMode){
+    var headerTab=name==="admin"?currentAdminTab:name==="teacher"?currentTeacherTab:name==="student"?currentStudentTab:currentParentTab;
+    updatePortalHeader(name,headerTab);
+  }
   document.querySelectorAll("#mainNav button").forEach(function(b){
     b.classList.toggle("active", b.getAttribute("data-view")===name);
   });
@@ -446,6 +530,11 @@ window.showView=function(name){
   if(name==="classroom"&&currentUser){ applyClassroomRoleUI(); loadLiveRooms(); }  if((name==="parent"||name==="student")&&currentUser) loadAvailability();
 };
 window.footerGo=function(id){ showView("home"); setTimeout(function(){ try{ var el=document.getElementById(id); if(el) el.scrollIntoView({block:"start"}); }catch(e){} },120); };
+window.legalGo=function(id){
+  try{ closeTopMenus(); }catch(e){}
+  showView("legal");
+  setTimeout(function(){ try{ var el=document.getElementById(id); if(el) el.scrollIntoView({block:"start"}); }catch(e){} },120);
+};
 window.goPortal=function(){
   if(!currentUser){ showView("account"); return; }
   var r=currentUser.role;
@@ -723,10 +812,15 @@ function renderSite(){
   var bt=$("brandTagline"); if(bt&&(st0.tagline||"").trim()) bt.textContent=st0.tagline;
   var nl=$("newsLabel"); if(nl&&(st0.newsLabel||"").trim()) nl.textContent=st0.newsLabel;
   var fb=$("footBrand"), hfb=$("homeFootBrand");
-  if((st0.brand||"").trim()){ if(fb) fb.textContent=st0.brand; if(hfb) hfb.textContent=st0.brand; }
+  if((st0.brand||"").trim()){
+    if(fb) fb.textContent=st0.brand;
+    if(hfb) hfb.textContent=st0.brand;
+    document.querySelectorAll(".pf-brand-name").forEach(function(el){ el.textContent=st0.brand; });
+  }
   var ft=$("footTag"), hft=$("homeFootTag");
   if(ft) ft.textContent=st0.tagline||"";
   if(hft) hft.textContent=st0.tagline||"Learn · Practice · Excel";
+  document.querySelectorAll(".pf-brand-tag").forEach(function(el){ el.textContent=st0.tagline||"Learn · Practice · Excel"; });
   var social=$("homeSocialIcons"), contact=SETTINGS.contact||{};
   if(social){
     var socials=[
@@ -785,10 +879,10 @@ function renderSite(){
     var el=$(pair[0]); if(!el) return;
     if(pair[1]){ el.href=pair[1]; el.removeAttribute("onclick"); el.target="_blank"; el.rel="noopener"; }
   });
-  [[".pf-fb",c.facebook],[".pf-yt",c.youtube],[".pf-ig",c.instagram]].forEach(function(pair){
+  [[".pf-fb",c.facebook],[".pf-yt",c.youtube],[".pf-ig",c.instagram],[".pf-tt",c.tiktok],[".pf-li",c.linkedin]].forEach(function(pair){
     document.querySelectorAll(pair[0]).forEach(function(el){
       if(pair[1]){ el.href=pair[1]; el.target="_blank"; el.rel="noopener"; el.style.opacity="1"; el.onclick=null; }
-      else { el.href="javascript:void(0)"; el.style.opacity=".45"; el.onclick=function(e){e.preventDefault();}; }
+      else if(!el.closest("#homeSocialIcons")){ el.href="javascript:void(0)"; el.style.opacity=".45"; el.onclick=function(e){e.preventDefault();}; }
     });
   });
   var td=$("trialDesc"); if(td) td.textContent="No payment needed for trial ("+days+"-day free). We call you to confirm timing.";
@@ -2268,6 +2362,11 @@ function renderAuth(){
     if(aw){ aw.innerHTML=currentUser?("<span>Welcome</span><b>"+esc(currentUser.name)+"</b>"):""; aw.classList.toggle("hidden",!currentUser); }
     if(ab){ ab.classList.toggle("hidden",!!currentUser); }
     if(nb) nb.classList.toggle("hidden",!currentUser);
+    var pub=$("portalUserBtn"), pun=$("portalUserName"), pur=$("portalUserRole"), pua=$("portalUserAvatar");
+    if(pub) pub.classList.toggle("hidden",!currentUser);
+    if(pun) pun.textContent=currentUser?(currentUser.name||"Account"):"Account";
+    if(pur) pur.textContent=currentUser?(String(currentUser.role||"parent").charAt(0).toUpperCase()+String(currentUser.role||"parent").slice(1)):"Dashboard";
+    if(pua) pua.textContent=currentUser?accountInitials(currentUser.name):"N";
     if(cd) cd.classList.toggle("hidden",!currentUser);
     document.body.classList.toggle("chat-ready",!!currentUser);
     if(!currentUser) minimizeChatDock();
@@ -4840,7 +4939,7 @@ function boot(){
   try{ loadCatalog(); }catch(e){}
   try{ restoreSession(); }catch(e){}
   try{ setLang(LANG); }catch(e){}
-  try{ var yr=new Date().getFullYear(); var fy=$("footYear"); if(fy) fy.textContent=yr; var hfy=$("homeFootYear"); if(hfy) hfy.textContent=yr; }catch(e){}
+  try{ var yr=new Date().getFullYear(); var fy=$("footYear"); if(fy) fy.textContent=yr; var hfy=$("homeFootYear"); if(hfy) hfy.textContent=yr; document.querySelectorAll(".portal-year").forEach(function(el){ el.textContent=yr; }); }catch(e){}
   try{ startNotifPoll(); }catch(e){}
   document.querySelectorAll("#mainNav button").forEach(function(b){
     b.onclick=function(){ showView(b.getAttribute("data-view")); };
