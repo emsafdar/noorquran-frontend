@@ -2326,7 +2326,7 @@ function friendlyErr(e){
   msg = msg.replace(/^Error:\s*/i, "").trim();
   if (!msg) msg = "Unknown error";
   if (/payment_required|402/i.test(msg)) return "Fee payment required before joining class. Please pay your fee voucher first.";
-  if (/teacher_course_mismatch/i.test(msg)) return "This teacher is not assigned to the selected course. Choose an eligible teacher or leave the teacher field blank for automatic assignment.";
+  if (/teacher_course_mismatch|course_mismatch/i.test(msg)) return "This teacher is not assigned to the selected course. Choose an eligible teacher or leave the teacher field blank for automatic assignment.";
   if (/student_required/i.test(msg)) return "Create or select the student's admission before approving this trial booking.";
   if (/bad_student/i.test(msg)) return "Student ID not found. Check the ID or create the student's admission first.";
   if (/already_decided/i.test(msg)) return "This trial request has already been approved or rejected. Refresh the requests list.";
