@@ -27,7 +27,7 @@
       </div>
     </div>
     <div class="topbar-in">
-      <div class="brand" onclick="showView('home')" title="Home" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}"><div class="brand-mark">۞</div><div><span id="brandName">Noor-E-Quran</span><small id="brandTagline">Learn Quran Online</small></div></div>
+      <div class="brand" onclick="currentUser?goPortal():showView('home')" title="Home" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();currentUser?goPortal():showView('home')}"><div class="brand-mark">۞</div><div><span id="brandName">Noor-E-Quran</span><small id="brandTagline">Learn Quran Online</small></div></div>
       <nav class="mainnav" id="mainNav">
         <button data-view="classroom">Classroom</button>
         <button data-view="register">Register</button>
