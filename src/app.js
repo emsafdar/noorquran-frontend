@@ -1461,6 +1461,8 @@ window.leaveClass=function(){
   wantRoom=null;
   roomJoined=false;
   try{ if(socket&&socketOpen&&currentRoom) socket.send(JSON.stringify({t:"leave",room:currentRoom})); }catch(e){}
+  try{ if(socket&&typeof socket.disconnect==="function") socket.disconnect(); }catch(e){}
+  socketOpen=false; setConn(false,"offline");
   Object.keys(peers).forEach(function(k){ try{peers[k].close();}catch(e){} });
   Object.keys(peerRecoveryTimers).forEach(function(k){ clearTimeout(peerRecoveryTimers[k]); });
   peerRecoveryTimers={}; pendingIce={}; peers={};
