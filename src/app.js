@@ -1659,7 +1659,10 @@ window.refreshTeacher=async function(){
     if(currentUser&&currentUser.role==="teacher"){
       var myName=null;
       for(var i=0;i<TEACHERS.length;i++){ if(TEACHERS[i].ownerUid===currentUser.id||TEACHERS[i].name===currentUser.name){ myName=TEACHERS[i].name; break; } }
-      if(myName) rows=rows.filter(function(x){return x.teacher===myName;});
+      if(myName){
+        var teacherKey=String(myName).trim().toLowerCase();
+        rows=rows.filter(function(x){ return String(x.teacher||"").trim().toLowerCase()===teacherKey; });
+      }
     }
     box.innerHTML="<div class='muted'>Showing "+rows.length+" of "+r.total+" admissions.</div><div class='table-scroll'><table class='table'><tr><th>Student</th><th>Course</th><th>Slot</th><th>Action</th></tr>"+rows.map(function(x){
       return "<tr><td><b>"+esc(x.studentName)+"</b><br><span class='muted'>"+esc(x.id)+"</span></td><td>"+esc(x.course)+"<br><span class='muted'>"+esc(x.teacher||"")+"</span></td><td>"+esc(x.slot||"")+"</td><td>"+teacherRowActions(x)+"</td></tr>";
@@ -1677,7 +1680,10 @@ window.loadTeacherOverview=async function(){
     if(currentUser&&currentUser.role==="teacher"){
       var myName=null;
       for(var i=0;i<TEACHERS.length;i++){ if(TEACHERS[i].ownerUid===currentUser.id||TEACHERS[i].name===currentUser.name){ myName=TEACHERS[i].name; break; } }
-      if(myName) rows=rows.filter(function(x){return x.teacher===myName;});
+      if(myName){
+        var teacherKey=String(myName).trim().toLowerCase();
+        rows=rows.filter(function(x){ return String(x.teacher||"").trim().toLowerCase()===teacherKey; });
+      }
     }
     var hwN=0, hwPend=0;
     try{ var hw=await rpc("listAssignments",authPayload({})); hwN=(hw.assignments||[]).length; hwPend=(hw.assignments||[]).filter(function(a){return a.status==="submitted";}).length; }catch(e){}
@@ -3664,10 +3670,23 @@ window.loadSchedule=async function(){
   try{
     var r=await rpc("listLessons",authPayload({from:Date.now()-7*86400000,to:Date.now()+90*86400000}));
     var myRegs=await myRegList();
-    fillSchedForms(myRegs);
-    fillTeacherOptions();
     var myIds={}; myRegs.forEach(function(g){ myIds[g.id]=1; });
     var lessons=(r.lessons||[]).filter(function(L){ return !lessonCancelled(L); });
+    var formRegs=myRegs;
+    if(currentUser.role==="teacher"&&!formRegs.length){
+      var seenStudents={}; formRegs=[];
+      lessons.forEach(function(L){
+        var roster=(L.students instanceof Array)?L.students:[];
+        if(!roster.length&&L.studentId) roster=[{studentId:L.studentId,name:L.studentName||L.studentId}];
+        roster.forEach(function(st){
+          var sid=String(st.studentId||""); if(!sid||seenStudents[sid]) return;
+          seenStudents[sid]=1;
+          formRegs.push({id:sid,studentName:st.name||st.studentName||sid});
+        });
+      });
+    }
+    fillSchedForms(formRegs);
+    fillTeacherOptions();
     if(!lessons.length){ box.innerHTML="<span class='muted'>No classes scheduled.</span>"; return; }
     lessons.sort(function(a,b){return a.startTs-b.startTs;});
     var rows=lessons.map(function(L){
