@@ -1245,7 +1245,7 @@ window.bookTrial=async function(){
 };
 /* ---------- classroom WebRTC ---------- */
 var localStream=null, screenStream=null, peers={}, pendingIce={}, peerRecoveryTimers={},
-    currentRoom="", currentRole="student", micOn=true, camOn=true;
+    roomJoinAttempt=0, currentRoom="", currentRole="student", micOn=true, camOn=true;
 
 function addChat(who,text){
   var box=$("chatBox"); if(!box) return;
@@ -1447,6 +1447,7 @@ window.joinClass=async function(){
   var room=$("cRoom").value.trim(), name=$("cName").value.trim()||"Guest";
   if(currentRoom&&currentRoom!==room) window.leaveClass();
   if(!room){ toast("Enter a Room ID."); return; }
+  var attempt=++roomJoinAttempt;
   var roleSel=$("cRole");
   if(currentUser&&currentUser.role==="student"&&roleSel){ roleSel.value="student"; }
   currentRoom=room; currentRole=roleSel?roleSel.value:"student"; wantRoom=room; roomJoined=false; roomJoinReady=false; attendanceAttempted=false; if($("cName")&&!$("cName").value.trim()&&typeof currentUser!=="undefined"&&currentUser&&currentUser.name) $("cName").value=currentUser.name;
@@ -1467,15 +1468,30 @@ window.joinClass=async function(){
     if(localStream){ localStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}}); localStream=null; }
     if(screenStream){ screenStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}}); screenStream=null; }
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw {name:"NoCamera",message:"no camera API"};
-    var gum=navigator.mediaDevices.getUserMedia({video:{width:{ideal:640}},audio:true});
+    var mediaRequestActive=true;
+    var gum=navigator.mediaDevices.getUserMedia({video:{width:{ideal:640}},audio:true}).then(function(stream){
+      if(!mediaRequestActive||attempt!==roomJoinAttempt||currentRoom!==room){
+        stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});
+        return null;
+      }
+      return stream;
+    });
     var cto=new Promise(function(_,rej){ setTimeout(function(){ rej({name:"TimeoutError",message:"camera timed out"}); },10000); });
-    localStream=await Promise.race([gum,cto]);
+    var acquired=await Promise.race([gum,cto]);
+    mediaRequestActive=false;
+    if(!acquired||attempt!==roomJoinAttempt||currentRoom!==room){
+      if(acquired) acquired.getTracks().forEach(function(t){try{t.stop();}catch(e){}});
+      return;
+    }
+    localStream=acquired;
     $("localVideo").srcObject=localStream;
     $("localName").textContent=name+" (you • "+currentRole+")";
     try{ var __lt=$("localVideo"); if(__lt&&__lt.parentElement) __lt.parentElement.classList.toggle("teacher",currentRole==="teacher"); }catch(e){}
     try{ refreshPeerCount(); }catch(e){}
     $("roomStatus").textContent="Camera OK ("+currentRole+"). Room: "+room+" — waiting for peer with same Room ID...";
   }catch(e){
+    if(typeof mediaRequestActive!=="undefined") mediaRequestActive=false;
+    if(attempt!==roomJoinAttempt||currentRoom!==room) return;
     $("roomStatus").textContent="Camera blocked: "+(e.name||e.message)+". You can still chat + use Quran reader.";
     toast("Allow camera/mic for video. Chat still works.");
   }
@@ -1498,6 +1514,7 @@ window.joinClass=async function(){
   try{ var arr=JSON.parse(localStorage.getItem("nq_rooms")||"[]"); if(arr.indexOf(room)<0){arr.push(room); localStorage.setItem("nq_rooms",JSON.stringify(arr));} }catch(e){}
 };
 window.leaveClass=function(){
+  roomJoinAttempt++;
   wantRoom=null;
   roomJoined=false; roomJoinReady=false; attendanceAttempted=false;
   try{ if(socket&&socketOpen&&currentRoom) socket.send(JSON.stringify({t:"leave",room:currentRoom})); }catch(e){}
