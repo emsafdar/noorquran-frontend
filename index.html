@@ -327,7 +327,7 @@
           <button data-ptab="homework" onclick="switchParentTab('homework')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span class="nav-lbl">Homework</span></button>
           <button data-ptab="quizzes" onclick="switchParentTab('quizzes')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="nav-lbl">Quizzes</span></button>
           <button data-ptab="fees" onclick="switchParentTab('fees')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span><span class="nav-lbl">Fees</span></button>
-          <button data-ptab="certs" onclick="switchParentTab('certs')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg></span><span class="nav-lbl">Certificates</span></button>
+          <button data-ptab="certs" onclick="switchParentTab('certs')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12"/></svg></span><span class="nav-lbl">Results</span></button>
           <button data-ptab="materials" onclick="switchParentTab('materials')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span><span class="nav-lbl">Materials</span></button>
           <button data-ptab="feedback" onclick="switchParentTab('feedback')"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg></span><span class="nav-lbl">Feedback</span></button>
           <div class="nav-spacer"></div>
@@ -953,16 +953,16 @@
         <div id="hwList"></div>
       </div>
       <div class="card" id="cardCerts">
-        <h3 style="margin-top:0">Certificates</h3>
-        <div id="certAuth" class="muted" style="font-size:13px">Teachers issue completion certificates with a verifiable code.</div>
+        <h3 style="margin-top:0">Course Results</h3>
+        <div id="certAuth" class="muted" style="font-size:13px">Finalized course results appear here. Open an issued certificate to view or save it as PDF.</div>
         <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">
-          <button id="certAddBtn" class="btn green small hidden" onclick="toggleCertFormUI()">Add certificate</button>
+          <button id="certAddBtn" class="btn green small hidden" onclick="toggleCertFormUI()">Issue result &amp; certificate</button>
           <span id="certAdminMsg" class="muted"></span>
         </div>
         <div id="certForm" class="hidden">
           <div class="row2"><div><label class="f">Student</label><select id="cfStudent"><option value="">— select —</option></select></div><div><label class="f">Course</label><select id="cfCourse"></select></div></div>
           <label class="f">Note (optional)</label><input id="cfNote" placeholder="Completed with excellent Tajweed">
-          <div style="margin-top:8px"><button class="btn green small" onclick="issueCertUI()">Issue certificate</button> <span id="cfMsg" class="muted"></span></div>
+          <div style="margin-top:8px"><button class="btn green small" onclick="issueCertUI()">Publish result &amp; issue certificate</button> <span id="cfMsg" class="muted"></span></div>
         </div>
         <div id="adminCertList" style="margin-top:8px"></div>
         <div id="myCerts" style="margin-top:8px"></div>
