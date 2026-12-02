@@ -1417,12 +1417,18 @@ window.observeRoom=function(roomShort){
 function applyClassroomRoleUI(){
   var roleSel=$("cRole");
   var isStudent=currentUser&&currentUser.role==="student";
+  var isParent=currentUser&&currentUser.role==="parent";
+  var isReadOnly=isStudent||isParent;
   var roleRow=$("classroomRoleRow");
   var joinRow=$("classroomJoinRow");
   if(roleSel){
     if(isStudent){
       roleSel.innerHTML='<option value="student">Student</option>';
       roleSel.value="student";
+      roleSel.disabled=true;
+    }else if(isParent){
+      roleSel.innerHTML='<option value="observer">Parent observer</option>';
+      roleSel.value="observer";
       roleSel.disabled=true;
     }else{
       roleSel.disabled=false;
@@ -1431,16 +1437,17 @@ function applyClassroomRoleUI(){
       }
     }
   }
-  if(roleRow) roleRow.classList.toggle("hidden",!!isStudent);
+  if(roleRow) roleRow.classList.toggle("hidden",!!isReadOnly);
   if(joinRow) joinRow.classList.toggle("hidden",!isStudent);
   var intro=$("classroomIntro");
-  if(intro) intro.textContent=isStudent?"Join your scheduled class with the Room ID shown in Classes. Allow camera and mic when prompted.":"Join your class with the Room ID from your schedule. Allow camera and mic when prompted.";
+  if(intro) intro.textContent=isParent?"Choose your child's live class below to observe. Your camera, microphone, chat and classroom controls are disabled.":(isStudent?"Join your scheduled class with the Room ID shown in Classes. Allow camera and mic when prompted.":"Join your class with the Room ID from your schedule. Allow camera and mic when prompted.");
   var liveCard=$("liveRoomsCard");
   if(liveCard) liveCard.classList.toggle("hidden",!!isStudent);
   var progTab=$("tab-progress"), progBtn=$("tabBtnProgress");
   if(progTab) progTab.classList.toggle("hidden",!!isStudent);
   if(progBtn) progBtn.classList.toggle("hidden",!!isStudent);
-  ["syncAyahBtn","ptrBtn","bookPageBtn","shareScreenBtn","teacherReaderTools"].forEach(function(id){ var el=$(id); if(el) el.classList.toggle("hidden",!!isStudent); });
+  ["syncAyahBtn","ptrBtn","bookPageBtn","shareScreenBtn","teacherReaderTools"].forEach(function(id){ var el=$(id); if(el) el.classList.toggle("hidden",!!isReadOnly); });
+  if(isParent){ ["micBtn","camBtn","screenBtn","chatInput","chatSendBtn"].forEach(function(id){var el=$(id);if(el)el.classList.add("hidden");}); }
   if(isStudent){ try{ switchTab("quran"); }catch(e){} }
 }
 window.joinClass=async function(){
