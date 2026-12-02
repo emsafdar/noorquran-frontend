@@ -2780,4 +2780,4 @@ body.registration-mode #view-register>.card{border:1px solid #e8e5d9;box-shadow:
 .teacher-queue-power.live,.teacher-queue-power.green{background:#23965e;box-shadow:0 0 0 2px rgba(35,150,94,.16)}
 .teacher-queue-power:disabled{cursor:not-allowed;opacity:.9}
 .teacher-queue-empty{display:none}
-@media(max-width:560px){.teacher-queue-card{grid-template-columns:88px minmax(75px,1fr) 25px;gap:6px;min-height:32px}.teacher-queue-students{display:none}.teacher-queue-time{font-size:10px}.teacher-queue-course{font-size:11px}.teacher-queue-power{width:23px;height:23px;font-size:15px}}
+@media(max-width:560px){.teacher-queue-list{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:7px;padding:2px 2px 7px;scroll-snap-type:x mandatory;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.teacher-queue-card{flex:0 0 min(82vw,270px);width:min(82vw,270px);grid-template-columns:88px minmax(75px,1fr) 25px;gap:6px;min-height:32px;scroll-snap-align:start}.teacher-queue-students{display:none}.teacher-queue-time{font-size:10px}.teacher-queue-course{font-size:11px}.teacher-queue-power{width:23px;height:23px;font-size:15px}}
