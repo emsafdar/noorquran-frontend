@@ -2843,7 +2843,7 @@ window.submitParentAddChild=async function(){
   try{
     var r=await rpc("addChild",authPayload({name:name,email:email,age:$("pacAge").value.trim(),gender:$("pacGender").value,course:course,password:password}));
     if(msg)msg.textContent="Child added successfully. Student ID: "+(r.student&&r.student.id||"");
-    if(form=$("parentAddChildForm"))form.reset();
+    var form=$("parentAddChildForm"); if(form)form.reset();
     toast("Child added successfully.");
     switchParentTab("children");
     await loadMyRegs();
