@@ -2691,3 +2691,12 @@ body.registration-mode .home-footer{margin-top:28px}
 body.registration-mode #view-register{min-height:calc(100vh - 250px);padding-top:28px;padding-bottom:36px}
 body.registration-mode #view-register>.card{border:1px solid #e8e5d9;box-shadow:0 14px 38px rgba(7,61,45,.08);border-radius:18px}
 @media(max-width:600px){body.registration-mode #view-register{padding:18px 10px 28px}body.registration-mode #view-register>.card{padding:18px!important}}
+
+
+/* Student and parent registration uses the current public-site shell. */
+body.registration-mode #mainNav button[data-view="classroom"],body.registration-mode #mainNav button[data-view="parent"],body.registration-mode #mainNav button[data-view="student"],body.registration-mode #mainNav button[data-view="teacher"],body.registration-mode #mainNav button[data-view="admin"]{display:none!important}
+body.registration-mode #home-contact .home-footer-links a[onclick*="tregister"]{display:none!important}
+body.registration-mode .home-footer{margin-top:28px}
+body.registration-mode #view-register{min-height:calc(100vh - 250px);padding-top:28px;padding-bottom:36px}
+body.registration-mode #view-register>.card{border:1px solid #e8e5d9;box-shadow:0 14px 38px rgba(7,61,45,.08);border-radius:18px}
+@media(max-width:600px){body.registration-mode #view-register{padding:18px 10px 28px}body.registration-mode #view-register>.card{padding:18px!important}}
