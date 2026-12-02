@@ -2356,8 +2356,8 @@ function buildAccountMenu(){
 }
 function syncHomeHeaderActions(){
   var home=currentView==="home", loggedIn=!!currentUser;
-  var dash=$("homeDashboardBtn"), welcome=$("accountWelcome"), bell=$("notifBellBtn"), user=$("portalUserBtn");
-  if(dash) dash.classList.toggle("hidden",!(home&&loggedIn));
+  var actions=$("homeHeaderActions"), welcome=$("accountWelcome"), bell=$("notifBellBtn"), user=$("portalUserBtn");
+  if(actions) actions.classList.toggle("hidden",!(home&&loggedIn));
   if(welcome) welcome.classList.toggle("hidden",!(loggedIn&&!home));
   if(bell) bell.classList.toggle("hidden",!(loggedIn&&!home));
   if(user) user.classList.toggle("hidden",!(loggedIn&&!home));
