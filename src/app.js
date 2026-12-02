@@ -4113,13 +4113,13 @@ window.loadSchedule=async function(selectedChildId){
   try{
     var r=await rpc("listLessons",authPayload({from:Date.now()-7*86400000,to:Date.now()+90*86400000}));
     var myRegs=await myRegList();
-    var myIds={}; myRegs.forEach(function(g){ myIds[g.id]=1; });
     var lessons=(r.lessons||[]).filter(function(L){ return !lessonCancelled(L); });
     var childFilter=String(selectedChildId||((currentUser.role==="parent"&&window.parentScheduleStudentId)||""));
+    var formRegs=(currentUser.role==="parent"&&childFilter)?myRegs.filter(function(g){return String(g.id)===childFilter;}):myRegs;
+    var myIds={}; formRegs.forEach(function(g){ myIds[g.id]=1; });
     if(currentUser.role==="parent"&&childFilter) lessons=lessons.filter(function(L){
       return String(L.studentId||"")===childFilter||(L.students||[]).some(function(st){return String(st.studentId||"")===childFilter;});
     });
-    var formRegs=myRegs;
     if(currentUser.role==="teacher"&&!formRegs.length){
       var seenStudents={}; formRegs=[];
       lessons.forEach(function(L){
