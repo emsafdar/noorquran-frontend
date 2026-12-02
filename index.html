@@ -28,7 +28,7 @@
       </div>
     </div>
     <div class="topbar-in">
-      <div class="brand" onclick="currentUser?goPortal():showView('home')" title="Home" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();currentUser?goPortal():showView('home')}"><div class="brand-mark">۞</div><div><span id="brandName">Noor-E-Quran</span><small id="brandTagline">Learn Quran Online</small></div></div>
+      <div class="brand" onclick="showView('home')" title="Go to website homepage" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}"><div class="brand-mark">۞</div><div><span id="brandName">Noor-E-Quran</span><small id="brandTagline">Learn Quran Online</small></div></div>
       <nav class="mainnav" id="mainNav">
         <button data-view="classroom">Classroom</button>
         <button data-view="register">Register</button>
@@ -352,7 +352,7 @@
         <div id="ptab-feedback" class="dash-pane hidden"></div>
         <div id="ptab-materials" class="dash-pane hidden"></div>
                 <footer class="portal-foot" aria-label="Portal footer">
-          <div class="pf-left pf-brand">
+          <div class="pf-left pf-brand" role="link" tabindex="0" title="Go to website homepage" onclick="showView('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}">
             <span class="pf-mark" aria-hidden="true">۞</span>
             <span class="pf-brand-copy"><b class="pf-brand-name">Noor-E-Quran</b><small class="pf-brand-tag">Learn · Practice · Excel</small></span>
           </div>
@@ -417,7 +417,7 @@
         <div id="stab-feedback" class="dash-pane hidden"></div>
         <div id="stab-materials" class="dash-pane hidden"></div>
                 <footer class="portal-foot" aria-label="Portal footer">
-          <div class="pf-left pf-brand">
+          <div class="pf-left pf-brand" role="link" tabindex="0" title="Go to website homepage" onclick="showView('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}">
             <span class="pf-mark" aria-hidden="true">۞</span>
             <span class="pf-brand-copy"><b class="pf-brand-name">Noor-E-Quran</b><small class="pf-brand-tag">Learn · Practice · Excel</small></span>
           </div>
@@ -498,7 +498,7 @@
           </div>
         </div>
                 <footer class="portal-foot" aria-label="Portal footer">
-          <div class="pf-left pf-brand">
+          <div class="pf-left pf-brand" role="link" tabindex="0" title="Go to website homepage" onclick="showView('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}">
             <span class="pf-mark" aria-hidden="true">۞</span>
             <span class="pf-brand-copy"><b class="pf-brand-name">Noor-E-Quran</b><small class="pf-brand-tag">Learn · Practice · Excel</small></span>
           </div>
@@ -774,7 +774,7 @@
       </div>
     </div>
         <footer class="portal-foot" aria-label="Portal footer">
-          <div class="pf-left pf-brand">
+          <div class="pf-left pf-brand" role="link" tabindex="0" title="Go to website homepage" onclick="showView('home')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}">
             <span class="pf-mark" aria-hidden="true">۞</span>
             <span class="pf-brand-copy"><b class="pf-brand-name">Noor-E-Quran</b><small class="pf-brand-tag">Learn · Practice · Excel</small></span>
           </div>
@@ -1217,6 +1217,6 @@
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
 <script src="src/config.js?v=flow-fixes-2026-12-02-v35"></script>
-<script src="src/app.js?v=feedback-modal-results-table-fix-2026-12-03-v2"></script>
+<script src="src/app.js?v=logo-public-home-navigation-2026-12-03-v1"></script>
 </body>
 </html>
