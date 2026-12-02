@@ -3029,7 +3029,7 @@ window.loadAdminUsers=async function(opts){
       "<td><select data-urole='"+u.id+"'><option value='parent'"+(u.role==="parent"?" selected":"")+">parent</option><option value='student'"+(u.role==="student"?" selected":"")+">student</option><option value='teacher'"+(u.role==="teacher"?" selected":"")+">teacher</option><option value='admin'"+(u.role==="admin"?" selected":"")+">admin</option></select></td>"+
       "<td>"+(u.active===false?"<span class='pill pending'>PENDING/DISABLED</span>":"<span class='pill paid'>ACTIVE</span>")+"</td>"+
       "<td><button class='btn line small' onclick=\"adminSaveUser('"+u.id+"')\">Save</button> "+
-      (u.active===false?(u.role==="teacher"?"<button class='btn green small' onclick="adminApprove('"+u.id+"')">Approve teacher</button> ":"<button class='btn green small' onclick="adminActivate('"+u.id+"')">Activate</button> "):"")+
+      (u.active===false?(u.role==="teacher"?"<button class='btn green small' onclick=\"adminApprove('"+u.id+"')\">Approve teacher</button> ":"<button class='btn green small' onclick=\"adminActivate('"+u.id+"')\">Activate</button> "):"")+
       "<button class='btn line small' onclick=\"adminPwReset('"+u.id+"')\">Reset pw</button></td></tr>";
     }).join("")+"</table></div>";
     nqSnapshot(["adminUsers"]);
