@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=dashboard-chrome-2026-10">
+<link rel="stylesheet" href="src/styles.css?v=header-layout-2026-12">
 </head>
 <body class="home-mode public-mode">
 
@@ -14,8 +14,10 @@
   <div class="topbar">
     <div class="langbar">
       <div class="langbar-in">
-        <span class="top-contact">✉ <span id="topContactEmail">info@noorequran.com</span></span>
-        <span class="top-contact">☎ <span id="topContactPhone">+92 300 123 4667</span></span>
+        <div class="top-contact-group">
+          <span class="top-contact">✉ <span id="topContactEmail">info@noorequran.com</span></span>
+          <span class="top-contact">☎ <span id="topContactPhone">+92 300 123 4667</span></span>
+        </div>
         <div class="lang-wrap">
           <button class="lang-btn" id="langBtn" onclick="toggleLangMenu(event)" title="Language" aria-haspopup="true" aria-expanded="false"><svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span id="langLabel">EN</span></button>
           <div id="langMenu" class="drop-menu hidden" role="menu">
@@ -26,7 +28,7 @@
       </div>
     </div>
     <div class="topbar-in">
-      <div class="brand" onclick="showView('home')" title="Home" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}"><div class="brand-mark">ٱ</div><div><span id="brandName">Noor-E-Quran</span><small id="brandTagline">Learn Quran Online</small></div></div>
+      <div class="brand" onclick="showView('home')" title="Home" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showView('home')}"><div class="brand-mark">۞</div><div><span id="brandName">Noor-E-Quran</span><small id="brandTagline">Learn Quran Online</small></div></div>
       <div class="portal-heading" id="portalHeading" data-role="" aria-live="polite">
         <span class="portal-role" id="portalRole">Portal</span>
         <div class="portal-heading-copy"><b id="portalPageTitle">Dashboard</b><small id="portalPageSub">Your learning workspace</small></div>
@@ -43,6 +45,7 @@
       <div class="top-actions">
         <div class="acct-wrap">
           <span id="accountWelcome" class="acct-welcome hidden"></span>
+          <button id="homeDashboardBtn" class="top-auth-btn home-dashboard-btn hidden" onclick="goPortal()">My Dashboard</button>
           <div id="topAuth" class="top-auth hidden">
             <button id="authLoginBtn" class="top-auth-btn" onclick="showView('account')" aria-label="Login">Login</button>
             <button id="authRegBtn" class="top-auth-btn" onclick="showView('register')">Register</button>
@@ -1201,6 +1204,6 @@
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
 <script src="src/config.js?v=pkgflow41"></script>
-<script src="src/app.js?v=dashboard-chrome-2026-10"></script>
+<script src="src/app.js?v=header-layout-2026-12"></script>
 </body>
 </html>
