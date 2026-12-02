@@ -2785,8 +2785,9 @@ function syncHomeHeaderActions(){
   var classroom=$("openClassroomHeaderBtn");
   if(actions) actions.classList.toggle("hidden",!(home&&loggedIn));
   if(welcome) welcome.classList.toggle("hidden",!(loggedIn&&!home));
-  if(bell) bell.classList.toggle("hidden",!loggedIn);
-  if(classroom) classroom.classList.toggle("hidden",!loggedIn);
+  /* The public homepage stays clean for both guests and signed-in users. */
+  if(bell) bell.classList.toggle("hidden",!loggedIn||home);
+  if(classroom) classroom.classList.toggle("hidden",!loggedIn||home);
 }
 function renderAuth(){
   var out=$("authLoggedOut"), inn=$("authLoggedIn"), who=$("authWho"), adm=$("adminUsersWrap");
