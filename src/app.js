@@ -575,7 +575,7 @@ function selectedPackageMeta(sel){
 function renderPackageInfo(targetId, pkg, mode){
   var el=$(targetId); if(!el) return;
   if(mode==="custom"){
-    el.innerHTML="<div class='muted' style='font-size:12px'>Custom package: add at least 3 preferred time slots. Admin will arrange teacher availability; fee voucher is generated after teacher assignment.</div>";
+    el.innerHTML="<div class='muted' style='font-size:12px'>Custom package: add at least one weekly day/time option (up to three). Admin will arrange teacher availability; fee voucher is generated after teacher assignment.</div>";
     return;
   }
   if(!pkg){ el.innerHTML=""; return; }
@@ -2326,7 +2326,7 @@ function friendlyErr(e){
   if (/student_course_mismatch/i.test(msg)) return "The selected Student ID is enrolled in a different course. Choose the matching admission or create one for this course.";
   if (/bad_student/i.test(msg)) return "Student ID not found. Check the ID or create the student's admission first.";
   if (/already_decided/i.test(msg)) return "This trial request has already been approved or rejected. Refresh the requests list.";
-  if (/custom_slots_required/i.test(msg)) return "Custom package needs at least 3 preferred time slots.";
+  if (/custom_slots_required/i.test(msg)) return "Custom package needs at least one valid weekly day/time option.";
   if (/package_required/i.test(msg)) return "Please select a package or create a custom package.";
   if (/failed to fetch|networkerror/i.test(msg)) return "Network error. Please check your connection and try again.";
   if (/unauthorized|auth_required|token/i.test(msg)) return "Please log in again.";
