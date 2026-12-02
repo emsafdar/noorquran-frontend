@@ -1617,7 +1617,7 @@ function applyClassroomRoleUI(){
   var manualCard=$("teacherClassroomManualCard"); if(manualCard) manualCard.classList.toggle("hidden",!!isTeacher);
   if(isTeacher) startTeacherQueueRefresh();
   var liveCard=$("liveRoomsCard");
-  if(liveCard) liveCard.classList.toggle("hidden",!!isStudent||!!isTeacher);
+  if(liveCard){ liveCard.classList.toggle("hidden",!!isStudent||!!isTeacher); liveCard.style.display=isTeacher?"none":""; }
   var liveTitle=$("liveRoomsTitle"), liveHint=$("liveRoomsHint");
   if(liveTitle) liveTitle.textContent=isParent?"Observe your child's live class":(isAdmin?"Live now — monitor classes":"Live now — observe a class");
   if(liveHint) liveHint.textContent=isParent?"Select a child to see whether their scheduled class is live. Your camera and microphone stay off.":(isAdmin?"View active classes as an observer. Your camera and microphone stay off.":"Observe your assigned live classes without joining as a participant.");
