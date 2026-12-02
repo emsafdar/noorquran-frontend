@@ -251,7 +251,7 @@ function applyScheduleFormRoleUI(){
 window.switchAdminTab=function(t){
   if(!ADMIN_PANES[t]) t="home";
   currentAdminTab=t;
-  var labels={home:"Home",teachers:"Teachers",users:"Users",courses:"Courses",packages:"Packages",reviews:"Reviews",students:"Students",finance:"Student Fees",salaries:"Salaries",classes:"Classes",certificates:"Certificates",materials:"Materials",feedback:"Feedback",website:"Site Settings"};
+  var labels={home:"Home",teachers:"Teachers",users:"Users",courses:"Courses",packages:"Packages",reviews:"Reviews",students:"Students",finance:"Student Fees",salaries:"Salaries",classes:"Classes",certificates:"Results",materials:"Materials",feedback:"Feedback",website:"Site Settings"};
   var title=$("adminDashTitle"); if(title) title.textContent=labels[t]||"Home";
   Object.keys(ADMIN_PANES).forEach(function(k){ var el=$("atab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
   document.querySelectorAll("[data-adtab]").forEach(function(b){
@@ -2680,7 +2680,7 @@ function renderAuth(){
     if(!teach) qAuth.textContent=hasAuth?(currentUser&&currentUser.role==="student"?"Solve pending quizzes below. Your results appear under Solved Quizzes.":"Take your quizzes below."):"Login to see quizzes.";
   }
   if($("hwAuth")) $("hwAuth").textContent=hasAuth?(teach?"Assign homework, review submitted work, grade it.":admin?"Review homework and teacher feedback.":currentUser.role==="parent"?"View each child's homework status and teacher remarks.":"Your homework is below. Submit completed work here."):"Login to see homework.";
-  if($("certAuth")) $("certAuth").textContent=admin?"All issued certificates are listed below. Add one or verify a code from Home.":hasAuth?(teach?"Issue completion certificates with a verifiable code. Verify any code on Home.":"Your completion certificates appear here. You can also verify any code on Home."):"Login to see certificates.";  if($("feeAuth")) $("feeAuth").textContent=admin?"Review fee invoices and record manual payments here. Use New Fee here to charge a group.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
+  if($("certAuth")) $("certAuth").textContent=admin?"Manage finalized course results and issue certificates here. Verify any code from Home.":hasAuth?(teach?"Submit a completed course result and issue its certificate. Verify any code on Home.":"Your finalized course results appear here. Open an issued certificate to print or save it as PDF."):"Login to see course results.";  if($("feeAuth")) $("feeAuth").textContent=admin?"Review fee invoices and record manual payments here. Use New Fee here to charge a group.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
   if($("adminNewFeeBtn")) $("adminNewFeeBtn").classList.toggle("hidden",!admin);
   if($("inboxAuth")) $("inboxAuth").textContent=hasAuth?"Private messages with your academy contacts.":"Login to send and receive messages.";
   if($("inboxBox")) $("inboxBox").classList.toggle("hidden",!hasAuth);
@@ -5404,17 +5404,26 @@ window.issueCertUI=async function(){
 window.loadMyCerts=async function(){
   var box=$("myCerts"); if(!box||!currentUser) return;
   if(isTeacher()||isAdmin()) return;
-  box.innerHTML="<span class='spin'></span> Loading certificates...";
+  box.innerHTML="<span class='spin'></span> Loading results...";
   try{
     var r=await rpc("myCerts",authPayload({}));
     var rows=(r&&r.certs)||[];
-    if(!rows.length){ box.innerHTML="<span class='muted'>No certificates issued yet. When issued, they appear here.</span>"; return; }
-    box.innerHTML=rows.map(function(c){
-      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
-        "<b>"+esc(c.code)+"</b> — "+esc(c.studentName||"")+"<div class='muted'>"+esc(c.course||"")+(c.teacher?" • "+esc(c.teacher):"")+(c.ts?" • "+new Date(c.ts).toLocaleDateString():"")+"</div>"+
-        (c.note?"<div class='muted'>"+esc(c.note)+"</div>":"")+"</div>";
-    }).join("");
+    if(!rows.length){ box.innerHTML="<span class='muted'>No finalized course results have been published yet.</span>"; return; }
+    box.innerHTML="<div class='table-wrap'><table class='data-table'><thead><tr><th>Child / Student</th><th>Course</th><th>Result</th><th>Certificate</th></tr></thead><tbody>"+
+      rows.map(function(c){
+        return "<tr><td><b>"+esc(c.studentName||"")+"</b></td><td>"+esc(c.course||"—")+"</td><td>Completed</td><td><button type='button' class='btn line small' onclick='viewCertUI("+JSON.stringify(String(c.code||""))+")'>View / Download</button></td></tr>";
+      }).join("")+"</tbody></table></div>";
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+};
+window.viewCertUI=function(code){
+  var host=window.open("","_blank");
+  if(!host){ toast("Allow pop-ups to view or download the certificate."); return; }
+  rpc("verifyCertificate",{code:String(code||"")}).then(function(r){
+    if(!r||!r.valid||!r.certificate){ host.close(); toast("Certificate could not be verified."); return; }
+    var c=r.certificate;
+    var html="<!doctype html><html><head><meta charset='utf-8'><title>Noor-E-Quran Certificate</title><style>body{font-family:Georgia,serif;background:#f4f1e9;padding:32px;color:#20251f}.paper{max-width:900px;margin:20px auto;background:#fffdf7;border:12px double #a58a50;padding:56px;text-align:center;min-height:520px;box-sizing:border-box}.brand{letter-spacing:5px;color:#8a713c;font:bold 17px Arial}.title{font-size:38px;margin:38px 0 18px;color:#263d31}.name{font-size:34px;border-bottom:1px solid #a58a50;display:inline-block;padding:8px 35px;margin:18px}.course{font-size:22px;margin:22px}.meta{margin-top:50px;color:#555}.code{font:13px Arial;color:#777;margin-top:25px}.print{display:block;margin:15px auto;padding:12px 20px;background:#263d31;color:white;border:0;border-radius:6px;cursor:pointer}@media print{body{background:white;padding:0}.paper{margin:0;max-width:none;min-height:95vh}.print{display:none}}</style></head><body><button class='print' onclick='window.print()'>Print / Save as PDF</button><main class='paper'><div class='brand'>NOOR-E-QURAN</div><h1 class='title'>Certificate of Completion</h1><p>This certificate is proudly presented to</p><div class='name'>"+esc(c.studentName)+"</div><p>for successfully completing the course</p><div class='course'>"+esc(c.course)+"</div><div class='meta'>"+(c.teacher?"Teacher: "+esc(c.teacher):"")+"<br>"+(c.ts?new Date(c.ts).toLocaleDateString():"")+"</div><div class='code'>Certificate ID: "+esc(c.code)+"</div></main></body></html>";
+    host.document.open(); host.document.write(html); host.document.close();
+  }).catch(function(){ host.close(); toast("Unable to load certificate."); });
 };
 window.verifyCertUI=async function(){
   var code=$("verifyInput").value.trim();
