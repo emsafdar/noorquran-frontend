@@ -51,13 +51,6 @@ nav.mainnav{margin-left:0}
 .acct-wrap{display:flex;align-items:center;gap:8px}
 .acct-welcome{color:#e8edf2;font-size:12px;font-weight:500;white-space:nowrap;display:flex;flex-direction:column;line-height:1.2;align-items:flex-end}
 .acct-welcome b{font-size:13px;font-weight:700;color:#fff}
-#accountBtn.acct-login-btn{
-  width:34px;height:34px;border-radius:10px;cursor:pointer;
-  border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#e8edf2;
-  display:grid;place-items:center;line-height:1;padding:0;transition:background .15s,border-color .15s,color .15s;
-}
-#accountBtn.acct-login-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
-#accountBtn.acct-login-btn.hidden{display:none!important}
 .top-auth{display:flex;align-items:center;gap:8px}
 .top-auth-btn{
   border:0;background:#f5c84e;color:#14170f;
@@ -131,7 +124,7 @@ nav.mainnav{margin-left:0}
 .acct-notif:last-child{border-bottom:0}
 @media(max-width:560px){
   .langbar-in{padding:4px 12px;gap:8px}
-  .top-contact-group{gap:9px;flex-wrap:wrap}
+  .top-contact-group{gap:6px;flex-wrap:nowrap}
   .top-contact{font-size:10.5px;gap:4px}
   .topbar-in{padding:7px 12px;min-height:58px;gap:8px;flex-wrap:nowrap}
   .brand{gap:8px;font-size:16px;min-width:0}
@@ -143,8 +136,8 @@ nav.mainnav{margin-left:0}
   .top-auth-btn,.home-dashboard-btn{padding:10px 12px;font-size:11px}
 }
 @media(max-width:370px){
-  .top-contact-group{flex-direction:column;align-items:flex-start;gap:1px}
-  .top-contact{font-size:10px}
+  .top-contact-group{gap:4px}
+  .top-contact{font-size:9px}
   .top-auth-btn,.home-dashboard-btn{padding:9px 10px;font-size:10px}
 }
 @media(max-width:860px){
@@ -406,89 +399,10 @@ body.portal-mode #trialWidget,
 body.portal-mode #fbModal,
 body.portal-mode .site-footer{display:none!important}
 
-/* Portal Topbar: one compact sticky dashboard header (frontpage-style chrome) */
-body.portal-mode .site-header{
-  position:sticky;top:0;z-index:100;
-}
-body.portal-mode .topbar{
-  position:sticky;top:0;z-index:100;
-}
-body.portal-mode .topbar-in{max-width:1460px;padding:5px 22px;height:auto;min-height:56px;flex-wrap:nowrap;gap:20px}
-body.portal-mode .brand{color:var(--ink);letter-spacing:-.01em;flex:0 1 auto;min-width:0}
-body.portal-mode .brand>div:last-child{min-width:0}
-body.portal-mode .brand #brandName{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.portal-mode .brand small{color:var(--muted);font-weight:500}
-body.portal-mode .brand-mark{
-  background:linear-gradient(135deg,#f4c84b,#b8921d);
-  color:#151204;
-  box-shadow:0 2px 8px rgba(244,200,75,.25);
-  flex:0 0 auto;
-}
+/* Keep the public site navigation out of portal headers; portals use the sidebar. */
 body.portal-mode nav.mainnav{display:none!important}
 
-.portal-heading{display:none}
-body.portal-mode .portal-heading{
-  display:flex;align-items:center;gap:10px;min-width:0;
-  margin-left:2px;padding-left:16px;
-  border-left:1px solid var(--line);
-}
-.portal-role{
-  display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;
-  padding:5px 9px;border-radius:999px;
-  background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.4);
-  color:#8a6d0f;font-size:10px;font-weight:800;
-  letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
-}
-.portal-role::before{content:"";width:6px;height:6px;border-radius:50%;background:#c9a227;box-shadow:0 0 0 3px rgba(201,162,39,.15)}
-.portal-heading-copy{display:flex;flex-direction:column;min-width:0;line-height:1.15}
-.portal-heading-copy b{
-  color:var(--ink);font-size:14.5px;font-weight:700;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;
-}
-.portal-heading-copy small{
-  color:var(--muted);font-size:11px;font-weight:500;margin-top:2px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:270px;
-}
-
-.portal-user-btn{display:none}
-body.portal-mode .portal-user-btn{
-  display:inline-flex;align-items:center;gap:9px;
-  height:40px;max-width:210px;padding:4px 9px 4px 5px;
-  border:1px solid var(--green);border-radius:10px;
-  background:#eef7f1;color:var(--green);cursor:pointer;
-  transition:background .15s ease,border-color .15s ease;
-}
-body.portal-mode .portal-user-btn:hover{background:#e2f2e8;border-color:var(--green2)}
-.portal-user-btn.hidden{display:none!important}
-.portal-user-avatar{
-  width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
-  background:linear-gradient(135deg,#f4c84b,#b8921d);color:#151204;
-  font-size:11.5px;font-weight:800;flex:0 0 auto;
-}
-.portal-user-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.1}
-.portal-user-copy b{
-  color:var(--ink);font-size:12.5px;font-weight:700;max-width:112px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.portal-user-copy small{
-  color:var(--muted);font-size:9.5px;font-weight:800;letter-spacing:.07em;
-  text-transform:uppercase;margin-top:3px;
-}
-.portal-user-caret{width:14px;height:14px;opacity:.62;flex:0 0 auto;color:var(--green)}
-
 body.portal-mode .top-actions{margin-left:auto;gap:10px}
-body.portal-mode .top-actions .lang-wrap{display:flex;align-items:center}
-body.portal-mode .top-actions .lang-btn{
-  height:36px;padding:0 9px;border-radius:8px;
-  background:#fff;
-  border:1px solid var(--green);
-  color:var(--green);
-}
-body.portal-mode .top-actions .lang-btn:hover{
-  background:#e2f2e8;
-  border-color:var(--green2);
-  color:var(--green2);
-}
 body.portal-mode .notif-bell{
   height:36px;border-radius:8px;
   background:rgba(255,255,255,.06);
@@ -512,8 +426,6 @@ body.portal-mode .top-actions .btn.line{
 body.portal-mode .top-actions .btn.line:hover{background:rgba(255,255,255,.09);color:#fff}
 body.portal-mode .acct-welcome{display:none!important}
 body.portal-mode .avatar-btn{border-color:rgba(255,255,255,.25)}
-body.portal-mode .portal-account-menu{min-width:236px}
-body.portal-mode .portal-account-menu .drop-head{padding-bottom:8px}
 body.portal-mode .notif-panel{
   border:1px solid var(--dash-border);border-radius:12px;
   box-shadow:0 14px 34px rgba(15,23,42,.16);padding:10px;
@@ -1285,13 +1197,7 @@ body.portal-mode .chat-drawer-head{
 }
 @media(max-width:900px){
   body.portal-mode{--portal-header-h:90px}
-  body.portal-mode .topbar-in{padding:0 12px;height:62px;gap:10px;flex-wrap:nowrap}
   body.portal-mode .top-actions{order:0;flex-basis:auto;flex-wrap:nowrap}
-  body.portal-mode .portal-heading{padding-left:12px;gap:8px}
-  body.portal-mode .portal-role{font-size:9px;padding:4px 7px}
-  body.portal-mode .portal-heading-copy b{font-size:13.5px;max-width:160px}
-  body.portal-mode .portal-heading-copy small{display:none}
-  body.portal-mode .portal-user-copy b{max-width:92px}
   body.portal-mode #accountName{max-width:120px}
   .dash-shell{--sbw:72px;grid-template-columns:72px minmax(0,1fr);min-height:calc(100vh - var(--portal-header-h))}
   .dash-sidebar{
@@ -1338,13 +1244,6 @@ body.portal-mode .chat-drawer-head{
   .dash-head h2{font-size:20px}
 }
 @media(max-width:760px){
-  body.portal-mode .brand small{display:none}
-  body.portal-mode .portal-heading{border-left:0;padding-left:0;margin-left:0}
-  body.portal-mode .portal-role{display:none}
-  body.portal-mode .portal-heading-copy b{max-width:140px}
-  body.portal-mode .portal-user-copy{display:none}
-  body.portal-mode .portal-user-btn{max-width:none;padding:4px;gap:6px}
-  body.portal-mode .lang-btn{padding:0 8px;gap:4px}
   body.portal-mode .top-actions{gap:8px}
 }
 @media(max-width:700px){
@@ -1365,11 +1264,6 @@ body.portal-mode .chat-drawer-head{
 }
 @media(max-width:560px){
   body.portal-mode{--portal-header-h:92px}
-  body.portal-mode .topbar-in{padding:0 10px;height:58px;gap:8px}
-  body.portal-mode .brand>div:last-child{display:none}
-  body.portal-mode .brand-mark{width:36px;height:36px}
-  body.portal-mode .portal-heading-copy b{max-width:116px;font-size:13px}
-  body.portal-mode .portal-user-caret{display:none}
   body.portal-mode #accountName{display:none!important}
   .dash-shell{--sbw:62px;grid-template-columns:62px minmax(0,1fr)}
   .dash-sidebar{width:62px}
@@ -1378,15 +1272,11 @@ body.portal-mode .chat-drawer-head{
   .st-hero-actions .btn{flex:1}
 }
 @media(max-width:380px){
-  body.portal-mode .topbar-in{padding:0 8px;gap:7px}
-  body.portal-mode .portal-heading-copy b{max-width:92px}
-  body.portal-mode .top-actions .lang-wrap .drop-menu,
   body.portal-mode .notif-panel{
     position:fixed;top:calc(var(--portal-header-h) + 6px);right:8px;left:auto;
     width:min(240px,calc(100vw - 16px));min-width:0;max-width:none;
   }
   body.portal-mode .notif-panel{width:min(340px,calc(100vw - 16px))}
-  body.portal-mode .portal-user-btn{width:36px;justify-content:center}
   body.portal-mode .top-actions{gap:6px}
   .pf-links{gap:12px}
   .pf-social{gap:12px}
@@ -2543,43 +2433,52 @@ body.portal-mode .home-public-header{display:none!important}
 }
 
 
-/* Refined public header palette — ivory, deep Quran green and warm gold */
-body:not(.portal-mode) .topbar{
+/* Shared header palette — ivory, deep Quran green and warm gold */
+body:not(.portal-mode) .topbar,
+body.portal-mode .topbar{
   background:#fffdf8;
   color:#123126;
   border-bottom:1px solid #e8e5d9;
   box-shadow:0 4px 16px rgba(7,61,45,.045);
 }
-body:not(.portal-mode) .langbar{
+body:not(.portal-mode) .langbar,
+body.portal-mode .langbar{
   background:linear-gradient(105deg,#052f23 0%,#073d2d 58%,#0b6042 100%);
   border-bottom:1px solid rgba(215,174,85,.38);
 }
-body:not(.portal-mode) .top-contact{color:#e9f2eb}
-body:not(.portal-mode) .lang-btn{
+body:not(.portal-mode) .top-contact,
+body.portal-mode .top-contact{color:#e9f2eb}
+body:not(.portal-mode) .langbar .lang-btn,
+body.portal-mode .langbar .lang-btn{
   color:#f4e7c2;
-  border-color:rgba(215,174,85,.55);
-  background:rgba(255,255,255,.055);
+  border:0;
+  background:transparent;
   border-radius:7px;
 }
-body:not(.portal-mode) .lang-btn:hover{
+body:not(.portal-mode) .langbar .lang-btn:hover,
+body.portal-mode .langbar .lang-btn:hover{
   color:#fff;
-  border-color:#d7ae55;
   background:rgba(215,174,85,.13);
 }
-body:not(.portal-mode) .brand{color:#073d2d}
-body:not(.portal-mode) .brand small{color:#68796f;opacity:1}
-body:not(.portal-mode) .brand-mark{
+body:not(.portal-mode) .brand,
+body.portal-mode .brand{color:#073d2d}
+body:not(.portal-mode) .brand small,
+body.portal-mode .brand small{color:#68796f;opacity:1}
+body:not(.portal-mode) .brand-mark,
+body.portal-mode .brand-mark{
   background:linear-gradient(145deg,#edf4ee,#dcebe2);
   color:#07583b;
   box-shadow:inset 0 0 0 1px rgba(7,88,59,.08);
 }
-body:not(.portal-mode) .top-auth-btn{
+body:not(.portal-mode) .top-auth-btn,
+body.portal-mode .top-auth-btn{
   background:#07583b;
   color:#fff;
   border:1px solid #07583b;
   box-shadow:0 3px 9px rgba(7,88,59,.12);
 }
-body:not(.portal-mode) .top-auth-btn:hover{
+body:not(.portal-mode) .top-auth-btn:hover,
+body.portal-mode .top-auth-btn:hover{
   background:#0b6b4f;
   border-color:#0b6b4f;
 }
@@ -2613,34 +2512,6 @@ body:not(.portal-mode) .top-auth-btn:hover{
   .home-logout-btn{width:36px;height:36px}
 }
 
-/* Shared site chrome: keep identical on homepage and every portal page */
-body.portal-mode .langbar{
-  background:linear-gradient(105deg,#052f23 0%,#073d2d 58%,#0b6042 100%);
-  border-bottom:1px solid rgba(215,174,85,.38);
-}
-body.portal-mode .top-contact{color:#e9f2eb}
-body.portal-mode .langbar .lang-btn{
-  color:#f4e7c2;
-  border-color:rgba(215,174,85,.55);
-  background:rgba(255,255,255,.055);
-  border-radius:7px;
-}
-body.portal-mode .langbar .lang-btn:hover{
-  color:#fff;border-color:#d7ae55;background:rgba(215,174,85,.13);
-}
-body.portal-mode .topbar{
-  background:#fffdf8;
-  color:#123126;
-  border-bottom:1px solid #e8e5d9;
-  box-shadow:0 4px 16px rgba(7,61,45,.045);
-}
-body.portal-mode .brand{color:#073d2d}
-body.portal-mode .brand small{color:#68796f;opacity:1}
-body.portal-mode .brand-mark{
-  background:linear-gradient(145deg,#edf4ee,#dcebe2);
-  color:#07583b;
-  box-shadow:inset 0 0 0 1px rgba(7,88,59,.08);
-}
 /* Clear, polished notification control in all logged-in dashboards */
 body.portal-mode .notif-bell{
   width:38px;height:38px;border-radius:10px;
