@@ -413,6 +413,13 @@ function layoutPortal(name){
   var c=$("cards_"+name); if(!c||!PORTAL_CARDS[name]) return;
   PORTAL_CARDS[name].forEach(function(id){ var el=document.getElementById(id); if(el) c.appendChild(el); });
 }
+function liveClassRoleFromPath(){
+  var m=/^\/liveclass\/(admin|teacher|student|parent)\/?$/.exec((location.pathname||"").replace(/\/+$/,"")||"/");
+  return m?m[1]:"";
+}
+function liveClassRoleForUser(){
+  return currentUser&&["admin","teacher","student","parent"].indexOf(currentUser.role)>=0?currentUser.role:"";
+}
 window.showView=function(name){
   var classroomRequested=name==="classroom";
   var portalRole=classroomRequested&&currentUser?(
@@ -5616,13 +5623,6 @@ function boot(){
   var mi=$("msgInput"); if(mi) mi.addEventListener("keydown",function(e){ if(e.key==="Enter") sendMsgUI(); });
   var ic=$("inContact"); if(ic) ic.onchange=function(){ openThread(ic.value); };
   var st=$("showTrans"); if(st) st.onchange=function(){ renderQuran(); };
-  function liveClassRoleFromPath(){
-    var m=/^\/liveclass\/(admin|teacher|student|parent)\/?$/.exec((location.pathname||"").replace(/\/+$/,"")||"/");
-    return m?m[1]:"";
-  }
-  function liveClassRoleForUser(){
-    return currentUser&&["admin","teacher","student","parent"].indexOf(currentUser.role)>=0?currentUser.role:"";
-  }
   window.routeHash=function(){
     var pathRole=liveClassRoleFromPath();
     if(pathRole){
