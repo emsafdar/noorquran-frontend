@@ -2535,3 +2535,9 @@ body.portal-mode .home-public-header{display:none!important}
 .home-extra-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .plan-scroll{max-width:100%}
 @media(max-width:720px){.home-extra-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Homepage header mobile alignment overrides */
+@media(max-width:560px){
+  .topbar-in{flex-wrap:nowrap;row-gap:0}
+  .top-actions{order:0;flex-basis:auto}
+}
