@@ -1244,7 +1244,7 @@ window.bookTrial=async function(){
   }
 };
 /* ---------- classroom WebRTC ---------- */
-var localStream=null, peers={}, pendingIce={}, peerRecoveryTimers={},
+var localStream=null, screenStream=null, peers={}, pendingIce={}, peerRecoveryTimers={},
     currentRoom="", currentRole="student", micOn=true, camOn=true;
 
 function addChat(who,text){
@@ -1415,6 +1415,7 @@ function applyClassroomRoleUI(){
 }
 window.joinClass=async function(){
   var room=$("cRoom").value.trim(), name=$("cName").value.trim()||"Guest";
+  if(currentRoom&&currentRoom!==room) window.leaveClass();
   if(!room){ toast("Enter a Room ID."); return; }
   var roleSel=$("cRole");
   if(currentUser&&currentUser.role==="student"&&roleSel){ roleSel.value="student"; }
@@ -1464,8 +1465,10 @@ window.leaveClass=function(){
   Object.keys(peerRecoveryTimers).forEach(function(k){ clearTimeout(peerRecoveryTimers[k]); });
   peerRecoveryTimers={}; pendingIce={}; peers={};
   if(localStream){ localStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}}); localStream=null; }
+  if(screenStream){ screenStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}}); screenStream=null; }
   $("localVideo").srcObject=null; var __rt2=$("remoteTiles"); if(__rt2) __rt2.innerHTML=""; peerNames={};
   try{ dropWaitTile("tile-wait-teacher"); dropWaitTile("tile-wait-student"); }catch(e){}
+  currentRoom="";
   $("joinBtn").disabled=false; $("leaveBtn").disabled=true; var jb=$("joinBtnStudent"), lb=$("leaveBtnStudent"); if(jb) jb.disabled=false; if(lb) lb.disabled=true;  $("roomStatus").textContent="Left. Enter Room ID to re-join.";
   refreshPeerCount();
 };
@@ -1562,12 +1565,14 @@ window.toggleCam=function(){
 window.shareScreen=async function(){
   try{
     var s=await navigator.mediaDevices.getDisplayMedia({video:true});
+    screenStream=s;
     var track=s.getVideoTracks()[0];
     Object.values(peers).forEach(function(pc){
       try{ var sender=pc.getSenders().find(function(x){return x.track&&x.track.kind==="video";}); if(sender) sender.replaceTrack(track); }catch(e){}
     });
     var lv=$("localVideo"); if(lv) lv.srcObject=s;
     track.onended=function(){
+      screenStream=null;
       Object.values(peers).forEach(function(pc){
         try{ var sender=pc.getSenders().find(function(x){return x.track&&x.track.kind==="video";}); if(sender&&localStream&&localStream.getVideoTracks()[0]) sender.replaceTrack(localStream.getVideoTracks()[0]); }catch(e){}
       });
