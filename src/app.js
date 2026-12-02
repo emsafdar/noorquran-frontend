@@ -336,9 +336,19 @@ window.switchParentTab=function(t,childId){
     if(t==="fees") loadFees();
     if(t==="certs") loadMyCerts();
     if(t==="messages") loadInbox();
-    if(t==="feedback") loadComplaints();
+    if(t==="feedback"){
+      // The shared feedback card is moved into this pane when the parent portal mounts.
+      // Re-apply its parent controls here so the tab works even if auth rendering ran
+      // before the card was mounted into the dashboard.
+      var feedbackCard=$("cardComplaint"), feedbackButtons=$("compModalBtns"), feedbackAuth=$("compAuth");
+      if(feedbackCard && currentUser.role==="parent"){
+        if(feedbackAuth) feedbackAuth.textContent="Share a suggestion or complaint with the academy, or write a review about your experience.";
+        if(feedbackButtons) feedbackButtons.classList.remove("hidden");
+      }
+      loadComplaints();
+    }
     if(t==="materials") loadMaterials();
-  }catch(e){}
+  }catch(e){ toast("Could not open this section: "+friendlyErr(e)); }
 };
 window.switchStudentTab=function(t){
   var classroomPane=document.getElementById("classroomDashboardPane"); if(classroomPane){ var wasInClassroom=!classroomPane.classList.contains("hidden"); classroomPane.classList.add("hidden"); if(wasInClassroom){ currentView="student"; try{ location.hash="#/student"; }catch(e){} } }
@@ -2478,14 +2488,21 @@ window.fbTab=function(t){
   if(bf) bf.classList.toggle("active",t==="feedback");
 };
 window.openFbModal=function(tab){
-  var ov=$("fbModal"); if(!ov) return;
+  var ov=$("fbModal"); if(!ov){ toast("The review form could not be loaded. Please refresh the page."); return; }
   var login=$("fbPaneLogin"), deny=$("fbPaneDeny"), tabs=$("fbTabs");
   var ok=fbAllowed();
   if(login) login.classList.toggle("hidden",!!currentUser);
   if(deny) deny.classList.toggle("hidden",!(currentUser&&!ok));
   if(tabs) tabs.classList.toggle("hidden",!ok);
-  if(ok){ fbTab(tab==="feedback"?"feedback":"review"); try{ var pn=$("prName"); if(pn&&!pn.value&&currentUser&&currentUser.name) pn.value=currentUser.name; }catch(e){} }
-  else{
+  if(ok){
+    var selected=tab==="feedback"?"feedback":"review";
+    fbTab(selected);
+    try{
+      var pn=$("prName"); if(pn&&!pn.value&&currentUser&&currentUser.name) pn.value=currentUser.name;
+      var msg=$(selected==="review"?"reviewMsg":"fbMsg"); if(msg) msg.textContent="";
+      var field=$(selected==="review"?"prText":"fbText"); if(field) setTimeout(function(){field.focus();},0);
+    }catch(e){}
+  }else{
     var r=$("fbPaneReview"); if(r) r.classList.add("hidden");
     var f=$("fbPaneFeedback"); if(f) f.classList.add("hidden");
   }
