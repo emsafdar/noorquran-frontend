@@ -638,7 +638,9 @@ function renderStatic(){
     d.innerHTML="<img class='course-photo' src='"+coursePhoto+"' alt='"+esc(c.name)+" course lesson' loading='lazy'><div class='course-card-body'><span class='tag'>"+esc(c.level||"")+"</span> <span class='tag'>"+esc(c.dur||"")+"</span><h3>"+esc(c.name)+"</h3><div class='muted'>"+esc(c.desc||"")+"</div><div class='price' style='margin:8px 0'>"+(+c.fee>0?("$"+esc(String(c.fee))+" / month"):"Fee confirmed after registration")+"</div><button class='btn line small'>Learn More →</button></div>";
     d.querySelector("button").onclick=function(){ showView("register"); var s=$("rgCourse"); if(s) s.value=c.name; };
     cg.appendChild(d);
-  });}
+  });
+    if(!cg.children.length) cg.innerHTML="<div class='muted'>Course information is being updated. Please check back soon.</div>";
+  }
   var tg=$("teacherGrid");
   if(tg){ tg.innerHTML=""; activeTeachers().forEach(function(t){
     var initials=String(t.name||"?").split(" ").map(function(w){return w[0];}).join("").slice(0,2);
@@ -699,7 +701,22 @@ function renderStatic(){
   }
   var tc=$("trialCourseInput"), rc=$("rgCourse");
   var prevTrial=tc?tc.value:"", prevReg=rc?rc.value:"";
-  [tc,rc].forEach(function(sel){ if(!sel) return; sel.innerHTML=""; activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name+(+c.fee>0?" — $"+c.fee+"/mo":" — Fee confirmed after registration"); sel.appendChild(o); }); });
+  [tc,rc].forEach(function(sel){
+    if(!sel) return;
+    sel.innerHTML="";
+    var courses=activeCourses();
+    if(!courses.length){
+      var empty=document.createElement("option"); empty.value=""; empty.textContent="Courses are being updated"; sel.appendChild(empty);
+      sel.disabled=true;
+      return;
+    }
+    sel.disabled=false;
+    courses.forEach(function(c){
+      var o=document.createElement("option"); o.value=c.name;
+      o.textContent=c.name+(+c.fee>0?" — $"+c.fee+"/mo":" — Fee confirmed after registration");
+      sel.appendChild(o);
+    });
+  });
   if(tc&&prevTrial) tc.value=prevTrial;
   if(rc&&prevReg) rc.value=prevReg;
   fillPackageSelect($("avPackage"), true);
