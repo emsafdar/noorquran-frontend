@@ -144,7 +144,7 @@
         <p id="regAttachNote" class="hidden muted" style="font-size:13px">Adding to your parent account — your login stays the same.</p>
         <div class="row2" style="margin-top:8px"><div><label class="f">How many children?</label><input id="rgKidN" type="number" min="1" max="6" value="1" onchange="regKidsUI()"></div><div><label class="f">&nbsp;</label><div class="muted" style="font-size:12px">1 relative or many — each child gets a separate sub-account.</div></div></div>
         <div id="regKids"></div>
-        <p class="muted" style="font-size:12px">Each child gets their own sub-account + Student ID, and logs in with Student ID + this password.</p>
+        <p class="muted" style="font-size:12px">Each child has an individual email and password. They can reset their password using their own email.</p>
         <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn green" id="rgBtnFam" onclick="familySignupUI()">Create family accounts</button><span id="rgFamMsg" class="muted"></span></div>
       </div>
       <div id="rgDone" class="hidden" style="margin-top:10px"></div>
@@ -323,7 +323,7 @@
         </nav>
       </aside>
       <div class="dash-main">
-        <div class="dash-head"><div><h2>Parent Dashboard</h2><p class="muted" id="parentDashSub">Children, availability, classes, fees, homework and feedback.</p></div></div>
+        <div class="dash-head"><div><h2>Parent Dashboard</h2><p class="muted" id="parentDashSub">Children, availability, classes, fees, homework and feedback.</p></div><button class="btn green" type="button" onclick="openAddChild()">+ Add Child</button></div>
         <div id="ptab-children" class="dash-pane"></div>
         <div id="ptab-availability" class="dash-pane hidden"></div>
         <div id="ptab-classes" class="dash-pane hidden"></div>
