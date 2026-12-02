@@ -44,8 +44,7 @@ nav.mainnav{margin-left:0}
   transition:background .15s,border-color .15s,color .15s;
 }
 .lang-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
-.lang-globe,.lang-caret{width:15px;height:15px;display:block;flex:0 0 auto}
-.lang-caret{width:13px;height:13px;opacity:.8}
+.lang-globe{width:15px;height:15px;display:block;flex:0 0 auto}
 .acct-wrap{display:flex;align-items:center;gap:8px}
 .acct-welcome{color:#e8edf2;font-size:12px;font-weight:500;white-space:nowrap;display:flex;flex-direction:column;line-height:1.2;align-items:flex-end}
 .acct-welcome b{font-size:13px;font-weight:700;color:#fff}
@@ -56,6 +55,14 @@ nav.mainnav{margin-left:0}
 }
 #accountBtn.acct-login-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
 #accountBtn.acct-login-btn.hidden{display:none!important}
+.top-auth{display:flex;align-items:center;gap:8px}
+.top-auth-btn{
+  border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;
+  padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:800;font-size:12.5px;line-height:1;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.top-auth-btn:hover{background:var(--gold);border-color:var(--gold);color:var(--dark)}
 .acct-icon{pointer-events:none;display:grid;place-items:center}
 .acct-icon svg{width:18px;height:18px;display:block}
 .acct-dot{
@@ -352,7 +359,7 @@ nav.mainnav button{transition:background .15s ease,color .15s ease}
 
 /* ---------- LMS Dashboards (Teacher, Admin, Student, Parent) ---------- */
 body.portal-mode{
-  --portal-header-h:66px;
+  --portal-header-h:102px;
   --dash-bg:#f1f5f9;
   --dash-surface:#ffffff;
   --dash-surface-soft:#f8fafc;
@@ -378,19 +385,13 @@ body.portal-mode #trialWidget,
 body.portal-mode #fbModal,
 body.portal-mode .site-footer{display:none!important}
 
-/* Portal Topbar: one compact sticky dashboard header */
+/* Portal Topbar: one compact sticky dashboard header (frontpage-style chrome) */
 body.portal-mode .site-header{
   position:sticky;top:0;z-index:100;
 }
 body.portal-mode .topbar{
   position:sticky;top:0;z-index:100;
-  background:
-    radial-gradient(700px 160px at 12% -30%,rgba(244,200,75,.1),transparent 68%),
-    linear-gradient(135deg,#0c1714 0%,#142a23 58%,#0d1c17 100%);
-  border-bottom:2px solid var(--dash-gold);
-  box-shadow:0 4px 18px rgba(8,15,13,.2);
 }
-body.portal-mode .langbar{display:none!important}
 body.portal-mode .topbar-in{max-width:none;padding:0 22px;height:64px;flex-wrap:nowrap;gap:14px}
 body.portal-mode .brand{color:#f8fafc;letter-spacing:-.01em;flex:0 1 auto;min-width:0}
 body.portal-mode .brand>div:last-child{min-width:0}
@@ -1260,7 +1261,7 @@ body.portal-mode .chat-drawer-head{
   .pf-base{grid-column:1/-1}
 }
 @media(max-width:900px){
-  body.portal-mode{--portal-header-h:64px}
+  body.portal-mode{--portal-header-h:99px}
   body.portal-mode .topbar-in{padding:0 12px;height:62px;gap:10px;flex-wrap:nowrap}
   body.portal-mode .top-actions{order:0;flex-basis:auto;flex-wrap:nowrap}
   body.portal-mode .portal-heading{padding-left:12px;gap:8px}
@@ -1340,7 +1341,7 @@ body.portal-mode .chat-drawer-head{
   body.portal-mode .chat-drawer{width:calc(100vw - 20px);max-height:calc(100vh - 90px)}
 }
 @media(max-width:560px){
-  body.portal-mode{--portal-header-h:60px}
+  body.portal-mode{--portal-header-h:94px}
   body.portal-mode .topbar-in{padding:0 10px;height:58px;gap:8px}
   body.portal-mode .brand>div:last-child{display:none}
   body.portal-mode .brand-mark{width:36px;height:36px}
@@ -1356,7 +1357,6 @@ body.portal-mode .chat-drawer-head{
 @media(max-width:380px){
   body.portal-mode .topbar-in{padding:0 8px;gap:7px}
   body.portal-mode .portal-heading-copy b{max-width:92px}
-  body.portal-mode .lang-caret{display:none}
   body.portal-mode .top-actions .lang-wrap .drop-menu,
   body.portal-mode .notif-panel{
     position:fixed;top:calc(var(--portal-header-h) + 6px);right:8px;left:auto;
@@ -1551,11 +1551,13 @@ body.portal-mode .chat-drawer-head{
 
 /* Screenshot-matched Noor-E-Quran public homepage */
 body.home-mode{background:#fffdf7;color:#171b17}
-body.home-mode .site-header,body.home-mode .site-footer{display:none!important}
-/* Public marketing chrome: home + teacher registration */
-body.public-mode .site-header,body.public-mode .site-footer{display:none!important}
-body:not(.public-mode) .home-public-header,body:not(.public-mode) .home-footer{display:none!important}
-body.public-mode .home-public-header,body.public-mode .home-footer{display:block!important}
+/* Public marketing chrome: home + teacher registration share the unified header/footer */
+body.public-mode .site-footer{display:none!important}
+body.public-mode .home-footer{display:block!important}
+body:not(.public-mode) .home-footer{display:none!important}
+body.public-mode nav.mainnav{display:none!important}
+body:not(.portal-mode) nav.mainnav{display:none!important}
+body:not(.portal-mode) .news-ticker{display:none!important}
 body.public-mode:not(.home-mode){background:#fffdf7;color:#171b17}
 body.public-mode:not(.home-mode) .wrap{max-width:none;padding:0}
 body.public-mode:not(.home-mode) #view-tregister{max-width:920px;margin:0 auto;padding:36px 20px 56px}

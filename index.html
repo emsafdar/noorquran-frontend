@@ -10,18 +10,14 @@
 <body class="home-mode public-mode">
 
 
-<div class="home-public-header">
-  <div class="home-topline"><div class="home-top-inner"><span>✉ info@noorequran.com</span><span>☎ +92 300 123 4667</span><div class="home-top-right"><button onclick="showView('account')">♙ Login</button><span>|</span><button onclick="showView('register')">Register</button><span class="home-language">◎ English⌄</span></div></div></div>
-  <div class="home-nav"><button class="home-brand" onclick="showView('home')" aria-label="Noor-E-Quran home"><span class="home-brand-mark">۞</span><span><b>Noor-E-Quran</b><small>Learn · Practice · Excel</small></span></button>
-    <button class="home-trial-nav" onclick="openTrialPopup()">Start Free Trial <span>▶</span></button>
-  </div>
-</div>
 <header class="site-header">
   <div class="topbar">
     <div class="langbar">
       <div class="langbar-in">
+        <span class="top-contact">✉ <span id="topContactEmail">info@noorequran.com</span></span>
+        <span class="top-contact">☎ <span id="topContactPhone">+92 300 123 4667</span></span>
         <div class="lang-wrap">
-          <button class="lang-btn" id="langBtn" onclick="toggleLangMenu(event)" title="Language" aria-haspopup="true" aria-expanded="false"><svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span id="langLabel">EN</span><svg class="lang-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button class="lang-btn" id="langBtn" onclick="toggleLangMenu(event)" title="Language" aria-haspopup="true" aria-expanded="false"><svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span id="langLabel">EN</span></button>
           <div id="langMenu" class="drop-menu hidden" role="menu">
             <button class="drop-item" onclick="setLangUI('en')"><span>English</span><span class="drop-code">EN</span></button>
             <button class="drop-item" onclick="setLangUI('ur')"><span>اردو</span><span class="drop-code">UR</span></button>
@@ -47,6 +43,10 @@
       <div class="top-actions">
         <div class="acct-wrap">
           <span id="accountWelcome" class="acct-welcome hidden"></span>
+          <div id="topAuth" class="top-auth hidden">
+            <button id="authLoginBtn" class="top-auth-btn" onclick="showView('account')" aria-label="Login">Login</button>
+            <button id="authRegBtn" class="top-auth-btn" onclick="showView('register')">Register</button>
+          </div>
           <div class="notif-wrap">
             <button id="notifBellBtn" class="notif-bell hidden" onclick="toggleNotifPanel(event)" aria-label="Notifications" aria-haspopup="true" aria-expanded="false"><span class="acct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/><path d="M9 17a3 3 0 0 0 6 0"/></svg></span><span id="bellBadge" class="hidden">0</span></button>
             <div id="notifPanel" class="drop-menu hidden notif-panel" role="menu">

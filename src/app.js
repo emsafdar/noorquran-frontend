@@ -2358,9 +2358,11 @@ function renderAuth(){
   renderNav();
   try{ updateTrialVisibility(); }catch(e){}
   try{
-    var aw=$("accountWelcome"), ab=$("accountBtn"), nb=$("notifBellBtn"), cd=$("chatDock");
+    var aw=$("accountWelcome"), ab=$("accountBtn"), nb=$("notifBellBtn"), cd=$("chatDock"), ta=$("topAuth");
     if(aw){ aw.innerHTML=currentUser?("<span>Welcome</span><b>"+esc(currentUser.name)+"</b>"):""; aw.classList.toggle("hidden",!currentUser); }
-    if(ab){ ab.classList.toggle("hidden",!!currentUser); }
+    /* Unauthenticated: header bar keeps Login + Register (replaces the old Start Free Trial). Authenticated: notifications + account. */
+    if(ta){ ta.classList.toggle("hidden",!!currentUser); }
+    if(ab){ ab.classList.add("hidden"); }
     if(nb) nb.classList.toggle("hidden",!currentUser);
     var pub=$("portalUserBtn"), pun=$("portalUserName"), pur=$("portalUserRole"), pua=$("portalUserAvatar");
     if(pub) pub.classList.toggle("hidden",!currentUser);
