@@ -18,32 +18,16 @@ var ICON_ASSIGN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function iconBtn(call,icon,label,danger,cls){ return "<button type='button' class='btn line small icon-btn"+(danger?" danger":"")+(cls?" "+cls:"")+"' title='"+esc(label)+"' aria-label='"+esc(label)+"' onclick=\""+call+"\">"+icon+"</button>"; }
 
 var FALLBACK_COURSES=[
-  {id:"c-qaida",name:"Noorani Qaida",desc:"Arabic letters, Makharij, Harakat for kids & beginners.",fee:30,dur:"3-4 months",level:"Beginner",active:true},
-  {id:"c-nazra",name:"Nazra Quran",desc:"Fluent Quran reading with basic Tajweed.",fee:40,dur:"6-8 months",level:"Beginner+",active:true},
-  {id:"c-hifz",name:"Hifz Program",desc:"Memorization with Sabaq / Sabqi / Manzil system.",fee:50,dur:"2-4 years",level:"Intermediate",active:true},
-  {id:"c-tajweed",name:"Tajweed Mastery",desc:"Makharij, Sifaat, Madd, Waqf — recite like a Qari.",fee:45,dur:"8-12 months",level:"Advanced",active:true},
-  {id:"c-tafseer",name:"Tafseer & Islamic Studies",desc:"Translation, duas, salah, seerah and akhlaq.",fee:35,dur:"Ongoing",level:"All ages",active:true},
-  {id:"c-ijazah",name:"Ijazah Program",desc:"Sanad with Qiraat — recite full Quran to a Sheikh.",fee:60,dur:"12-18 months",level:"Advanced",active:true}
+  {id:"c-qaida",name:"Noorani Qaida",desc:"Arabic letters, Makharij, Harakat for kids & beginners.",fee:0,dur:"3-4 months",level:"Beginner",active:true},
+  {id:"c-nazra",name:"Nazra Quran",desc:"Fluent Quran reading with basic Tajweed.",fee:0,dur:"6-8 months",level:"Beginner+",active:true},
+  {id:"c-hifz",name:"Hifz Program",desc:"Memorization with Sabaq / Sabqi / Manzil system.",fee:0,dur:"2-4 years",level:"Intermediate",active:true},
+  {id:"c-tajweed",name:"Tajweed Mastery",desc:"Makharij, Sifaat, Madd, Waqf — recite like a Qari.",fee:0,dur:"8-12 months",level:"Advanced",active:true},
+  {id:"c-tafseer",name:"Tafseer & Islamic Studies",desc:"Translation, duas, salah, seerah and akhlaq.",fee:0,dur:"Ongoing",level:"All ages",active:true},
+  {id:"c-ijazah",name:"Ijazah Program",desc:"Sanad with Qiraat — recite full Quran to a Sheikh.",fee:0,dur:"12-18 months",level:"Advanced",active:true}
 ];
-var FALLBACK_TEACHERS=[
-  {id:"t-imran",name:"Qari Muhammad Imran",spec:"Tajweed & Hifz",exp:"12 years",lang:"English, Urdu, Arabic",tag:"Male • Qari",active:true},
-  {id:"t-maryam",name:"Ustadha Maryam Siddiqui",spec:"Qaida & Nazra (Kids & Sisters)",exp:"8 years",lang:"English, Urdu",tag:"Female • Kids specialist",active:true},
-  {id:"t-noor",name:"Sheikh Abdullah Noor",spec:"Ijazah & Qiraat",exp:"15 years",lang:"Arabic, English",tag:"Male • Sheikh",active:true},
-  {id:"t-fatima",name:"Ustadha Fatima Zahra",spec:"Hifz & Tafseer",exp:"10 years",lang:"English, Urdu, Arabic",tag:"Female • Hafiza",active:true}
-];
-var FALLBACK_PACKAGES=[
-  {id:"p-starter",name:"Starter",price:30,days:"2 days / week",classLen:"30 min class",durationMin:30,subjects:"Qaida / Nazra",reports:"Monthly report",support:"WhatsApp support",popular:false,active:true},
-  {id:"p-standard",name:"Standard",price:45,days:"3 days / week",classLen:"45 min class",durationMin:45,subjects:"Hifz / Tajweed",reports:"Monthly report + PTM",support:"Priority slots",popular:true,active:true},
-  {id:"p-intensive",name:"Intensive",price:60,days:"5 days / week",classLen:"60 min class",durationMin:60,subjects:"Hifz fast-track",reports:"Weekly report",support:"Dedicated teacher",popular:false,active:true}
-];
-var FALLBACK_REVIEWS=[
-  {id:"r-1",name:"Umm Maryam, UK",text:"My 7-year-old finished Noorani Qaida in 4 months. The teacher is patient and the monthly progress report keeps us on track.",stars:5,active:true},
-  {id:"r-2",name:"Bilal H., USA",text:"I memorized 5 juz with the Sabaq / Sabqi / Manzil system. Classes fit around my work schedule, even from the US.",stars:5,active:true},
-  {id:"r-3",name:"Fatima S., UAE",text:"As a sister I wanted a female teacher. Ustadha corrects my Tajweed every class. My recitation has completely changed.",stars:5,active:true},
-  {id:"r-4",name:"Abu Hamza, Canada",text:"My son waits for his class every day. The teacher makes Qaida fun and I get an update after each lesson.",stars:5,active:true},
-  {id:"r-5",name:"Ayesha R., Australia",text:"Punctual, affordable and professional. We moved two kids here from another academy and never looked back.",stars:5,active:true},
-  {id:"r-6",name:"Danish K., Germany",text:"I completed Tajweed Mastery in 9 months. The correction in every ayah made all the difference.",stars:5,active:true}
-];
+var FALLBACK_TEACHERS=[];
+var FALLBACK_PACKAGES=[];
+var FALLBACK_REVIEWS=[];
 var FALLBACK_SETTINGS={
   contact:{whatsapp:"",display:"",facebook:"",youtube:"",instagram:""},
   fees:{admissionFee:10,admissionWaived:true,familyDiscountPct:20,familyDiscountMinKids:3},
@@ -54,15 +38,15 @@ var FALLBACK_SETTINGS={
 };
 var FALLBACK_FAQS=[
   {id:"f-1",q:"What do we need for online class?",a:"A phone/laptop, internet, and this website. No app install. Use Chrome. Allow camera + mic when joining classroom.",active:true},
-  {id:"f-2",q:"How do we pay fees?",a:"Monthly fee invoices appear inside your Parent/Student portal with due dates. No payment is taken on this page — the admin confirms everything on WhatsApp.",active:true},
+  {id:"f-2",q:"How do we pay fees?",a:"Fee invoices appear inside your Parent/Student portal. Request cash payment there; staff confirms receipt and updates your account.",active:true},
   {id:"f-3",q:"Can I choose male/female teacher?",a:"Yes — mention your preference in the account request. Female teachers available for kids & sisters.",active:true},
   {id:"f-4",q:"How do parents monitor progress?",a:"The Parent portal shows Sabaq, Sabqi, Manzil, attendance and teacher notes, updated after every class.",active:true}
 ];
 var FALLBACK_STEPS=[
-  {id:"h-1",text:"Register in seconds — parent and student logins work instantly, no approval wait.",active:true},
-  {id:"h-2",text:"Request a free trial class — the admin arranges a teacher + time within 24 hours.",active:true},
-  {id:"h-3",text:"Student joins Live Classroom with Room ID — video, Quran reader, whiteboard & chat.",active:true},
-  {id:"h-4",text:"Parents track attendance, Sabaq/Sabqi/Manzil in their portal.",active:true}
+  {id:"h-1",text:"Create a parent or student account and receive your Student ID.",active:true},
+  {id:"h-2",text:"Open Availability, choose a package and send your preferred class times.",active:true},
+  {id:"h-3",text:"Teachers mark availability; the admin confirms your teacher and timetable.",active:true},
+  {id:"h-4",text:"Join scheduled classes from your portal and track attendance and Quran progress.",active:true}
 ];
 function mergeSettings(s){
   var d=JSON.parse(JSON.stringify(FALLBACK_SETTINGS));
@@ -620,13 +604,13 @@ function teacherCourseNames(t){
 async function loadCatalog(){
   try{
     var t=await rpc("listTeachers",{});
-    if(t&&t.teachers&&t.teachers.length){ TEACHERS=t.teachers; }
+    if(t&&t.teachers instanceof Array){ TEACHERS=t.teachers; }
     var c=await rpc("listCourses",{});
-    if(c&&c.courses&&c.courses.length){ COURSES=c.courses; }
+    if(c&&c.courses instanceof Array){ COURSES=c.courses; }
     var pk=await rpc("listPackages",{});
-    if(pk&&pk.packages&&pk.packages.length){ PACKAGES=pk.packages; }
+    if(pk&&pk.packages instanceof Array){ PACKAGES=pk.packages; }
     var rv=await rpc("listReviews",{});
-    if(rv&&rv.reviews&&rv.reviews.length){ REVIEWS=rv.reviews; }
+    if(rv&&rv.reviews instanceof Array){ REVIEWS=rv.reviews; }
     var ct=await rpc("getContent",{});
     if(ct){
       if(ct.settings) SETTINGS=mergeSettings(ct.settings);
@@ -651,7 +635,7 @@ function renderStatic(){
       (courseKey.indexOf("hifz")>=0||courseKey.indexOf("memor")>=0)?"https://sahalforkids.com/assets/img/photos/hero-2.jpeg":
       (courseKey.indexOf("tajweed")>=0)?"https://www.qurankonnect.com/assets/hero-teacher-DH5-0HGU.jpg":
       "https://www.quraninteractive.com/_next/image?url=%2Fassets%2Fhero%2Ffemale-quran-teacher-for-kids-cover.jpg&w=1200&q=75";
-    d.innerHTML="<img class='course-photo' src='"+coursePhoto+"' alt='"+esc(c.name)+" course lesson' loading='lazy'><div class='course-card-body'><span class='tag'>"+esc(c.level||"")+"</span> <span class='tag'>"+esc(c.dur||"")+"</span><h3>"+esc(c.name)+"</h3><div class='muted'>"+esc(c.desc||"")+"</div><div class='price' style='margin:8px 0'>$"+esc(String(c.fee))+ " / month</div><button class='btn line small'>Learn More →</button></div>";
+    d.innerHTML="<img class='course-photo' src='"+coursePhoto+"' alt='"+esc(c.name)+" course lesson' loading='lazy'><div class='course-card-body'><span class='tag'>"+esc(c.level||"")+"</span> <span class='tag'>"+esc(c.dur||"")+"</span><h3>"+esc(c.name)+"</h3><div class='muted'>"+esc(c.desc||"")+"</div><div class='price' style='margin:8px 0'>"+(+c.fee>0?("$"+esc(String(c.fee))+" / month"):"Fee confirmed after registration")+"</div><button class='btn line small'>Learn More →</button></div>";
     d.querySelector("button").onclick=function(){ showView("register"); var s=$("rgCourse"); if(s) s.value=c.name; };
     cg.appendChild(d);
   });}
@@ -664,10 +648,16 @@ function renderStatic(){
     d.innerHTML="<div class='avatar'><img src='"+portrait+"' alt='"+esc(t.name)+"' loading='lazy'></div><h4 style='margin:8px 0 2px'>"+esc(t.name)+"</h4><div><span class='tag'>"+esc(t.tag||"")+"</span>"+(t.gender?" <span class='tag'>"+esc(t.gender)+"</span>":"")+"</div><div class='muted' style='font-size:12px;margin-top:6px'>"+esc(t.spec||"")+"</div>";
     tg.appendChild(d);
   }); if(!tg.children.length){ tg.innerHTML="<div class='card teacher-card'><div class='muted' style='font-size:13px'>Our teachers will appear here once assigned to courses.</div></div>"; } }
-  var reviewItems=(REVIEWS.filter(function(r){return r.active!==false;}).length?REVIEWS.filter(function(r){return r.active!==false;}):FALLBACK_REVIEWS);
+  var reviewItems=REVIEWS.filter(function(r){return r.active!==false;});
   window.parentReviewIndex=window.parentReviewIndex||0;
   function paintParentReview(){
-    var slide=$("parentReviewSlide"),dots=$("parentReviewDots"); if(!slide||!reviewItems.length)return;
+    var slide=$("parentReviewSlide"),dots=$("parentReviewDots");
+    if(!slide) return;
+    if(!reviewItems.length){
+      slide.innerHTML="<div class='muted'>Parent reviews will appear here once families have shared feedback.</div>";
+      if(dots) dots.innerHTML="";
+      return;
+    }
     window.parentReviewIndex=(window.parentReviewIndex+reviewItems.length)%reviewItems.length;
     var r=reviewItems[window.parentReviewIndex],stars="";
     for(var si=0;si<(r.stars||5);si++) stars+="★";
@@ -680,19 +670,23 @@ function renderStatic(){
   paintParentReview();
   var pg=$("pricingGrid");
   if(pg){
-    var plans=(PACKAGES.filter(function(p){return p.active!==false;}).length?PACKAGES.filter(function(p){return p.active!==false;}):FALLBACK_PACKAGES).map(function(p){
+    var plans=PACKAGES.filter(function(p){return p.active!==false;}).map(function(p){
       return {n:p.name,p:"$"+p.price,pop:!!p.popular,f:[p.days||"",p.classLen||"",p.subjects||"",p.reports||"",p.support||""]};
     });
-    var rows=[["Days",0],["Class length",1],["Subjects",2],["Reports",3],["Support",4]];
-    var h="<div class='plan-scroll'><table class='plan-table'><thead><tr><th></th>"+plans.map(function(pl){
-      return "<th class='"+(pl.pop?"pop":"")+"'>"+esc(pl.n)+"<br><span class='plan-price'>"+esc(pl.p)+"</span><span class='muted'> /mo</span>"+(pl.pop?"<br><span class='tag'>★ Most popular</span>":"")+"</th>";
-    }).join("")+"</tr></thead><tbody>";
-    h+=rows.map(function(r){
-      return "<tr><td>"+esc(r[0])+"</td>"+plans.map(function(pl){ return "<td class='"+(pl.pop?"pop":"")+"'>"+esc(pl.f[r[1]])+"</td>"; }).join("")+"</tr>";
-    }).join("");
-    h+="</tbody><tfoot><tr><td></td>"+plans.map(function(pl){ return "<td class='"+(pl.pop?"pop":"")+"'><button class='btn "+(pl.pop?"green":"line")+" small' data-plan='"+esc(pl.n)+"'>Register</button></td>"; }).join("")+"</tr></tfoot></table></div>";
-    pg.innerHTML=h;
-    pg.querySelectorAll("button[data-plan]").forEach(function(b){ b.onclick=function(){ showView("register"); }; });
+    if(!plans.length){
+      pg.innerHTML="<div class='muted'>Package plans will appear here once they are published.</div>";
+    } else {
+      var rows=[["Days",0],["Class length",1],["Subjects",2],["Reports",3],["Support",4]];
+      var h="<div class='plan-scroll'><table class='plan-table'><thead><tr><th></th>"+plans.map(function(pl){
+        return "<th class='"+(pl.pop?"pop":"")+"'>"+esc(pl.n)+"<br><span class='plan-price'>"+esc(pl.p)+"</span><span class='muted'> /mo</span>"+(pl.pop?"<br><span class='tag'>★ Most popular</span>":"")+"</th>";
+      }).join("")+"</tr></thead><tbody>";
+      h+=rows.map(function(r){
+        return "<tr><td>"+esc(r[0])+"</td>"+plans.map(function(pl){ return "<td class='"+(pl.pop?"pop":"")+"'>"+esc(pl.f[r[1]])+"</td>"; }).join("")+"</tr>";
+      }).join("");
+      h+="</tbody><tfoot><tr><td></td>"+plans.map(function(pl){ return "<td class='"+(pl.pop?"pop":"")+"'><button class='btn "+(pl.pop?"green":"line")+" small' data-plan='"+esc(pl.n)+"'>Register</button></td>"; }).join("")+"</tr></tfoot></table></div>";
+      pg.innerHTML=h;
+      pg.querySelectorAll("button[data-plan]").forEach(function(b){ b.onclick=function(){ showView("register"); }; });
+    }
   }
   var rt=$("reviewTrack");
   if(rt){
@@ -705,7 +699,7 @@ function renderStatic(){
   }
   var tc=$("trialCourseInput"), rc=$("rgCourse");
   var prevTrial=tc?tc.value:"", prevReg=rc?rc.value:"";
-  [tc,rc].forEach(function(sel){ if(!sel) return; sel.innerHTML=""; activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name+" — $"+c.fee+"/mo"; sel.appendChild(o); }); });
+  [tc,rc].forEach(function(sel){ if(!sel) return; sel.innerHTML=""; activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name+(+c.fee>0?" — $"+c.fee+"/mo":" — Fee confirmed after registration"); sel.appendChild(o); }); });
   if(tc&&prevTrial) tc.value=prevTrial;
   if(rc&&prevReg) rc.value=prevReg;
   fillPackageSelect($("avPackage"), true);
