@@ -1418,6 +1418,8 @@ function applyClassroomRoleUI(){
   var roleSel=$("cRole");
   var isStudent=currentUser&&currentUser.role==="student";
   var isParent=currentUser&&currentUser.role==="parent";
+  var isTeacher=currentUser&&currentUser.role==="teacher";
+  var isAdmin=currentUser&&currentUser.role==="admin";
   var isReadOnly=isStudent||isParent;
   var roleRow=$("classroomRoleRow");
   var joinRow=$("classroomJoinRow");
@@ -1426,9 +1428,13 @@ function applyClassroomRoleUI(){
       roleSel.innerHTML='<option value="student">Student</option>';
       roleSel.value="student";
       roleSel.disabled=true;
-    }else if(isParent){
-      roleSel.innerHTML='<option value="observer">Parent observer</option>';
+    }else if(isParent||isAdmin){
+      roleSel.innerHTML='<option value="observer">Observer</option>';
       roleSel.value="observer";
+      roleSel.disabled=true;
+    }else if(isTeacher){
+      roleSel.innerHTML='<option value="teacher">Teacher</option>';
+      roleSel.value="teacher";
       roleSel.disabled=true;
     }else{
       roleSel.disabled=false;
@@ -1439,6 +1445,8 @@ function applyClassroomRoleUI(){
   }
   if(roleRow) roleRow.classList.toggle("hidden",!!isReadOnly);
   if(joinRow) joinRow.classList.toggle("hidden",!isStudent);
+  var nameInput=$("cName"); if(nameInput){if(currentUser){nameInput.value=currentUser.name||"";if(nameInput.parentElement)nameInput.parentElement.classList.add("hidden");}else if(nameInput.parentElement)nameInput.parentElement.classList.remove("hidden");}
+  if(roleSel&&currentUser&&roleSel.parentElement) roleSel.parentElement.classList.add("hidden");
   var intro=$("classroomIntro");
   if(intro) intro.textContent=isParent?"Choose your child's live class below to observe. Your camera, microphone, chat and classroom controls are disabled.":(isStudent?"Join your scheduled class with the Room ID shown in Classes. Allow camera and mic when prompted.":"Join your class with the Room ID from your schedule. Allow camera and mic when prompted.");
   var liveCard=$("liveRoomsCard");
@@ -1457,13 +1465,17 @@ function applyClassroomRoleUI(){
   if(isStudent){ try{ switchTab("quran"); }catch(e){} }
 }
 window.joinClass=async function(){
-  var room=$("cRoom").value.trim(), name=$("cName").value.trim()||"Guest";
+  var room=$("cRoom").value.trim(), name=(currentUser&&currentUser.name)||$("cName").value.trim()||"Guest";
   if(currentRoom&&currentRoom!==room) window.leaveClass();
   if(!room){ toast("Enter a Room ID."); return; }
   var attempt=++roomJoinAttempt;
   var roleSel=$("cRole");
-  if(currentUser&&currentUser.role==="student"&&roleSel){ roleSel.value="student"; }
-  currentRoom=room; currentRole=roleSel?roleSel.value:"student"; wantRoom=room; roomJoined=false; roomJoinReady=false; attendanceAttempted=false; if($("cName")&&!$("cName").value.trim()&&typeof currentUser!=="undefined"&&currentUser&&currentUser.name) $("cName").value=currentUser.name;
+  if(currentUser&&roleSel){
+    var roleMap={student:"student",teacher:"teacher",parent:"observer",admin:"observer"};
+    roleSel.value=roleMap[currentUser.role]||"observer";
+    $("cName").value=currentUser.name||"";
+  }
+  currentRoom=room; currentRole=currentUser?(({student:"student",teacher:"teacher",parent:"observer",admin:"observer"})[currentUser.role]||"observer"):(roleSel?roleSel.value:"student"); wantRoom=room; roomJoined=false; roomJoinReady=false; attendanceAttempted=false; if($("cName")&&!$("cName").value.trim()&&typeof currentUser!=="undefined"&&currentUser&&currentUser.name) $("cName").value=currentUser.name;
   try{ initBookPointer(); }catch(e){}
   if(currentRole==="teacher"&&!ptrOn){ try{ togglePointer(); }catch(e){} }
   peerNames={}; var __rt=$("remoteTiles"); if(__rt) __rt.innerHTML="";
