@@ -4966,7 +4966,11 @@ window.viewStudent=async function(sid){
       if(lessonCancelled(L)) return false;
       return L.studentId===sid||((L.students instanceof Array)&&L.students.some(function(s){ return s.studentId===sid; }));
     });
-    var attN=myLes.filter(function(L){return L.sIn;}).length;
+    var attN=myLes.filter(function(L){
+      if(L.attended&&Object.prototype.hasOwnProperty.call(L.attended,sid)) return !!L.attended[sid];
+      /* Legacy individual lessons had only one shared sIn timestamp. */
+      return L.studentId===sid&&!!L.sIn;
+    }).length;
     var atts=att.attempts||[];
     d.innerHTML="<div style='display:flex;gap:8px;align-items:center'><b style='flex:1'>"+esc((x&&x.studentName)||sid)+"</b> <span class='muted'>"+esc(sid)+"</span><button class='btn line small' onclick=\"closeStudentDetail()\">Close</button></div>"+
       "<div style='font-size:13px;margin:6px 0'><b>Progress:</b> Sabaq "+esc(p.sabaq||"—")+" • Sabqi "+esc(p.sabqi||"—")+" • Manzil "+esc(p.manzil||"—")+(p.note?" • note: "+esc(p.note):"")+"<br>"+
