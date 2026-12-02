@@ -2327,6 +2327,10 @@ function friendlyErr(e){
   if (/weak_password/i.test(msg)) return "Choose a temporary password with at least 6 characters.";
   if (/bad_account_role/i.test(msg)) return "That email belongs to a staff account. Use a parent or student login email instead.";
   if (/email_taken/i.test(msg)) return "That email is already in use. Sign in with the existing account or choose a different email.";
+  if (/bad_email/i.test(msg)) return "Enter a valid email address, such as name@example.com.";
+  if (/child_name_required/i.test(msg)) return "Enter a name for every child before creating the family account.";
+  if (/too_many_children/i.test(msg)) return "A family account can include up to 6 children. Remove an extra child and try again.";
+  if (/weak_child_password/i.test(msg)) return "Each child password must contain at least 4 characters.";
   if (/student_required/i.test(msg)) return "Create or select the student's admission before approving this trial booking.";
   if (/student_course_mismatch/i.test(msg)) return "The selected Student ID is enrolled in a different course. Choose the matching admission or create one for this course.";
   if (/bad_student/i.test(msg)) return "Student ID not found. Check the ID or create the student's admission first.";
