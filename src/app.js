@@ -3438,7 +3438,7 @@ function renderNotifList(){
   }else{
     box.innerHTML=shown.map(function(n){
       var kind=String(n.kind||"notice");
-      return "<div class='hn-item"+(!n.read?" unread":"")+"' title='"+esc(n.text||"")+"' onclick=\"markOneRead('"+esc(n.id)+"')\">"+
+      return "<div class='hn-item"+(!n.read?" unread":"")+"' title='"+esc(n.text||"")+"' onclick=\"handleNotifClick('"+esc(n.id)+','"+esc(kind)+"')\">"+
         "<span class='hn-kind'>"+esc(kind)+"</span>"+
         "<span class='hn-text'>"+esc(n.text||"")+"</span>"+
         "<span class='hn-time'>"+nqAgo(n.ts)+"</span>"+
@@ -3477,6 +3477,10 @@ async function fetchNotifs(){
 }
 window.markOneRead=async function(id){
   try{ await rpc("markNotifRead",authPayload({id:id})); fetchNotifs(); }catch(e){}
+};
+window.handleNotifClick=function(id,kind){
+  markOneRead(id);
+  if(kind==="class_reminder") openClassroomHeader();
 };
 /* Background refresh must never overwrite work in progress. */
 function nqFormState(el){
