@@ -604,29 +604,37 @@ function teacherCourseNames(t){
 async function loadCatalog(){
   try{
     var t=await rpc("listTeachers",{});
-    if(t&&t.teachers instanceof Array){ TEACHERS=t.teachers; }
+    if(t&&t.teachers instanceof Array) TEACHERS=t.teachers;
+  }catch(e){}
+  try{
     var c=await rpc("listCourses",{});
-    if(c&&c.courses instanceof Array){ COURSES=c.courses; }
+    if(c&&c.courses instanceof Array) COURSES=c.courses;
+  }catch(e){}
+  try{
     var pk=await rpc("listPackages",{});
-    if(pk&&pk.packages instanceof Array){ PACKAGES=pk.packages; }
+    if(pk&&pk.packages instanceof Array) PACKAGES=pk.packages;
+  }catch(e){}
+  try{
     var rv=await rpc("listReviews",{});
-    if(rv&&rv.reviews instanceof Array){ REVIEWS=rv.reviews; }
+    if(rv&&rv.reviews instanceof Array) REVIEWS=rv.reviews;
+  }catch(e){}
+  try{
     var ct=await rpc("getContent",{});
     if(ct){
       if(ct.settings) SETTINGS=mergeSettings(ct.settings);
-      if(ct.faqs&&ct.faqs.length){ FAQS=ct.faqs; }
-      if(ct.slots&&ct.slots.length){ SLOTLIST=ct.slots; }
-      if(ct.steps&&ct.steps.length){ STEPS=ct.steps; }
-      if(ct.news&&ct.news.length){ NEWS=ct.news; }
-      if(ct.pages instanceof Array){ PAGES=ct.pages; }
+      if(ct.faqs instanceof Array) FAQS=ct.faqs;
+      if(ct.slots instanceof Array) SLOTLIST=ct.slots;
+      if(ct.steps instanceof Array) STEPS=ct.steps;
+      if(ct.news instanceof Array) NEWS=ct.news;
+      if(ct.pages instanceof Array) PAGES=ct.pages;
       if(ct.kpis){
         KPIS=ct.kpis;
-        // Hide the old placeholder claim unless the admin has set a real figure.
+        // Hide the old placeholder claims unless the admin configured real figures.
         if(KPIS.countries==="15+") KPIS.countries="";
         if(KPIS.rating==="4.9" && !(REVIEWS||[]).some(function(r){return r.active!==false;})) KPIS.rating="";
       }
     }
-  }catch(e){ /* offline: keep fallback */ }
+  }catch(e){}
   renderStatic();
   renderMgr();
 }
