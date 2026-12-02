@@ -4560,7 +4560,16 @@ window.loadHw=async function(){
     if(!r.assignments.length){ box.innerHTML="<span class='muted'>No homework.</span>"; return; }
     box.innerHTML=r.assignments.map(function(a){
       var canGrade=isTeacher();
-      var canSubmit=(currentUser.role==="student"||currentUser.role==="parent");
+      var canSubmit=currentUser.role==="student";
+      var done=a.status==="submitted"||a.status==="graded";
+      if(currentUser.role==="parent"){
+        return "<div style='border:1px solid var(--line);border-radius:10px;padding:10px;margin:7px 0;font-size:13px'>"+
+          "<b>"+esc(a.studentName||"Child")+"</b> · <b>"+esc(a.title||"Homework")+"</b><br>"+
+          "<div style='margin-top:4px'>"+esc(a.desc||"—")+"</div>"+
+          "<div style='margin-top:6px'><b>Status:</b> <span class='pill "+(done?"paid":"pending")+"'>"+(done?"Done":"Not done")+"</span></div>"+
+          (a.feedback?"<div style='margin-top:5px'><b>Teacher remarks:</b> "+esc(a.feedback)+"</div>":"")+
+          "</div>";
+      }
       return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
         "<b>"+esc(a.title)+"</b> <span class='pill "+(a.status==="graded"?"paid":"pending")+"'>"+esc(a.status.toUpperCase())+"</span>"+(a.grade?" <b>Grade: "+esc(a.grade)+"</b>":"")+"<br>"+
         "<span class='muted'>"+esc(a.desc||"")+"</span><br>"+
