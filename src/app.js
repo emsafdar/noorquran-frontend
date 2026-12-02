@@ -1188,7 +1188,7 @@ function getFactory(){
   return null;
 }
 var socket=null, socketOpen=false, myId="c"+Math.random().toString(36).slice(2,10);
-var reconnects=0, wantRoom=null;
+var reconnects=0, wantRoom=null, roomJoined=false;
 
 function setConn(on,txt){
   var od=$("connDot"), t=$("connTxt");
@@ -1207,7 +1207,7 @@ function ensureSocket(){
   });
   socket.addEventListener("message",function(ev){ onServerMsg(ev.data); });
   socket.addEventListener("close",function(ev){
-    socketOpen=false; setConn(false,"offline");
+    socketOpen=false; roomJoined=false; setConn(false,"offline");
     var reason=""; try{ reason=ev.reason||""; }catch(e){}
     if(ev.code===4401){ toast("Please login again to join the classroom."); return; }
     if(ev.code===4403){ toast("You are not a member of this class — ask your teacher/admin for access."); return; }
@@ -1349,7 +1349,11 @@ function refreshPeerCount(members){
 }
 window.classDebug={onServerMsg:onServerMsg,showPeerPointer:showPeerPointer,applyRemoteHighlight:applyRemoteHighlight,refreshPeerCount:refreshPeerCount};
 function doJoinSend(){
-  try{ socket.send(JSON.stringify({t:"join",room:currentRoom,clientId:myId,name:$("cName").value||"Guest",role:currentRole})); }catch(e){}
+  if(roomJoined||!socket||!socketOpen||!currentRoom) return;
+  try{
+    socket.send(JSON.stringify({t:"join",room:currentRoom,clientId:myId,name:$("cName").value||"Guest",role:currentRole}));
+    roomJoined=true;
+  }catch(e){}
 }
 /* ---------- live rooms: observe a class ---------- */
 window.loadLiveRooms=async function(){
@@ -1410,12 +1414,13 @@ window.joinClass=async function(){
   if(!room){ toast("Enter a Room ID."); return; }
   var roleSel=$("cRole");
   if(currentUser&&currentUser.role==="student"&&roleSel){ roleSel.value="student"; }
-  currentRoom=room; currentRole=roleSel?roleSel.value:"student"; wantRoom=room;  if($("cName")&&!$("cName").value.trim()&&typeof currentUser!=="undefined"&&currentUser&&currentUser.name) $("cName").value=currentUser.name;
+  currentRoom=room; currentRole=roleSel?roleSel.value:"student"; wantRoom=room; roomJoined=false; if($("cName")&&!$("cName").value.trim()&&typeof currentUser!=="undefined"&&currentUser&&currentUser.name) $("cName").value=currentUser.name;
   try{ initBookPointer(); }catch(e){}
   if(currentRole==="teacher"&&!ptrOn){ try{ togglePointer(); }catch(e){} }
   peerNames={}; var __rt=$("remoteTiles"); if(__rt) __rt.innerHTML="";
   $("roomStatus").textContent="Joining "+room+" as "+name+" ("+currentRole+")...";
   ensureSocket();
+  if(socket&&typeof socket.connect==="function") socket.connect(room);
   if(currentRole==="observer"){
     localStream=null;
     $("localVideo").srcObject=null;
@@ -1449,6 +1454,7 @@ window.joinClass=async function(){
 };
 window.leaveClass=function(){
   wantRoom=null;
+  roomJoined=false;
   try{ if(socket&&socketOpen&&currentRoom) socket.send(JSON.stringify({t:"leave",room:currentRoom})); }catch(e){}
   Object.keys(peers).forEach(function(k){ try{peers[k].close();}catch(e){} });
   peers={};
