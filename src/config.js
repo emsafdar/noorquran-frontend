@@ -266,6 +266,7 @@ var RPC = {
 
   /* ---- admin users ---- */
   adminListUsers: function (o) { return get("/api/users/", o); },
+  adminDashboard: function (o) { return get("/api/users/dashboard/", o); },
   adminSetUser: function (o) {
     var jobs = [];
     if (o.role !== undefined) jobs.push(post("/api/users/" + uid(o.id) + "/set_role/", { role: o.role }));
