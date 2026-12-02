@@ -1685,8 +1685,15 @@ window.loadMyRegs=async function(){
   try{
     var r=await rpc("myRegs",authPayload({}));
     if(!r.regs.length){ box.innerHTML="<span class='muted'>No admissions on this account yet. Register above.</span>"; return; }
+    var classesAction=currentUser&&currentUser.role==="parent"?"switchParentTab('classes')":"switchStudentTab('classes')";
     box.innerHTML=r.regs.map(function(x){
-      return "<div style='border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0'><b>"+esc(x.studentName)+"</b> <span class='pill paid'>PAID</span><br><span class='muted'>"+esc(x.id)+" • "+esc(x.course)+" • "+esc(x.slot||"")+"</span><br><button class='btn line small' onclick=\"document.getElementById('dStudent').value='"+esc(x.id)+"';loadProgress()\">View progress</button> <button class='btn line small' onclick=\"document.getElementById('cRoom').value='"+esc(x.id)+"';showView('classroom')\">Join class</button></div>";
+      var badge=x.accessStatus==="terminated"
+        ?"<span class='pill pending'>TERMINATED</span>"
+        :(x.paid?"<span class='pill paid'>PAID</span>":"<span class='pill pending'>PAYMENT PENDING</span>");
+      return "<div style='border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0'><b>"+esc(x.studentName)+"</b> "+badge+
+        "<br><span class='muted'>"+esc(x.id)+" • "+esc(x.course)+" • "+esc(x.slot||"")+"</span><br>"+
+        "<button class='btn line small' onclick=\\"document.getElementById('dStudent').value='"+esc(x.id)+"';loadProgress()\\">View progress</button> "+
+        "<button class='btn line small' onclick=\\""+classesAction+"\\">View classes</button></div>";
     }).join("");
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(String(e.message||e))+"</span>"; }
 };
