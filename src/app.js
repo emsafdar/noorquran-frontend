@@ -3522,7 +3522,6 @@ window.openClassroomHeader=function(){
   if(!currentUser){showView("account");return;}
   closeTopMenus();
   showView("classroom");
-  loadLiveRooms();
 };
 window.refreshHeaderClassroomStatus=async function(){
   var btn=$("openClassroomHeaderBtn");
