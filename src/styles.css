@@ -1268,6 +1268,13 @@ body.portal-mode .chat-drawer-head{
   body.portal-mode #accountName{display:none!important}
   .dash-shell{--sbw:62px;grid-template-columns:62px minmax(0,1fr)}
   .dash-sidebar{width:62px}
+  .dash-sidebar:hover{width:62px;box-shadow:none}
+  .dash-sidebar:hover .dash-nav{padding:10px 8px}
+  .dash-sidebar:hover .dash-nav button,.dash-sidebar:hover .nav-group-toggle{justify-content:center;padding:10px 8px}
+  .dash-sidebar:hover .dash-nav .nav-lbl,.dash-sidebar:hover .dash-nav .pill,.dash-sidebar:hover .nav-group-toggle .nav-caret{display:none}
+  .dash-sidebar:hover .dash-nav .nav-ico{width:auto}
+  .dash-sidebar:hover .nav-sub{margin-left:0;padding:4px 4px 6px;border-left:0}
+  .dash-sidebar:hover .nav-sub button{justify-content:center;padding:7px 4px;font-size:11px}
   .dash-stats,.st-stats,.st-progress-grid{grid-template-columns:1fr 1fr;gap:9px}
   .st-hero-actions{width:100%}
   .st-hero-actions .btn{flex:1}
