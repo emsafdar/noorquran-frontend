@@ -4437,8 +4437,9 @@ window.loadQuizzes=async function(){
         return "<div style='border:1px solid var(--line);border-radius:10px;padding:10px;margin:7px 0'>"+
           "<div style='display:flex;gap:8px;align-items:center;flex-wrap:wrap'><b style='flex:1'>"+esc(a.quizTitle||"Quiz")+"</b><span class='pill paid'>Marked</span></div>"+
           "<div style='margin-top:5px'><b>"+esc(a.studentName||"Child")+"</b></div>"+
-          "<div class='muted' style='font-size:12px'>"+esc(a.course||"")+" · Result: <b>"+score+"/"+total+"</b> ("+(total?Math.round(score/total*100):0)+"%)"+
-          (a.ts?" · "+esc(fmtWhen(a.ts)):"")+"</div></div>";
+          "<div class='muted' style='font-size:12px'>"+esc(a.course||"")+" · Marks obtained / total marks: <b>"+score+"/"+total+"</b>"+
+          (a.ts?" · "+esc(fmtWhen(a.ts)):"")+"</div>"+
+          (a.remarks?"<div style='margin-top:5px'><b>Teacher remarks:</b> "+esc(a.remarks)+"</div>":"")+"</div>";
       }).join(""):"<span class='muted'>No marked quizzes or results yet.</span>";
       box.innerHTML=quizGroupHtml("Children's Marked Quizzes & Results",parentResults);
       return;
