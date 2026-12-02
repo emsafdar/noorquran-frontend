@@ -1367,7 +1367,6 @@ function onServerMsg(raw){
   if(m.kind==="class_ended"){
     toast("This class has ended at its scheduled time.");
     addChat("System","Class ended automatically at the scheduled end time.");
-    currentLessonId="";
     leaveClass();
     return;
   }
@@ -1619,7 +1618,7 @@ function applyClassroomRoleUI(){
   var nameInput=$("cName"); if(nameInput){if(currentUser){nameInput.value=currentUser.name||"";if(nameInput.parentElement)nameInput.parentElement.classList.add("hidden");}else if(nameInput.parentElement)nameInput.parentElement.classList.remove("hidden");}
   if(roleSel&&currentUser&&roleSel.parentElement) roleSel.parentElement.classList.add("hidden");
   var intro=$("classroomIntro");
-  if(intro) intro.textContent=isParent?"Select your child and choose Observe live class. You can watch the teacher and student; your camera, microphone and classroom controls are disabled.":(isAdmin?"Monitor active classes as an observer. Your camera and microphone stay off.":(isStudent?"Join your scheduled class with the Room ID shown in Classes. Allow camera and mic when prompted.":"Join your class from the scheduled Classes list."));
+  if(intro) intro.textContent=isParent?"Select your child and choose Observe live class. You can watch the teacher and student; your camera, microphone and classroom controls are disabled.":(isAdmin?"Monitor active classes as an observer. Your camera and microphone stay off.":(isStudent?"Join your scheduled class from Classes. It starts and ends at the scheduled time; late joining is allowed.":"Join your class from the scheduled Classes list."));
   var teacherQueue=$("teacherClassQueueWrap"); if(teacherQueue) teacherQueue.classList.add("hidden");
   var manualCard=$("teacherClassroomManualCard"); if(manualCard) manualCard.classList.add("hidden");
 
