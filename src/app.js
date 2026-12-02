@@ -1232,13 +1232,15 @@ async function rpc(method,obj){
 window.bookTrial=async function(){
   if(!trialAllowed()){ toast("Free trial is for new visitors."); return; }  var m=$("trialMsg"); if(m) m.innerHTML="<span class='spin'></span> Sending...";
   var name=$("trialNameInput").value.trim(), phone=$("trialPhoneInput").value.trim();
+  var course=$("trialCourseInput")?$("trialCourseInput").value:"";
   if(!name||!phone){ if(m) m.textContent="Please add name + WhatsApp."; return; }
+  if(!course){ if(m) m.textContent="No active courses are available right now. Please contact the academy before requesting a trial."; return; }
   try{
-    var r=await rpc("bookTrial",{name:name,phone:phone,course:$("trialCourseInput").value,slot:$("trialSlotInput").value});
+    var r=await rpc("bookTrial",{name:name,phone:phone,course:course,slot:$("trialSlotInput").value});
     if(m) m.innerHTML="✓ Trial request received! ID <b>"+esc(r.id)+"</b>. The academy will contact you to complete student account setup and confirm a class time.";
     toast("Trial request received: "+r.id);
   }catch(e){
-    if(m) m.textContent="Your request was not submitted because the server is unavailable. Please try again later.";
+    if(m) m.textContent=friendlyErr(e);
   }
 };
 /* ---------- classroom WebRTC ---------- */
