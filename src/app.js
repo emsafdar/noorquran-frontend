@@ -1516,6 +1516,7 @@ window.observeRoom=function(roomShort,studentId){
   var role=$("cRole"); if(role) role.value="observer";
   if($("cName")&&!$("cName").value&&currentUser) $("cName").value=currentUser.name;
   var parentLeave=$("parentLeaveBtn"); if(parentLeave&&currentUser&&currentUser.role==="parent") parentLeave.classList.remove("hidden");
+  showView("classroom");
   joinClass();
 };
 window.observeScheduledClass=async function(roomShort,studentId){
@@ -3578,7 +3579,7 @@ window.nqClearRefreshGuard=function(ids){ nqSnapshot(ids); };
    Only lightweight notification and class-start status timers remain. */
 function startNotifPoll(){
   if(notifTimer) return;
-  notifTimer=setInterval(function(){ if(authToken&&!document.hidden){ fetchNotifs(); refreshHeaderClassroomStatus(); } },20000);
+  notifTimer=setInterval(function(){ if(authToken&&!document.hidden){ fetchNotifs(); refreshHeaderClassroomStatus(); if(currentUser&&currentUser.role==="parent"&&currentParentTab==="classes") loadSchedule(); } },20000);
   setInterval(function(){ if(!document.hidden) updateStartClassButtons(); },30000);
   refreshHeaderClassroomStatus();
 }
