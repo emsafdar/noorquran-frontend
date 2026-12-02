@@ -1562,7 +1562,8 @@ function makePeer(peerId){
   return pc;
 }
 function schedulePeerRestart(peerId,delay){
-  if(peerRecoveryTimers[peerId]) return;
+  /* Deterministic restart owner avoids both peers creating simultaneous offers. */
+  if(myId<=peerId||peerRecoveryTimers[peerId]) return;
   peerRecoveryTimers[peerId]=setTimeout(function(){
     delete peerRecoveryTimers[peerId];
     var pc=peers[peerId];
