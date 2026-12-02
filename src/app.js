@@ -3438,7 +3438,7 @@ function renderNotifList(){
   }else{
     box.innerHTML=shown.map(function(n){
       var kind=String(n.kind||"notice");
-      return "<div class='hn-item"+(!n.read?" unread":"")+"' title='"+esc(n.text||"")+"' onclick=\"handleNotifClick('"+esc(n.id)+','"+esc(kind)+"')\">"+
+      return "<div class='hn-item"+(!n.read?" unread":"")+"' title='"+esc(n.text||"")+"' onclick=\"handleNotifClick('"+esc(n.id)+"','"+esc(kind)+"')\">"+
         "<span class='hn-kind'>"+esc(kind)+"</span>"+
         "<span class='hn-text'>"+esc(n.text||"")+"</span>"+
         "<span class='hn-time'>"+nqAgo(n.ts)+"</span>"+
