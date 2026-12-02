@@ -3964,11 +3964,28 @@ window.loadSchedule=async function(){
       var isStudent=currentUser.role==="student";
       var canCancel=staff && ["scheduled","requested"].indexOf(String(L.status||""))>-1 && (+L.startTs||0)>Date.now()+10*60000;
       var cancelLabel=currentUser&&currentUser.role==="admin"?"Cancel class":"Cancel lesson";
-      var rowSid=roster.length===1?roster[0].studentId:(L.studentId||"");
+      var isParent=currentUser.role==="parent";
+      var isStudent=currentUser.role==="student";
+      var ownGroupCodes=roster.filter(function(x){return !!myIds[x.studentId];})
+        .map(function(x){return x.studentId;}).filter(Boolean);
+      var rowSid=roster.length===1?roster[0].studentId:
+        (L.studentId||(ownGroupCodes.length===1?ownGroupCodes[0]:""));
+      var canJoinNow=joinable&&(!isGroup||!isParent||enrolled);
+      var joinControl="";
+      if(canJoinNow){
+        if(isGroup&&isParent&&ownGroupCodes.length>1){
+          var groupSelectId="groupJoin_"+String(L.id).replace(/[^a-zA-Z0-9_-]/g,"");
+          joinControl="<select id='"+groupSelectId+"' style='max-width:130px;margin-right:4px'>"+
+            ownGroupCodes.map(function(code){return "<option value='"+esc(code)+"'>"+esc(code)+"</option>";}).join("")+
+            "</select><button class='btn green small' onclick=\"joinGroupClass('"+esc(L.room)+"','"+groupSelectId+"')\">Join</button> ";
+        }else{
+          joinControl="<button class='btn green small' onclick=\"joinRoom('"+esc(L.room)+"','"+esc(rowSid)+"')\">Join</button> ";
+        }
+      }
       var teacherRole=currentUser&&currentUser.role==="teacher";
       var actions=(teacherRole?teacherStartButton(L,rowSid,L.room||rowSid):
         (isStudent?studentStartButton(L,rowSid,L.room||rowSid):
-        ((joinable?"<button class='btn green small' onclick=\"joinRoom('"+esc(L.room)+"','"+esc(rowSid)+"')\">Join</button> ":"")+
+        (joinControl+
         (!joinable?"<span class='muted' style='font-size:11px'>"+(L.teacher?"Opens "+esc(new Date(joinFrom).toLocaleString()):"Teacher TBD")+"</span> ":""))+
         (isGroup&&L.status==="scheduled"&&!enrolled&&seatsLeft>0&&isParent?"<button class='btn line small' onclick=\"enrollGroupUI('"+L.id+"')\">Book seat</button> ":"")+
         (isGroup&&enrolled&&L.status==="scheduled"&&isParent?"<button class='btn line small' onclick=\"leaveGroupUI('"+L.id+"')\">Leave group</button> ":"")+
@@ -4041,6 +4058,12 @@ window.joinRoom=function(room,studentId,roleHint){
   if(hint&&roleEl) roleEl.value=hint;
   if($("cName")&&!$("cName").value.trim()&&typeof currentUser!=="undefined"&&currentUser&&currentUser.name) $("cName").value=currentUser.name;
   $("cRoom").value=clean; showView("classroom"); joinClass();
+};
+window.joinGroupClass=function(room,selectId){
+  var selector=$(selectId);
+  var studentId=selector?selector.value:"";
+  if(!studentId){ toast("Select the child who will attend this group class."); return; }
+  joinRoom(room,studentId);
 };
 window.confirmLessonUI=async function(id){
   try{ await rpc("confirmLesson",authPayload({id:id})); loadSchedule(); toast("Confirmed."); }catch(e){ toast(friendlyErr(e)); }
