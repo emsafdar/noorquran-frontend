@@ -1747,24 +1747,18 @@ window.clearBoard=function(emit){
 
 /* ---------- dashboards ---------- */
 window.loadMyRegs=async function(){
-  var box=$("myRegs");
-  if(!authToken){ box.innerHTML="<span class='muted'>Please login to see your admissions and your child's progress.</span>"; return; }
-  box.innerHTML="<span class='spin'></span> Loading my admissions...";
+  var box=$("myRegs"); if(!box) return;
+  if(!authToken){box.innerHTML="<span class='muted'>Please login to see your children.</span>";return;}
+  box.innerHTML="<span class='spin'></span> Loading children...";
   try{
-    var r=await rpc("myRegs",authPayload({}));
-    if(!r.regs.length){ box.innerHTML="<span class='muted'>No admissions on this account yet. Register above.</span>"; return; }
-    var classesAction=currentUser&&currentUser.role==="parent"?"switchParentTab('classes')":"switchStudentTab('classes')";
-    box.innerHTML=r.regs.map(function(x){
-      var badge=x.accessStatus==="terminated"
-        ?"<span class='pill pending'>TERMINATED</span>"
-        :(x.paid?"<span class='pill paid'>PAID</span>":"<span class='pill pending'>PAYMENT PENDING</span>");
-      return "<div style='border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0'><b>"+esc(x.studentName)+"</b> "+badge+
-        "<br><span class='muted'>"+esc(x.id)+" • "+esc(x.course)+" • "+esc(x.slot||"")+"</span><br>"+
-        "<button class='btn line small' onclick=\"document.getElementById('dStudent').value='"+esc(x.id)+"';loadProgress()\">View progress</button> "+
-        "<button class='btn line small' onclick=\""+classesAction+"\">View classes</button></div>";
-    }).join("");
-  }catch(e){ box.innerHTML="<span class='muted'>"+esc(String(e.message||e))+"</span>"; }
+    var r=await rpc("myRegs",authPayload({})), regs=r.regs||[];
+    if(!regs.length){box.innerHTML="<span class='muted'>No children are registered on this account yet.</span>";return;}
+    box.innerHTML="<div class='table-scroll'><table class='table'><thead><tr><th>Child name</th><th>Student ID</th><th>Course</th><th>Assigned teacher</th><th></th></tr></thead><tbody>"+
+      regs.map(function(x){return "<tr><td><b>"+esc(x.studentName||"—")+"</b></td><td>"+esc(x.id||"—")+"</td><td>"+esc(x.course||"—")+"</td><td>"+esc(x.teacher||"Not assigned")+"</td><td><button class='btn line small' onclick=\"openChildClasses('"+esc(x.id)+"')\">View classes</button></td></tr>";}).join("")+
+      "</tbody></table></div>";
+  }catch(e){box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>";}
 };
+window.openChildClasses=function(studentId){switchParentTab("classes",String(studentId||""));};
 window.loadProgress=async function(){
   var sid=$("dStudent").value.trim()||$("prStudent").value.trim();
   var box=$("progBox");
