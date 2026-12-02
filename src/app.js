@@ -4276,7 +4276,7 @@ window.loadQuizzes=async function(){
 
     if(currentUser.role==="parent"){
       publishedHtml=sentQs.length?sentQs.map(function(q){
-        return quizCard(q,false).replace("</div>","<div style='margin-top:8px'><button class='btn green small' onclick=\\"openQuizModal('"+esc(q.id)+"')\\">Start for a child</button></div></div>");
+        return quizCard(q,false).replace("</div>","<div style='margin-top:8px'><button class='btn green small' onclick='openQuizModal(\""+esc(q.id)+"\")'>Start for a child</button></div></div>");
       }).join(""):publishedHtml;
       box.innerHTML=quizGroupHtml("Published Quizzes",publishedHtml);
       return;
