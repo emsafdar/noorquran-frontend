@@ -2322,6 +2322,7 @@ function friendlyErr(e){
   if (!msg) msg = "Unknown error";
   if (/payment_required|402/i.test(msg)) return "Fee payment required before joining class. Please pay your fee voucher first.";
   if (/teacher_course_mismatch|course_mismatch/i.test(msg)) return "This teacher is not assigned to the selected course. Choose an eligible teacher or leave the teacher field blank for automatic assignment.";
+  if (/email_required/i.test(msg)) return "Enter an existing parent/student email or provide a new login email.";
   if (/password_required/i.test(msg)) return "A new login needs a temporary password. Existing parent or student accounts can be reused without changing their password.";
   if (/weak_password/i.test(msg)) return "Choose a temporary password with at least 6 characters.";
   if (/bad_account_role/i.test(msg)) return "That email belongs to a staff account. Use a parent or student login email instead.";
@@ -4763,7 +4764,7 @@ window.saveStudentForm=async function(){
   var m=$("nsMsg"); m.textContent="Saving...";
   var payload=authPayload({id:editingStudentId||undefined,studentName:$("nsName").value.trim(),parentName:$("nsParent").value.trim(),phone:$("nsPhone").value.trim(),email:$("nsEmail")?$("nsEmail").value.trim():"",password:$("nsPassword")?$("nsPassword").value:"",course:$("nsCourse").value,teacher:$("nsTeacher").value.trim(),slot:$("nsSlot").value.trim(),age:$("nsAge").value.trim(),gender:$("nsGender")?$("nsGender").value:""});
   if(!payload.studentName||!payload.course){ m.textContent=activeCourses().length?"Student name + course required.":"No active courses are configured. Add a course in Admin → Courses first."; return; }
-  if(window.trialPendingBookingId&&!payload.email){ m.textContent="Enter a parent or student login email so the family can sign in to the trial class."; return; }
+  if(!editingStudentId&&!payload.email){ m.textContent="Enter a parent or student login email so this student can sign in."; return; }
   try{
     var r=await rpc("saveReg",payload);
     cancelStudentEdit();
