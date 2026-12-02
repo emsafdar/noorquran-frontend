@@ -68,6 +68,14 @@ nav.mainnav{margin-left:0}
 .acct-dot.on{background:#3ddc84}
 .acct-dot.off{background:#ff5d5d}
 /* Header notifications: click-only bell panel, unread first, no auto takeover */
+.open-classroom-btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 10px;border:1px solid var(--green);border-radius:10px;background:#eef7f1;color:var(--green);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.open-classroom-btn:hover{background:#e2f2e8}
+.open-classroom-btn.hidden{display:none!important}
+.traffic-lights{display:flex;flex-direction:column;gap:2px;padding:3px 4px;border-radius:7px;background:#16362c;border:1px solid #365b4d}
+.traffic-lights i{display:block;width:7px;height:7px;border-radius:50%;opacity:.42;background:#fff}
+.open-classroom-btn[data-status="none"] .light-red{background:#ff4545;opacity:1;box-shadow:0 0 5px #ff4545}
+.open-classroom-btn[data-status="ready"] .light-yellow{background:#ffd43b;opacity:1;box-shadow:0 0 5px #ffd43b}
+.open-classroom-btn[data-status="live"] .light-green{background:#35dc83;opacity:1;box-shadow:0 0 5px #35dc83}
 .notif-wrap{position:relative;display:flex;align-items:center}
 .notif-bell{
   position:relative;width:34px;height:34px;border-radius:10px;cursor:pointer;
@@ -134,6 +142,8 @@ nav.mainnav{margin-left:0}
   .acct-wrap{gap:5px}
   .top-auth{gap:5px}
   .top-auth-btn,.home-dashboard-btn{padding:10px 12px;font-size:11px}
+  .open-classroom-btn{height:32px;padding:0 7px;gap:5px;font-size:10px}
+  .open-classroom-label{display:none}
 }
 @media(max-width:370px){
   .top-contact-group{gap:4px}
