@@ -1669,7 +1669,7 @@ window.loadTeacherClassQueue=async function(){
       var myName=String(currentUser.name||"").trim().toLowerCase();
       if(!teacherId&&assignedName&&myName&&assignedName!==myName) return false;
       return true;
-    }).sort(function(a,b){return Number(a.startTs||0)-Number(b.startTs||0);});
+    }).sort(function(a,b){return Number(a.startTs||0)-Number(b.startTs||0);}).slice(0,5);
     if(!lessons.length){box.innerHTML="<div class='teacher-queue-empty'><span class='teacher-queue-empty-icon'>✓</span><strong>No upcoming classes</strong><span>Your teaching queue is clear.</span></div>";return;}
     var now=Date.now();
     box.innerHTML=lessons.map(function(L){
