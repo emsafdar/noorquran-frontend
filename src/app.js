@@ -1244,7 +1244,8 @@ window.bookTrial=async function(){
   }
 };
 /* ---------- classroom WebRTC ---------- */
-var localStream=null, peers={}, currentRoom="", currentRole="student", micOn=true, camOn=true;
+var localStream=null, peers={}, pendingIce={}, peerRecoveryTimers={},
+    currentRoom="", currentRole="student", micOn=true, camOn=true;
 
 function addChat(who,text){
   var box=$("chatBox"); if(!box) return;
@@ -1283,6 +1284,8 @@ function onServerMsg(raw){
       refreshPeerCount();
     }else if(m.event==="leave"){
       if(m.clientId&&peers[m.clientId]){ try{peers[m.clientId].close();}catch(e){} delete peers[m.clientId]; }
+      if(m.clientId&&peerRecoveryTimers[m.clientId]){ clearTimeout(peerRecoveryTimers[m.clientId]); delete peerRecoveryTimers[m.clientId]; }
+      if(m.clientId) delete pendingIce[m.clientId];
       removeTile(m.clientId); delete peerNames[m.clientId||""];
       refreshPeerCount(); addChat("System",(m.name||"Peer")+" left.");
     }
@@ -1458,7 +1461,8 @@ window.leaveClass=function(){
   roomJoined=false;
   try{ if(socket&&socketOpen&&currentRoom) socket.send(JSON.stringify({t:"leave",room:currentRoom})); }catch(e){}
   Object.keys(peers).forEach(function(k){ try{peers[k].close();}catch(e){} });
-  peers={};
+  Object.keys(peerRecoveryTimers).forEach(function(k){ clearTimeout(peerRecoveryTimers[k]); });
+  peerRecoveryTimers={}; pendingIce={}; peers={};
   if(localStream){ localStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}}); localStream=null; }
   $("localVideo").srcObject=null; var __rt2=$("remoteTiles"); if(__rt2) __rt2.innerHTML=""; peerNames={};
   try{ dropWaitTile("tile-wait-teacher"); dropWaitTile("tile-wait-student"); }catch(e){}
@@ -1478,13 +1482,40 @@ function makePeer(peerId){
     if(tile&&ev.streams&&ev.streams[0]){ var v=tile.querySelector("video"); if(v) v.srcObject=ev.streams[0]; var nm=tile.querySelector(".nm"); if(nm) nm.textContent=peerNames[peerId]||"Peer"; }
     refreshPeerCount();
   };
-  pc.onconnectionstatechange=function(){ refreshPeerCount(); };
+  pc.onconnectionstatechange=function(){
+    refreshPeerCount();
+    var state=pc.connectionState;
+    if(state==="connected"){
+      if(peerRecoveryTimers[peerId]){ clearTimeout(peerRecoveryTimers[peerId]); delete peerRecoveryTimers[peerId]; }
+    }else if(state==="failed"||state==="disconnected"){
+      schedulePeerRestart(peerId,state==="failed"?500:3000);
+    }
+  };
+  pc.oniceconnectionstatechange=function(){
+    if(pc.iceConnectionState==="failed") schedulePeerRestart(peerId,500);
+  };
   return pc;
 }
-async function createOffer(peerId){
+function schedulePeerRestart(peerId,delay){
+  if(peerRecoveryTimers[peerId]) return;
+  peerRecoveryTimers[peerId]=setTimeout(function(){
+    delete peerRecoveryTimers[peerId];
+    var pc=peers[peerId];
+    if(!pc||!socketOpen||!currentRoom) return;
+    createOffer(peerId,true);
+  },delay||1000);
+}
+async function flushIceCandidates(peerId,pc){
+  var queued=pendingIce[peerId]||[];
+  delete pendingIce[peerId];
+  for(var i=0;i<queued.length;i++){
+    try{ await pc.addIceCandidate(queued[i]); }catch(e){ console.warn("queued ICE candidate failed",e); }
+  }
+}
+async function createOffer(peerId,iceRestart){
   try{
     var pc=makePeer(peerId);
-    var off=await pc.createOffer();
+    var off=await pc.createOffer(iceRestart?{iceRestart:true}:undefined);
     await pc.setLocalDescription(off);
     if(socket&&socketOpen) socket.send(JSON.stringify({t:"signal",room:currentRoom,to:peerId,from:myId,payload:{type:"offer",sdp:off.sdp}}));
   }catch(e){ console.warn("offer failed",e); }
@@ -1495,15 +1526,22 @@ async function handleSignal(from,payload){
     if(payload.type==="offer"){
       var pc=makePeer(from);
       await pc.setRemoteDescription({type:"offer",sdp:payload.sdp});
+      await flushIceCandidates(from,pc);
       var ans=await pc.createAnswer();
       await pc.setLocalDescription(ans);
       if(socket&&socketOpen) socket.send(JSON.stringify({t:"signal",room:currentRoom,to:from,from:myId,payload:{type:"answer",sdp:ans.sdp}}));
     }else if(payload.type==="answer"){
       var pc2=peers[from]; if(!pc2) return;
       await pc2.setRemoteDescription({type:"answer",sdp:payload.sdp});
+      await flushIceCandidates(from,pc2);
     }else if(payload.type==="candidate"&&payload.candidate){
       var pc3=peers[from]; if(!pc3) return;
-      try{ await pc3.addIceCandidate(payload.candidate); }catch(e){}
+      if(!pc3.remoteDescription||!pc3.remoteDescription.type){
+        pendingIce[from]=pendingIce[from]||[];
+        if(pendingIce[from].length<100) pendingIce[from].push(payload.candidate);
+      }else{
+        try{ await pc3.addIceCandidate(payload.candidate); }catch(e){ console.warn("ICE candidate failed",e); }
+      }
     }
   }catch(e){ console.warn("signal failed",e); }
 }
@@ -1528,7 +1566,7 @@ window.shareScreen=async function(){
     var lv=$("localVideo"); if(lv) lv.srcObject=s;
     track.onended=function(){
       Object.values(peers).forEach(function(pc){
-        try{ var sender=pc.getSenders().find(function(x){return true;}); if(sender&&localStream) sender.replaceTrack(localStream.getVideoTracks()[0]); }catch(e){}
+        try{ var sender=pc.getSenders().find(function(x){return x.track&&x.track.kind==="video";}); if(sender&&localStream&&localStream.getVideoTracks()[0]) sender.replaceTrack(localStream.getVideoTracks()[0]); }catch(e){}
       });
       if(localStream&&lv) lv.srcObject=localStream;
     };
