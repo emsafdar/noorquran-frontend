@@ -1506,17 +1506,32 @@ window.parentObserveSelected=function(){
   if(!room||room.status!=="live"){toast("This child's class is not live yet.");return;}
   observeRoom(room.short);
 };
-window.observeRoom=function(roomShort){
+window.observeRoom=function(roomShort,studentId){
   leaveClass();
   if(currentUser&&currentUser.role==="parent"){
     var childSelect=$("parentLiveChild");
-    pendingStudentId=childSelect?childSelect.value:"";
+    pendingStudentId=String(studentId||((childSelect&&childSelect.value)||""));
   }
   var cr=$("cRoom"); if(cr) cr.value=roomShort;
   var role=$("cRole"); if(role) role.value="observer";
   if($("cName")&&!$("cName").value&&currentUser) $("cName").value=currentUser.name;
   var parentLeave=$("parentLeaveBtn"); if(parentLeave&&currentUser&&currentUser.role==="parent") parentLeave.classList.remove("hidden");
   joinClass();
+};
+window.observeScheduledClass=async function(roomShort,studentId){
+  if(!currentUser||currentUser.role!=="parent"){toast("Only a parent can observe a child class from this action.");return;}
+  if(!studentId){toast("Select the child first.");return;}
+  try{
+    var result=await rpc("listLiveRooms",authPayload({}));
+    var live=(result.rooms||[]).some(function(room){
+      var roomId=String(room.short||room.room||"").replace(/^class:/,"");
+      var wanted=String(roomShort||"").replace(/^class:/,"");
+      var belongs=(room.students||[]).some(function(st){return String(st.studentId||"")===String(studentId);})||String(room.studentId||"")===String(studentId);
+      return belongs&&roomId===wanted&&room.status==="live";
+    });
+    if(!live){toast("This class is not live yet. You can observe when the teacher starts it.");return;}
+    observeRoom(roomShort,studentId);
+  }catch(e){toast(friendlyErr(e));}
 };
 function applyClassroomRoleUI(){
   var roleSel=$("cRole");
@@ -4274,10 +4289,24 @@ window.loadSchedule=async function(selectedChildId){
         }
       }
       var teacherRole=currentUser&&currentUser.role==="teacher";
+      var parentObserveControl="";
+      if(isParent){
+        var observeSid=childFilter||rowSid||L.studentId||"";
+        var observeSelectId="";
+        if(isGroup&&ownGroupCodes.length>1&&!childFilter){
+          observeSelectId="observeChild_"+String(L.id).replace(/[^a-zA-Z0-9_-]/g,"");
+          parentObserveControl="<select id='"+observeSelectId+"' style='max-width:130px;margin-right:4px'>"+
+            ownGroupCodes.map(function(code){return "<option value='"+esc(code)+"'>"+esc(code)+"</option>";}).join("")+
+            "</select>";
+          observeSid="";
+        }
+        var observeCall=observeSid?"observeScheduledClass('"+esc(L.room)+"','"+esc(observeSid)+"')":"observeScheduledClass('"+esc(L.room)+"',document.getElementById('"+observeSelectId+"').value)";
+        parentObserveControl+="<button class='btn green small' "+(liveNow?"":"disabled title='Available when class is live' ")+"onclick=\""+observeCall+"\">Observe Class</button> ";
+      }
       var actions=(teacherRole?teacherStartButton(L,rowSid,L.room||rowSid):
         (isStudent?(canJoinNow?studentStartButton(L,rowSid,L.room||rowSid):"<span class='muted'>Not enrolled</span>"):
-        (joinControl+
-        (!joinable?"<span class='muted' style='font-size:11px'>"+(L.teacher?"Opens "+esc(new Date(joinFrom).toLocaleString()):"Teacher TBD")+"</span> ":""))+
+        (isParent?parentObserveControl:joinControl)+
+        (!isParent&&!joinable?"<span class='muted' style='font-size:11px'>"+(L.teacher?"Opens "+esc(new Date(joinFrom).toLocaleString()):"Teacher TBD")+"</span> ":"")+
         (isGroup&&L.status==="scheduled"&&!enrolled&&seatsLeft>0&&isParent?"<button class='btn line small' onclick=\"enrollGroupUI('"+L.id+"')\">Book seat</button> ":"")+
         (isGroup&&enrolled&&L.status==="scheduled"&&isParent?"<button class='btn line small' onclick=\"leaveGroupUI('"+L.id+"')\">Leave group</button> ":"")+
         (canCancel?"<button class='btn line small' onclick=\"cancelLessonUI('"+L.id+"')\">"+cancelLabel+"</button> ":"")+
