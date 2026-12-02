@@ -45,7 +45,7 @@ var FALLBACK_REVIEWS=[
   {id:"r-6",name:"Danish K., Germany",text:"I completed Tajweed Mastery in 9 months. The correction in every ayah made all the difference.",stars:5,active:true}
 ];
 var FALLBACK_SETTINGS={
-  contact:{whatsapp:"+923000000000",display:"+92 300 0000000",facebook:"",youtube:"",instagram:""},
+  contact:{whatsapp:"",display:"",facebook:"",youtube:"",instagram:""},
   fees:{admissionFee:10,admissionWaived:true,familyDiscountPct:20,familyDiscountMinKids:3},
   trial:{days:3,confirmHours:24},
   hero:{title:"Learn Quran Online with",highlight:"Certified Qaris & Ustadhas",sub:"1-on-1 live video classes for kids & adults. Noorani Qaida, Nazra, Hifz, Tajweed and Ijazah — with parent reports, attendance and memorization tracking.",badges:["✓ Male & Female Teachers","✓ 24/7 Flexible Timings","✓ Monthly Progress Reports","✓ Affordable Family Plans"]},
@@ -70,6 +70,13 @@ function mergeSettings(s){
   ["contact","fees","trial","hero","site","kpis"].forEach(function(k){
     if(s[k]&&typeof s[k]==="object") for(var p in s[k]) if(s[k][p]!=null && s[k][p]!=="") d[k][p]=s[k][p];
   });
+  var waDigits=String(d.contact.whatsapp||"").replace(/\D/g,"");
+  // These are repository/demo placeholders, not verified academy contacts.
+  if(waDigits==="923000000000"||waDigits==="923001234567"){
+    d.contact.whatsapp="";
+    d.contact.display="";
+  }
+  if(!d.contact.whatsapp) d.contact.display="";
   if(!(d.hero.badges instanceof Array)||!d.hero.badges.length) d.hero.badges=FALLBACK_SETTINGS.hero.badges.slice();
   return d;
 }
@@ -758,8 +765,13 @@ function renderSite(){
     ];
     socials.forEach(function(x){
       var a=social.querySelector("."+x.cls); if(!a) return;
-      var url=String(x.url||"").trim(); if(!url) return;
+      var url=String(x.url||"").trim();
+      if(!url){
+        if(x.key==="whatsapp") a.style.display="none";
+        return;
+      }
       if(x.key==="whatsapp"&&!/^https?:/i.test(url)) url="https://wa.me/"+url.replace(/[^0-9]/g,"");
+      if(x.key==="whatsapp") a.style.display="";
       if(!/^https?:/i.test(url)) return;
       a.setAttribute("href",url);
       a.setAttribute("target","_blank");
@@ -794,12 +806,24 @@ function renderSite(){
   });
   var c=SETTINGS.contact||{};
   var digits=String(c.whatsapp||"").replace(/\D/g,"");
-  var wl=$("footWaLink"); if(wl&&digits) wl.href="https://wa.me/"+digits;
-  var wt=$("footWaTxt"); if(wt) wt.textContent="WhatsApp: "+(c.display||c.whatsapp||"");
-  var waText=(c.display||c.whatsapp||"");
+  if(digits==="923000000000"||digits==="923001234567") digits="";
+  var wl=$("footWaLink");
+  if(wl){
+    wl.style.display=digits?"":"none";
+    wl.href=digits?"https://wa.me/"+digits:"javascript:void(0)";
+  }
+  var wt=$("footWaTxt");
+  if(wt){
+    wt.textContent=digits?"WhatsApp: "+(c.display||c.whatsapp||""):"";
+    wt.style.display=digits?"":"none";
+  }
+  var waText=digits?(c.display||c.whatsapp||""):"";
   document.querySelectorAll(".pfContact").forEach(function(el){ el.textContent=waText; });
-  var digits=(c.whatsapp||"").replace(/[^0-9]/g,"");
-  document.querySelectorAll(".pf-wa").forEach(function(el){ if(digits) el.href="https://wa.me/"+digits; });
+  document.querySelectorAll(".pf-wa").forEach(function(el){
+    el.style.display=digits?"":"none";
+    el.href=digits?"https://wa.me/"+digits:"javascript:void(0)";
+    if(!digits) el.onclick=function(e){e.preventDefault();};
+  });
   [["socFb",c.facebook],["socYt",c.youtube],["socIg",c.instagram]].forEach(function(pair){
     var el=$(pair[0]); if(!el) return;
     if(pair[1]){ el.href=pair[1]; el.removeAttribute("onclick"); el.target="_blank"; el.rel="noopener"; }
