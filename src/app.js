@@ -1613,6 +1613,9 @@ function applyClassroomRoleUI(){
   if(roleSel&&currentUser&&roleSel.parentElement) roleSel.parentElement.classList.add("hidden");
   var intro=$("classroomIntro");
   if(intro) intro.textContent=isParent?"Select your child and choose Observe live class. You can watch the teacher and student; your camera, microphone and classroom controls are disabled.":(isAdmin?"Monitor active classes as an observer. Your camera and microphone stay off.":(isStudent?"Join your scheduled class with the Room ID shown in Classes. Allow camera and mic when prompted.":"Join your class from the scheduled Classes list."));
+  var teacherQueue=$("teacherClassQueueWrap"); if(teacherQueue) teacherQueue.classList.toggle("hidden",!isTeacher);
+  var manualCard=$("teacherClassroomManualCard"); if(manualCard) manualCard.classList.toggle("hidden",!!isTeacher);
+  if(isTeacher) startTeacherQueueRefresh();
   var liveCard=$("liveRoomsCard");
   if(liveCard) liveCard.classList.toggle("hidden",!!isStudent);
   var liveTitle=$("liveRoomsTitle"), liveHint=$("liveRoomsHint");
@@ -1649,6 +1652,45 @@ function applyClassroomRoleUI(){
     var boardPane=$("tab-board"); if(boardPane) boardPane.classList.add("hidden");
   }
   if(isStudent){ try{ switchTab("quran"); }catch(e){} }
+}
+var teacherQueueRefreshTimer=null;
+window.loadTeacherClassQueue=async function(){
+  var box=$("teacherClassQueueList"); if(!box||!currentUser||currentUser.role!=="teacher") return;
+  try{
+    var result=await rpc("listLessons",authPayload({from:Date.now()-86400000,to:Date.now()+90*86400000}));
+    var lessons=(result.lessons||[]).filter(function(L){
+      var status=String(L.status||"").toLowerCase();
+      if(["cancelled","canceled","ended","complete","completed"].indexOf(status)>=0) return false;
+      if(["scheduled","live","confirmed"].indexOf(status)<0) return false;
+      var teacherId=String(L.teacherId||L.assignedTeacherId||L.teacherUid||L.teacher_id||"");
+      var myId=String(currentUser.id||currentUser.uid||currentUser.userId||"");
+      if(teacherId&&myId&&teacherId!==myId) return false;
+      var assignedName=String(L.teacherName||L.assignedTeacherName||L.teacher||"").trim().toLowerCase();
+      var myName=String(currentUser.name||"").trim().toLowerCase();
+      if(!teacherId&&assignedName&&myName&&assignedName!==myName) return false;
+      return true;
+    }).sort(function(a,b){return Number(a.startTs||0)-Number(b.startTs||0);});
+    if(!lessons.length){box.innerHTML="<div class='teacher-queue-empty'><span class='teacher-queue-empty-icon'>✓</span><strong>No upcoming classes</strong><span>Your teaching queue is clear.</span></div>";return;}
+    var now=Date.now();
+    box.innerHTML=lessons.map(function(L){
+      var start=Number(L.startTs||0),dur=Math.max(1,Number(L.durMin||30)),end=start+dur*60000,status=String(L.status||"").toLowerCase();
+      var state=(status==="live"||(now>=start&&now<=end))?"live":(now>=start-5*60000&&now<start?"soon":"upcoming");
+      var label=state==="live"?"In progress":(state==="soon"?"Starting soon":"Upcoming");
+      var roster=Array.isArray(L.students)?L.students:[]; if(!roster.length&&L.studentId)roster=[{studentId:L.studentId,name:L.studentName||L.studentId}];
+      var names=roster.map(function(st){return esc(st.name||st.studentName||st.studentId||"Student");}).join(", ")||"Student details pending";
+      var sid=roster.length===1?roster[0].studentId:(L.studentId||""),room=L.room||sid||"",date=new Date(start);
+      var time=date.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),dateText=date.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"});
+      return "<article class='teacher-queue-card "+state+"'><div class='teacher-queue-status'><span class='teacher-queue-dot' aria-hidden='true'></span><span>"+label+"</span></div><div class='teacher-queue-main'><div class='teacher-queue-course'>"+esc(L.title||L.course||"Quran Class")+"</div><div class='teacher-queue-students'>"+names+"</div><div class='teacher-queue-meta'><span>◷ "+esc(dateText)+" · "+esc(time)+"</span><span>"+dur+" min</span></div></div><div class='teacher-queue-action'>"+teacherStartButton(L,sid,room)+"</div></article>";
+    }).join("");
+  }catch(e){box.innerHTML="<div class='teacher-queue-empty'>"+esc(friendlyErr(e))+"</div>";}
+};
+function startTeacherQueueRefresh(){
+  if(teacherQueueRefreshTimer)clearInterval(teacherQueueRefreshTimer);
+  window.loadTeacherClassQueue();
+  teacherQueueRefreshTimer=setInterval(function(){
+    if(currentUser&&currentUser.role==="teacher"&&$("teacherClassQueueWrap")&&!$("teacherClassQueueWrap").classList.contains("hidden"))window.loadTeacherClassQueue();
+    else if(teacherQueueRefreshTimer){clearInterval(teacherQueueRefreshTimer);teacherQueueRefreshTimer=null;}
+  },30000);
 }
 window.joinClass=async function(){
   var room=$("cRoom").value.trim(), name=(currentUser&&currentUser.name)||$("cName").value.trim()||"Guest";
@@ -1976,6 +2018,7 @@ window.endCurrentClass=async function(){
     toast("Class ended successfully.");
     currentLessonId="";
     leaveClass();
+    loadTeacherClassQueue();
     loadSchedule();loadHw();
   }catch(e){if(msg)msg.textContent=friendlyErr(e);}
 };
