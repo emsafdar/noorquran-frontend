@@ -187,7 +187,7 @@
       <div id="liveList" style="margin-top:8px"><span class="muted">Login to see live classes.</span></div>
       <div id="parentLiveSelector" class="hidden" style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">
         <label class="f">Select your child</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="parentLiveChild" onchange="updateParentObserveButton()" style="flex:1;min-width:180px"></select><button class="btn line small" onclick="parentObserveSelected()" disabled>Observe live class</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="parentLiveChild" onchange="updateParentObserveButton()" style="flex:1;min-width:180px"></select><button class="btn line small" onclick="parentObserveSelected()" disabled>Observe live class</button><button id="parentLeaveBtn" class="btn line small hidden" onclick="leaveClass()">Stop observing</button></div>
         <div id="parentLiveProgress" class="muted" style="margin-top:8px">Select a child to check whether their class is live.</div>
       </div>
     </div>
