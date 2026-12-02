@@ -255,7 +255,7 @@ var RPC = {
     return Promise.reject(new Error("request_only"));
   },
   myRegs: function (o) { return get("/api/admissions/mine/", o, ["phone"]); },
-  listRegs: function (o) { return get("/api/admissions/", o, ["limit"]); },
+  listRegs: function (o) { return get("/api/admissions/", o, ["limit", "offset"]); },
   saveReg: function (o) { return post("/api/admissions/save/", o); },
   deleteReg: function (o) {
     return http("DELETE", "/api/admissions/remove/", null, { code: o.id })
