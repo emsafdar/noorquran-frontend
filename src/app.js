@@ -2337,6 +2337,8 @@ function friendlyErr(e){
   if (/already_decided/i.test(msg)) return "This trial request has already been approved or rejected. Refresh the requests list.";
   if (/custom_weekly_slot_required/i.test(msg)) return "Custom availability needs at least one valid weekly day/time option.";
   if (/custom_slots_required/i.test(msg)) return "Custom signup needs at least 3 preferred time options.";
+  if (/bad_time/i.test(msg)) return "Choose a class time at least 30 minutes from now and within the next 400 days.";
+  if (/teacher_busy/i.test(msg)) return "That teacher already has a class around this time. Choose another slot.";
   if (/package_required/i.test(msg)) return "Please select a package or create a custom package.";
   if (/failed to fetch|networkerror/i.test(msg)) return "Network error. Please check your connection and try again.";
   if (/unauthorized|auth_required|token/i.test(msg)) return "Please log in again.";
