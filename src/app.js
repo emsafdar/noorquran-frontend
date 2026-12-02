@@ -2838,14 +2838,29 @@ window.loadTodo=async function(){
   if(!isAdmin()||!box) return;
   if(msg) msg.textContent="";
   var t={req:0,trials:0,teachers:0,profiles:0,feeN:0,feeDue:0,payN:0,payDue:0,comp:0,lessons:0};
-  try{ var r=await rpc("listRequests",authPayload({})); t.req=(r.requests||[]).filter(function(x){return x.status==="open";}).length; }catch(e){}
-  try{ var b=await rpc("listBookings",authPayload({})); t.trials=((b.bookings||[]).filter(function(x){ return !x.status||x.status==="open"; }).length); }catch(e){}
-  try{ var u=await rpc("adminListUsers",authPayload({})); t.teachers=(u.users||[]).filter(function(x){return x.active===false;}).length; }catch(e){}
-  try{ var lt=await rpc("listTeachers",{}); t.profiles=((lt.teachers||[]).filter(function(x){return x.ownerUid&&!(x.courses instanceof Array&&x.courses.length)&&x.active!==false;})).length; }catch(e){}
-  try{ var iv=await rpc("listInvoices",authPayload({})); (iv.invoices||[]).forEach(function(v){ if(v.status!=="paid"){ t.feeN++; t.feeDue+=+v.amount||0; } }); }catch(e){}
-  try{ var pr=await rpc("listPayrolls",authPayload({})); (pr.payrolls||[]).forEach(function(p){ if(p.status!=="paid"){ t.payN++; t.payDue+=+p.amount||0; } }); }catch(e){}
-  try{ var c=await rpc("listComplaints",authPayload({})); t.comp=(c.complaints||[]).filter(function(x){return x.status!=="resolved";}).length; }catch(e){}
-  try{ var l=await rpc("listLessons",authPayload({from:Date.now()-86400000,to:Date.now()+90*86400000})); t.lessons=(l.lessons||[]).filter(function(x){return x.status==="requested";}).length; }catch(e){}
+  try{
+    var d=await rpc("adminDashboard",authPayload({}));
+    t.req=+d.openRequests||0;
+    t.trials=+d.openTrials||0;
+    t.teachers=+d.pendingTeachers||0;
+    t.profiles=+d.profilesNeedCourses||0;
+    t.feeN=+d.unpaidInvoices||0;
+    t.feeDue=+d.unpaidInvoiceAmount||0;
+    t.payN=+d.pendingPayroll||0;
+    t.payDue=+d.pendingPayrollAmount||0;
+    t.comp=+d.openComplaints||0;
+    t.lessons=+d.requestedLessons||0;
+  }catch(e){
+    /* Older deployments can still render the dashboard using bounded lists. */
+    try{ var r=await rpc("listRequests",authPayload({})); t.req=(r.requests||[]).filter(function(x){return x.status==="open";}).length; }catch(e1){}
+    try{ var b=await rpc("listBookings",authPayload({})); t.trials=(b.bookings||[]).filter(function(x){return !x.status||x.status==="open";}).length; }catch(e2){}
+    try{ var u=await rpc("adminListUsers",authPayload({})); t.teachers=(u.users||[]).filter(function(x){return x.role==="teacher"&&x.active===false;}).length; }catch(e3){}
+    try{ var lt=await rpc("listTeachers",{}); t.profiles=(lt.teachers||[]).filter(function(x){return x.ownerUid&&!(x.courses instanceof Array&&x.courses.length)&&x.active!==false;}).length; }catch(e4){}
+    try{ var iv=await rpc("listInvoices",authPayload({})); (iv.invoices||[]).forEach(function(v){if(v.status!=="paid"){t.feeN++;t.feeDue+=+v.amount||0;}}); }catch(e5){}
+    try{ var pr=await rpc("listPayrolls",authPayload({})); (pr.payrolls||[]).forEach(function(p){if(p.status!=="paid"){t.payN++;t.payDue+=+p.amount||0;}}); }catch(e6){}
+    try{ var cc=await rpc("listComplaints",authPayload({})); t.comp=(cc.complaints||[]).filter(function(x){return x.status!=="resolved";}).length; }catch(e7){}
+    try{ var ll=await rpc("listLessons",authPayload({from:Date.now()-86400000,to:Date.now()+90*86400000})); t.lessons=(ll.lessons||[]).filter(function(x){return x.status==="requested";}).length; }catch(e8){}
+  }
   var rows=[];
   if(t.req) rows.push({t:"Account requests",d:t.req+" waiting for review",act:"scrollTodo('cardRequests')",b:"Review"});
   if(t.trials) rows.push({t:"Trial bookings",d:t.trials+" waiting — approve + arrange class",act:"scrollTodo('cardRequests')",b:"View"});
