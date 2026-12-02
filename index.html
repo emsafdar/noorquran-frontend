@@ -185,6 +185,11 @@
       <h3 style="margin:0;flex:1">Live now — observe a class</h3>
       <p class="muted" id="liveRoomsHint">Admins see every live class; parents see their own children's classes; teachers see their own. Join as <b>Observer</b>: your camera stays off and no attendance is marked — and everyone in the room sees that you joined to observe.</p>
       <div id="liveList" style="margin-top:8px"><span class="muted">Login to see live classes.</span></div>
+      <div id="parentLiveSelector" class="hidden" style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">
+        <label class="f">Select your child</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="parentLiveChild" onchange="loadParentLiveProgress()" style="flex:1;min-width:180px"></select><button class="btn line small" onclick="parentObserveSelected()">Observe live class</button></div>
+        <div id="parentLiveProgress" class="muted" style="margin-top:8px"></div>
+      </div>
     </div>
     <div class="classroom" style="margin-top:12px">
       <div class="card">
@@ -219,12 +224,19 @@
           <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input type="color" id="penColor" value="#0b6b4f" style="width:50px"><button class="btn line small" onclick="clearBoard(true)">Clear</button><span class="muted">Draw Qaida letters / Tajweed practice. Strokes sync to peer.</span></div>
         </div>
         <div id="tab-progress" class="hidden">
-          <div class="row2"><div><label class="f">Student ID</label><input id="prStudent" placeholder="NQ-..."></div><div><label class="f">Attendance (total classes)</label><input id="prAtt" type="number" value="1"></div></div>
+          <div id="teacherStudentPickerWrap" class="hidden"><label class="f">Student in this class</label><select id="prStudentSelect" onchange="teacherSelectLessonStudent(this.value)"></select></div>
+          <div class="row2"><div><label class="f">Student ID (automatic)</label><input id="prStudent" placeholder="Selected from the scheduled class" readonly></div><div><label class="f">Attendance (automatic)</label><input id="prAtt" type="number" value="0" readonly></div></div>
           <label class="f">Sabaq (today's lesson)</label><input id="prSabaq" placeholder="e.g. Surah Al-Fatiha ayah 1-3">
           <label class="f">Sabqi (revision)</label><input id="prSabqi" placeholder="e.g. Last 3 lessons">
           <label class="f">Manzil (memorized revision)</label><input id="prManzil" placeholder="e.g. Juz 30, Surah Ikhlas">
           <label class="f">Teacher note</label><textarea id="progressNote" rows="2" placeholder="MashaAllah, good Makharij. Practice noon sakinah."></textarea>
           <div style="margin-top:8px"><button class="btn green small" onclick="saveProgress()">Save Progress</button> <span id="progressMsg" class="muted"></span></div>
+          <hr style="margin:12px 0;border:0;border-top:1px solid var(--line)">
+          <h4>Required before ending this class</h4>
+          <label class="f">Class progress report *</label><textarea id="classProgressReport" rows="3" placeholder="What the student learned and how they performed today"></textarea>
+          <label class="f">Homework details *</label><textarea id="classHomeworkDetail" rows="3" placeholder="Specific homework for the student(s) in this class"></textarea>
+          <label class="f">Additional teacher remarks (optional)</label><textarea id="classTeacherRemarks" rows="2" placeholder="Any additional guidance for the parent"></textarea>
+          <button class="btn green small" onclick="endCurrentClass()">Submit report &amp; homework, then end class</button> <span id="endClassMsg" class="muted"></span>
         </div>
       </div>
       <div class="card">
