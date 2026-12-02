@@ -1236,7 +1236,9 @@ window.bookTrial=async function(){
     var r=await rpc("bookTrial",{name:name,phone:phone,course:$("trialCourseInput").value,slot:$("trialSlotInput").value});
     if(m) m.innerHTML="✓ Trial requested! ID <b>"+esc(r.id)+"</b> — we confirm on WhatsApp within "+(+SETTINGS.trial.confirmHours||24)+"h.";
     toast("Trial booked: "+r.id);
-  }catch(e){ if(m) m.textContent="Saved locally (server offline). We will call you: "+phone; }
+  }catch(e){
+    if(m) m.textContent="Your request was not submitted because the server is unavailable. Please try again later.";
+  }
 };
 /* ---------- classroom WebRTC ---------- */
 var localStream=null, peers={}, currentRoom="", currentRole="student", micOn=true, camOn=true;
