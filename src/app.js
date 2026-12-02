@@ -1499,7 +1499,7 @@ function applyClassroomRoleUI(){
     var liveList=$("liveList"); if(liveList&&isParent) liveList.classList.add("hidden");
     var localTile=$("localVideo")&&$("localVideo").closest(".video-tile"); if(localTile) localTile.classList.add("hidden");
     var grid=$("videoGrid"); if(grid) grid.classList.add("observer-mode");
-    ["quranActionControls","quranOptionsControls","teacherReaderTools"].forEach(function(id){var el=$(id);if(el)el.classList.add("hidden");});
+    ["quranBrowseControls","quranActionControls","quranOptionsControls","teacherReaderTools"].forEach(function(id){var el=$(id);if(el)el.classList.add("hidden");});
     var quran=$("bookWrap"); if(quran){quran.style.pointerEvents="none";quran.style.userSelect="none";}
     var boardTab=document.querySelector('[data-tab="board"]'); if(boardTab) boardTab.classList.add("hidden");
     var boardPane=$("tab-board"); if(boardPane) boardPane.classList.add("hidden");
