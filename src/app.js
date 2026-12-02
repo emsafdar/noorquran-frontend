@@ -1452,8 +1452,8 @@ function applyClassroomRoleUI(){
   var liveCard=$("liveRoomsCard");
   if(liveCard) liveCard.classList.toggle("hidden",!!isStudent);
   var progTab=$("tab-progress"), progBtn=$("tabBtnProgress");
-  if(progTab) progTab.classList.toggle("hidden",!!isStudent);
-  if(progBtn) progBtn.classList.toggle("hidden",!!isStudent);
+  if(progTab) progTab.classList.toggle("hidden",!!isReadOnly);
+  if(progBtn) progBtn.classList.toggle("hidden",!!isReadOnly);
   ["syncAyahBtn","ptrBtn","bookPageBtn","shareScreenBtn","teacherReaderTools"].forEach(function(id){ var el=$(id); if(el) el.classList.toggle("hidden",!!isReadOnly); });
   if(isParent){
     var controls=document.querySelector(".controls"); if(controls) controls.classList.add("hidden");
