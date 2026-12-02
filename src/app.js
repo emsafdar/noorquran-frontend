@@ -1864,6 +1864,7 @@ window.portalStartClass=function(btn, forcedRole){
   var room=btn.getAttribute("data-room")||sid;
   var role=forcedRole||btn.getAttribute("data-role")||"teacher";
   currentLessonId=btn.getAttribute("data-lesson-id")||"";
+  ["classProgressReport","classHomeworkDetail","classTeacherRemarks","endClassMsg"].forEach(function(id){var el=$(id);if(el)el.value!==undefined?el.value="":el.textContent="";});
   var roster=[]; try{ roster=JSON.parse(btn.getAttribute("data-students")||"[]")||[]; }catch(e){}
   var picker=$("prStudentSelect"), wrap=$("teacherStudentPickerWrap");
   if(picker){
