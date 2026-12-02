@@ -1220,7 +1220,7 @@ function ensureSocket(){
 }
 async function rpc(method,obj){
   var s=ensureSocket();
-  if(!s) throw new Error("Server offline (demo mode). Your data is saved on this device only.");
+  if(!s) throw new Error("Server offline. This request was not submitted; reconnect and try again.");
   if(!socketOpen){ try{ await s.opened; }catch(e){ throw new Error("Cannot reach classroom server."); } }
   var res=await s.rpc[method](JSON.stringify(obj||{}));
   var txt=typeof res==="string"?res:new TextDecoder().decode(res);
