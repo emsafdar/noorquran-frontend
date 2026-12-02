@@ -2845,8 +2845,10 @@ window.loadTodo=async function(){
   if(!isAdmin()||!box) return;
   if(msg) msg.textContent="";
   var t={req:0,trials:0,teachers:0,profiles:0,feeN:0,feeDue:0,payN:0,payDue:0,comp:0,lessons:0};
+  var dash=null;
   try{
     var d=await rpc("adminDashboard",authPayload({}));
+    dash=d;
     t.req=+d.openRequests||0;
     t.trials=+d.openTrials||0;
     t.teachers=+d.pendingTeachers||0;
@@ -2867,6 +2869,23 @@ window.loadTodo=async function(){
     try{ var pr=await rpc("listPayrolls",authPayload({})); (pr.payrolls||[]).forEach(function(p){if(p.status!=="paid"){t.payN++;t.payDue+=+p.amount||0;}}); }catch(e6){}
     try{ var cc=await rpc("listComplaints",authPayload({})); t.comp=(cc.complaints||[]).filter(function(x){return x.status!=="resolved";}).length; }catch(e7){}
     try{ var ll=await rpc("listLessons",authPayload({from:Date.now()-86400000,to:Date.now()+90*86400000})); t.lessons=(ll.lessons||[]).filter(function(x){return x.status==="requested";}).length; }catch(e8){}
+  }
+  var kpiBox=$("adminKpiSummary");
+  if(kpiBox){
+    if(dash){
+      var metrics=[
+        ["Students",dash.students],["Active teachers",dash.activeTeachers],
+        ["Classes · next 30 days",dash.upcomingLessons30d],
+        ["Unpaid fees","$"+(dash.unpaidInvoiceAmount||0)],
+        ["Fees collected","$"+(dash.paidInvoiceAmount||0)],
+        ["Pending salaries","$"+(dash.pendingPayrollAmount||0)],
+        ["Salaries paid","$"+(dash.paidPayrollAmount||0)],
+        ["Certificates",dash.certificatesIssued]
+      ];
+      kpiBox.innerHTML="<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px'>"+
+        metrics.map(function(m){return "<div style='border:1px solid #e5eaf0;border-radius:10px;padding:10px;background:#fff'><div style='font-size:20px;font-weight:700;color:#173c30'>"+esc(String(m[1]===undefined?0:m[1]))+"</div><div class='muted' style='font-size:11px;margin-top:3px'>"+esc(m[0])+"</div></div>";}).join("")+
+        "</div>";
+    }else kpiBox.innerHTML="";
   }
   var rows=[];
   if(t.req) rows.push({t:"Account requests",d:t.req+" waiting for review",act:"scrollTodo('cardRequests')",b:"Review"});
