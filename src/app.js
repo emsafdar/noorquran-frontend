@@ -3388,7 +3388,7 @@ async function restoreSession(){
   renderAuth();
   if(currentUser){
     var h=""; try{ h=location.hash; }catch(e){}
-    if(!h||h==="#/"||h==="#/home"||h.indexOf("account")>=0||h.indexOf("dashboard")>=0||h.indexOf("register")>=0||h.indexOf("legal")>=0) goPortal();
+    if(!liveClassRoleFromPath()&&(!h||h==="#/"||h==="#/home"||h.indexOf("account")>=0||h.indexOf("dashboard")>=0||h.indexOf("register")>=0||h.indexOf("legal")>=0)) goPortal();
   }
 }
 
