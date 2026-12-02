@@ -2322,6 +2322,9 @@ function friendlyErr(e){
   if (!msg) msg = "Unknown error";
   if (/payment_required|402/i.test(msg)) return "Fee payment required before joining class. Please pay your fee voucher first.";
   if (/teacher_course_mismatch|course_mismatch/i.test(msg)) return "This teacher is not assigned to the selected course. Choose an eligible teacher or leave the teacher field blank for automatic assignment.";
+  if (/password_required/i.test(msg)) return "A new login needs a temporary password of at least 6 characters. Existing parent or student accounts can be reused without changing their password.";
+  if (/bad_account_role/i.test(msg)) return "That email belongs to a staff account. Use a parent or student login email instead.";
+  if (/email_taken/i.test(msg)) return "That email is already in use. Sign in with the existing account or choose a different email.";
   if (/student_required/i.test(msg)) return "Create or select the student's admission before approving this trial booking.";
   if (/student_course_mismatch/i.test(msg)) return "The selected Student ID is enrolled in a different course. Choose the matching admission or create one for this course.";
   if (/bad_student/i.test(msg)) return "Student ID not found. Check the ID or create the student's admission first.";
@@ -2651,9 +2654,11 @@ window.prefillTrialStudent=function(button){
   cancelStudentEdit();
   if($("nsName")) $("nsName").value=name;
   if($("nsPhone")) $("nsPhone").value=phone;
+  if($("nsEmail")) $("nsEmail").value="";
+  if($("nsPassword")) $("nsPassword").value="";
   if($("nsCourse")) $("nsCourse").value=course;
   var msg=$("nsMsg");
-  if(msg) msg.textContent="Check the details and save. The new Student ID will be returned to the trial request.";
+  if(msg) msg.textContent="Enter a parent or student login email. If it is a new account, set a temporary password; an existing parent email will be linked automatically.";
   if(wrap) wrap.scrollIntoView({behavior:"smooth",block:"start"});
   if($("nsName")) $("nsName").focus();
 };
@@ -4737,13 +4742,15 @@ window.toggleStudentForm=function(){
   w.classList.toggle("hidden",!opening);
   if(opening){ cancelStudentEdit(); if($("nsName")) $("nsName").focus(); w.scrollIntoView(); }
 };
-window.cancelStudentEdit=function(){ editingStudentId=""; ["nsName","nsParent","nsPhone","nsTeacher","nsSlot","nsAge"].forEach(function(id){ var el=$(id); if(el) el.value=""; }); if($("nsCourse")) $("nsCourse").value=""; if($("nsGender")) $("nsGender").value=""; $("nsSaveBtn").textContent="Add Student"; var m=$("nsMsg"); if(m) m.textContent=""; };
+window.cancelStudentEdit=function(){ editingStudentId=""; ["nsName","nsParent","nsPhone","nsEmail","nsPassword","nsTeacher","nsSlot","nsAge"].forEach(function(id){ var el=$(id); if(el) el.value=""; }); if($("nsCourse")) $("nsCourse").value=""; if($("nsGender")) $("nsGender").value=""; $("nsSaveBtn").textContent="Add Student"; var m=$("nsMsg"); if(m) m.textContent=""; };
 window.editStudent=function(id){
   var x=null; for(var i=0;i<lastStudentRegs.length;i++){ if(lastStudentRegs[i].id===id){ x=lastStudentRegs[i]; break; } }
   if(!x) return;
   editingStudentId=id;
   var w=$("studentFormWrap"); if(w) w.classList.remove("hidden");
   $("nsName").value=x.studentName||""; $("nsParent").value=x.parentName||""; $("nsPhone").value=x.phone||"";
+  if($("nsEmail")) $("nsEmail").value=x.email||"";
+  if($("nsPassword")) $("nsPassword").value="";
   if($("nsCourse")) $("nsCourse").value=x.course||"";
   $("nsTeacher").value=x.teacher||""; $("nsSlot").value=x.slot||""; $("nsAge").value=x.age||"";
   if($("nsGender")) $("nsGender").value=x.gender||"";
@@ -4753,8 +4760,9 @@ window.editStudent=function(id){
 };
 window.saveStudentForm=async function(){
   var m=$("nsMsg"); m.textContent="Saving...";
-  var payload=authPayload({id:editingStudentId||undefined,studentName:$("nsName").value.trim(),parentName:$("nsParent").value.trim(),phone:$("nsPhone").value.trim(),course:$("nsCourse").value,teacher:$("nsTeacher").value.trim(),slot:$("nsSlot").value.trim(),age:$("nsAge").value.trim(),gender:$("nsGender")?$("nsGender").value:""});
+  var payload=authPayload({id:editingStudentId||undefined,studentName:$("nsName").value.trim(),parentName:$("nsParent").value.trim(),phone:$("nsPhone").value.trim(),email:$("nsEmail")?$("nsEmail").value.trim():"",password:$("nsPassword")?$("nsPassword").value:"",course:$("nsCourse").value,teacher:$("nsTeacher").value.trim(),slot:$("nsSlot").value.trim(),age:$("nsAge").value.trim(),gender:$("nsGender")?$("nsGender").value:""});
   if(!payload.studentName||!payload.course){ m.textContent=activeCourses().length?"Student name + course required.":"No active courses are configured. Add a course in Admin → Courses first."; return; }
+  if(window.trialPendingBookingId&&!payload.email){ m.textContent="Enter a parent or student login email so the family can sign in to the trial class."; return; }
   try{
     var r=await rpc("saveReg",payload);
     cancelStudentEdit();
@@ -4766,7 +4774,7 @@ window.saveStudentForm=async function(){
       await loadRequests();
       var studentField=$("tbs_"+bookingId);
       if(studentField) studentField.value=r.id;
-      toast("Student created. The Student ID is ready on the trial request.");
+      toast("Login-ready student admission created. Share any new temporary password privately.");
     }else{
       m.textContent="✓ Saved — Student ID "+r.id;
       toast("Student saved.");
