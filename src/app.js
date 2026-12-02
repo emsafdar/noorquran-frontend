@@ -1268,6 +1268,7 @@ function onServerMsg(raw){
   var m=null; try{ m=JSON.parse(typeof raw==="string"?raw:new TextDecoder().decode(raw)); }catch(e){ return; }
   if(!m||!m.kind) return;
   if(m.kind==="roster"){
+    if(m.you) myId=String(m.you).slice(0,32);
     (m.members||[]).forEach(function(p){ if(p&&p.id) peerNames[p.id]=((p.name||"Peer")+" ("+(p.role||"")+")"); });
     updatePeers(m.members||[]);
     m.members.forEach(function(p){
