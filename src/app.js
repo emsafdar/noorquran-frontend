@@ -2633,7 +2633,7 @@ window.loadRequests=async function(){
   try{
     var b=await rpc("listBookings",authPayload({}));
     var openB=(b.bookings||[]).filter(function(x){return (x.status||"open")==="open";});
-    if(tb) tb.innerHTML=openB.length?openB.slice(0,5).map(function(t){
+    if(tb) tb.innerHTML=openB.length?openB.map(function(t){
       return "<div style='padding:8px 0;border-bottom:1px solid #eef2f5;font-size:12px'><div style='font-weight:600;color:#243444'>"+esc(t.name)+"</div><div class='muted'>"+esc(t.course||"")+" · "+esc(t.slot||"")+"</div><div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap'><input id='tbs_"+t.id+"' placeholder='Student ID' style='min-width:130px;max-width:170px;padding:5px 7px;font-size:12px'><button class='btn line small' style='padding:4px 8px;font-size:11px' data-trial-id='"+esc(t.id)+"' data-trial-name='"+esc(t.name)+"' data-trial-phone='"+esc(t.phone||"")+"' data-trial-course='"+esc(t.course||"")+"' onclick='prefillTrialStudent(this)'>Create student</button><input type='datetime-local' id='tbt_"+t.id+"' value='"+trialDefaultWhen()+"' style='max-width:170px;padding:5px 7px;font-size:12px'><select id='tbd_"+t.id+"' style='max-width:72px;padding:5px 7px;font-size:12px'><option value='30'>30m</option><option value='45'>45m</option><option value='60'>60m</option></select><button class='btn green small' style='padding:4px 8px;font-size:11px' onclick=\"decideBookingUI('"+t.id+"',true)\">Approve</button><button class='btn line small' style='padding:4px 8px;font-size:11px' onclick=\"decideBookingUI('"+t.id+"',false)\">Reject</button></div></div>";
     }).join(""):"<span class='muted' style='font-size:13px'>No trial bookings.</span>";
   }catch(e){ if(tb) tb.innerHTML=""; }
