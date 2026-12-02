@@ -493,6 +493,10 @@ window.legalGo=function(id){
 window.goPortal=function(){
   if(!currentUser){ showView("account"); return; }
   var r=currentUser.role;
+  if(r==="admin") currentAdminTab="home";
+  if(r==="teacher") currentTeacherTab="home";
+  if(r==="student") currentStudentTab="home";
+  if(r==="parent") currentParentTab="children";
   showView(r==="admin"?"admin":r==="teacher"?"teacher":r==="student"?"student":"parent");
 };
 function renderNav(){
@@ -5575,7 +5579,7 @@ function boot(){
     var vm=/verify\/([A-Za-z0-9-]+)/.exec(h);
     if(vm){ showView("home"); var vi=$("verifyInput"); if(vi){ vi.value=vm[1].toUpperCase(); setTimeout(verifyCertUI,600); } return; }
     var views=["tregister","register","classroom","parent","student","teacher","admin","account","legal"];
-    for(var i=0;i<views.length;i++){ if(h.indexOf(views[i])>=0){ showView(views[i]); return; } }
+    for(var i=0;i<views.length;i++){ if(h.indexOf(views[i])>=0){ if(views[i]==="admin"&&currentUser&&currentUser.role==="admin") currentAdminTab="home"; showView(views[i]); return; } }
     if(h.indexOf("dashboard")>=0){ goPortal(); return; }
   };
   try{ window.addEventListener("hashchange",function(){ window.routeHash(); }); }catch(e){}
