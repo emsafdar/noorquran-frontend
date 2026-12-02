@@ -1,0 +1,43 @@
+name: Frontend quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate JavaScript syntax
+        run: |
+          node --check src/config.js
+          node --check src/app.js
+      - name: Verify responsive viewport and stylesheet wiring
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          css = Path("src/styles.css").read_text(encoding="utf-8")
+          assert '<meta name="viewport" content="width=device-width, initial-scale=1">' in html
+          assert 'src/styles.css' in html
+          assert "@media(max-width:900px)" in css or "@media (max-width: 900px)" in css
+          assert "@media(max-width:860px)" in css or "@media (max-width: 860px)" in css
+          print("Viewport metadata and mobile/tablet breakpoints are present.")
+          PY
