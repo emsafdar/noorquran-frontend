@@ -444,7 +444,8 @@ window.showView=function(name){
     var el=$("view-"+v); if(el) el.classList.toggle("hidden", v!==name);
   });
   var portalMode=["parent","student","teacher","admin"].indexOf(name)>=0;
-  var publicMode=["home","tregister"].indexOf(name)>=0;
+  var publicMode=["home","register","tregister"].indexOf(name)>=0;
+  document.body.classList.toggle("registration-mode",name==="register");
   document.body.classList.toggle("portal-mode",portalMode);
   document.body.classList.toggle("home-mode",name==="home");
   document.body.classList.toggle("public-mode",publicMode);
