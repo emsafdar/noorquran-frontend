@@ -2672,7 +2672,7 @@ function renderAuth(){
     qAuth.classList.toggle("hidden",!!teach);
     if(!teach) qAuth.textContent=hasAuth?(currentUser&&currentUser.role==="student"?"Solve pending quizzes below. Your results appear under Solved Quizzes.":"Take your quizzes below."):"Login to see quizzes.";
   }
-  if($("hwAuth")) $("hwAuth").textContent=hasAuth?(teach?"Assign homework, review submitted work, grade it.":"Your homework is below. Submit completed work here."):"Login to see homework.";
+  if($("hwAuth")) $("hwAuth").textContent=hasAuth?(teach?"Assign homework, review submitted work, grade it.":admin?"Review homework and teacher feedback.":currentUser.role==="parent"?"View each child's homework status and teacher remarks.":"Your homework is below. Submit completed work here."):"Login to see homework.";
   if($("certAuth")) $("certAuth").textContent=admin?"All issued certificates are listed below. Add one or verify a code from Home.":hasAuth?(teach?"Issue completion certificates with a verifiable code. Verify any code on Home.":"Your completion certificates appear here. You can also verify any code on Home."):"Login to see certificates.";  if($("feeAuth")) $("feeAuth").textContent=admin?"Review fee invoices and record manual payments here. Use New Fee here to charge a group.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
   if($("adminNewFeeBtn")) $("adminNewFeeBtn").classList.toggle("hidden",!admin);
   if($("inboxAuth")) $("inboxAuth").textContent=hasAuth?"Private messages with your academy contacts.":"Login to send and receive messages.";
