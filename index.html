@@ -125,10 +125,10 @@
   <!-- REGISTER (instant: email+password, logged in at once — self student or parent+children) -->
   <section id="view-register" class="hidden">
     <div class="card" style="max-width:640px;margin:0 auto">
-      <h2 style="margin-top:0">Register</h2>
-      <p class="muted">Create your login in seconds. No waiting for approval — your login works instantly.</p>
-      <label class="f">Who is this registration for?</label>
-      <div class="row2">
+      <h2 id="regTitle" style="margin-top:0">Register</h2>
+      <p class="muted" id="regIntro">Create your login in seconds. No waiting for approval — your login works instantly.</p>
+      <label class="f" id="regKindLabel">Who is this registration for?</label>
+      <div class="row2" id="regKindChoices">
         <label style="display:block;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px"><input type="radio" name="rgKind" value="self" checked onchange="regKindUI()" style="width:auto"> Myself — I'm the student</label>
         <label style="display:block;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px"><input type="radio" name="rgKind" value="family" onchange="regKindUI()" style="width:auto"> My children — I'm the parent</label>
       </div>
@@ -147,7 +147,7 @@
           <label class="f">WhatsApp number</label><input id="rgPPhone" placeholder="+92 300 1234567">
         </div>
         <p id="regAttachNote" class="hidden muted" style="font-size:13px">Adding to your parent account — your login stays the same.</p>
-        <div class="row2" style="margin-top:8px"><div><label class="f">How many children?</label><input id="rgKidN" type="number" min="1" max="6" value="1" onchange="regKidsUI()"></div><div><label class="f">&nbsp;</label><div class="muted" style="font-size:12px">1 relative or many — each child gets a separate sub-account.</div></div></div>
+        <div class="row2" id="regChildCount" style="margin-top:8px"><div><label class="f">How many children?</label><input id="rgKidN" type="number" min="1" max="6" value="1" onchange="regKidsUI()"></div><div><label class="f">&nbsp;</label><div class="muted" style="font-size:12px">1 relative or many — each child gets a separate sub-account.</div></div></div>
         <div id="regKids"></div>
         <p class="muted" style="font-size:12px">Each child has an individual email and password. They can reset their password using their own email.</p>
         <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn green" id="rgBtnFam" onclick="familySignupUI()">Create family accounts</button><span id="rgFamMsg" class="muted"></span></div>
