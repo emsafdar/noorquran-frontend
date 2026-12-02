@@ -249,7 +249,7 @@ function applyScheduleFormRoleUI(){
     "Your upcoming classes are below.");
 }
 window.switchAdminTab=function(t){
-  var classroomPane=document.getElementById("classroomDashboardPane"); if(classroomPane) classroomPane.classList.add("hidden");
+  var classroomPane=document.getElementById("classroomDashboardPane"); if(classroomPane){ var wasInClassroom=!classroomPane.classList.contains("hidden"); classroomPane.classList.add("hidden"); if(wasInClassroom){ currentView="admin"; try{ location.hash="#/admin"; }catch(e){} } }
   if(!ADMIN_PANES[t]) t="home";
   currentAdminTab=t;
   var labels={home:"Home",teachers:"Teachers",users:"Users",courses:"Courses",packages:"Packages",reviews:"Reviews",students:"Students",finance:"Student Fees",salaries:"Salaries",classes:"Classes",certificates:"Results",materials:"Materials",feedback:"Feedback",website:"Site Settings"};
@@ -277,7 +277,7 @@ window.switchAdminTab=function(t){
   if(t==="feedback"&&isAdmin()) loadComplaints();
 };
 window.switchTeacherTab=function(t){
-  var classroomPane=document.getElementById("classroomDashboardPane"); if(classroomPane) classroomPane.classList.add("hidden");
+  var classroomPane=document.getElementById("classroomDashboardPane"); if(classroomPane){ var wasInClassroom=!classroomPane.classList.contains("hidden"); classroomPane.classList.add("hidden"); if(wasInClassroom){ currentView="teacher"; try{ location.hash="#/teacher"; }catch(e){} } }
   if(!TEACHER_PANES[t]) t="home";
   currentTeacherTab=t;
   var labels={home:"Home",availability:"Availability",students:"My Students",classes:"Classes",homework:"Homework",quizzes:"Quizzes",salary:"Salary",inbox:"Messages",feedback:"Feedback",materials:"Materials",profile:"My Profile"};
@@ -315,7 +315,7 @@ window.switchTeacherTab=function(t){
   }catch(e){}
 };
 window.switchParentTab=function(t,childId){
-  var classroomPane=document.getElementById("classroomDashboardPane"); if(classroomPane) classroomPane.classList.add("hidden");
+  var classroomPane=document.getElementById("classroomDashboardPane"); if(classroomPane){ var wasInClassroom=!classroomPane.classList.contains("hidden"); classroomPane.classList.add("hidden"); if(wasInClassroom){ currentView="parent"; try{ location.hash="#/parent"; }catch(e){} } }
   if(!PARENT_PANES[t]) t="children";
   currentParentTab=t;
   if(t==="classes") window.parentScheduleStudentId=childId||"";
@@ -340,7 +340,7 @@ window.switchParentTab=function(t,childId){
   }catch(e){}
 };
 window.switchStudentTab=function(t){
-  var classroomPane=document.getElementById("classroomDashboardPane"); if(classroomPane) classroomPane.classList.add("hidden");
+  var classroomPane=document.getElementById("classroomDashboardPane"); if(classroomPane){ var wasInClassroom=!classroomPane.classList.contains("hidden"); classroomPane.classList.add("hidden"); if(wasInClassroom){ currentView="student"; try{ location.hash="#/student"; }catch(e){} } }
   if(!STUDENT_PANES[t]) t="home";
   currentStudentTab=t;
   var avIntro=$("avIntro"), avTitle=$("cardAvailability")&&$("cardAvailability").querySelector("h3");
@@ -2711,7 +2711,7 @@ function renderAuth(){
     var sp0=$("setupPanel"); if(sp0) sp0.classList.add("hidden");
     if(out) out.classList.add("hidden"); if(inn) inn.classList.remove("hidden");
     if(who) who.innerHTML="Logged in as <b>"+esc(currentUser.name)+"</b> <span class='pill "+(currentUser.role==="admin"?"paid":"pending")+"'>"+esc(String(currentUser.role||"parent").toUpperCase())+"</span><br><span class='muted'>"+esc(currentUser.email)+"</span>";
-  try{ document.body.classList.toggle("portal-mode", !!(currentUser && ["parent","student","teacher","admin"].indexOf(currentView)>=0)); }catch(e){}
+  try{ document.body.classList.toggle("portal-mode", !!(currentUser && ["parent","student","teacher","admin","classroom"].indexOf(currentView)>=0)); }catch(e){}
     try{ var pn=$("aProfName"), pp=$("aProfPhone"), pe=$("aProfEmail"); if(pn) pn.value=currentUser?currentUser.name||"":""; if(pp) pp.value=currentUser?currentUser.phone||"":""; if(pe) pe.value=currentUser?currentUser.email||"":""; }catch(e2){}
     try{ var stw=$("settingsTeacherWrap"); if(stw) stw.classList.toggle("hidden",!(currentUser&&currentUser.role==="teacher")); if(stw&&currentUser&&currentUser.role==="teacher") loadSettingsTeacherProfile(); }catch(e2){}
   
