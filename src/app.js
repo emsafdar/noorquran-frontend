@@ -331,6 +331,7 @@ window.switchTeacherTab=function(t){
 window.switchParentTab=function(t){
   if(!PARENT_PANES[t]) t="children";
   currentParentTab=t;
+  var groupTip=$("groupClassTip"); if(groupTip) groupTip.classList.remove("hidden");
   Object.keys(PARENT_PANES).forEach(function(k){ var el=$("ptab-"+k); if(el) el.classList.toggle("hidden",k!==t); });
   document.querySelectorAll("[data-ptab]").forEach(function(b){ b.classList.toggle("active",b.getAttribute("data-ptab")===t); });
   try{
