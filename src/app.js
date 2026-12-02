@@ -1422,7 +1422,8 @@ window.loadLiveRooms=async function(){
         var previous=select.value; select.innerHTML="";
         (regs||[]).forEach(function(reg){
           var room=map[reg.id], option=document.createElement("option");
-          option.value=reg.id; option.textContent=(reg.studentName||reg.id)+(room?" — LIVE":"");
+          option.value=reg.id;
+          option.textContent=(reg.studentName||reg.id)+(room?(room.status==="live"?" — LIVE":" — STARTING SOON"):" — NO CLASS");
           select.appendChild(option);
         });
         if(previous&&Array.prototype.some.call(select.options,function(o){return o.value===previous;})) select.value=previous;
@@ -1446,13 +1447,14 @@ window.loadLiveRooms=async function(){
 window.updateParentObserveButton=function(){
   var select=$("parentLiveChild"), btn=document.querySelector('[onclick="parentObserveSelected()"]');
   var room=select&&(window.parentLiveRoomMap||{})[select.value];
-  if(btn) btn.disabled=!room;
+  var live=!!(room&&room.status==="live");
+  if(btn) btn.disabled=!live;
   var status=$("parentLiveProgress");
-  if(status) status.textContent=room?"Live class available: "+(room.course||"Class")+" with "+(room.teacher||"teacher")+".":"No live class is available for the selected child right now.";
+  if(status) status.textContent=live?"Live class available: "+(room.course||"Class")+" with "+(room.teacher||"teacher")+".":(room?"Your child's class is starting soon. You can observe once the teacher opens the class.":"No class is scheduled to start within the next five minutes.");
 };
 window.parentObserveSelected=function(){
   var select=$("parentLiveChild"), room=select&&(window.parentLiveRoomMap||{})[select.value];
-  if(!room){toast("This child has no live class right now.");return;}
+  if(!room||room.status!=="live"){toast("This child's class is not live yet.");return;}
   observeRoom(room.short);
 };
 window.observeRoom=function(roomShort){
@@ -2636,9 +2638,11 @@ window.showAccount=function(){ showView("account"); };
 function syncHomeHeaderActions(){
   var home=currentView==="home", loggedIn=!!currentUser;
   var actions=$("homeHeaderActions"), welcome=$("accountWelcome"), bell=$("notifBellBtn");
+  var classroom=$("openClassroomHeaderBtn");
   if(actions) actions.classList.toggle("hidden",!(home&&loggedIn));
   if(welcome) welcome.classList.toggle("hidden",!(loggedIn&&!home));
-  if(bell) bell.classList.toggle("hidden",!(loggedIn&&!home));
+  if(bell) bell.classList.toggle("hidden",!loggedIn);
+  if(classroom) classroom.classList.toggle("hidden",!loggedIn);
 }
 function renderAuth(){
   var out=$("authLoggedOut"), inn=$("authLoggedIn"), who=$("authWho"), adm=$("adminUsersWrap");
@@ -3506,9 +3510,34 @@ window.nqClearRefreshGuard=function(ids){ nqSnapshot(ids); };
    Only lightweight notification and class-start status timers remain. */
 function startNotifPoll(){
   if(notifTimer) return;
-  notifTimer=setInterval(function(){ if(authToken&&!document.hidden) fetchNotifs(); },20000);
+  notifTimer=setInterval(function(){ if(authToken&&!document.hidden){ fetchNotifs(); refreshHeaderClassroomStatus(); } },20000);
   setInterval(function(){ if(!document.hidden) updateStartClassButtons(); },30000);
+  refreshHeaderClassroomStatus();
 }
+window.openClassroomHeader=function(){
+  if(!currentUser){showView("account");return;}
+  closeTopMenus();
+  showView("classroom");
+  loadLiveRooms();
+};
+window.refreshHeaderClassroomStatus=async function(){
+  var btn=$("openClassroomHeaderBtn");
+  if(!btn||!currentUser||!authToken)return;
+  try{
+    var r=await rpc("listLiveRooms",authPayload({}));
+    var rooms=r.rooms||[];
+    var live=rooms.some(function(x){return x.status==="live";});
+    var ready=!live&&rooms.some(function(x){return x.status==="scheduled";});
+    var state=live?"live":(ready?"ready":"none");
+    var label=live?"Class is live — open classroom":(ready?"Class starting soon — get ready":"No class right now");
+    btn.setAttribute("data-status",state);
+    btn.setAttribute("aria-label","Open classroom: "+label);
+    btn.title=label;
+  }catch(e){
+    btn.setAttribute("data-status","none");
+    btn.title="Classroom status unavailable";
+  }
+};
 
 /* ---------- schedule ---------- */
 var teacherOptionsPromise=null;
