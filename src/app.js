@@ -1395,17 +1395,55 @@ window.loadLiveRooms=async function(){
   box.innerHTML="<span class='spin'></span> Looking for live classes...";
   try{
     var r=await rpc("listLiveRooms",authPayload({}));
-    if(!r.rooms.length){ box.innerHTML="<span class='muted'>No live classes right now. One starts here the moment teacher and student join the same Room ID.</span>"; return; }
-    box.innerHTML=r.rooms.map(function(x){
-      var who=x.members.map(function(m){return esc(m.name)+" ("+esc(m.role)+")";}).join(", ");
-      var ago=x.since?(" • live "+Math.max(1,Math.round((Date.now()-x.since)/60000))+" min"):"";
+    var rooms=r.rooms||[];
+    if(currentUser.role==="parent"){
+      var wrap=$("parentLiveSelector"), select=$("parentLiveChild");
+      if(wrap) wrap.classList.remove("hidden");
+      var regs=await myRegList(), map={};
+      rooms.forEach(function(room){ (room.students||[]).forEach(function(st){ if(st.studentId) map[st.studentId]=room; }); if(room.studentId) map[room.studentId]=room; });
+      if(select){
+        var previous=select.value;
+        select.innerHTML="";
+        (regs||[]).forEach(function(reg){var o=document.createElement("option");o.value=reg.id;o.textContent=reg.studentName||reg.id;select.appendChild(o);});
+        if(previous&&Array.prototype.some.call(select.options,function(o){return o.value===previous;})) select.value=previous;
+      }
+      if(!rooms.length) box.innerHTML="<span class='muted'>None of your children's classes is live right now.</span>";
+      else box.innerHTML=rooms.map(function(x){return "<div class='muted' style='margin:4px 0'>"+esc(x.student||"Child")+" · "+esc(x.course||"Class")+" · "+esc(x.teacher||"Teacher")+" — LIVE</div>";}).join("");
+      window.parentLiveRoomMap=map;
+      loadParentLiveProgress();
+      return;
+    }
+    if(!rooms.length){ box.innerHTML="<span class='muted'>No active classes right now.</span>"; return; }
+    box.innerHTML=rooms.map(function(x){
+      var who=(x.members||[]).map(function(m){return esc(m.name)+" ("+esc(m.role)+")";}).join(", ");
+      var ago=x.since?(" • started "+Math.max(1,Math.round((Date.now()-x.since)/60000))+" min ago"):"";
       var title=x.course||"Live class";
       var sub=x.student||x.teacher||x.short;
       return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
-        "<b>"+esc(title)+"</b>"+(x.auto?" <span class='pill paid'>🔴 STARTED</span>":"")+"<br><span class='muted'>"+esc(sub)+ago+(x.auto?"<br>Teacher reserved, class started automatically — join now.":"<br>Inside now: "+who)+"</span><br>"+
-        "<div style='margin-top:6px'>"+(x.auto?"<button class='btn green small' onclick=\"joinRoom('"+esc(x.short)+"')\">Join class</button> ":"")+"<button class='btn line small' onclick=\"observeRoom('"+esc(x.short)+"')\">Observe / Join</button></div></div>";
+        "<b>"+esc(title)+"</b> <span class='pill paid'>LIVE</span><br><span class='muted'>"+esc(sub)+ago+"</span><br>"+
+        "<div style='margin-top:6px'><button class='btn line small' onclick=\"observeRoom('"+esc(x.short)+"')\">Observe class</button></div></div>";
     }).join("");
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+};
+window.loadParentLiveProgress=async function(){
+  var select=$("parentLiveChild"), box=$("parentLiveProgress");
+  if(!select||!box||!select.value) return;
+  var sid=select.value, room=(window.parentLiveRoomMap||{})[sid];
+  box.innerHTML="<span class='spin'></span> Loading attendance and progress...";
+  try{
+    var results=await Promise.all([rpc("getProgress",authPayload({studentId:sid})),rpc("listLessons",authPayload({from:Date.now()-90*86400000,to:Date.now()+7*86400000}))]);
+    var p=results[0].progress||{}, lessons=(results[1].lessons||[]).filter(function(L){return L.studentId===sid||(L.students||[]).some(function(st){return st.studentId===sid;});}).sort(function(a,b){return (+b.startTs||0)-(+a.startTs||0);});
+    var latest=lessons.find(function(L){return L.progressReport||L.homeworkDetail||L.teacherRemarks;});
+    box.innerHTML="<div><b>Attendance:</b> "+esc(String(p.attendance||0))+" classes</div>"+
+      "<div><b>Sabaq:</b> "+esc(p.sabaq||"—")+" · <b>Sabqi:</b> "+esc(p.sabqi||"—")+" · <b>Manzil:</b> "+esc(p.manzil||"—")+"</div>"+
+      (latest?"<div style='margin-top:6px'><b>Latest class report:</b> "+esc(latest.progressReport||"—")+"</div><div><b>Homework:</b> "+esc(latest.homeworkDetail||"—")+"</div>"+(latest.teacherRemarks?"<div><b>Teacher remarks:</b> "+esc(latest.teacherRemarks)+"</div>":""):"<div class='muted' style='margin-top:6px'>No class report submitted yet.</div>")+
+      (room?"<div class='muted' style='margin-top:6px'>Live now: "+esc(room.course||"Class")+" with "+esc(room.teacher||"teacher")+"</div>":"<div class='muted' style='margin-top:6px'>No live class for this child right now.</div>");
+  }catch(e){box.textContent=friendlyErr(e);}
+};
+window.parentObserveSelected=function(){
+  var select=$("parentLiveChild"), room=select&&(window.parentLiveRoomMap||{})[select.value];
+  if(!room){toast("This child has no live class right now.");return;}
+  observeRoom(room.short);
 };
 window.observeRoom=function(roomShort){
   leaveClass();
@@ -1775,10 +1813,13 @@ function classIsOpen(L){
 }
 function portalStartButton(L, sid, room, role){
   var open=classIsOpen(L);
+  var roster=(L&&L.students instanceof Array)?L.students:[];
+  if(!roster.length&&L&&L.studentId) roster=[{studentId:L.studentId,name:L.studentName||L.studentId}];
   var attrs="data-start-class='1' data-role='"+esc(role||"teacher")+"' data-start-ts='"+Number(L&&L.startTs||0)+"' "+
     "data-dur='"+Math.max(30,Number(L&&L.durMin||30))+"' "+
     "data-status='"+esc((L&&L.status)||"")+"' "+
-    "data-sid='"+esc(sid||"")+"' data-room='"+esc(room||sid||"")+"'";
+    "data-sid='"+esc(sid||"")+"' data-room='"+esc(room||sid||"")+"' "+
+    "data-lesson-id='"+esc(L&&L.id||"")+"' data-students='"+esc(JSON.stringify(roster))+"'";
   return "<button class='btn "+(open?"green":"line")+" small'"+(open?"":" disabled")+
     " title='"+esc(open?"Class is open now":"Enabled at class time")+"' "+attrs+
     " onclick=\"portalStartClass(this)\">Start class</button>";
@@ -1790,10 +1831,21 @@ window.portalStartClass=function(btn, forcedRole){
   var sid=btn.getAttribute("data-sid")||"";
   var room=btn.getAttribute("data-room")||sid;
   var role=forcedRole||btn.getAttribute("data-role")||"teacher";
+  currentLessonId=btn.getAttribute("data-lesson-id")||"";
+  var roster=[]; try{ roster=JSON.parse(btn.getAttribute("data-students")||"[]")||[]; }catch(e){}
+  var picker=$("prStudentSelect"), wrap=$("teacherStudentPickerWrap");
+  if(picker){
+    picker.innerHTML="";
+    roster.forEach(function(st){ if(!st||!st.studentId)return; var o=document.createElement("option");o.value=st.studentId;o.textContent=(st.name||st.studentId)+" ("+st.studentId+")";picker.appendChild(o); });
+    if(sid) picker.value=sid;
+    if(wrap) wrap.classList.toggle("hidden",roster.length<2);
+    if(picker.options.length) sid=picker.value||sid;
+  }
   if($("cRoom")) $("cRoom").value=room;
   ["dStudent","stSid","prStudent"].forEach(function(id){ var el=$(id); if(el) el.value=sid; });
   if($("cRole")) $("cRole").value=role;
   if($("cName")&&currentUser&&!$("cName").value.trim()) $("cName").value=currentUser.name;
+  if(role==="teacher"&&sid) teacherSelectLessonStudent(sid);
   try{ showView("classroom"); }catch(e){}
   try{ joinClass(); }catch(e){}
 };
@@ -4133,7 +4185,7 @@ async function myRegList(){
   }catch(e){}
   return [];
 }
-var pendingStudentId="";
+var pendingStudentId="", currentLessonId="";
 function takePendingSid(){ var s=(typeof pendingStudentId==="string"&&pendingStudentId)||(($("dStudent")&&$("dStudent").value.trim())||($("stSid")&&$("stSid").value.trim())||""); pendingStudentId=""; return s; }
 window.joinRoom=function(room,studentId,roleHint){
   var clean=String(room).replace(/^class:/,"");
