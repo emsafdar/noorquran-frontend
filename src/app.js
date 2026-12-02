@@ -1772,21 +1772,48 @@ window.loadProgress=async function(){
     if(box) box.innerHTML=p?("<b>Sabaq:</b> "+esc(p.sabaq||"—")+"<br><b>Sabqi:</b> "+esc(p.sabqi||"—")+"<br><b>Manzil:</b> "+esc(p.manzil||"—")+"<br><b>Classes:</b> "+esc(String(p.attendance||0))+"<br><b>Note:</b> "+esc(p.note||"")+quizProgressLine(p)):"<span class='muted'>No progress yet — teacher updates after first class.</span>";
   }catch(e){ if(box) box.textContent="Offline: "+e.message; }
 };
+window.teacherSelectLessonStudent=async function(sid){
+  var id=String(sid||"").trim(), field=$("prStudent"), att=$("prAtt");
+  if(field) field.value=id;
+  if(att) att.value="Loading...";
+  if(!id||!currentUser||currentUser.role!=="teacher") return;
+  try{
+    var r=await rpc("getProgress",authPayload({studentId:id})), p=r.progress||{};
+    if(att) att.value=String(p.attendance||0);
+    if($("prSabaq")) $("prSabaq").value=p.sabaq||"";
+    if($("prSabqi")) $("prSabqi").value=p.sabqi||"";
+    if($("prManzil")) $("prManzil").value=p.manzil||"";
+    if($("progressNote")) $("progressNote").value=p.note||"";
+  }catch(e){if(att)att.value="0";}
+};
 window.saveProgress=async function(){
   var m=$("progressMsg"); m.textContent="Saving...";
   if(!isTeacher()){ m.textContent="Only teachers can save progress."; return; }
+  var sid=String(($("prStudent")||{}).value||"").trim();
+  if(!sid){m.textContent="Open this class from your schedule to select its student.";return;}
   try{
-    var progressPayload={studentId:$("prStudent").value.trim(),sabaq:$("prSabaq").value,
-      sabqi:$("prSabqi").value,manzil:$("prManzil").value,note:$("progressNote").value};
-    var attendanceInput=$("prAtt");
-    if(attendanceInput&&attendanceInput.dataset.original!==undefined&&
-       String(attendanceInput.value)!==attendanceInput.dataset.original){
-      progressPayload.attendance=+attendanceInput.value||0;
-    }
-    await rpc("updateProgress",authPayload(progressPayload));
-    if(attendanceInput) attendanceInput.dataset.original=String(attendanceInput.value);
+    var payload={studentId:sid,sabaq:$("prSabaq").value,sabqi:$("prSabqi").value,
+      manzil:$("prManzil").value,note:$("progressNote").value};
+    await rpc("updateProgress",authPayload(payload));
     m.textContent="✓ Saved."; toast("Progress saved.");
   }catch(e){ m.textContent=friendlyErr(e); }
+};
+window.endCurrentClass=async function(){
+  var msg=$("endClassMsg");
+  if(!isTeacher()){if(msg)msg.textContent="Only the assigned teacher can end this class.";return;}
+  if(!currentLessonId){if(msg)msg.textContent="Start this lesson from your scheduled Classes list first.";return;}
+  var report=String(($("classProgressReport")||{}).value||"").trim();
+  var homework=String(($("classHomeworkDetail")||{}).value||"").trim();
+  if(!report||!homework){if(msg)msg.textContent="Both the class progress report and homework details are required.";return;}
+  if(msg)msg.textContent="Submitting report and homework...";
+  try{
+    await rpc("endLesson",authPayload({id:currentLessonId,progressReport:report,homeworkDetail:homework,teacherRemarks:($("classTeacherRemarks")||{}).value||""}));
+    if(msg)msg.textContent="✓ Report saved, homework assigned, and class ended.";
+    toast("Class ended successfully.");
+    currentLessonId="";
+    leaveClass();
+    loadSchedule();loadHw();
+  }catch(e){if(msg)msg.textContent=friendlyErr(e);}
 };
 window.unlockTeacher=function(){
   renderTeacherPanel();
