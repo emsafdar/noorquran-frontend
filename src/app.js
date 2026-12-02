@@ -1663,15 +1663,47 @@ async function loadClassroomProgress(sid){
     if(m) m.textContent=r.progress?"Loaded — update after the class.":"No progress yet — add the first entry.";
   }catch(e){ if(m) m.textContent=friendlyErr(e); }
 }
+var teacherRosterRows=[], teacherRosterTotal=0;
+function renderTeacherRoster(){
+  var box=$("allRegs"); if(!box) return;
+  if(!teacherRosterRows.length){
+    box.innerHTML="<span class='muted'>No students are currently linked to your account.</span>";
+    return;
+  }
+  box.innerHTML="<div class='muted'>Showing "+teacherRosterRows.length+" of "+teacherRosterTotal+" linked students.</div>"+
+    "<div class='table-scroll'><table class='table'><tr><th>Student</th><th>Course</th><th>Slot</th><th>Action</th></tr>"+
+    teacherRosterRows.map(function(x){
+      return "<tr><td><b>"+esc(x.studentName)+"</b><br><span class='muted'>"+esc(x.id)+"</span></td>"+
+        "<td>"+esc(x.course)+"<br><span class='muted'>"+esc(x.teacher||"")+"</span></td>"+
+        "<td>"+esc(x.slot||"")+"</td><td>"+teacherRowActions(x)+"</td></tr>";
+    }).join("")+"</table></div>";
+  if(teacherRosterRows.length<teacherRosterTotal){
+    box.insertAdjacentHTML("beforeend","<div style='margin-top:10px;text-align:center'><button class='btn line small' onclick='loadMoreTeacherStudents()'>Load more students ("+(teacherRosterTotal-teacherRosterRows.length)+" remaining)</button></div>");
+  }
+  updateStartClassButtons();
+}
+window.loadMoreTeacherStudents=async function(){
+  if(!isTeacher()||teacherRosterRows.length>=teacherRosterTotal) return;
+  var box=$("allRegs"); if(box) box.insertAdjacentHTML("beforeend","<div class='muted' id='teacherMoreLoading'>Loading more students...</div>");
+  try{
+    var r=await rpc("listRegs",authPayload({limit:80,offset:teacherRosterRows.length}));
+    teacherRosterRows=teacherRosterRows.concat(r.regs||[]);
+    teacherRosterTotal=Number(r.total||teacherRosterTotal);
+    var loading=$("teacherMoreLoading"); if(loading) loading.remove();
+    renderTeacherRoster();
+  }catch(e){
+    var loading=$("teacherMoreLoading"); if(loading) loading.textContent=friendlyErr(e);
+  }
+};
 window.refreshTeacher=async function(){
   var box=$("allRegs"); if(!box) return;
   if(!isTeacher()){ box.innerHTML="<span class='muted'>Login as teacher/admin.</span>"; return; }
   box.innerHTML="<span class='spin'></span> Loading admissions...";
   try{
-    var r=await rpc("listRegs",authPayload({limit:80}));
-    var rows=r.regs;
-    // Map each student to their next class so Start class can stay disabled
-    // until the scheduled class time.
+    var r=await rpc("listRegs",authPayload({limit:80,offset:0}));
+    teacherRosterRows=r.regs||[];
+    teacherRosterTotal=Number(r.total||teacherRosterRows.length);
+    // Choose the active class, or the earliest upcoming class, for each student.
     teacherLessonMap={};
     try{
       var lr=await rpc("listLessons",authPayload({
@@ -1682,8 +1714,6 @@ window.refreshTeacher=async function(){
         if(["cancelled","canceled","ended","done"].indexOf(status)>-1) return;
         var start=Number(L.startTs||0);
         var end=start+Math.max(15,Number(L.durMin||30))*60000;
-        // Ignore old classes. Prefer a class currently in progress; otherwise
-        // keep the earliest upcoming class for each student.
         if(!start || end<now) return;
         var active=start<=now && end>=now;
         var ids=[];
@@ -1703,10 +1733,7 @@ window.refreshTeacher=async function(){
         });
       });
     }catch(e){}
-    box.innerHTML="<div class='muted'>Showing "+rows.length+" of "+r.total+" admissions.</div><div class='table-scroll'><table class='table'><tr><th>Student</th><th>Course</th><th>Slot</th><th>Action</th></tr>"+rows.map(function(x){
-      return "<tr><td><b>"+esc(x.studentName)+"</b><br><span class='muted'>"+esc(x.id)+"</span></td><td>"+esc(x.course)+"<br><span class='muted'>"+esc(x.teacher||"")+"</span></td><td>"+esc(x.slot||"")+"</td><td>"+teacherRowActions(x)+"</td></tr>";
-    }).join("")+"</table></div>";
-    updateStartClassButtons();
+    renderTeacherRoster();
   }catch(e){ box.textContent="Error: "+e.message; }
 };
 window.loadTeacherOverview=async function(){
@@ -1714,8 +1741,9 @@ window.loadTeacherOverview=async function(){
   box.innerHTML="<span class='spin'></span> Loading overview...";
   var badge=$("tTodoBadge");
   try{
-    var regs=await rpc("listRegs",authPayload({limit:80}));
+    var regs=await rpc("listRegs",authPayload({limit:1,offset:0}));
     var rows=regs.regs||[];
+    var studentTotal=Number(regs.total||rows.length);
     var hwN=0, hwPend=0;
     try{ var hw=await rpc("listAssignments",authPayload({})); hwN=(hw.assignments||[]).length; hwPend=(hw.assignments||[]).filter(function(a){return a.status==="submitted";}).length; }catch(e){}
     var lesN=0, lesReq=0;
@@ -1735,7 +1763,7 @@ window.loadTeacherOverview=async function(){
     var total=hwPend+lesReq+(profOk?0:1);
     if(badge){ if(total>0){ badge.textContent=String(Math.min(99,total)); badge.classList.remove("hidden"); } else { badge.textContent=""; badge.classList.add("hidden"); } }
     box.innerHTML="<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px'>"
-      +"<button onclick=\"switchTeacherTab('students')\" style='text-align:left;background:#f8fafc;border:1px solid #e3e9ef;border-radius:10px;padding:12px;cursor:pointer'><div style='font-size:22px;font-weight:700;color:#18212b;line-height:1'>"+rows.length+"</div><div style='font-size:12px;color:#647687;margin-top:4px'>Students</div></button>"
+      +"<button onclick=\"switchTeacherTab('students')\" style='text-align:left;background:#f8fafc;border:1px solid #e3e9ef;border-radius:10px;padding:12px;cursor:pointer'><div style='font-size:22px;font-weight:700;color:#18212b;line-height:1'>"+studentTotal+"</div><div style='font-size:12px;color:#647687;margin-top:4px'>Students</div></button>"
       +"<button onclick=\"switchTeacherTab('classes')\" style='text-align:left;background:#f8fafc;border:1px solid #e3e9ef;border-radius:10px;padding:12px;cursor:pointer'><div style='font-size:22px;font-weight:700;color:#18212b;line-height:1'>"+lesN+"</div><div style='font-size:12px;color:#647687;margin-top:4px'>Classes (30d)"+(lesReq?" • "+lesReq+" pending":"")+"</div></button>"
       +"<button onclick=\"switchTeacherTab('homework')\" style='text-align:left;background:#f8fafc;border:1px solid #e3e9ef;border-radius:10px;padding:12px;cursor:pointer'><div style='font-size:22px;font-weight:700;color:#18212b;line-height:1'>"+hwPend+"</div><div style='font-size:12px;color:#647687;margin-top:4px'>Homework to grade</div></button>"
       +"<button onclick=\"switchTeacherTab('salary')\" style='text-align:left;background:#f8fafc;border:1px solid #e3e9ef;border-radius:10px;padding:12px;cursor:pointer'><div style='font-size:22px;font-weight:700;color:#18212b;line-height:1'>"+(payPend?("$"+payDue):"0")+"</div><div style='font-size:12px;color:#647687;margin-top:4px'>Salary pending</div></button>"
