@@ -846,8 +846,10 @@ window.slideTrack=function(id,dir){
   catch(e){ el.scrollLeft+=dir*280; }
 };
 /* ---------- trial popup (bubble stays, form hidden until clicked) ---------- */
-/* Free trial is for newcomers (logged out) and registered students only — never staff/admin. */
-function trialAllowed(){ return !currentUser; }
+/* Free trials are available to visitors and families/students, never staff. */
+function trialAllowed(){
+  return !currentUser || currentUser.role==="parent" || currentUser.role==="student";
+}
 function updatePublicCtas(){
   var isStudent=currentUser&&currentUser.role==="student";
   var heroJoin=$("heroJoinBtn");
@@ -856,8 +858,9 @@ function updatePublicCtas(){
     heroJoin.onclick=isStudent?function(){ showView("student"); }:function(){ showView("classroom"); };
   }
   var howReg=$("howRegBtn"); if(howReg) howReg.classList.toggle("hidden",!!currentUser);
-  var howTrial=$("howTrialBtn"); if(howTrial) howTrial.classList.toggle("hidden",!!currentUser);
-  var heroTrial=$("heroTrialBtn"); if(heroTrial) heroTrial.classList.toggle("hidden",!!currentUser);
+  var trialHidden=!trialAllowed();
+  var howTrial=$("howTrialBtn"); if(howTrial) howTrial.classList.toggle("hidden",trialHidden);
+  var heroTrial=$("heroTrialBtn"); if(heroTrial) heroTrial.classList.toggle("hidden",trialHidden);
 }
 function updateTrialVisibility(){
   var ok=trialAllowed()&&currentView!=="classroom";
