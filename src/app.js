@@ -1188,7 +1188,7 @@ function getFactory(){
   return null;
 }
 var socket=null, socketOpen=false, myId="c"+Math.random().toString(36).slice(2,10);
-var reconnects=0, wantRoom=null, roomJoined=false;
+var reconnects=0, wantRoom=null, roomJoined=false, roomJoinReady=false, attendanceAttempted=false;
 
 function setConn(on,txt){
   var od=$("connDot"), t=$("connTxt");
@@ -1203,11 +1203,11 @@ function ensureSocket(){
   socket.binaryType="arraybuffer";
   socket.addEventListener("open",function(){
     socketOpen=true; reconnects=0; setConn(true,"live");
-    if(wantRoom) doJoinSend();
+    if(wantRoom) completeRoomJoin();
   });
   socket.addEventListener("message",function(ev){ onServerMsg(ev.data); });
   socket.addEventListener("close",function(ev){
-    socketOpen=false; roomJoined=false; setConn(false,"offline");
+    socketOpen=false; roomJoined=false; roomJoinReady=false; setConn(false,"offline");
     var reason=""; try{ reason=ev.reason||""; }catch(e){}
     if(ev.code===4401){ toast("Please login again to join the classroom."); return; }
     if(ev.code===4403){ toast("You are not a member of this class — ask your teacher/admin for access."); return; }
@@ -1359,6 +1359,36 @@ function doJoinSend(){
     roomJoined=true;
   }catch(e){}
 }
+function completeRoomJoin(){
+  if(!socketOpen||!wantRoom) return;
+  doJoinSend();
+  if(roomJoinReady) return;
+  roomJoinReady=true;
+  var room=wantRoom;
+  $("roomStatus").textContent=currentRole==="observer"?
+    ("Observing "+room+"."):("Live in room "+room+".");
+  $("leaveBtn").disabled=false; $("joinBtn").disabled=true;
+  var lb=$("leaveBtnStudent"), jb=$("joinBtnStudent");
+  if(lb) lb.disabled=false;
+  if(jb) jb.disabled=true;
+  if(currentRole==="observer"||attendanceAttempted) return;
+  attendanceAttempted=true;
+  rpc("markAttendance",authPayload({
+    room:room, role:currentRole, name:$("cName").value||"Guest",
+    studentId:currentRole==="teacher"?"":takePendingSid()
+  })).then(function(a){
+    if(a&&a.matched) toast("Attendance marked: "+(a.lesson.course||"class"));
+  }).catch(function(e){
+    var msg=friendlyErr(e);
+    toast(msg);
+    if(/payment_required|402/i.test(String(e&&e.message||""))){
+      try{ leaveClass(); }catch(_){}
+      $("roomStatus").textContent=msg;
+    }else{
+      attendanceAttempted=false;
+    }
+  });
+}
 /* ---------- live rooms: observe a class ---------- */
 window.loadLiveRooms=async function(){
   var box=$("liveList"); if(!box||!currentUser) return;
@@ -1419,7 +1449,7 @@ window.joinClass=async function(){
   if(!room){ toast("Enter a Room ID."); return; }
   var roleSel=$("cRole");
   if(currentUser&&currentUser.role==="student"&&roleSel){ roleSel.value="student"; }
-  currentRoom=room; currentRole=roleSel?roleSel.value:"student"; wantRoom=room; roomJoined=false; if($("cName")&&!$("cName").value.trim()&&typeof currentUser!=="undefined"&&currentUser&&currentUser.name) $("cName").value=currentUser.name;
+  currentRoom=room; currentRole=roleSel?roleSel.value:"student"; wantRoom=room; roomJoined=false; roomJoinReady=false; attendanceAttempted=false; if($("cName")&&!$("cName").value.trim()&&typeof currentUser!=="undefined"&&currentUser&&currentUser.name) $("cName").value=currentUser.name;
   try{ initBookPointer(); }catch(e){}
   if(currentRole==="teacher"&&!ptrOn){ try{ togglePointer(); }catch(e){} }
   peerNames={}; var __rt=$("remoteTiles"); if(__rt) __rt.innerHTML="";
@@ -1427,12 +1457,15 @@ window.joinClass=async function(){
   ensureSocket();
   if(socket&&typeof socket.connect==="function") socket.connect(room);
   if(currentRole==="observer"){
-    localStream=null;
+    if(localStream){ localStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}}); localStream=null; }
+    if(screenStream){ screenStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}}); screenStream=null; }
     $("localVideo").srcObject=null;
     $("localName").textContent=name+" (observer, camera off)";
     $("roomStatus").textContent="Observing "+room+" — camera off, no attendance marked.";
   }else
   try{
+    if(localStream){ localStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}}); localStream=null; }
+    if(screenStream){ screenStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}}); screenStream=null; }
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw {name:"NoCamera",message:"no camera API"};
     var gum=navigator.mediaDevices.getUserMedia({video:{width:{ideal:640}},audio:true});
     var cto=new Promise(function(_,rej){ setTimeout(function(){ rej({name:"TimeoutError",message:"camera timed out"}); },10000); });
@@ -1450,7 +1483,14 @@ window.joinClass=async function(){
     var wait=0;
     var iv=setInterval(function(){
       wait++;
-      if(socketOpen){ clearInterval(iv); doJoinSend(); $("roomStatus").textContent=currentRole==="observer"?("Observing "+room+"."):("Live in room "+room+"."); $("leaveBtn").disabled=false; $("joinBtn").disabled=true; var lb2=$("leaveBtnStudent"), jb2=$("joinBtnStudent"); if(lb2) lb2.disabled=false; if(jb2) jb2.disabled=true; try{ rpc("markAttendance",authPayload({room:room,role:currentRole,name:name,studentId:currentRole==="teacher"?"":takePendingSid()})).then(function(a){ if(a&&a.matched&&currentRole!=="observer") toast("Attendance marked: "+(a.lesson.course||"class")); }).catch(function(e){ var msg=friendlyErr(e); toast(msg); if(/payment_required|402/i.test(String(e&&e.message||""))){ try{ leaveClass(); }catch(_){} $("roomStatus").textContent=msg; } }); }catch(e){} }      else if(wait>25){ clearInterval(iv); $("roomStatus").textContent="Cannot reach classroom server. Check connection and try again."; $("leaveBtn").disabled=false; var lb3=$("leaveBtnStudent"); if(lb3) lb3.disabled=false; }    },200);
+      if(socketOpen){ clearInterval(iv); completeRoomJoin(); }
+      else if(wait>60){
+        clearInterval(iv);
+        $("roomStatus").textContent="Cannot reach classroom server yet. Reconnection will continue automatically.";
+        $("leaveBtn").disabled=false;
+        var lb3=$("leaveBtnStudent"); if(lb3) lb3.disabled=false;
+      }
+    },200);
   }else{
     $("roomStatus").textContent="Demo mode — only your camera. Save + deploy for 2-person video.";
     $("leaveBtn").disabled=false;
@@ -1459,7 +1499,7 @@ window.joinClass=async function(){
 };
 window.leaveClass=function(){
   wantRoom=null;
-  roomJoined=false;
+  roomJoined=false; roomJoinReady=false; attendanceAttempted=false;
   try{ if(socket&&socketOpen&&currentRoom) socket.send(JSON.stringify({t:"leave",room:currentRoom})); }catch(e){}
   try{ if(socket&&typeof socket.disconnect==="function") socket.disconnect(); }catch(e){}
   socketOpen=false; setConn(false,"offline");
