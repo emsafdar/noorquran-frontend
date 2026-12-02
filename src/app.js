@@ -1342,12 +1342,56 @@ window.bookTrial=async function(){
 var localStream=null, screenStream=null, peers={}, pendingIce={}, peerRecoveryTimers={},
     roomJoinAttempt=0, currentRoom="", currentRole="student", micOn=true, camOn=true;
 
+var classChatUnreadCount=0;
+window.openClassChat=function(){
+  var drawer=$("classChatDrawer"),backdrop=$("classChatBackdrop"),toggle=$("classChatToggle");
+  if(!drawer||!backdrop) return;
+  drawer.classList.remove("hidden");
+  backdrop.classList.remove("hidden");
+  requestAnimationFrame(function(){drawer.classList.add("open");});
+  document.body.classList.add("class-chat-open");
+  if(toggle) toggle.setAttribute("aria-expanded","true");
+  classChatUnreadCount=0;
+  updateClassChatUnread();
+  setTimeout(function(){var input=$("chatInput");if(input)input.focus();},80);
+};
+window.closeClassChat=function(){
+  var drawer=$("classChatDrawer"),backdrop=$("classChatBackdrop"),toggle=$("classChatToggle");
+  if(!drawer||!backdrop) return;
+  drawer.classList.remove("open");
+  document.body.classList.remove("class-chat-open");
+  if(toggle) toggle.setAttribute("aria-expanded","false");
+  setTimeout(function(){if(!drawer.classList.contains("open")){drawer.classList.add("hidden");backdrop.classList.add("hidden");}},230);
+};
+window.toggleClassChat=function(){
+  var drawer=$("classChatDrawer");
+  if(drawer&&!drawer.classList.contains("hidden")&&drawer.classList.contains("open")) closeClassChat();
+  else openClassChat();
+};
+function updateClassChatUnread(){
+  var badge=$("classChatUnread"),toggle=$("classChatToggle");
+  if(!badge) return;
+  if(classChatUnreadCount>0){
+    badge.textContent=String(Math.min(99,classChatUnreadCount));
+    badge.classList.remove("hidden");
+    if(toggle) toggle.setAttribute("aria-label","Open class chat, "+classChatUnreadCount+" unread messages");
+  }else{
+    badge.classList.add("hidden");
+    if(toggle) toggle.setAttribute("aria-label","Open class chat");
+  }
+}
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){
+    var drawer=$("classChatDrawer");
+    if(drawer&&!drawer.classList.contains("hidden")&&drawer.classList.contains("open")) closeClassChat();
+  }
+});
 function addChat(who,text){
   var box=$("chatBox"); if(!box) return;
   if(box.querySelector(".muted")&&box.children.length===1) box.innerHTML="";
   var d=document.createElement("div"); d.className="chatmsg";
   d.innerHTML="<b>"+esc(who)+":</b> "+esc(text);
-  box.appendChild(d); box.scrollTop=box.scrollHeight;
+  box.appendChild(d); box.scrollTop=box.scrollHeight;\n  var drawer=$("classChatDrawer");\n  if(who!=="You"&&(!drawer||drawer.classList.contains("hidden")||!drawer.classList.contains("open"))){classChatUnreadCount++;updateClassChatUnread();}
 }
 window.sendChat=function(){
   var inp=$("chatInput"); var t=inp.value.trim(); if(!t) return;
