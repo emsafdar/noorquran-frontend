@@ -4278,7 +4278,14 @@ window.loadQuizzes=async function(){
       publishedHtml=sentQs.length?sentQs.map(function(q){
         return quizCard(q,false).replace("</div>","<div style='margin-top:8px'><button class='btn green small' onclick='openQuizModal(\""+esc(q.id)+"\")'>Start for a child</button></div></div>");
       }).join(""):publishedHtml;
-      box.innerHTML=quizGroupHtml("Published Quizzes",publishedHtml);
+      var parentResults=attempts.length?attempts.map(function(a){
+        return "<div style='border:1px solid var(--line);border-radius:10px;padding:9px;margin:6px 0'>"+
+          "<b>"+esc(a.studentName||"Child")+"</b> · "+esc(a.quizTitle||"Quiz")+
+          "<div class='muted' style='font-size:12px'>"+esc(a.course||"")+" · Score "+(+a.score||0)+"/"+(+a.total||0)+
+          (a.ts?" · "+esc(fmtWhen(a.ts)):"")+"</div></div>";
+      }).join(""):"<span class='muted'>No quiz submissions yet.</span>";
+      box.innerHTML=quizGroupHtml("Published Quizzes",publishedHtml)+
+        quizGroupHtml("Children's Quiz Results",parentResults);
       return;
     }
 
