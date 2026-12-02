@@ -320,6 +320,7 @@ window.switchParentTab=function(t,childId){
   if(!PARENT_PANES[t]) t="children";
   currentParentTab=t;
   if(t==="classes") window.parentScheduleStudentId=childId||"";
+  if(t==="availability"&&childId) window.parentAvailabilityStudentId=String(childId);
   var groupTip=$("groupClassTip"); if(groupTip) groupTip.classList.remove("hidden");
   var avIntro=$("avIntro"), avTitle=$("cardAvailability")&&$("cardAvailability").querySelector("h3");
   if(avTitle) avTitle.textContent="Availability & Class Timetable";
@@ -1893,12 +1894,30 @@ window.loadMyRegs=async function(){
   try{
     var r=await rpc("myRegs",authPayload({})), regs=r.regs||[];
     if(!regs.length){box.innerHTML="<span class='muted'>No children are registered on this account yet.</span>";return;}
+    var lessons=[];
+    try{
+      var lr=await rpc("listLessons",authPayload({from:Date.now()-7*86400000,to:Date.now()+90*86400000}));
+      lessons=(lr.lessons||[]).filter(function(L){
+        var status=String(L.status||"").toLowerCase();
+        return !lessonCancelled(L)&&["scheduled","live"].indexOf(status)>=0&&Number(L.startTs||0)>=Date.now();
+      });
+    }catch(scheduleErr){ lessons=null; }
     box.innerHTML="<div class='table-scroll'><table class='table'><thead><tr><th>Child name</th><th>Student ID</th><th>Course</th><th>Assigned teacher</th><th></th></tr></thead><tbody>"+
-      regs.map(function(x){return "<tr><td><b>"+esc(x.studentName||"—")+"</b></td><td>"+esc(x.id||"—")+"</td><td>"+esc(x.course||"—")+"</td><td>"+esc(x.teacher||"Not assigned")+"</td><td><button class='btn line small' onclick=\"openChildClasses('"+esc(x.id)+"')\">View classes</button></td></tr>";}).join("")+
+      regs.map(function(x){
+        var hasScheduled=lessons===null?true:lessons.some(function(L){
+          if(String(L.studentId||"")===String(x.id)) return true;
+          return (L.students||[]).some(function(st){return String(st.studentId||"")===String(x.id);});
+        });
+        var action=hasScheduled
+          ? "<button class='btn line small' onclick=\\"openChildClasses('"+esc(x.id)+"')\\">View classes</button>"
+          : "<button class='btn green small' onclick=\\"openChildAvailability('"+esc(x.id)+"')\\">Choose a package</button>";
+        return "<tr><td><b>"+esc(x.studentName||"—")+"</b></td><td>"+esc(x.id||"—")+"</td><td>"+esc(x.course||"—")+"</td><td>"+esc(x.teacher||"Not assigned")+"</td><td>"+action+"</td></tr>";
+      }).join("")+
       "</tbody></table></div>";
   }catch(e){box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>";}
 };
 window.openChildClasses=function(studentId){switchParentTab("classes",String(studentId||""));};
+window.openChildAvailability=function(studentId){switchParentTab("availability",String(studentId||""));};
 window.loadProgress=async function(){
   var sid=$("dStudent").value.trim()||$("prStudent").value.trim();
   var box=$("progBox");
@@ -3869,7 +3888,8 @@ function fillAvForms(regs){
   var isStudent=currentUser&&currentUser.role==="student";
   var wrap=$("avStudentWrap"); if(wrap) wrap.classList.toggle("hidden",isStudent);
   var hint=$("avCourseHint"); if(hint) hint.classList.toggle("hidden",!isStudent);
-  var row=null, keep=sel.value;
+  var row=null, keep=(currentUser&&currentUser.role==="parent"&&window.parentAvailabilityStudentId)||sel.value;
+  if(currentUser&&currentUser.role==="parent"&&window.parentAvailabilityStudentId) window.parentAvailabilityStudentId="";
   if(isStudent){
     // Students are authenticated users: no student picker, just their course.
     sel.innerHTML="<option value=''>— my admission —</option>";
