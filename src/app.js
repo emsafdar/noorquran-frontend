@@ -521,6 +521,7 @@ window.showView=function(name){
   });
   var n=$("mainNav"); if(n) n.classList.remove("open");
   currentView=name;
+  syncHomeHeaderActions();
   try{ updateTrialVisibility(); }catch(e){}
   try{ location.hash="#/"+name; }catch(e){}
   window.scrollTo(0,0);
@@ -2353,6 +2354,14 @@ function buildAccountMenu(){
     +"<div class='drop-sep'></div>"
     +"<button class='drop-item' onclick=\"closeTopMenus();doLogout()\">🚪 Logout</button>";
 }
+function syncHomeHeaderActions(){
+  var home=currentView==="home", loggedIn=!!currentUser;
+  var dash=$("homeDashboardBtn"), welcome=$("accountWelcome"), bell=$("notifBellBtn"), user=$("portalUserBtn");
+  if(dash) dash.classList.toggle("hidden",!(home&&loggedIn));
+  if(welcome) welcome.classList.toggle("hidden",!(loggedIn&&!home));
+  if(bell) bell.classList.toggle("hidden",!(loggedIn&&!home));
+  if(user) user.classList.toggle("hidden",!(loggedIn&&!home));
+}
 function renderAuth(){
   var out=$("authLoggedOut"), inn=$("authLoggedIn"), who=$("authWho"), adm=$("adminUsersWrap");
   renderNav();
@@ -2369,6 +2378,7 @@ function renderAuth(){
     if(pun) pun.textContent=currentUser?(currentUser.name||"Account"):"Account";
     if(pur) pur.textContent=currentUser?(String(currentUser.role||"parent").charAt(0).toUpperCase()+String(currentUser.role||"parent").slice(1)):"Dashboard";
     if(pua) pua.textContent=currentUser?accountInitials(currentUser.name):"N";
+    syncHomeHeaderActions();
     if(cd) cd.classList.toggle("hidden",!currentUser);
     document.body.classList.toggle("chat-ready",!!currentUser);
     if(!currentUser) minimizeChatDock();
