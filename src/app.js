@@ -1493,6 +1493,9 @@ function applyClassroomRoleUI(){
   if(intro) intro.textContent=isParent?"Select your child and choose Observe live class. You can watch the teacher and student; your camera, microphone and classroom controls are disabled.":(isAdmin?"Monitor active classes as an observer. Your camera and microphone stay off.":(isStudent?"Join your scheduled class with the Room ID shown in Classes. Allow camera and mic when prompted.":"Join your class from the scheduled Classes list."));
   var liveCard=$("liveRoomsCard");
   if(liveCard) liveCard.classList.toggle("hidden",!!isStudent);
+  var liveTitle=$("liveRoomsTitle"), liveHint=$("liveRoomsHint");
+  if(liveTitle) liveTitle.textContent=isParent?"Observe your child's live class":(isAdmin?"Live now — monitor classes":"Live now — observe a class");
+  if(liveHint) liveHint.textContent=isParent?"Select a child to see whether their scheduled class is live. Your camera and microphone stay off.":(isAdmin?"View active classes as an observer. Your camera and microphone stay off.":"Observe your assigned live classes without joining as a participant.");
   var roomRow=$("cRoom")&&$("cRoom").parentElement&&$("cRoom").parentElement.parentElement;
   if(roomRow) roomRow.classList.toggle("hidden",!!isParent);
   var parentSelector=$("parentLiveSelector"); if(parentSelector) parentSelector.classList.toggle("hidden",!isParent);
