@@ -1468,6 +1468,8 @@ function completeRoomJoin(){
   doJoinSend();
   if(roomJoinReady) return;
   roomJoinReady=true;
+  /* Publish the current reading position after joining so an already-present parent sees it. */
+  if(currentRole==="teacher"||currentRole==="student") sendSync({kind:"highlight",surah:readerSurah,ayah:ayahIdx});
   var room=wantRoom;
   $("roomStatus").textContent=currentRole==="observer"?
     ("Observing "+room+"."):("Live in room "+room+".");
