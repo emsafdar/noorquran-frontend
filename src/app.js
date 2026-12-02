@@ -3723,8 +3723,20 @@ function fillSchedForms(regs){
   [sc,hw,cf].forEach(function(sel){ if(sel&&keep[sel.id]) sel.value=keep[sel.id]; });
   var cc=$("scCourse"), fc=$("cfCourse");
   [cc,fc].forEach(function(sel){
-    if(!sel) return; var prev=sel.value; sel.innerHTML="";
-    activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name; sel.appendChild(o); });
+    if(!sel) return;
+    var prev=sel.value, courses=activeCourses();
+    sel.innerHTML="";
+    if(!courses.length){
+      var empty=document.createElement("option");
+      empty.value=""; empty.textContent="No active courses configured";
+      sel.appendChild(empty); sel.disabled=true;
+      return;
+    }
+    sel.disabled=false;
+    courses.forEach(function(c){
+      var o=document.createElement("option"); o.value=c.name; o.textContent=c.name;
+      sel.appendChild(o);
+    });
     if(prev) sel.value=prev;
   });
 }
@@ -4645,7 +4657,13 @@ var lastStudentRegs=[], editingStudentId="", lastStudentTotal=0;
 window.loadStudents=async function(){
   var box=$("studentList"); if(!box||!isAdmin()) return;
   var sc=$("nsCourse");
-  if(sc){ var pv=sc.value; sc.innerHTML="<option value=''>— select —</option>"; activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name; sc.appendChild(o); }); if(pv) sc.value=pv; }
+  if(sc){
+    var pv=sc.value, courses=activeCourses();
+    sc.innerHTML="<option value=''>"+(courses.length?"— select —":"No active courses configured")+"</option>";
+    courses.forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name; sc.appendChild(o); });
+    sc.disabled=!courses.length;
+    if(pv) sc.value=pv;
+  }
   box.innerHTML="<span class='spin'></span> Loading students...";
   try{
     var r=await rpc("listRegs",authPayload({limit:80,offset:0}));
@@ -4733,7 +4751,7 @@ window.editStudent=function(id){
 window.saveStudentForm=async function(){
   var m=$("nsMsg"); m.textContent="Saving...";
   var payload=authPayload({id:editingStudentId||undefined,studentName:$("nsName").value.trim(),parentName:$("nsParent").value.trim(),phone:$("nsPhone").value.trim(),course:$("nsCourse").value,teacher:$("nsTeacher").value.trim(),slot:$("nsSlot").value.trim(),age:$("nsAge").value.trim(),gender:$("nsGender")?$("nsGender").value:""});
-  if(!payload.studentName||!payload.course){ m.textContent="Student name + course required."; return; }
+  if(!payload.studentName||!payload.course){ m.textContent=activeCourses().length?"Student name + course required.":"No active courses are configured. Add a course in Admin → Courses first."; return; }
   try{
     var r=await rpc("saveReg",payload);
     cancelStudentEdit();
