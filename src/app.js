@@ -1613,9 +1613,9 @@ function applyClassroomRoleUI(){
   if(roleSel&&currentUser&&roleSel.parentElement) roleSel.parentElement.classList.add("hidden");
   var intro=$("classroomIntro");
   if(intro) intro.textContent=isParent?"Select your child and choose Observe live class. You can watch the teacher and student; your camera, microphone and classroom controls are disabled.":(isAdmin?"Monitor active classes as an observer. Your camera and microphone stay off.":(isStudent?"Join your scheduled class with the Room ID shown in Classes. Allow camera and mic when prompted.":"Join your class from the scheduled Classes list."));
-  var teacherQueue=$("teacherClassQueueWrap"); if(teacherQueue) teacherQueue.classList.toggle("hidden",!isTeacher);
-  var manualCard=$("teacherClassroomManualCard"); if(manualCard) manualCard.classList.toggle("hidden",!!isTeacher);
-  if(isTeacher) startTeacherQueueRefresh();
+  var teacherQueue=$("teacherClassQueueWrap"); if(teacherQueue) teacherQueue.classList.add("hidden");
+  var manualCard=$("teacherClassroomManualCard"); if(manualCard) manualCard.classList.remove("hidden");
+
   var liveCard=$("liveRoomsCard");
   if(liveCard){ liveCard.classList.toggle("hidden",!!isStudent||!!isTeacher); liveCard.style.display=isTeacher?"none":""; }
   var liveTitle=$("liveRoomsTitle"), liveHint=$("liveRoomsHint");
