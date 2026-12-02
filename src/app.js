@@ -1652,26 +1652,33 @@ window.refreshTeacher=async function(){
     try{
       var lr=await rpc("listLessons",authPayload({
         from:Date.now()-30*60000, to:Date.now()+120*86400000}));
+      var now=Date.now();
       (lr.lessons||[]).forEach(function(L){
-        if(["cancelled","canceled","ended"].indexOf(String(L.status||"").toLowerCase())>-1) return;
+        var status=String(L.status||"").toLowerCase();
+        if(["cancelled","canceled","ended","done"].indexOf(status)>-1) return;
+        var start=Number(L.startTs||0);
+        var end=start+Math.max(15,Number(L.durMin||30))*60000;
+        // Ignore old classes. Prefer a class currently in progress; otherwise
+        // keep the earliest upcoming class for each student.
+        if(!start || end<now) return;
+        var active=start<=now && end>=now;
         var ids=[];
         if(L.studentId) ids.push(String(L.studentId));
-        (L.students||[]).forEach(function(s){ if(s.studentId) ids.push(String(s.studentId)); });
+        (L.students||[]).forEach(function(student){
+          if(student.studentId) ids.push(String(student.studentId));
+        });
         ids.forEach(function(id){
           var old=teacherLessonMap[id];
-          if(!old || Math.abs(Number(L.startTs||0)-Date.now())<
-             Math.abs(Number(old.startTs||0)-Date.now())) teacherLessonMap[id]=L;
+          var oldStart=Number(old&&old.startTs||0);
+          var oldEnd=oldStart+Math.max(15,Number(old&&old.durMin||30))*60000;
+          var oldActive=!!old&&oldStart<=now&&oldEnd>=now;
+          if(!old || (active&&!oldActive) ||
+             (!active&&!oldActive&&start>=now&&(!oldStart||start<oldStart))){
+            teacherLessonMap[id]=L;
+          }
         });
       });
     }catch(e){}
-    if(currentUser&&currentUser.role==="teacher"){
-      var myName=null;
-      for(var i=0;i<TEACHERS.length;i++){ if(TEACHERS[i].ownerUid===currentUser.id||TEACHERS[i].name===currentUser.name){ myName=TEACHERS[i].name; break; } }
-      if(myName){
-        var teacherKey=String(myName).trim().toLowerCase();
-        rows=rows.filter(function(x){ return String(x.teacher||"").trim().toLowerCase()===teacherKey; });
-      }
-    }
     box.innerHTML="<div class='muted'>Showing "+rows.length+" of "+r.total+" admissions.</div><div class='table-scroll'><table class='table'><tr><th>Student</th><th>Course</th><th>Slot</th><th>Action</th></tr>"+rows.map(function(x){
       return "<tr><td><b>"+esc(x.studentName)+"</b><br><span class='muted'>"+esc(x.id)+"</span></td><td>"+esc(x.course)+"<br><span class='muted'>"+esc(x.teacher||"")+"</span></td><td>"+esc(x.slot||"")+"</td><td>"+teacherRowActions(x)+"</td></tr>";
     }).join("")+"</table></div>";
@@ -1685,14 +1692,6 @@ window.loadTeacherOverview=async function(){
   try{
     var regs=await rpc("listRegs",authPayload({limit:80}));
     var rows=regs.regs||[];
-    if(currentUser&&currentUser.role==="teacher"){
-      var myName=null;
-      for(var i=0;i<TEACHERS.length;i++){ if(TEACHERS[i].ownerUid===currentUser.id||TEACHERS[i].name===currentUser.name){ myName=TEACHERS[i].name; break; } }
-      if(myName){
-        var teacherKey=String(myName).trim().toLowerCase();
-        rows=rows.filter(function(x){ return String(x.teacher||"").trim().toLowerCase()===teacherKey; });
-      }
-    }
     var hwN=0, hwPend=0;
     try{ var hw=await rpc("listAssignments",authPayload({})); hwN=(hw.assignments||[]).length; hwPend=(hw.assignments||[]).filter(function(a){return a.status==="submitted";}).length; }catch(e){}
     var lesN=0, lesReq=0;
