@@ -3995,7 +3995,7 @@ window.loadSchedule=async function(){
       }
       var teacherRole=currentUser&&currentUser.role==="teacher";
       var actions=(teacherRole?teacherStartButton(L,rowSid,L.room||rowSid):
-        (isStudent?studentStartButton(L,rowSid,L.room||rowSid):
+        (isStudent?(canJoinNow?studentStartButton(L,rowSid,L.room||rowSid):"<span class='muted'>Not enrolled</span>"):
         (joinControl+
         (!joinable?"<span class='muted' style='font-size:11px'>"+(L.teacher?"Opens "+esc(new Date(joinFrom).toLocaleString()):"Teacher TBD")+"</span> ":""))+
         (isGroup&&L.status==="scheduled"&&!enrolled&&seatsLeft>0&&isParent?"<button class='btn line small' onclick=\"enrollGroupUI('"+L.id+"')\">Book seat</button> ":"")+
