@@ -2553,3 +2553,18 @@ body.portal-mode #bellBadge{
 @media(max-width:560px){
   body.portal-mode .notif-bell{width:35px;height:35px}
 }
+
+
+/* Keep the complete public header (language bar, navigation and ticker) visible while scrolling.
+   The sticky element must be the outer header, not .topbar: .topbar's containing
+   .site-header ends immediately after it, preventing it from sticking to the viewport. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.site-header > .topbar {
+  position: relative;
+  top: auto;
+  z-index: auto;
+}
