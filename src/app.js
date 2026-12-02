@@ -1075,15 +1075,17 @@ function offlineVerses(n){
   if(idx===undefined) return null;
   return {list:SURAHS[idx].verses, tip:SURAHS[idx].tip, name:SURAHS[idx].name};
 }
-function setKursi(){
+function setKursi(syncPosition){
   readerSurah="kursi"; ayahIdx=0;
+  if(syncPosition!==false) sendSync({kind:"highlight",surah:readerSurah,ayah:ayahIdx});
   readerVerses=[SURAHS[6].verses[0]];
   renderQuran(SURAHS[6].name, SURAHS[6].tip);
   var ss=$("surahSel"); if(ss) ss.value="kursi";
   var st=$("quranStatus"); if(st) st.textContent="Offline copy • Ayatul Kursi";
 }
-async function setSurah(n, ayah){
+async function setSurah(n, ayah, syncPosition){
   readerSurah=n; ayahIdx=ayah||0;
+  if(syncPosition!==false) sendSync({kind:"highlight",surah:readerSurah,ayah:ayahIdx});
   var ss=$("surahSel"); if(ss) ss.value=String(n);
   var off=offlineVerses(n);
   var cached=surahCache[n];
@@ -1254,8 +1256,8 @@ function flashTeacherHl(){
   }catch(e){}
 }
 function applyRemoteHighlight(d){
-  if(d.surah==="kursi"){ setKursi(); }
-  else if(typeof d.surah==="number"){ setSurah(d.surah, d.ayah||0); }
+  if(d.surah==="kursi"){ setKursi(false); }
+  else if(typeof d.surah==="number"){ setSurah(d.surah, d.ayah||0, false); }
   else return;
   flashTeacherHl(); setTimeout(flashTeacherHl,1200);
   toast("👆 Pointing at ayah "+((d.ayah||0)+1));
@@ -1379,6 +1381,8 @@ function onServerMsg(raw){
       toast((m.name||"Peer")+" joined ("+(m.role||"")+")");
       addChat("System",(m.name||"Peer")+" joined.");
       if(m.clientId&&m.clientId!==myId&&currentRole!=="observer") createOffer(m.clientId);
+      /* When a parent joins late, send the teacher’s current Mushaf position. */
+      if(m.role==="observer"&&currentRole==="teacher") sendSync({kind:"highlight",surah:readerSurah,ayah:ayahIdx});
       refreshPeerCount();
     }else if(m.event==="leave"){
       if(m.clientId&&peers[m.clientId]){ try{peers[m.clientId].close();}catch(e){} delete peers[m.clientId]; }
@@ -1397,7 +1401,7 @@ function onServerMsg(raw){
   }else if(m.kind==="sync"){
     if(m.fromId===myId) return;
     var d=m.data||{};
-    if(d.kind==="ayah"&&(typeof d.surah==="number"||d.surah==="kursi")){ if(d.surah==="kursi"){ setKursi(); } else { setSurah(d.surah, d.ayah||0); } toast("Teacher synced ayah "+((d.ayah||0)+1)); }
+    if(d.kind==="ayah"&&(typeof d.surah==="number"||d.surah==="kursi")){ if(d.surah==="kursi"){ setKursi(false); } else { setSurah(d.surah, d.ayah||0, false); } toast("Teacher synced ayah "+((d.ayah||0)+1)); }
     if(d.kind==="highlight"&&(typeof d.surah==="number"||d.surah==="kursi")){ applyRemoteHighlight(d); }
     if(d.kind==="pointer"){ d.name=d.name||m.fromName||"teacher"; showPeerPointer(d); }
     if(d.kind==="draw"){ drawRemote(d); }
