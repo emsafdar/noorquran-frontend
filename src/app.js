@@ -1063,8 +1063,8 @@ function renderQuran(name, tip, status){
   var ss=$("surahSel"); if(ss&&typeof readerSurah==="number") ss.value=String(readerSurah);
   stopAyahAudio();
 }
-window.prevAyah=function(){ if(!readerVerses) return; selectAyah((ayahIdx-1+readerVerses.length)%readerVerses.length,true); };
-window.nextAyah=function(){ if(!readerVerses) return; selectAyah((ayahIdx+1)%readerVerses.length,true); };
+window.prevAyah=function(){ if(currentRole==="observer"||!readerVerses) return; selectAyah((ayahIdx-1+readerVerses.length)%readerVerses.length,true); };
+window.nextAyah=function(){ if(currentRole==="observer"||!readerVerses) return; selectAyah((ayahIdx+1)%readerVerses.length,true); };
 window.selectAyah=function(i,emit){
   if(!readerVerses||i<0||i>=readerVerses.length) return;
   ayahIdx=i; renderQuran();
@@ -1077,7 +1077,7 @@ window.syncAyah=function(){
   if(currentRoom&&socketOpen) sendSync({kind:"highlight",surah:readerSurah,ayah:ayahIdx});
   toast("Ayah synced to peer: Surah "+readerSurah+" ayah "+(ayahIdx+1));
 };
-window.setSurah=function(n,a){ setSurah(n,a==null?0:a); };
+window.setSurah=function(n,a){ if(currentRole==="observer") return; setSurah(n,a==null?0:a); };
 function stopAyahAudio(){ try{ var a=$("ayahAudio"); if(a){ a.pause(); } var b=$("ayahAudioBtn"); if(b) b.textContent="▶ Listen"; }catch(e){} }
 function reciterFolder(){ var s=$("reciterSel"); return (s&&s.value)||"Alafasy_128kbps"; }
 function playSpeed(){ var s=$("speedSel"); return (s&&+s.value)||1; }
