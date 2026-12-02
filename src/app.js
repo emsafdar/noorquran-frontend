@@ -4929,24 +4929,37 @@ window.loadFees=async function(){
     var r=await rpc("listInvoices",authPayload({}));
     var teach=isTeacher();
     if(currentUser.role==="parent"&&regs.length){
-      var kidsHead="<div style='border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px'><b>My children & monthly course fees</b>"+
-        regs.map(function(g){
-          var fee=courseFeeByName(g.course);
-          return "<div style='font-size:13px;margin-top:6px'>👧🧒 <b>"+esc(g.studentName)+"</b> <span class='muted'>"+esc(g.id)+" • "+esc(g.course)+(fee!=null?" • $"+esc(String(fee))+"/mo":"")+"</span></div>";
-        }).join("")+"</div>";
-      if(!r.invoices.length){ if(tot) tot.textContent=""; box.innerHTML=kidsHead+"<span class='muted'>No invoices yet.</span>"; return; }
-      var byId={}; r.invoices.forEach(function(v){ (byId[v.studentId]=byId[v.studentId]||[]).push(v); });
-      var used={};
-      box.innerHTML=kidsHead+
-        regs.map(function(g){
-          var list=byId[g.id]||[]; list.forEach(function(v){ used[v.id]=1; });
-          return "<h4 style='margin:10px 0 4px'>"+esc(g.studentName)+" <span class='muted'>"+esc(g.id)+"</span></h4>"+
-            (list.map(function(v){ return invoiceLine(v,teach); }).join("")||"<span class='muted'>No invoices yet.</span>");
-        }).join("")+
-        (r.invoices.filter(function(v){ return !used[v.id]; }).map(function(v){ return invoiceLine(v,teach); }).join("")) ;
-      var dueP=r.invoices.filter(function(v){return v.status!=="paid";}).reduce(function(s,v){return s+v.amount;},0);
-      var paidP=r.invoices.filter(function(v){return v.status==="paid";}).reduce(function(s,v){return s+v.amount;},0);
+      var dueP=r.invoices.filter(function(v){return v.status!=="paid";}).reduce(function(s,v){return s+(Number(v.amount)||0);},0);
+      var paidP=r.invoices.filter(function(v){return v.status==="paid";}).reduce(function(s,v){return s+(Number(v.amount)||0);},0);
       if(tot) tot.innerHTML="Unpaid: <b style='color:#a00'>$"+dueP+"</b> • Paid: <b style='color:var(--green)'>$"+paidP+"</b> • "+r.invoices.length+" invoices";
+      var byId={}; r.invoices.forEach(function(v){ (byId[v.studentId]=byId[v.studentId]||[]).push(v); });
+      var rows=[];
+      regs.forEach(function(g){
+        var list=byId[g.id]||[];
+        if(!list.length){
+          var fee=courseFeeByName(g.course);
+          rows.push("<tr><td data-label='Child'><b>"+esc(g.studentName)+"</b><small>"+esc(g.id)+"</small></td><td data-label='Course'>"+esc(g.course||"—")+(fee!=null?"<small>$"+esc(String(fee))+"/month</small>":"")+"</td><td data-label='Invoice' colspan='4'><span class='muted'>No invoice yet.</span></td><td data-label='Action'>—</td></tr>");
+          return;
+        }
+        list.forEach(function(v){
+          var over=v.status!=="paid"&&v.dueTs<Date.now();
+          var pending=v.status==="pending_cash";
+          var label=v.status==="paid"?"PAID":(pending?"CASH REQUESTED":String(v.status||"UNPAID").toUpperCase());
+          var statusClass=v.status==="paid"?"paid":"pending";
+          var dueDate=v.dueTs?new Date(v.dueTs).toLocaleDateString():"—";
+          var payment=v.status==="paid"
+            ?"Paid "+(v.paidAt?new Date(v.paidAt).toLocaleDateString():"")
+            :(pending?"Cash requested — awaiting confirmation":"Payment not received");
+          var action=v.status==="paid"
+            ?"<span class='muted'>Class can be joined</span>"
+            :(pending?"<span class='muted'>Awaiting staff confirmation</span>":"<button class='btn green small' onclick=\"requestCashUI('"+esc(v.id)+"')\">Pay cash</button>");
+          rows.push("<tr><td data-label='Child'><b>"+esc(g.studentName)+"</b><small>"+esc(g.id)+"</small></td><td data-label='Course'>"+esc(g.course||"—")+"</td><td data-label='Invoice'><b>"+esc(v.title||"Course fee")+"</b><small>Voucher "+esc(v.id)+(v.packageName||v.package?" · "+esc(v.packageName||v.package):"")+"</small></td><td data-label='Amount'><b>$"+esc(String(v.amount))+"</b></td><td data-label='Due date'>"+dueDate+(over?"<small class='fee-overdue'>Overdue</small>":"")+"</td><td data-label='Status'><span class='pill "+statusClass+"'>"+esc(label)+"</span><small>"+esc(payment)+(v.method?" · via "+esc(v.method):"")+"</small></td><td data-label='Action'>"+action+"</td></tr>");
+        });
+      });
+      r.invoices.filter(function(v){return !regs.some(function(g){return g.id===v.studentId;});}).forEach(function(v){
+        rows.push("<tr><td data-label='Child'>—</td><td data-label='Course'>—</td><td data-label='Invoice'><b>"+esc(v.title||"Course fee")+"</b><small>Voucher "+esc(v.id)+"</small></td><td data-label='Amount'>$"+esc(String(v.amount))+"</td><td data-label='Due date'>"+(v.dueTs?new Date(v.dueTs).toLocaleDateString():"—")+"</td><td data-label='Status'><span class='pill "+(v.status==="paid"?"paid":"pending")+"'>"+esc(String(v.status||"").toUpperCase())+"</span></td><td data-label='Action'>—</td></tr>");
+      });
+      box.innerHTML="<div class='fee-table-wrap'><table class='fee-table'><thead><tr><th>Child</th><th>Course</th><th>Invoice</th><th>Amount</th><th>Due date</th><th>Status / payment</th><th>Action</th></tr></thead><tbody>"+(rows.join("")||"<tr><td colspan='7'>No fee records yet.</td></tr>")+"</tbody></table></div>";
       return;
     }
     if(!r.invoices.length){ box.innerHTML="<span class='muted'>No invoices yet.</span>"; if(tot) tot.textContent=""; return; }
