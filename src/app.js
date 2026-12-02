@@ -5017,7 +5017,7 @@ window.loadInbox=async function(){
     if(sel){
       var pv=sel.value||inboxOther;
       sel.innerHTML=c.contacts.length?"":"<option value=''>— no contacts yet —</option>";
-      c.contacts.forEach(function(u){ var o=document.createElement("option"); o.value=u.id; o.textContent=u.name+(isAdmin()?" ("+u.role+")":""); sel.appendChild(o); });
+      c.contacts.forEach(function(u){ var o=document.createElement("option"); o.value=u.id; o.textContent=u.name+" ("+u.role+")"; sel.appendChild(o); });
       if(pv) sel.value=pv;
       if(!sel.value&&c.contacts.length) sel.value=c.contacts[0].id;
       inboxOther=sel.value||"";
