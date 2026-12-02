@@ -469,31 +469,31 @@ window.showView=function(name){
   guardPortal(name);
   if(name==="register"){ try{ regKindUI(); }catch(e){} }
   if(classroomRequested&&currentUser){
-    var portal=$( "view-"+portalRole );
-    var main=portal&&portal.querySelector(".dash-main");
-    if(main){
-      var pane=document.getElementById("classroomDashboardPane");
-      if(!pane){
-        pane=document.createElement("section");
-        pane.id="classroomDashboardPane";
-        pane.className="classroom-dashboard-pane hidden";
-        pane.innerHTML="<div class='dash-head'><div><h2>Live Classroom</h2><p class='muted'>Your "+esc(portalRole)+" dashboard</p></div><button class='btn line' type='button' onclick='goPortal()'>Back to Dashboard</button></div><div id='classroomDashboardMount'></div>";
-        var portalFooter=main.querySelector(".portal-foot");
-        if(portalFooter) main.insertBefore(pane,portalFooter); else main.appendChild(pane);
-      }
-      var mount=document.getElementById("classroomDashboardMount");
-      var classroom=document.getElementById("view-classroom");
-      if(mount&&classroom){
-        mount.appendChild(classroom);
-        classroom.classList.remove("hidden");
-        pane.classList.remove("hidden");
-      }
+    var modal=document.getElementById("classroomModal");
+    if(!modal){
+      modal=document.createElement("section");
+      modal.id="classroomModal";
+      modal.className="classroom-modal hidden";
+      modal.setAttribute("role","dialog");
+      modal.setAttribute("aria-modal","true");
+      modal.setAttribute("aria-label","Live classroom");
+      modal.innerHTML="<div class='classroom-modal-panel'><div class='classroom-modal-header'><div><strong>Live Classroom</strong><span>"+esc(portalRole.charAt(0).toUpperCase()+portalRole.slice(1))+" session</span></div><button class='classroom-modal-close' type='button' aria-label='Close classroom' onclick='closeClassroomModal()'>&times;</button></div><div class='classroom-modal-body' id='classroomModalBody'></div></div>";
+      document.body.appendChild(modal);
     }
+    var mount=document.getElementById("classroomModalBody");
+    var classroom=document.getElementById("view-classroom");
+    if(mount&&classroom){
+      mount.appendChild(classroom);
+      classroom.classList.remove("hidden");
+    }
+    modal.classList.remove("hidden");
+    document.body.classList.add("classroom-modal-open");
     applyClassroomRoleUI();
     loadLiveRooms();
   }else{
-    var cp=document.getElementById("classroomDashboardPane");
-    if(cp) cp.classList.add("hidden");
+    var modalClose=document.getElementById("classroomModal");
+    if(modalClose) modalClose.classList.add("hidden");
+    document.body.classList.remove("classroom-modal-open");
     var cv=document.getElementById("view-classroom");
     if(cv) cv.classList.add("hidden");
   }
@@ -3599,6 +3599,12 @@ function startNotifPoll(){
   setInterval(function(){ if(!document.hidden) updateStartClassButtons(); },30000);
   refreshHeaderClassroomStatus();
 }
+window.closeClassroomModal=function(){
+  try{if(currentRoom) leaveClass();}catch(e){}
+  try{history.replaceState(null,"","/");}catch(e){}
+  document.body.classList.remove("classroom-modal-open");
+  goPortal();
+};
 window.openClassroomHeader=function(){
   if(!currentUser){showView("account");return;}
   closeTopMenus();
