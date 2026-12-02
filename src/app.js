@@ -1495,8 +1495,9 @@ function applyClassroomRoleUI(){
   if(liveCard) liveCard.classList.toggle("hidden",!!isStudent);
   var roomRow=$("cRoom")&&$("cRoom").parentElement&&$("cRoom").parentElement.parentElement;
   if(roomRow) roomRow.classList.toggle("hidden",!!isParent);
+  var parentSelector=$("parentLiveSelector"); if(parentSelector) parentSelector.classList.toggle("hidden",!isParent);
+  var liveListBox=$("liveList"); if(liveListBox) liveListBox.classList.toggle("hidden",!!isParent);
   if(isParent||isAdmin){
-    var liveList=$("liveList"); if(liveList&&isParent) liveList.classList.add("hidden");
     var localTile=$("localVideo")&&$("localVideo").closest(".video-tile"); if(localTile) localTile.classList.add("hidden");
     var grid=$("videoGrid"); if(grid) grid.classList.add("observer-mode");
     ["quranBrowseControls","quranActionControls","quranOptionsControls","teacherReaderTools"].forEach(function(id){var el=$(id);if(el)el.classList.add("hidden");});
@@ -1508,6 +1509,8 @@ function applyClassroomRoleUI(){
     var localTile2=$("localVideo")&&$("localVideo").closest(".video-tile"); if(localTile2) localTile2.classList.remove("hidden");
     var grid2=$("videoGrid"); if(grid2) grid2.classList.remove("observer-mode");
     var quran2=$("bookWrap"); if(quran2){quran2.style.pointerEvents="";quran2.style.userSelect="";}
+    ["quranBrowseControls","quranActionControls","quranOptionsControls"].forEach(function(id){var el=$(id);if(el)el.classList.remove("hidden");});
+    var boardTab2=document.querySelector('[data-tab="board"]'); if(boardTab2) boardTab2.classList.remove("hidden");
   }
   var progTab=$("tab-progress"), progBtn=$("tabBtnProgress");
   if(progTab) progTab.classList.toggle("hidden",!!isReadOnly);
