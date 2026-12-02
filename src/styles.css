@@ -2760,3 +2760,31 @@ body.registration-mode #view-register>.card{border:1px solid #e8e5d9;box-shadow:
 .topbar-in .brand:focus-visible,.portal-wrap .pf-brand:focus-visible{
   outline:2px solid #c9a227;outline-offset:4px;border-radius:6px
 }
+
+
+/* Teacher live-class queue */
+.teacher-queue-wrap{margin:0 auto 14px;max-width:1180px}
+.teacher-queue-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 14px}
+.teacher-queue-heading h2{margin:0;color:#123b2d;font-size:21px}
+.teacher-queue-heading p{margin:5px 0 0;color:#64756d;font-size:13px}
+.teacher-queue-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.teacher-queue-card{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;min-width:0;padding:16px;border:1px solid #e4e9e5;border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(20,48,35,.055);transition:border-color .2s,box-shadow .2s}
+.teacher-queue-card.upcoming{border-left:4px solid #d84b4b}
+.teacher-queue-card.soon{border-left:4px solid #e2a52b;background:#fffdf7}
+.teacher-queue-card.live{border-left:4px solid #23965e;background:#f7fcf8;box-shadow:0 5px 20px rgba(35,150,94,.10)}
+.teacher-queue-status{grid-column:1/-1;display:flex;align-items:center;gap:8px;color:#65736b;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.07em}
+.teacher-queue-dot{width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:#d84b4b;box-shadow:0 0 0 4px rgba(216,75,75,.12)}
+.teacher-queue-card.soon .teacher-queue-dot{background:#e2a52b;box-shadow:0 0 0 4px rgba(226,165,43,.15)}
+.teacher-queue-card.live .teacher-queue-dot{background:#23965e;box-shadow:0 0 0 4px rgba(35,150,94,.14)}
+.teacher-queue-card.soon .teacher-queue-status{color:#9a6a10}
+.teacher-queue-card.live .teacher-queue-status{color:#197348}
+.teacher-queue-main{min-width:0}
+.teacher-queue-course{color:#173d2e;font-size:16px;font-weight:750;line-height:1.35}
+.teacher-queue-students{margin-top:5px;color:#4e6257;font-size:13px;overflow-wrap:anywhere}
+.teacher-queue-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:11px;color:#75827a;font-size:12px}
+.teacher-queue-action{align-self:end}
+.teacher-queue-action .btn{white-space:nowrap}
+.teacher-queue-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:30px 16px;border:1px dashed #d9e2dc;border-radius:14px;background:#fbfdfb;color:#718078;text-align:center;font-size:13px}
+.teacher-queue-empty strong{color:#244b38;font-size:15px}
+.teacher-queue-empty-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#eaf5ee;color:#23804f;font-size:18px}
+@media(max-width:560px){.teacher-queue-heading{align-items:flex-start}.teacher-queue-card{padding:13px}.teacher-queue-action .btn{font-size:11px;padding:8px 10px}}
