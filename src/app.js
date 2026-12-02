@@ -2767,9 +2767,11 @@ function renderAuth(){
   if(currentUser&&$("myRegs")) loadMyRegs();
   var hasAuth=!!currentUser, teach=isTeacher(), admin=isAdmin();
   var familyRole=!!(currentUser&&(currentUser.role==="parent"||currentUser.role==="student"));
+  // Homework is assigned by teachers (or managed by admins), never by parents/students.
+  // Course-result publishing is also restricted to teachers/admins; parents only view issued results.
   ["schedForm","hwForm","certForm"].forEach(function(id){
     var el=$(id); if(!el) return;
-    var show=(id==="schedForm")?false:(id==="hwForm"?(teach||admin):(teach||(id==="certForm"&&admin)||(familyRole&&currentUser.role!=="student")));
+    var show=(id==="schedForm")?false:((id==="hwForm"||id==="certForm")&&(teach||admin));
     el.classList.toggle("hidden",!show);
   });
   if($("schedStudentMsg")) $("schedStudentMsg").classList.toggle("hidden",!(currentUser&&currentUser.role==="student"));
@@ -2794,7 +2796,7 @@ function renderAuth(){
     if(!teach) qAuth.textContent=hasAuth?(currentUser&&currentUser.role==="student"?"Solve pending quizzes below. Your results appear under Solved Quizzes.":"Take your quizzes below."):"Login to see quizzes.";
   }
   if($("hwAuth")) $("hwAuth").textContent=hasAuth?(teach?"Assign homework, review submitted work, grade it.":admin?"Review homework and teacher feedback.":currentUser.role==="parent"?"View each child's homework status and teacher remarks.":"Your homework is below. Submit completed work here."):"Login to see homework.";
-  if($("certAuth")) $("certAuth").textContent=admin?"Manage finalized course results and issue certificates here. Verify any code from Home.":hasAuth?(teach?"Submit a completed course result and issue its certificate. Verify any code on Home.":"Your finalized course results appear here. Open an issued certificate to print or save it as PDF."):"Login to see course results.";  if($("feeAuth")) $("feeAuth").textContent=admin?"Review fee invoices and record manual payments here. Use New Fee here to charge a group.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
+  if($("certAuth")) $("certAuth").textContent=admin?"Manage finalized course results and issue certificates here. Verify any code from Home.":hasAuth?(teach?"Submit a completed course result and issue its certificate. Verify any code on Home.":currentUser.role==="parent"?"View your children's finalized course results and open issued certificates to print or save as PDF. Parents cannot publish results.":"Your finalized course results appear here. Open an issued certificate to print or save it as PDF."):"Login to see course results.";  if($("feeAuth")) $("feeAuth").textContent=admin?"Review fee invoices and record manual payments here. Use New Fee here to charge a group.":hasAuth?"Your fee invoices and receipts are below.":"Login to see fee invoices.";
   if($("adminNewFeeBtn")) $("adminNewFeeBtn").classList.toggle("hidden",!admin);
   if($("inboxAuth")) $("inboxAuth").textContent=hasAuth?"Private messages with your academy contacts.":"Login to send and receive messages.";
   if($("inboxBox")) $("inboxBox").classList.toggle("hidden",!hasAuth);
