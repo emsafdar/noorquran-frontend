@@ -4189,7 +4189,7 @@ window.submitNewQuiz=async function(){
     loadQuizzes();
   }catch(e){ if(msg) msg.textContent=friendlyErr(e); }
 };
-var quizModalQuiz=null, quizCatalog=[];
+var quizModalQuiz=null, quizCatalog=[], quizModalStudentCode="";
 function quizAttemptMap(attempts){
   var map={};
   (attempts||[]).forEach(function(a){
@@ -4275,6 +4275,9 @@ window.loadQuizzes=async function(){
       "<span class='muted'>No quizzes sent yet.</span>";
 
     if(currentUser.role==="parent"){
+      publishedHtml=sentQs.length?sentQs.map(function(q){
+        return quizCard(q,false).replace("</div>","<div style='margin-top:8px'><button class='btn green small' onclick=\\"openQuizModal('"+esc(q.id)+"')\\">Start for a child</button></div></div>");
+      }).join(""):publishedHtml;
       box.innerHTML=quizGroupHtml("Published Quizzes",publishedHtml);
       return;
     }
@@ -4309,14 +4312,35 @@ window.sendQuizUI=async function(qid){
     loadQuizzes();
   }catch(e){ toast(friendlyErr(e)); }
 };
-window.openQuizModal=function(qid){
+window.openQuizModal=async function(qid){
   var q=null;
   for(var i=0;i<quizCatalog.length;i++){ if(String(quizCatalog[i].id)===String(qid)){ q=quizCatalog[i]; break; } }
   if(!q){ toast("Quiz not found — reload quizzes."); return; }
   quizModalQuiz=q;
+  quizModalStudentCode="";
   var title=$("quizModalTitle"); if(title) title.textContent=q.title||"Quiz";
   var body=$("quizModalBody"); if(!body) return;
+  var studentPicker="";
+  if(currentUser&&currentUser.role==="parent"){
+    try{
+      var regs=await myRegList();
+      var eligible=(regs||[]).filter(function(reg){
+        return !q.course||String(reg.course||"").trim().toLowerCase()===String(q.course).trim().toLowerCase();
+      });
+      if(!eligible.length){ toast("No child is enrolled in this quiz course."); return; }
+      quizModalStudentCode=eligible[0].id;
+      if(eligible.length>1){
+        studentPicker="<label style='display:block;margin:8px 0;font-weight:600'>Choose child"+
+          "<select id='quizChildSelect' style='display:block;width:100%;margin-top:5px'>"+
+          eligible.map(function(reg){return "<option value='"+esc(reg.id)+"'>"+esc(reg.studentName||reg.id)+"</option>";}).join("")+
+          "</select></label>";
+      }else{
+        studentPicker="<div class='muted' style='font-size:12px;margin-bottom:8px'>For: "+esc(eligible[0].studentName||eligible[0].id)+"</div>";
+      }
+    }catch(e){ toast(friendlyErr(e)); return; }
+  }
   body.innerHTML="<div class='muted' style='font-size:12px;margin-bottom:8px'>"+esc(q.course||"General")+" · "+q.questions.length+" questions</div>"+
+    studentPicker+
     q.questions.map(function(item,i){
       return "<div style='margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:10px'>"+
         "<div style='font-weight:600'>"+(i+1)+". "+esc(item.q)+"</div>"+
@@ -4331,6 +4355,7 @@ window.openQuizModal=function(qid){
 window.closeQuizModal=function(){
   var ov=$("quizModal"); if(ov) ov.classList.add("hidden");
   quizModalQuiz=null;
+  quizModalStudentCode="";
 };
 window.submitQuizModal=async function(){
   var q=quizModalQuiz; if(!q) return;
@@ -4342,7 +4367,14 @@ window.submitQuizModal=async function(){
   }
   var msg=$("quizModalMsg"); if(msg) msg.textContent="Submitting...";
   try{
-    var r=await rpc("submitQuiz",authPayload({quizId:q.id,answers:ans}));
+    var payload={quizId:q.id,answers:ans};
+    if(currentUser&&currentUser.role==="parent"){
+      var picker=$("quizChildSelect");
+      var chosen=picker?picker.value:quizModalStudentCode;
+      if(!chosen){ if(msg) msg.textContent="Choose which child is taking this quiz."; return; }
+      payload.studentId=chosen;
+    }
+    var r=await rpc("submitQuiz",authPayload(payload));
     toast("Quiz submitted: "+r.score+"/"+r.total);
     closeQuizModal();
     loadQuizzes();
