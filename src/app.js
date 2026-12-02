@@ -4564,15 +4564,16 @@ window.delPayrollUI=async function(id){
 };
 
 /* ---------- admin observe ---------- */
-var lastStudentRegs=[], editingStudentId="";
+var lastStudentRegs=[], editingStudentId="", lastStudentTotal=0;
 window.loadStudents=async function(){
   var box=$("studentList"); if(!box||!isAdmin()) return;
   var sc=$("nsCourse");
   if(sc){ var pv=sc.value; sc.innerHTML="<option value=''>— select —</option>"; activeCourses().forEach(function(c){ var o=document.createElement("option"); o.value=c.name; o.textContent=c.name; sc.appendChild(o); }); if(pv) sc.value=pv; }
   box.innerHTML="<span class='spin'></span> Loading students...";
   try{
-    var r=await rpc("listRegs",authPayload({limit:80}));
+    var r=await rpc("listRegs",authPayload({limit:80,offset:0}));
     lastStudentRegs=r.regs||[];
+    lastStudentTotal=Number(r.total||lastStudentRegs.length);
     renderStudentRows();
     fillTeacherOptions(lastStudentRegs.map(function(x){ return x.teacher; }));
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
@@ -4584,8 +4585,12 @@ window.renderStudentRows=function(){
     if(!q) return true;
     return ((x.studentName||"")+" "+(x.id||"")+" "+(x.course||"")+" "+(x.teacher||"")+" "+(x.parentName||"")+" "+(x.phone||"")).toLowerCase().indexOf(q)>=0;
   });
-  var cc=$("studentCount"); if(cc) cc.textContent="("+lastStudentRegs.length+" total)";
-  if(!rows.length){ box.innerHTML="<span class='muted'>No students found.</span>"; return; }
+  var cc=$("studentCount"); if(cc) cc.textContent="("+lastStudentRegs.length+" of "+lastStudentTotal+" loaded)";
+  if(!rows.length){
+    box.innerHTML="<span class='muted'>No students found in the loaded records.</span>";
+    if(lastStudentRegs.length<lastStudentTotal) box.insertAdjacentHTML("beforeend","<div style='margin-top:10px'><button class='btn line small' onclick='loadMoreStudents()'>Load more students</button></div>");
+    return;
+  }
   box.innerHTML=rows.map(function(x){
     return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
       "<div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;min-width:0'>"+
@@ -4598,6 +4603,23 @@ window.renderStudentRows=function(){
       "<div class='muted'>"+esc(x.course||"—")+(x.teacher?" • "+esc(x.teacher):" • <span class='pill pending'>teacher TBD</span>")+(x.slot?" • "+esc(x.slot):"")+"</div>"+
       "<div style='margin-top:6px'><button class='btn line small' onclick=\"schedStudent('"+esc(x.id)+"')\">Schedule class</button></div></div>";
   }).join("");
+  if(lastStudentRegs.length<lastStudentTotal){
+    box.insertAdjacentHTML("beforeend","<div style='margin-top:10px;text-align:center'><button class='btn line small' onclick='loadMoreStudents()'>Load more students ("+(lastStudentTotal-lastStudentRegs.length)+" remaining)</button></div>");
+  }
+};
+window.loadMoreStudents=async function(){
+  if(!isAdmin()||lastStudentRegs.length>=lastStudentTotal) return;
+  var box=$("studentList"); if(box) box.insertAdjacentHTML("beforeend","<div class='muted' id='studentMoreLoading'>Loading more students...</div>");
+  try{
+    var r=await rpc("listRegs",authPayload({limit:80,offset:lastStudentRegs.length}));
+    lastStudentRegs=lastStudentRegs.concat(r.regs||[]);
+    lastStudentTotal=Number(r.total||lastStudentTotal);
+    var loading=$("studentMoreLoading"); if(loading) loading.remove();
+    fillTeacherOptions(lastStudentRegs.map(function(x){return x.teacher;}));
+    renderStudentRows();
+  }catch(e){
+    var loading=$("studentMoreLoading"); if(loading) loading.textContent=friendlyErr(e);
+  }
 };
 window.schedStudent=function(id){
   var row=null;
