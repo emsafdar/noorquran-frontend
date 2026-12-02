@@ -1433,7 +1433,7 @@ window.loadParentLiveProgress=async function(){
   try{
     var results=await Promise.all([rpc("getProgress",authPayload({studentId:sid})),rpc("listLessons",authPayload({from:Date.now()-90*86400000,to:Date.now()+7*86400000}))]);
     var p=results[0].progress||{}, lessons=(results[1].lessons||[]).filter(function(L){return L.studentId===sid||(L.students||[]).some(function(st){return st.studentId===sid;});}).sort(function(a,b){return (+b.startTs||0)-(+a.startTs||0);});
-    var latest=lessons.find(function(L){return L.progressReport||L.homeworkDetail||L.teacherRemarks;});
+    var latest=lessons.find(function(L){return L.progressReport||L.teacherRemarks;});
     var attendanceRows=lessons.slice(0,5).map(function(L){
       var present=!!(L.attended&&L.attended[sid]);
       return "<div class='muted' style='font-size:12px;margin-top:3px'>"+esc(fmtWhen(L.startTs))+" · "+esc(L.course||"Class")+" · "+(present?"Present recorded":"Attendance not recorded")+"</div>";
