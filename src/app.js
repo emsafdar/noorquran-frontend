@@ -1581,6 +1581,7 @@ async function flushIceCandidates(peerId,pc){
 async function createOffer(peerId,iceRestart){
   try{
     var pc=makePeer(peerId);
+    if(pc.signalingState&&pc.signalingState!=="stable") return;
     var off=await pc.createOffer(iceRestart?{iceRestart:true}:undefined);
     await pc.setLocalDescription(off);
     if(socket&&socketOpen) socket.send(JSON.stringify({t:"signal",room:currentRoom,to:peerId,from:myId,payload:{type:"offer",sdp:off.sdp}}));
