@@ -1441,6 +1441,19 @@ body.portal-mode .chat-drawer-head{
 /* Screenshot-matched Noor-E-Quran public homepage */
 body.home-mode{background:#fffdf7;color:#171b17}
 body.home-mode .site-header,body.home-mode .site-footer{display:none!important}
+/* Public marketing chrome: home + teacher registration */
+body.public-mode .site-header,body.public-mode .site-footer{display:none!important}
+body:not(.public-mode) .home-public-header,body:not(.public-mode) .home-footer{display:none!important}
+body.public-mode .home-public-header,body.public-mode .home-footer{display:block!important}
+body.public-mode:not(.home-mode){background:#fffdf7;color:#171b17}
+body.public-mode:not(.home-mode) .wrap{max-width:none;padding:0}
+body.public-mode:not(.home-mode) #view-tregister{max-width:920px;margin:0 auto;padding:36px 20px 56px}
+body.public-mode:not(.home-mode) #view-tregister .card{background:#fffdf8;border:1px solid #eadcc1;border-radius:16px;box-shadow:0 8px 24px rgba(9,69,46,.08);padding:26px}
+body.public-mode:not(.home-mode) .home-footer{margin-top:0}
+@media(max-width:700px){
+  body.public-mode:not(.home-mode) #view-tregister{padding:24px 14px 40px}
+  body.public-mode:not(.home-mode) #view-tregister .card{padding:18px}
+}
 .home-public-header{position:relative;z-index:20;background:#fff;box-shadow:0 2px 12px rgba(14,55,35,.08)}
 .home-topline{background:#03472e;color:#fff;font-size:12px}
 .home-top-inner{max-width:1460px;margin:auto;min-height:30px;display:flex;align-items:center;gap:34px;padding:0 22px}
@@ -2366,8 +2379,61 @@ body.home-mode .wrap{width:100%;max-width:none;margin:0;padding:0}
 .home-footer-links>b,.home-footer-connect>b{color:#f1d27b;font-size:13px;letter-spacing:.04em;margin-bottom:3px}
 .home-footer-links>a{color:rgba(255,255,255,.82);font-size:13px;text-decoration:none;transition:color .2s ease,transform .2s ease}
 .home-footer-links>a:hover{color:#f2d27b;transform:translateX(3px)}
-.home-social-icons{display:flex;align-items:center;gap:18px;margin:2px 0 0}
+.home-social-icons{display:flex;align-items:center;gap:18px;margin:2px 0 0;flex-wrap:wrap}
 .home-social-icons a{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;color:rgba(255,255,255,.82);background:transparent;border:0;border-radius:0;text-decoration:none;transition:color .2s ease,transform .2s ease}
-.home-social-icons a svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.home-social-icons a svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .home-social-icons a:hover{color:#f2d27b;transform:translateY(-3px) scale(1.08)}
+.home-social-icons a.pf-wa:hover{color:#25D366}
+.home-social-icons a.pf-fb:hover{color:#4d8df7}
+.home-social-icons a.pf-yt:hover{color:#ff4d4d}
+.home-social-icons a.pf-ig:hover{color:#e8668a}
+.home-social-icons a.pf-tt:hover{color:#ffffff}
+.home-social-icons a.pf-li:hover{color:#4a9ae8}
 @media(max-width:760px){.home-footer-main{grid-template-columns:1fr 1fr;gap:24px}.home-footer-brand,.home-footer-tag{grid-column:1/-1}.home-footer-links,.home-footer-connect{min-width:0}}
+
+/* ---------- Single portal header + small-screen polish ---------- */
+body.portal-mode .home-public-header{display:none!important}
+
+/* Keep the bar heights in sync with --portal-header-h */
+body.portal-mode .langbar{height:var(--langbar-h);min-height:var(--langbar-h)}
+body.portal-mode .langbar-in{height:100%;padding-top:0;padding-bottom:0}
+
+@media(max-width:900px){
+  :root{--portal-header-h:96px}
+  body.portal-mode .topbar-in{height:60px;padding:0 14px}
+}
+@media(max-width:700px){
+  :root{--portal-header-h:86px}
+  body.portal-mode .langbar{height:28px;min-height:28px}
+  body.portal-mode .langbar-in{padding:0 12px}
+  body.portal-mode .lang-btn{height:24px;padding:3px 8px;font-size:11px;gap:5px}
+  body.portal-mode .lang-globe{width:13px;height:13px}
+  body.portal-mode .lang-caret{width:11px;height:11px}
+  body.portal-mode .topbar-in{height:56px;padding:0 12px;gap:8px}
+  body.portal-mode .brand{gap:8px;min-width:0;max-width:calc(100% - 92px);font-size:16px}
+  body.portal-mode .brand>div{min-width:0;overflow:hidden}
+  body.portal-mode .brand #brandName{display:block;font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.portal-mode .brand small{font-size:9.5px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.portal-mode .brand-mark{width:30px;height:30px;border-radius:9px;font-size:17px;flex:0 0 auto}
+  body.portal-mode .top-actions{gap:6px}
+  body.portal-mode .acct-wrap{gap:6px}
+  body.portal-mode .lang-btn,body.portal-mode .notif-bell{height:32px}
+  body.portal-mode .notif-bell{width:32px}
+  body.portal-mode #accountBtn.acct-login-btn{width:32px;height:32px}
+}
+@media(max-width:420px){
+  :root{--portal-header-h:80px}
+  body.portal-mode .langbar{height:26px;min-height:26px}
+  body.portal-mode .topbar-in{height:52px;padding:0 10px}
+  body.portal-mode .brand small{display:none}
+  body.portal-mode .brand #brandName{font-size:15px}
+  body.portal-mode .brand-mark{width:28px;height:28px;border-radius:8px;font-size:16px}
+  body.portal-mode .brand{max-width:calc(100% - 88px)}
+  body.portal-mode .lang-btn{padding:2px 7px}
+}
+
+/* Homepage lower cards must be allowed to shrink so wide tables scroll inside */
+.home-lower-sections>*,.home-extra-grid>*{min-width:0}
+.home-extra-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.plan-scroll{max-width:100%}
+@media(max-width:720px){.home-extra-grid{grid-template-columns:minmax(0,1fr)}}

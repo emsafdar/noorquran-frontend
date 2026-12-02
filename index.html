@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=hero-blend-spacing-2026-4">
+<link rel="stylesheet" href="src/styles.css?v=teacher-reg-2026-7">
 </head>
-<body class="home-mode">
+<body class="home-mode public-mode">
 
 
 <div class="home-public-header">
@@ -109,17 +109,6 @@
       <div class="card" id="sec-verify"><h3>Verify Certificate</h3><p class="muted">Enter your certificate code to verify authenticity.</p><div class="home-inline-form"><input id="verifyInput" placeholder="NQ-123456"><button class="btn green" onclick="verifyCertUI()">Verify</button></div><div id="verifyResult"></div></div>
       <div class="card" id="sec-faq"><h3>Frequently Asked Questions</h3><div id="faqBox"><details open><summary>What do we need for online class?</summary><div class="muted">A phone or laptop, internet connection, and this website. Use Chrome and allow camera and microphone when joining.</div></details><details><summary>Can I choose a male or female teacher?</summary><div class="muted">Yes. Mention your preference in the registration request.</div></details><details><summary>How do parents monitor progress?</summary><div class="muted">The Parent portal shows progress, attendance and teacher notes.</div></details></div></div>
     </section>
-    <footer class="home-footer" id="home-contact">
-      <div class="home-footer-main">
-        <div class="home-footer-brand"><span>۞</span><div><b id="footBrand">Noor-E-Quran</b><small id="footTag">Learn · Practice · Excel</small></div></div>
-        <div class="home-footer-links"><b>Explore</b><a href="#home-about-inline">About Us</a><a href="#home-testimonial">Testimonials</a><a href="#home-contact">Contact Us</a><a href="javascript:void(0)" onclick="showView('tregister')">Join as a Teacher</a></div>
-        <div class="home-footer-connect"><b>Connect With Us</b><div class="home-social-icons" id="homeSocialIcons">
-          <a href="https://wa.me/923001234667" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.4-4.7A8.5 8.5 0 1 1 20.5 11.8Z"/><path d="M8.8 8.1c.2-.5.5-.5.8-.5h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .7.5.8 1.2 1.5 2.1 1.9.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.7-.1l1.7.8c.3.1.4.3.4.5 0 .4-.2 1.2-.8 1.6-.5.4-1.1.6-1.8.5-1-.1-2.3-.7-3.8-2-1.3-1.2-2.2-2.7-2.4-3.7-.2-.9.1-1.7.6-2.2Z"/></svg></a>
-        </div></div>
-        <div class="home-footer-tag">Spreading the Light of Quran<br>Across the World</div>
-      </div>
-      <div class="home-footer-bottom"><span>© <span id="footYear">2026</span> Noor-E-Quran. All rights reserved.</span><span><a href="javascript:void(0)" onclick="showView('legal')">Privacy Policy</a>　|　<a href="javascript:void(0)" onclick="showView('legal')">Terms &amp; Conditions</a></span></div>
-    </footer>
   </section>
 
   <!-- REGISTER (instant: email+password, logged in at once — self student or parent+children) -->
@@ -957,6 +946,22 @@
 
   </section>
 </div>
+<footer class="home-footer public-site-footer" id="home-contact">
+  <div class="home-footer-main">
+    <div class="home-footer-brand"><span>۞</span><div><b id="homeFootBrand">Noor-E-Quran</b><small id="homeFootTag">Learn · Practice · Excel</small></div></div>
+    <div class="home-footer-links"><b>Explore</b><a href="javascript:void(0)" onclick="footerGo('home-about-inline')">About Us</a><a href="javascript:void(0)" onclick="footerGo('home-testimonial')">Testimonials</a><a href="javascript:void(0)" onclick="footerGo('sec-faq')">FAQs</a><a href="javascript:void(0)" onclick="showView('tregister')">Join as a Teacher</a></div>
+    <div class="home-footer-connect"><b>Connect With Us</b><div class="home-social-icons" id="homeSocialIcons">
+      <a class="pf-wa" href="javascript:void(0)" onclick="toast('Reach us on WhatsApp for quick support.')" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg></a>
+      <a class="pf-fb" href="javascript:void(0)" onclick="toast('Our Facebook page is coming soon - reach us on WhatsApp.')" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+      <a class="pf-yt" href="javascript:void(0)" onclick="toast('Our YouTube channel is coming soon - reach us on WhatsApp.')" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg></a>
+      <a class="pf-ig" href="javascript:void(0)" onclick="toast('Our Instagram page is coming soon - reach us on WhatsApp.')" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+      <a class="pf-tt" href="javascript:void(0)" onclick="toast('Our TikTok page is coming soon - reach us on WhatsApp.')" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg></a>
+      <a class="pf-li" href="javascript:void(0)" onclick="toast('Our LinkedIn page is coming soon - reach us on WhatsApp.')" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+    </div></div>
+    <div class="home-footer-tag">Spreading the Light of Quran<br>Across the World</div>
+  </div>
+  <div class="home-footer-bottom"><span>© <span id="homeFootYear">2026</span> Noor-E-Quran. All rights reserved.</span><span><a href="javascript:void(0)" onclick="showView('legal')">Privacy Policy</a>　|　<a href="javascript:void(0)" onclick="showView('legal')">Terms &amp; Conditions</a></span></div>
+</footer>
 <footer class="site-footer">
   <div class="foot-in">
     <div class="foot-grid">
@@ -1135,6 +1140,6 @@
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
 <script src="src/config.js?v=pkgflow41"></script>
-<script src="src/app.js?v=footer-social-2026-5"></script>
+<script src="src/app.js?v=teacher-reg-2026-7"></script>
 </body>
 </html>
