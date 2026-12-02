@@ -2682,6 +2682,7 @@ window.doLogin=async function(){
   }catch(e){ m.textContent=friendlyErr(e); }
 };
 window.doLogout=async function(){
+  try{ if(currentRoom) leaveClass(); }catch(e){}
   try{ await rpc("logout",authPayload({})); }catch(e){}
   setAuth(""); toast("Logged out."); showView("home");
 };
