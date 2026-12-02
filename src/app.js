@@ -1400,18 +1400,23 @@ window.loadLiveRooms=async function(){
     if(currentUser.role==="parent"){
       var wrap=$("parentLiveSelector"), select=$("parentLiveChild");
       if(wrap) wrap.classList.remove("hidden");
+      if(box) box.classList.add("hidden");
       var regs=await myRegList(), map={};
-      rooms.forEach(function(room){ (room.students||[]).forEach(function(st){ if(st.studentId) map[st.studentId]=room; }); if(room.studentId) map[room.studentId]=room; });
+      rooms.forEach(function(room){
+        (room.students||[]).forEach(function(st){if(st.studentId)map[st.studentId]=room;});
+        if(room.studentId)map[room.studentId]=room;
+      });
       if(select){
-        var previous=select.value;
-        select.innerHTML="";
-        (regs||[]).forEach(function(reg){var o=document.createElement("option");o.value=reg.id;o.textContent=reg.studentName||reg.id;select.appendChild(o);});
+        var previous=select.value; select.innerHTML="";
+        (regs||[]).forEach(function(reg){
+          var room=map[reg.id], option=document.createElement("option");
+          option.value=reg.id; option.textContent=(reg.studentName||reg.id)+(room?" — LIVE":"");
+          select.appendChild(option);
+        });
         if(previous&&Array.prototype.some.call(select.options,function(o){return o.value===previous;})) select.value=previous;
+        else {var first=(regs||[]).find(function(reg){return !!map[reg.id];});if(first)select.value=first.id;}
       }
-      if(!rooms.length) box.innerHTML="<span class='muted'>None of your children's classes is live right now.</span>";
-      else box.innerHTML=rooms.map(function(x){return "<div class='muted' style='margin:4px 0'>"+esc(x.student||"Child")+" · "+esc(x.course||"Class")+" · "+esc(x.teacher||"Teacher")+" — "+(x.status==="live"?"LIVE":"Starting soon")+"</div>";}).join("");
-      window.parentLiveRoomMap=map;
-      loadParentLiveProgress();
+      window.parentLiveRoomMap=map; window.updateParentObserveButton();
       return;
     }
     if(!rooms.length){ box.innerHTML="<span class='muted'>No active classes right now.</span>"; return; }
@@ -1426,25 +1431,12 @@ window.loadLiveRooms=async function(){
     }).join("");
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
 };
-window.loadParentLiveProgress=async function(){
-  var select=$("parentLiveChild"), box=$("parentLiveProgress");
-  if(!select||!box||!select.value) return;
-  var sid=select.value, room=(window.parentLiveRoomMap||{})[sid];
-  box.innerHTML="<span class='spin'></span> Loading attendance and progress...";
-  try{
-    var results=await Promise.all([rpc("getProgress",authPayload({studentId:sid})),rpc("listLessons",authPayload({from:Date.now()-90*86400000,to:Date.now()+7*86400000}))]);
-    var p=results[0].progress||{}, lessons=(results[1].lessons||[]).filter(function(L){return L.studentId===sid||(L.students||[]).some(function(st){return st.studentId===sid;});}).sort(function(a,b){return (+b.startTs||0)-(+a.startTs||0);});
-    var latest=lessons.find(function(L){return L.progressReport||L.teacherRemarks;});
-    var attendanceRows=lessons.slice(0,5).map(function(L){
-      var present=!!(L.attended&&L.attended[sid]);
-      return "<div class='muted' style='font-size:12px;margin-top:3px'>"+esc(fmtWhen(L.startTs))+" · "+esc(L.course||"Class")+" · "+(present?"Present recorded":"Attendance not recorded")+"</div>";
-    }).join("");
-    box.innerHTML="<div><b>Attendance:</b> "+esc(String(p.attendance||0))+" classes attended</div>"+
-      (attendanceRows?"<div style='margin-top:5px'><b>Recent class attendance</b>"+attendanceRows+"</div>":"")+
-      "<div style='margin-top:5px'><b>Sabaq:</b> "+esc(p.sabaq||"—")+" · <b>Sabqi:</b> "+esc(p.sabqi||"—")+" · <b>Manzil:</b> "+esc(p.manzil||"—")+"</div>"+
-      (latest?"<div style='margin-top:6px'><b>Latest class report:</b> "+esc(latest.progressReport||"—")+"</div><div><b>Homework:</b> "+esc(latest.homeworkDetail||"—")+"</div>"+(latest.teacherRemarks?"<div><b>Teacher remarks:</b> "+esc(latest.teacherRemarks)+"</div>":""):"<div class='muted' style='margin-top:6px'>No class report submitted yet.</div>")+
-      (room?"<div class='muted' style='margin-top:6px'>"+(room.status==="live"?"Live now: ":"Starting soon: ")+esc(room.course||"Class")+" with "+esc(room.teacher||"teacher")+"</div>":"<div class='muted' style='margin-top:6px'>No live class for this child right now.</div>");
-  }catch(e){box.textContent=friendlyErr(e);}
+window.updateParentObserveButton=function(){
+  var select=$("parentLiveChild"), btn=document.querySelector('[onclick="parentObserveSelected()"]');
+  var room=select&&(window.parentLiveRoomMap||{})[select.value];
+  if(btn) btn.disabled=!room;
+  var status=$("parentLiveProgress");
+  if(status) status.textContent=room?"Live class available: "+(room.course||"Class")+" with "+(room.teacher||"teacher")+".":"No live class is available for the selected child right now.";
 };
 window.parentObserveSelected=function(){
   var select=$("parentLiveChild"), room=select&&(window.parentLiveRoomMap||{})[select.value];
