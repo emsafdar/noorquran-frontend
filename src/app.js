@@ -1495,15 +1495,15 @@ function applyClassroomRoleUI(){
   if(liveCard) liveCard.classList.toggle("hidden",!!isStudent);
   var roomRow=$("cRoom")&&$("cRoom").parentElement&&$("cRoom").parentElement.parentElement;
   if(roomRow) roomRow.classList.toggle("hidden",!!isParent);
-  if(isParent){
-    var liveList=$("liveList"); if(liveList) liveList.classList.add("hidden");
+  if(isParent||isAdmin){
+    var liveList=$("liveList"); if(liveList&&isParent) liveList.classList.add("hidden");
     var localTile=$("localVideo")&&$("localVideo").closest(".video-tile"); if(localTile) localTile.classList.add("hidden");
     var grid=$("videoGrid"); if(grid) grid.classList.add("observer-mode");
     ["quranActionControls","quranOptionsControls","teacherReaderTools"].forEach(function(id){var el=$(id);if(el)el.classList.add("hidden");});
     var quran=$("bookWrap"); if(quran){quran.style.pointerEvents="none";quran.style.userSelect="none";}
     var boardTab=document.querySelector('[data-tab="board"]'); if(boardTab) boardTab.classList.add("hidden");
     var boardPane=$("tab-board"); if(boardPane) boardPane.classList.add("hidden");
-    if(!currentRoom&&$("roomStatus")) $("roomStatus").textContent="Select your child below to check for a live class.";
+    if(isParent&&!currentRoom&&$("roomStatus")) $("roomStatus").textContent="Select your child below to check for a live class.";
   }else{
     var localTile2=$("localVideo")&&$("localVideo").closest(".video-tile"); if(localTile2) localTile2.classList.remove("hidden");
     var grid2=$("videoGrid"); if(grid2) grid2.classList.remove("observer-mode");
@@ -1645,8 +1645,8 @@ function makePeer(peerId){
   return pc;
 }
 function schedulePeerRestart(peerId,delay){
-  /* Deterministic restart owner avoids both peers creating simultaneous offers. */
-  if(myId<=peerId||peerRecoveryTimers[peerId]) return;
+  /* Observers only receive media; they never initiate/restart an offer. */
+  if(currentRole==="observer"||myId<=peerId||peerRecoveryTimers[peerId]) return;
   peerRecoveryTimers[peerId]=setTimeout(function(){
     delete peerRecoveryTimers[peerId];
     var pc=peers[peerId];
@@ -1662,6 +1662,7 @@ async function flushIceCandidates(peerId,pc){
   }
 }
 async function createOffer(peerId,iceRestart){
+  if(currentRole==="observer") return;
   try{
     var pc=makePeer(peerId);
     if(pc.signalingState&&pc.signalingState!=="stable") return;
