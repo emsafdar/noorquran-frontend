@@ -463,7 +463,8 @@ window.showView=function(name){
         pane.id="classroomDashboardPane";
         pane.className="classroom-dashboard-pane hidden";
         pane.innerHTML="<div class='dash-head'><div><h2>Live Classroom</h2><p class='muted'>Your "+esc(portalRole)+" dashboard</p></div><button class='btn line' type='button' onclick='goPortal()'>Back to Dashboard</button></div><div id='classroomDashboardMount'></div>";
-        main.appendChild(pane);
+        var portalFooter=main.querySelector(".portal-foot");
+        if(portalFooter) main.insertBefore(pane,portalFooter); else main.appendChild(pane);
       }
       var mount=document.getElementById("classroomDashboardMount");
       var classroom=document.getElementById("view-classroom");
