@@ -1737,7 +1737,7 @@ function lessonCancelled(L){
 function classIsOpen(L){
   var st=Number(L&&L.startTs||0), dur=Math.max(30,Number(L&&L.durMin||30));
   var status=String((L&&L.status)||"").toLowerCase();
-  if(!st || ["cancelled","canceled","ended"].indexOf(status)>-1) return false;
+  if(!st || ["scheduled","live"].indexOf(status)<0) return false;
   var now=Date.now();
   return now>=st && now<=st+dur*60000;
 }
@@ -3969,7 +3969,7 @@ window.loadSchedule=async function(){
       var liveNow=!!L.live||L.status==="live";
       var joinFrom=(+L.startTs||0)-30*60000;
       var joinTo=(+L.startTs||0)+((+L.durMin||30)+30)*60000;
-      var joinable=!!L.teacher&&L.status!=="cancelled"&&L.status!=="ended"&&Date.now()>=joinFrom&&Date.now()<=joinTo;
+      var joinable=!!L.teacher&&["scheduled","live"].indexOf(String(L.status||""))>=0&&Date.now()>=joinFrom&&Date.now()<=joinTo;
       var statusPill=liveNow?"<span class='pill paid'>🔴 LIVE</span>":("<span class='pill "+(L.status==="cancelled"||L.status==="ended"?"pending":"paid")+"'>"+esc((L.status||"").toUpperCase())+"</span>");
       var seatsLeft=seats-roster.length;
       var students=roster.map(function(x){ return esc(x.name||x.studentId); }).join(", ") || esc(L.studentId||"—");
