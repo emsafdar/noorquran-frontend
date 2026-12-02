@@ -178,7 +178,7 @@ var PORTAL_CARDS={
   teacher:["cardTeacher","cardAvailability","cardSched","cardQuiz","cardHw","cardMaterial","cardPay","cardComplaint","cardGroup"],
   admin:["cardAdminUsers","cardManage","cardStudents","cardRequests","cardAvailability","cardSched","cardFees","cardCerts","cardPay","cardComplaint","cardMaterial","cardGroup"]
 };var PORTAL_ROLE={parent:"parent",student:"student",teacher:"teacher",admin:"admin"};
-var PARENT_PANES={children:["cardParentKids"],availability:["cardAvailability"],classes:["cardSched","cardGroup"],homework:["cardHw"],quizzes:["cardQuiz"],fees:["cardFees"],certs:["cardCerts"],feedback:["cardComplaint"],materials:["cardMaterial"]};
+var PARENT_PANES={children:["cardParentKids"],addChild:[],availability:["cardAvailability"],classes:["cardSched","cardGroup"],homework:["cardHw"],quizzes:["cardQuiz"],fees:["cardFees"],certs:["cardCerts"],feedback:["cardComplaint"],materials:["cardMaterial"]};
 var STUDENT_PANES={home:["cardStudentSelf"],availability:["cardAvailability"],classes:["cardSched"],homework:["cardHw"],quizzes:["cardQuiz"],fees:["cardFees"],certs:["cardCerts"],feedback:["cardComplaint"],materials:["cardMaterial"]};
 var currentParentTab="children";
 var addChildMode=false;
@@ -2825,23 +2825,30 @@ function renderAuth(){
   applyLang();}
 window.openAddChild=function(){
   if(!currentUser||currentUser.role!=="parent"){toast("Please log in with your parent account.");return;}
-  addChildMode=true;
-  showView("register");
-  var family=document.querySelector('input[name="rgKind"][value="family"]');
-  if(family) family.checked=true;
-  regKindUI();
-  if($("rgKidN")) $("rgKidN").value=1;
-  regKidsUI();
-  var title=$("regTitle"), intro=$("regIntro"), count=$("regChildCount"), self=$("regSelf"), kindChoices=$("regKindChoices");
-  if(title) title.textContent="Add a child";
-  if(intro) intro.textContent="Add another child to your existing family account. Your parent login and account details will stay unchanged.";
-  if(count) count.classList.add("hidden");
-  if(self) self.classList.add("hidden");
-  if(kindChoices) kindChoices.classList.add("hidden");
-  var btn=$("rgBtnFam"); if(btn) btn.textContent="Add child to my account";
-  var done=$("rgDone"); if(done) done.classList.add("hidden");
-  var msg=$("rgFamMsg"); if(msg) msg.textContent="";
-  window.scrollTo({top:0,behavior:"smooth"});
+  showView("parent");
+  switchParentTab("addChild");
+  var form=$("parentAddChildForm"); if(form) form.reset();
+  var msg=$("parentAddChildMsg"); if(msg) msg.textContent="";
+  var course=$("parentAddChildCourse");
+  if(course){ course.innerHTML=""; activeCourses().forEach(function(c){var o=document.createElement("option");o.value=c.name;o.textContent=c.name;course.appendChild(o);}); if(!course.options.length){var o=document.createElement("option");o.value="Noorani Qaida";o.textContent="Noorani Qaida";course.appendChild(o);} }
+};
+window.submitParentAddChild=async function(){
+  if(!currentUser||currentUser.role!=="parent"){toast("Please log in with your parent account.");return;}
+  var name=$("pacName").value.trim(),email=$("pacEmail").value.trim(),password=$("pacPassword").value,course=$("parentAddChildCourse").value;
+  var msg=$("parentAddChildMsg");
+  if(!name||!email||!course||!password){if(msg)msg.textContent="Please complete all required fields.";return;}
+  if(password.length<6){if(msg)msg.textContent="Student password must be at least 6 characters.";return;}
+  if(msg)msg.innerHTML='<span class="spin"></span> Adding child...';
+  var btn=$("pacSubmit");if(btn)btn.disabled=true;
+  try{
+    var r=await rpc("addChild",authPayload({name:name,email:email,age:$("pacAge").value.trim(),gender:$("pacGender").value,course:course,password:password}));
+    if(msg)msg.textContent="Child added successfully. Student ID: "+(r.student&&r.student.id||"");
+    if(form=$("parentAddChildForm"))form.reset();
+    toast("Child added successfully.");
+    switchParentTab("children");
+    await loadMyRegs();
+  }catch(e){if(msg)msg.textContent=friendlyErr(e);}
+  finally{if(btn)btn.disabled=false;}
 };
 window.doSignup=async function(){
   showView("register");
