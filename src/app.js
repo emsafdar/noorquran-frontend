@@ -1670,19 +1670,18 @@ window.loadTeacherClassQueue=async function(){
       if(!teacherId&&assignedName&&myName&&assignedName!==myName) return false;
       return true;
     }).sort(function(a,b){return Number(a.startTs||0)-Number(b.startTs||0);}).slice(0,5);
-    if(!lessons.length){box.innerHTML="<div class='teacher-queue-empty'><span class='teacher-queue-empty-icon'>✓</span><strong>No upcoming classes</strong><span>Your teaching queue is clear.</span></div>";return;}
+    if(!lessons.length){box.innerHTML="";return;}
     var now=Date.now();
     box.innerHTML=lessons.map(function(L){
-      var start=Number(L.startTs||0),dur=Math.max(1,Number(L.durMin||30)),end=start+dur*60000,status=String(L.status||"").toLowerCase();
-      var state=(status==="live"||(now>=start&&now<=end))?"live":(now>=start-5*60000&&now<start?"soon":"upcoming");
-      var label=state==="live"?"In progress":(state==="soon"?"Starting soon":"Upcoming");
+      var start=Number(L.startTs||0),status=String(L.status||"").toLowerCase();
+      var state=(status==="live"||(now>=start&&now<=start+Math.max(1,Number(L.durMin||30))*60000))?"live":(now>=start-5*60000&&now<start?"soon":"upcoming");
       var roster=Array.isArray(L.students)?L.students:[]; if(!roster.length&&L.studentId)roster=[{studentId:L.studentId,name:L.studentName||L.studentId}];
-      var names=roster.map(function(st){return esc(st.name||st.studentName||st.studentId||"Student");}).join(", ")||"Student details pending";
+      var names=roster.map(function(st){return esc(st.name||st.studentName||st.studentId||"Student");}).join(", ")||"Student";
       var sid=roster.length===1?roster[0].studentId:(L.studentId||""),room=L.room||sid||"",date=new Date(start);
-      var time=date.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),dateText=date.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"});
-      return "<article class='teacher-queue-card "+state+"'><div class='teacher-queue-status'><span class='teacher-queue-dot' aria-hidden='true'></span><span>"+label+"</span></div><div class='teacher-queue-main'><div class='teacher-queue-course'>"+esc(L.title||L.course||"Quran Class")+"</div><div class='teacher-queue-students'>"+names+"</div><div class='teacher-queue-meta'><span>◷ "+esc(dateText)+" · "+esc(time)+"</span><span>"+dur+" min</span></div></div><div class='teacher-queue-action'>"+teacherStartButton(L,sid,room)+"</div></article>";
+      var time=date.toLocaleDateString([],{month:"short",day:"numeric"})+" · "+date.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+      return "<article class='teacher-queue-card "+state+"'><span class='teacher-queue-time'>"+esc(time)+"</span><span class='teacher-queue-course'>"+esc(L.title||L.course||"Quran Class")+"</span><span class='teacher-queue-students'>"+names+"</span>"+teacherQueuePowerButton(L,sid,room,state)+"</article>";
     }).join("");
-  }catch(e){box.innerHTML="<div class='teacher-queue-empty'>"+esc(friendlyErr(e))+"</div>";}
+  }catch(e){box.innerHTML="";}
 };
 function startTeacherQueueRefresh(){
   if(teacherQueueRefreshTimer)clearInterval(teacherQueueRefreshTimer);
@@ -2058,6 +2057,12 @@ function portalStartButton(L, sid, room, role){
   return "<button class='btn "+(open?"green":"line")+" small'"+(open?"":" disabled")+
     " title='"+esc(open?"Class is open now":"Enabled at class time")+"' "+attrs+
     " onclick=\"portalStartClass(this)\">Start class</button>";
+}
+function teacherQueuePowerButton(L, sid, room, state){
+  var open=classIsOpen(L), roster=(L&&L.students instanceof Array)?L.students:[];
+  if(!roster.length&&L&&L.studentId)roster=[{studentId:L.studentId,name:L.studentName||L.studentId}];
+  var attrs="data-start-class='1' data-role='teacher' data-start-ts='"+Number(L&&L.startTs||0)+"' data-dur='"+Math.max(30,Number(L&&L.durMin||30))+"' data-status='"+esc((L&&L.status)||"")+"' data-sid='"+esc(sid||"")+"' data-room='"+esc(room||sid||"")+"' data-lesson-id='"+esc(L&&L.id||"")+"' data-students='"+esc(JSON.stringify(roster))+"'";
+  return "<button type='button' class='teacher-queue-power "+state+"' "+(open?"":"disabled")+" title='"+esc(open?"Open class":"Available at class time")+"' aria-label='Open class' "+attrs+" onclick='portalStartClass(this)'>⏻</button>";
 }
 function teacherStartButton(L, sid, room){ return portalStartButton(L, sid, room, "teacher"); }
 function studentStartButton(L, sid, room){ return portalStartButton(L, sid, room, "student"); }
