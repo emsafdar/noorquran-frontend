@@ -1694,7 +1694,6 @@ window.loadMyRegs=async function(){
         "<br><span class='muted'>"+esc(x.id)+" • "+esc(x.course)+" • "+esc(x.slot||"")+"</span><br>"+
         "<button class='btn line small' onclick=\"document.getElementById('dStudent').value='"+esc(x.id)+"';loadProgress()\">View progress</button> "+
         "<button class='btn line small' onclick=\""+classesAction+"\">View classes</button></div>";
-        "<button class='btn line small' onclick=\\""+classesAction+"\\">View classes</button></div>";
     }).join("");
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(String(e.message||e))+"</span>"; }
 };
