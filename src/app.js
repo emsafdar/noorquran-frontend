@@ -2339,6 +2339,9 @@ function friendlyErr(e){
   if (/custom_slots_required/i.test(msg)) return "Custom signup needs at least 3 preferred time options.";
   if (/bad_time/i.test(msg)) return "Choose a class time at least 30 minutes from now and within the next 400 days.";
   if (/teacher_busy/i.test(msg)) return "That teacher already has a class around this time. Choose another slot.";
+  if (/lesson_not_confirmable/i.test(msg)) return "This class request is no longer available for confirmation. Refresh the timetable.";
+  if (/not_open/i.test(msg)) return "This group class is no longer open for joining or leaving.";
+  if (/group_full/i.test(msg)) return "This group class has reached its seat limit.";
   if (/package_required/i.test(msg)) return "Please select a package or create a custom package.";
   if (/failed to fetch|networkerror/i.test(msg)) return "Network error. Please check your connection and try again.";
   if (/unauthorized|auth_required|token/i.test(msg)) return "Please log in again.";
