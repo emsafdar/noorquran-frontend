@@ -448,7 +448,15 @@ window.showView=function(name){
   currentView=classroomRequested&&currentUser?"classroom":name;
   syncHomeHeaderActions();
   try{ updateTrialVisibility(); }catch(e){}
-  try{ location.hash="#/"+(classroomRequested&&currentUser?"classroom":name); }catch(e){}
+  try{
+    if(classroomRequested&&currentUser){
+      var liveRole=currentUser.role==="admin"?"admin":currentUser.role==="teacher"?"teacher":currentUser.role==="student"?"student":"parent";
+      history.replaceState(null,"","/liveclass/"+liveRole);
+    }else{
+      if(currentUser&&liveClassRoleFromPath()) history.replaceState(null,"","/");
+      location.hash="#/"+name;
+    }
+  }catch(e){}
   window.scrollTo(0,0);
   if(PORTAL_CARDS[name]) layoutPortal(name);
   guardPortal(name);
@@ -2922,7 +2930,8 @@ window.doLogin=async function(){
   try{
     var r=await rpc("login",{email:$("aLoginEmail").value.trim(),password:$("aLoginPw").value});
     setAuth(r.token,r.user); m.textContent=""; toast("Assalamu alaikum, "+r.user.name+"!");
-    goPortal();
+    if(liveClassRoleFromPath()) window.routeHash();
+    else goPortal();
   }catch(e){ m.textContent=friendlyErr(e); }
 };
 window.doLogout=async function(){
@@ -3586,6 +3595,9 @@ function startNotifPoll(){
 window.openClassroomHeader=function(){
   if(!currentUser){showView("account");return;}
   closeTopMenus();
+  var role=liveClassRoleForUser();
+  if(!role){toast("This account cannot open the classroom.");return;}
+  try{history.pushState(null,"","/liveclass/"+role);}catch(e){}
   showView("classroom");
 };
 window.refreshHeaderClassroomStatus=async function(){
@@ -5604,7 +5616,25 @@ function boot(){
   var mi=$("msgInput"); if(mi) mi.addEventListener("keydown",function(e){ if(e.key==="Enter") sendMsgUI(); });
   var ic=$("inContact"); if(ic) ic.onchange=function(){ openThread(ic.value); };
   var st=$("showTrans"); if(st) st.onchange=function(){ renderQuran(); };
+  function liveClassRoleFromPath(){
+    var m=/^\/liveclass\/(admin|teacher|student|parent)\/?$/.exec((location.pathname||"").replace(/\/+$/,"")||"/");
+    return m?m[1]:"";
+  }
+  function liveClassRoleForUser(){
+    return currentUser&&["admin","teacher","student","parent"].indexOf(currentUser.role)>=0?currentUser.role:"";
+  }
   window.routeHash=function(){
+    var pathRole=liveClassRoleFromPath();
+    if(pathRole){
+      if(!currentUser){showView("account");return;}
+      var actualRole=liveClassRoleForUser();
+      if(!actualRole){showView("account");return;}
+      if(pathRole!==actualRole){
+        try{history.replaceState(null,"","/liveclass/"+actualRole);}catch(e){}
+      }
+      showView("classroom");
+      return;
+    }
     var h=""; try{ h=location.hash; }catch(e){}
     var vm=/verify\/([A-Za-z0-9-]+)/.exec(h);
     if(vm){ showView("home"); var vi=$("verifyInput"); if(vi){ vi.value=vm[1].toUpperCase(); setTimeout(verifyCertUI,600); } return; }
@@ -5613,7 +5643,8 @@ function boot(){
     if(h.indexOf("dashboard")>=0){ goPortal(); return; }
   };
   try{ window.addEventListener("hashchange",function(){ window.routeHash(); }); }catch(e){}
-  /* Restore the saved user before opening #/classroom or a role dashboard. */
+  try{ window.addEventListener("popstate",function(){ window.routeHash(); }); }catch(e){}
+  /* Restore the saved user before opening a direct live-class URL or dashboard route. */
   restoreSession().then(function(){ window.routeHash(); }).catch(function(){ window.routeHash(); });
   }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot);
