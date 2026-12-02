@@ -5559,7 +5559,7 @@ function boot(){
   try{ initBookPointer(); }catch(e){ console.warn("pointer failed",e); }
   try{ ensureSocket(); }catch(e){}
   try{ loadCatalog(); }catch(e){}
-  try{ restoreSession(); }catch(e){}
+  /* Session restoration is awaited before the initial hash route is applied. */
   try{ setLang(LANG); }catch(e){}
   try{ var yr=new Date().getFullYear(); var fy=$("footYear"); if(fy) fy.textContent=yr; var hfy=$("homeFootYear"); if(hfy) hfy.textContent=yr; document.querySelectorAll(".portal-year").forEach(function(el){ el.textContent=yr; }); }catch(e){}
   try{ startNotifPoll(); }catch(e){}
@@ -5579,7 +5579,8 @@ function boot(){
     if(h.indexOf("dashboard")>=0){ goPortal(); return; }
   };
   try{ window.addEventListener("hashchange",function(){ window.routeHash(); }); }catch(e){}
-  window.routeHash();
+  /* Restore the saved user before opening #/classroom or a role dashboard. */
+  restoreSession().then(function(){ window.routeHash(); }).catch(function(){ window.routeHash(); });
   }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot);
 else boot();
