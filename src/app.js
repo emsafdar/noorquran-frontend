@@ -2322,7 +2322,8 @@ function friendlyErr(e){
   if (!msg) msg = "Unknown error";
   if (/payment_required|402/i.test(msg)) return "Fee payment required before joining class. Please pay your fee voucher first.";
   if (/teacher_course_mismatch|course_mismatch/i.test(msg)) return "This teacher is not assigned to the selected course. Choose an eligible teacher or leave the teacher field blank for automatic assignment.";
-  if (/password_required/i.test(msg)) return "A new login needs a temporary password of at least 6 characters. Existing parent or student accounts can be reused without changing their password.";
+  if (/password_required/i.test(msg)) return "A new login needs a temporary password. Existing parent or student accounts can be reused without changing their password.";
+  if (/weak_password/i.test(msg)) return "Choose a temporary password with at least 6 characters.";
   if (/bad_account_role/i.test(msg)) return "That email belongs to a staff account. Use a parent or student login email instead.";
   if (/email_taken/i.test(msg)) return "That email is already in use. Sign in with the existing account or choose a different email.";
   if (/student_required/i.test(msg)) return "Create or select the student's admission before approving this trial booking.";
