@@ -187,8 +187,8 @@
       <div id="liveList" style="margin-top:8px"><span class="muted">Login to see live classes.</span></div>
       <div id="parentLiveSelector" class="hidden" style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">
         <label class="f">Select your child</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="parentLiveChild" onchange="loadParentLiveProgress()" style="flex:1;min-width:180px"></select><button class="btn line small" onclick="parentObserveSelected()">Observe live class</button></div>
-        <div id="parentLiveProgress" class="muted" style="margin-top:8px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="parentLiveChild" onchange="updateParentObserveButton()" style="flex:1;min-width:180px"></select><button class="btn line small" onclick="parentObserveSelected()">Observe live class</button></div>
+        <div id="parentLiveProgress" class="muted" style="margin-top:8px">Select a child to check whether their class is live.</div>
       </div>
     </div>
     <div class="classroom" style="margin-top:12px">
@@ -209,9 +209,9 @@
         <div class="tabs"><button data-tab="quran" class="active" onclick="switchTab('quran')">Mushaf Reader</button><button data-tab="board" onclick="switchTab('board')">Whiteboard</button><button data-tab="progress" id="tabBtnProgress" onclick="switchTab('progress')">Lesson / Progress</button></div>
         <div id="tab-quran">
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><input id="surahSearch" placeholder="Search surah (e.g. Yasin, 36, Mulk)..." style="flex:1;min-width:180px"><select id="surahSel" style="max-width:260px"></select></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><button class="btn line small" onclick="prevAyah()">◀ Prev</button><button class="btn line small" onclick="nextAyah()">Next ▶</button><button class="btn line small" id="ayahAudioBtn" onclick="playAyahAudio()">▶ Listen</button><label class="muted" style="font-size:12px"><input type="checkbox" id="showTrans" checked style="width:auto"> translation</label><span class="muted" id="surahInfo" style="font-size:12px"></span></div>
+          <div id="quranActionControls" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><button class="btn line small" onclick="prevAyah()">◀ Prev</button><button class="btn line small" onclick="nextAyah()">Next ▶</button><button class="btn line small" id="ayahAudioBtn" onclick="playAyahAudio()">▶ Listen</button><label class="muted" style="font-size:12px"><input type="checkbox" id="showTrans" checked style="width:auto"> translation</label><span class="muted" id="surahInfo" style="font-size:12px"></span></div>
           <div id="teacherReaderTools" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><button class="btn line small" id="bookPageBtn" onclick="toggleBookPage()">📖 Book page: off</button><button class="btn line small" id="ptrBtn" onclick="togglePointer()">👆 Pointer: off</button><span class="muted" style="font-size:12px">Teacher clicks an ayah to point + highlight it for the student.</span></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><label class="muted" style="font-size:12px">Voice <select id="reciterSel" style="max-width:170px"><option value="Alafasy_128kbps">Mishary Alafasy</option><option value="Husary_128kbps">Mahmoud Al-Husary</option><option value="Minshawy_Murattal_128kbps">Al-Minshawi</option></select></label><label class="muted" style="font-size:12px">Speed <select id="speedSel" style="max-width:90px"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option></select></label><label class="muted" style="font-size:12px"><input type="checkbox" id="autoPlayChk" checked style="width:auto"> auto-play</label><label class="muted" style="font-size:12px"><input type="checkbox" id="loopAyahChk" style="width:auto"> loop ayah</label><button class="btn line small" onclick="speakTranslation()">🔊 Read translation</button></div>
+          <div id="quranOptionsControls" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><label class="muted" style="font-size:12px">Voice <select id="reciterSel" style="max-width:170px"><option value="Alafasy_128kbps">Mishary Alafasy</option><option value="Husary_128kbps">Mahmoud Al-Husary</option><option value="Minshawy_Murattal_128kbps">Al-Minshawi</option></select></label><label class="muted" style="font-size:12px">Speed <select id="speedSel" style="max-width:90px"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option></select></label><label class="muted" style="font-size:12px"><input type="checkbox" id="autoPlayChk" checked style="width:auto"> auto-play</label><label class="muted" style="font-size:12px"><input type="checkbox" id="loopAyahChk" style="width:auto"> loop ayah</label><button class="btn line small" onclick="speakTranslation()">🔊 Read translation</button></div>
           <div id="quranStatus" class="muted" style="font-size:12px;margin-bottom:6px"></div>
           <div class="muted" id="voiceStatus" style="font-size:12px;margin-bottom:6px">🎙 Teacher voice is live through the mic (unmute to speak). Recitation voice plays the current ayah.</div>
           <div id="bookWrap" style="position:relative"><div class="quran-ar" id="quranBox"></div><div id="ownPointer" class="book-ptr hidden">👆<span class="plabel">you</span></div><div id="peerPointer" class="book-ptr peer hidden">👆<span class="plabel">teacher</span></div></div>
@@ -831,12 +831,8 @@
     <div class="grid2" style="margin-top:12px">
       <div class="card" id="cardParentKids">
         <h3 style="margin-top:0">Parent Panel — My Children</h3>
-        <p class="muted">Login with the email used at registration to see your admissions. A phone number alone cannot unlock student records.</p>
-        <div style="display:flex;gap:8px"><button class="btn green" onclick="loadMyRegs()">Load my admissions</button></div>
+        <p class="muted">Your registered children, courses and assigned teachers.</p>
         <div id="myRegs" style="margin-top:10px"></div>
-        <h4>Progress</h4>
-        <div style="display:flex;gap:8px"><input id="dStudent" placeholder="Student ID e.g. NQ-1-AB12"><button class="btn line small" onclick="loadProgress()">Check</button></div>
-        <div id="progBox" style="margin-top:10px"></div>
       </div>
       <div class="card" id="cardTeacher">
         <h3 style="margin-top:0">My Students</h3>
