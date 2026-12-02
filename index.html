@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=registration-shell-2026-12-03-v1">
+<link rel="stylesheet" href="src/styles.css?v=classroom-focus-2026-12-03-v1">
 </head>
 <body class="home-mode public-mode">
 
@@ -200,7 +200,7 @@
         <div id="parentLiveProgress" class="muted" style="margin-top:8px">Select a child to check whether their class is live.</div>
       </div>
     </div>
-    <div class="classroom" style="margin-top:12px">
+    <div class="classroom classroom-focus" style="margin-top:12px">
       <div class="card">
         <div class="videos" id="videoGrid">
           <div class="video-tile"><video id="localVideo" autoplay muted playsinline></video><div class="nm" id="localName">You</div></div>
@@ -215,7 +215,7 @@
         <div class="muted" id="peerStatus">Peers: 0</div>
         <div class="muted" id="camStatus" style="font-size:12px">Teacher camera: — • Student camera: —</div>
         <div class="muted" id="peerList" style="font-size:12px"></div>
-        <div class="tabs"><button data-tab="quran" class="active" onclick="switchTab('quran')">Mushaf Reader</button><button data-tab="board" onclick="switchTab('board')">Whiteboard</button><button data-tab="progress" id="tabBtnProgress" onclick="switchTab('progress')">Lesson / Progress</button></div>
+        <div class="tabs classroom-tabs" aria-label="Class tools"><button data-tab="quran" class="active" onclick="switchTab('quran')">Quran</button><button data-tab="board" onclick="switchTab('board')">Whiteboard</button><button data-tab="progress" id="tabBtnProgress" onclick="switchTab('progress')">Lesson notes</button></div>
         <div id="tab-quran">
           <div id="quranBrowseControls" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><input id="surahSearch" placeholder="Search surah (e.g. Yasin, 36, Mulk)..." style="flex:1;min-width:180px"><select id="surahSel" style="max-width:260px"></select></div>
           <div id="quranActionControls" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><button class="btn line small" onclick="prevAyah()">◀ Prev</button><button class="btn line small" onclick="nextAyah()">Next ▶</button><button class="btn line small" id="ayahAudioBtn" onclick="playAyahAudio()">▶ Listen</button><label class="muted" style="font-size:12px"><input type="checkbox" id="showTrans" checked style="width:auto"> translation</label><span class="muted" id="surahInfo" style="font-size:12px"></span></div>
@@ -249,18 +249,18 @@
         </div>
       </div>
       <div class="card">
-        <h3 style="margin-top:0">Class Chat</h3>
+        <h3 class="class-chat-title" style="margin-top:0">Chat</h3>
         <div class="chatbox" id="chatBox"><div class="muted">Chat appears here. Be kind. Assalamu alaikum!</div></div>
         <div style="display:flex;gap:8px;margin-top:8px"><input id="chatInput" placeholder="Type message... (Enter to send)"><button class="btn green" onclick="sendChat()">Send</button></div>
-        <h3>Class checklist</h3>
-        <ul class="muted" style="font-size:13px;line-height:1.7">
+        <h3 class="classroom-extra-title">Class checklist</h3>
+        <ul class="muted classroom-extra-list" style="font-size:13px;line-height:1.7">
           <li>☐ Dua at start, attendance marked</li>
           <li>☐ Sabaq recited twice by student</li>
           <li>☐ Tajweed correction (Makharij, Madd, Ghunnah)</li>
           <li>☐ Homework set + synced ayah confirmed</li>
         </ul>
-        <h3>Troubleshooting</h3>
-        <p class="muted" style="font-size:13px">No remote video? Both must use same Room ID, allow camera, use Chrome/HTTPS. If server offline you still see your own camera (practice mode). Re-join generates a fresh connection.</p>
+        <h3 class="classroom-extra-title">Troubleshooting</h3>
+        <p class="muted classroom-extra-help" style="font-size:13px">No remote video? Both must use same Room ID, allow camera, use Chrome/HTTPS. If server offline you still see your own camera (practice mode). Re-join generates a fresh connection.</p>
       </div>
     </div>
   </section>
