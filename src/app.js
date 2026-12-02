@@ -1471,7 +1471,10 @@ window.leaveClass=function(){
 };
 function makePeer(peerId){
   if(peers[peerId]) return peers[peerId];
-  var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+  var configuredIce=window.NQ_ICE_SERVERS;
+  var iceServers=(Array.isArray(configuredIce)&&configuredIce.length)
+    ? configuredIce : [{urls:"stun:stun.l.google.com:19302"}];
+  var pc=new RTCPeerConnection({iceServers:iceServers});
   peers[peerId]=pc;
   if(localStream){ localStream.getTracks().forEach(function(tr){ pc.addTrack(tr,localStream); }); }
   pc.onicecandidate=function(ev){
