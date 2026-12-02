@@ -2606,7 +2606,7 @@ window.loadRequests=async function(){
     var b=await rpc("listBookings",authPayload({}));
     var openB=(b.bookings||[]).filter(function(x){return (x.status||"open")==="open";});
     if(tb) tb.innerHTML=openB.length?openB.slice(0,5).map(function(t){
-      return "<div style='padding:8px 0;border-bottom:1px solid #eef2f5;font-size:12px'><div style='font-weight:600;color:#243444'>"+esc(t.name)+"</div><div class='muted'>"+esc(t.course||"")+" · "+esc(t.slot||"")+"</div><div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap'><input type='datetime-local' id='tbt_"+t.id+"' value='"+trialDefaultWhen()+"' style='max-width:170px;padding:5px 7px;font-size:12px'><select id='tbd_"+t.id+"' style='max-width:72px;padding:5px 7px;font-size:12px'><option value='30'>30m</option><option value='45'>45m</option><option value='60'>60m</option></select><button class='btn green small' style='padding:4px 8px;font-size:11px' onclick=\"decideBookingUI('"+t.id+"',true)\">Approve</button><button class='btn line small' style='padding:4px 8px;font-size:11px' onclick=\"decideBookingUI('"+t.id+"',false)\">Reject</button></div></div>";
+      return "<div style='padding:8px 0;border-bottom:1px solid #eef2f5;font-size:12px'><div style='font-weight:600;color:#243444'>"+esc(t.name)+"</div><div class='muted'>"+esc(t.course||"")+" · "+esc(t.slot||"")+"</div><div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap'><input id='tbs_"+t.id+"' placeholder='Student ID (create admission first)' style='min-width:190px;max-width:230px;padding:5px 7px;font-size:12px'><input type='datetime-local' id='tbt_"+t.id+"' value='"+trialDefaultWhen()+"' style='max-width:170px;padding:5px 7px;font-size:12px'><select id='tbd_"+t.id+"' style='max-width:72px;padding:5px 7px;font-size:12px'><option value='30'>30m</option><option value='45'>45m</option><option value='60'>60m</option></select><button class='btn green small' style='padding:4px 8px;font-size:11px' onclick=\"decideBookingUI('"+t.id+"',true)\">Approve</button><button class='btn line small' style='padding:4px 8px;font-size:11px' onclick=\"decideBookingUI('"+t.id+"',false)\">Reject</button></div></div>";
     }).join(""):"<span class='muted' style='font-size:13px'>No trial bookings.</span>";
   }catch(e){ if(tb) tb.innerHTML=""; }
 };
@@ -2619,6 +2619,13 @@ window.decideBookingUI=async function(id,approve){
   try{
     var payload={id:id,approve:approve};
     if(approve){
+      var sid=$("tbs_"+id);
+      if(!sid||!sid.value.trim()){
+        toast("Create the student's admission first, then enter their Student ID.");
+        if(sid) sid.focus();
+        return;
+      }
+      payload.studentId=sid.value.trim();
       var w=$("tbt_"+id);
       if(!w||!w.value){ toast("Pick date & time for the trial class first."); if(w) w.focus(); return; }
       payload.startTs=new Date(w.value).getTime();
