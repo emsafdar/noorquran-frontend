@@ -50,8 +50,10 @@ require login; a WhatsApp number alone cannot look them up.
 
 Public trial requests are lead forms. Before approving one into a live class,
 the admin must create or match the student's admission and enter its Student ID.
-That links the lesson to the student/parent login so the family can actually join.
-Signed-in families should use Availability to request or change their classes.
+The admin form can reuse an existing parent login or create a parent/student login
+with a temporary password; the lesson is linked to that account so the family can
+actually join. Share any new temporary password privately. Signed-in families
+should use Availability to request or change their classes.
 
 Use HTTPS/WSS in production, otherwise browsers block camera/mic in the
 classroom. Editing `index.html` or `src/config.js` on GitHub will redeploy
