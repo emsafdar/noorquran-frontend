@@ -1458,7 +1458,7 @@ function applyClassroomRoleUI(){
   var isParent=currentUser&&currentUser.role==="parent";
   var isTeacher=currentUser&&currentUser.role==="teacher";
   var isAdmin=currentUser&&currentUser.role==="admin";
-  var isReadOnly=isStudent||isParent;
+  var isReadOnly=isStudent||isParent||isAdmin;
   var roleRow=$("classroomRoleRow");
   var joinRow=$("classroomJoinRow");
   if(roleSel){
@@ -1486,14 +1486,14 @@ function applyClassroomRoleUI(){
   var nameInput=$("cName"); if(nameInput){if(currentUser){nameInput.value=currentUser.name||"";if(nameInput.parentElement)nameInput.parentElement.classList.add("hidden");}else if(nameInput.parentElement)nameInput.parentElement.classList.remove("hidden");}
   if(roleSel&&currentUser&&roleSel.parentElement) roleSel.parentElement.classList.add("hidden");
   var intro=$("classroomIntro");
-  if(intro) intro.textContent=isParent?"Choose your child's live class below to observe. Your camera, microphone, chat and classroom controls are disabled.":(isStudent?"Join your scheduled class with the Room ID shown in Classes. Allow camera and mic when prompted.":"Join your class with the Room ID from your schedule. Allow camera and mic when prompted.");
+  if(intro) intro.textContent=isParent?"Choose your child's live class below to observe. Your camera, microphone, chat and classroom controls are disabled.":(isAdmin?"Monitor active classes as an observer. Your camera and microphone stay off.":(isStudent?"Join your scheduled class with the Room ID shown in Classes. Allow camera and mic when prompted.":"Join your class from the scheduled Classes list."));
   var liveCard=$("liveRoomsCard");
   if(liveCard) liveCard.classList.toggle("hidden",!!isStudent);
   var progTab=$("tab-progress"), progBtn=$("tabBtnProgress");
   if(progTab) progTab.classList.toggle("hidden",!!isReadOnly);
   if(progBtn) progBtn.classList.toggle("hidden",!!isReadOnly);
   ["syncAyahBtn","ptrBtn","bookPageBtn","shareScreenBtn","teacherReaderTools"].forEach(function(id){ var el=$(id); if(el) el.classList.toggle("hidden",!!isReadOnly); });
-  if(isParent){
+  if(isParent||isAdmin){
     var controls=document.querySelector(".controls"); if(controls) controls.classList.add("hidden");
     var chatInput=$("chatInput"); if(chatInput&&chatInput.parentElement) chatInput.parentElement.classList.add("hidden");
     var chatCard=chatInput&&chatInput.closest(".card"); if(chatCard) chatCard.classList.add("hidden");
@@ -2648,7 +2648,7 @@ function renderAuth(){
   var familyRole=!!(currentUser&&(currentUser.role==="parent"||currentUser.role==="student"));
   ["schedForm","hwForm","certForm"].forEach(function(id){
     var el=$(id); if(!el) return;
-    var show=(id==="schedForm")?false:(teach||(id==="certForm"&&admin)||(familyRole&&currentUser.role!=="student"));
+    var show=(id==="schedForm")?false:(id==="hwForm"?(teach||admin):(teach||(id==="certForm"&&admin)||(familyRole&&currentUser.role!=="student")));
     el.classList.toggle("hidden",!show);
   });
   if($("schedStudentMsg")) $("schedStudentMsg").classList.toggle("hidden",!(currentUser&&currentUser.role==="student"));
