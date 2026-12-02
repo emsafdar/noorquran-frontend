@@ -34,7 +34,7 @@ var FALLBACK_SETTINGS={
   trial:{days:3,confirmHours:24},
   hero:{title:"Learn Quran Online with",highlight:"Certified Qaris & Ustadhas",sub:"1-on-1 live video classes for kids & adults. Noorani Qaida, Nazra, Hifz, Tajweed and Ijazah — with parent reports, attendance and memorization tracking.",badges:["✓ Male & Female Teachers","✓ 24/7 Flexible Timings","✓ Monthly Progress Reports","✓ Affordable Family Plans"]},
   site:{brand:"Noor-E-Quran",tagline:"Learn Quran Online",newsLabel:"✦ Daily Dua",footerNote:"Jazakum Allahu Khairan"},
-  kpis:{students:"",teachers:"",rating:"",countries:"15+"}
+  kpis:{students:"",teachers:"",rating:"",countries:""}
 };
 var FALLBACK_FAQS=[
   {id:"f-1",q:"What do we need for online class?",a:"A phone/laptop, internet, and this website. No app install. Use Chrome. Allow camera + mic when joining classroom.",active:true},
@@ -69,7 +69,7 @@ var FALLBACK_NEWS=[
   {id:"n-2",title:"Allahumma infa'ni bima 'allamtani...",detail:"'O Allah, benefit me with what You taught me.' — Tirmidhi.",active:true}
 ];
 var COURSES=FALLBACK_COURSES.slice(), TEACHERS=FALLBACK_TEACHERS.slice(), PACKAGES=FALLBACK_PACKAGES.slice(), REVIEWS=FALLBACK_REVIEWS.slice();
-var SETTINGS=mergeSettings(null), FAQS=FALLBACK_FAQS.slice(), SLOTLIST=[], STEPS=FALLBACK_STEPS.slice(), NEWS=FALLBACK_NEWS.slice(), PAGES=[], KPIS={students:"",teachers:"",rating:"4.9",countries:"15+"};
+var SETTINGS=mergeSettings(null), FAQS=FALLBACK_FAQS.slice(), SLOTLIST=[], STEPS=FALLBACK_STEPS.slice(), NEWS=FALLBACK_NEWS.slice(), PAGES=[], KPIS={students:"",teachers:"",rating:"",countries:""};
 var editingTeacherId="", editingCourseId="", editingPackageId="", editingReviewId="", editingFaqId="", editingSlotId="", editingStepId="", editingNewsId="";
 var authToken="", currentUser=null, currentView="home";
 try{ authToken=localStorage.getItem("nq_token")||""; }catch(e){}
@@ -619,7 +619,12 @@ async function loadCatalog(){
       if(ct.steps&&ct.steps.length){ STEPS=ct.steps; }
       if(ct.news&&ct.news.length){ NEWS=ct.news; }
       if(ct.pages instanceof Array){ PAGES=ct.pages; }
-      if(ct.kpis) KPIS=ct.kpis;
+      if(ct.kpis){
+        KPIS=ct.kpis;
+        // Hide the old placeholder claim unless the admin has set a real figure.
+        if(KPIS.countries==="15+") KPIS.countries="";
+        if(KPIS.rating==="4.9" && !(REVIEWS||[]).some(function(r){return r.active!==false;})) KPIS.rating="";
+      }
     }
   }catch(e){ /* offline: keep fallback */ }
   renderStatic();
