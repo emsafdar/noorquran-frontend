@@ -17,14 +17,7 @@ var ICON_VIDEO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 var ICON_ASSIGN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>';
 function iconBtn(call,icon,label,danger,cls){ return "<button type='button' class='btn line small icon-btn"+(danger?" danger":"")+(cls?" "+cls:"")+"' title='"+esc(label)+"' aria-label='"+esc(label)+"' onclick=\""+call+"\">"+icon+"</button>"; }
 
-var FALLBACK_COURSES=[
-  {id:"c-qaida",name:"Noorani Qaida",desc:"Arabic letters, Makharij, Harakat for kids & beginners.",fee:0,dur:"3-4 months",level:"Beginner",active:true},
-  {id:"c-nazra",name:"Nazra Quran",desc:"Fluent Quran reading with basic Tajweed.",fee:0,dur:"6-8 months",level:"Beginner+",active:true},
-  {id:"c-hifz",name:"Hifz Program",desc:"Memorization with Sabaq / Sabqi / Manzil system.",fee:0,dur:"2-4 years",level:"Intermediate",active:true},
-  {id:"c-tajweed",name:"Tajweed Mastery",desc:"Makharij, Sifaat, Madd, Waqf — recite like a Qari.",fee:0,dur:"8-12 months",level:"Advanced",active:true},
-  {id:"c-tafseer",name:"Tafseer & Islamic Studies",desc:"Translation, duas, salah, seerah and akhlaq.",fee:0,dur:"Ongoing",level:"All ages",active:true},
-  {id:"c-ijazah",name:"Ijazah Program",desc:"Sanad with Qiraat — recite full Quran to a Sheikh.",fee:0,dur:"12-18 months",level:"Advanced",active:true}
-];
+var FALLBACK_COURSES=[];
 var FALLBACK_TEACHERS=[];
 var FALLBACK_PACKAGES=[];
 var FALLBACK_REVIEWS=[];
@@ -32,14 +25,14 @@ var FALLBACK_SETTINGS={
   contact:{whatsapp:"",display:"",facebook:"",youtube:"",instagram:""},
   fees:{admissionFee:10,admissionWaived:true,familyDiscountPct:20,familyDiscountMinKids:3},
   trial:{days:3,confirmHours:24},
-  hero:{title:"Learn Quran Online with",highlight:"Certified Qaris & Ustadhas",sub:"1-on-1 live video classes for kids & adults. Noorani Qaida, Nazra, Hifz, Tajweed and Ijazah — with parent reports, attendance and memorization tracking.",badges:["✓ Male & Female Teachers","✓ 24/7 Flexible Timings","✓ Monthly Progress Reports","✓ Affordable Family Plans"]},
+  hero:{title:"Learn Quran Online with",highlight:"Experienced Quran Teachers",sub:"1-on-1 live video classes for kids & adults. Noorani Qaida, Nazra, Hifz, Tajweed and Ijazah — with parent reports, attendance and memorization tracking.",badges:["✓ Live Online Lessons","✓ Flexible Scheduling","✓ Parent Progress Updates","✓ Student Attendance Tracking"]},
   site:{brand:"Noor-E-Quran",tagline:"Learn Quran Online",newsLabel:"✦ Daily Dua",footerNote:"Jazakum Allahu Khairan"},
   kpis:{students:"",teachers:"",rating:"",countries:""}
 };
 var FALLBACK_FAQS=[
   {id:"f-1",q:"What do we need for online class?",a:"A phone/laptop, internet, and this website. No app install. Use Chrome. Allow camera + mic when joining classroom.",active:true},
   {id:"f-2",q:"How do we pay fees?",a:"Fee invoices appear inside your Parent/Student portal. Request cash payment there; staff confirms receipt and updates your account.",active:true},
-  {id:"f-3",q:"Can I choose male/female teacher?",a:"Yes — mention your preference in the account request. Female teachers available for kids & sisters.",active:true},
+  {id:"f-3",q:"Can I choose male/female teacher?",a:"You can request a male or female teacher. Assignment depends on the published teachers available for your course and schedule.",active:true},
   {id:"f-4",q:"How do parents monitor progress?",a:"The Parent portal shows Sabaq, Sabqi, Manzil, attendance and teacher notes, updated after every class.",active:true}
 ];
 var FALLBACK_STEPS=[
