@@ -4768,15 +4768,23 @@ window.saveStudentForm=async function(){
   try{
     var r=await rpc("saveReg",payload);
     cancelStudentEdit();
-    await loadStudents();
+    try{ await loadStudents(); }catch(refreshError){}
     if(window.trialPendingBookingId){
       var bookingId=window.trialPendingBookingId;
-      window.trialPendingBookingId="";
       switchAdminTab("home");
-      await loadRequests();
-      var studentField=$("tbs_"+bookingId);
-      if(studentField) studentField.value=r.id;
-      toast(r.existing?"Existing student admission linked to the trial request.":"Login-ready student admission created. Share any new temporary password privately.");
+      try{
+        await loadRequests();
+        var studentField=$("tbs_"+bookingId);
+        if(studentField){
+          studentField.value=r.id;
+          toast(r.existing?"Existing admission linked to the trial request.":"Login-ready admission created. Share any new temporary password privately.");
+        }else{
+          toast("Admission saved. Copy Student ID "+r.id+" into the trial request.");
+        }
+      }catch(refreshError){
+        toast("Admission saved. Student ID: "+r.id+". Enter it manually in the trial request.");
+      }
+      window.trialPendingBookingId="";
     }else{
       m.textContent="✓ Saved — Student ID "+r.id;
       toast("Student saved.");
