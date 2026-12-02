@@ -489,6 +489,13 @@ NQSocket.prototype.connect = function (room) {
   this._connect();
 };
 
+NQSocket.prototype.disconnect = function () {
+  this._queue = [];
+  var old = this._ws;
+  this._ws = null;
+  if (old) { try { old.close(); } catch (e) {} }
+};
+
 NQSocket.prototype.removeEventListener = function (type, cb) {
   var list = this._listeners[type] || [];
   var i = list.indexOf(cb);
