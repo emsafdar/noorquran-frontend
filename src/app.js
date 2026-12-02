@@ -4458,6 +4458,8 @@ window.loadQuizzes=async function(){
           "<span>Date of quiz: <b>"+esc(quizDate?fmtWhen(quizDate):"—")+"</b></span>"+
         "</div>"+
         "<div class='muted' style='font-size:11px;margin-top:4px'>Submitted: "+esc(a.ts?fmtWhen(a.ts):"—")+"</div>"+
+        (a.remarks?"<div style='margin-top:5px'><b>Teacher remarks:</b> "+esc(a.remarks)+"</div>":"")+
+        ((currentUser.role==="teacher"||currentUser.role==="admin")?"<div style='display:flex;gap:6px;margin-top:7px'><input id='quizRemark_"+a.id+"' placeholder='Teacher remarks (optional)' value='"+esc(a.remarks||"")+"' style='flex:1'><button class='btn line small' onclick=\"remarkAttemptUI('"+a.id+"')\">Save remarks</button></div>":"")+
       "</div>";
     }).join(""):"<span class='muted'>No graded quizzes yet. Student submissions appear here automatically.</span>";
     var draftHtml=draftQs.length?draftQs.map(function(q){ return quizCard(q,true); }).join(""):
@@ -4466,6 +4468,11 @@ window.loadQuizzes=async function(){
       quizGroupHtml("Draft Quizzes (not visible to students)",draftHtml);
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
   applyLang();
+};
+window.remarkAttemptUI=async function(id){
+  var el=$("quizRemark_"+id);
+  try{await rpc("remarkAttempt",authPayload({id:id,remarks:el?el.value:""}));toast("Quiz remarks saved.");loadQuizzes();}
+  catch(e){toast(friendlyErr(e));}
 };
 window.sendQuizUI=async function(qid){
   if(!confirm("Send this quiz to all students enrolled in its course?")) return;
