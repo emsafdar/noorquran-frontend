@@ -2793,3 +2793,176 @@ body.registration-mode #view-register>.card{border:1px solid #e8e5d9;box-shadow:
 @media(max-width:380px){
   .teacher-queue-card{flex-basis:216px;width:216px;grid-template-columns:72px minmax(0,1fr) 25px;gap:6px}
 }
+
+
+/* ---------- Focus-first live classroom ---------- */
+#view-classroom{max-width:1600px;margin-inline:auto}
+#view-classroom .classroom-focus{
+  display:grid;
+  grid-template-columns:minmax(0,1.8fr) minmax(270px,.72fr);
+  gap:12px;
+  align-items:stretch;
+  margin-top:10px!important;
+}
+#view-classroom .classroom-focus>.card{
+  min-width:0;
+  padding:13px;
+  border:1px solid #e3eae5;
+  border-radius:15px;
+  background:#fff;
+  box-shadow:0 4px 16px rgba(13,48,34,.055);
+}
+#view-classroom .classroom-focus>.card:first-child{display:flex;flex-direction:column}
+#view-classroom .videos{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+#view-classroom .video-tile{
+  min-width:0;
+  min-height:clamp(190px,32vh,390px);
+  border:1px solid #d9e2dc;
+  border-radius:13px;
+  background:#071b14;
+}
+#view-classroom .video-tile video{
+  width:100%;
+  height:clamp(190px,32vh,390px);
+  object-fit:cover;
+}
+#view-classroom .video-tile .nm{
+  left:9px;bottom:9px;
+  padding:5px 10px;
+  background:rgba(4,25,17,.78);
+  font-size:12px;font-weight:700;
+}
+#view-classroom .controls{
+  display:flex;align-items:center;gap:8px;
+  flex-wrap:wrap;margin:10px 0 7px;
+  padding:8px;
+  border:1px solid #e8eee9;
+  border-radius:12px;
+  background:#f7faf7;
+}
+#view-classroom .controls .btn{
+  min-height:40px;
+  padding:8px 13px;
+  border-radius:9px;
+  font-weight:700;
+}
+#view-classroom #muteBtn,#view-classroom #camBtn{min-width:112px}
+#view-classroom #peerStatus,
+#view-classroom #camStatus,
+#view-classroom #peerList{
+  display:inline-block;
+  width:auto;
+  margin:2px 8px 3px 0;
+  color:#65756b;
+  font-size:11px!important;
+  line-height:1.4;
+}
+#view-classroom .classroom-tabs{
+  position:sticky;top:0;z-index:5;
+  display:flex;gap:5px;
+  margin:10px 0 12px;
+  padding:5px;
+  border:1px solid #e5ece6;
+  border-radius:11px;
+  background:#f3f7f3;
+}
+#view-classroom .classroom-tabs button{
+  flex:1;min-width:0;
+  min-height:40px;
+  padding:8px 10px;
+  border:0;border-radius:8px;
+  background:transparent;
+  color:#53645a;
+  font-size:13px;font-weight:700;
+}
+#view-classroom .classroom-tabs button.active{
+  background:#07583b;color:#fff;
+  box-shadow:0 2px 7px rgba(7,88,59,.16);
+}
+#view-classroom #tab-quran,
+#view-classroom #tab-board,
+#view-classroom #tab-progress{min-width:0}
+#view-classroom #quranBrowseControls,
+#view-classroom #quranActionControls,
+#view-classroom #teacherReaderTools,
+#view-classroom #quranOptionsControls{
+  gap:6px!important;
+  margin-bottom:8px!important;
+  padding:7px;
+  border:1px solid #edf1ed;
+  border-radius:10px;
+  background:#fbfcfb;
+}
+#view-classroom #quranBrowseControls input{min-width:120px!important}
+#view-classroom #teacherReaderTools>span{font-size:11px!important}
+#view-classroom .quran-ar{
+  padding:16px 12px;
+  border-color:#e9dfb9;
+  background:#fffdf6;
+  font-size:clamp(22px,2.1vw,29px);
+  line-height:2.05;
+}
+#view-classroom .classroom-focus>.card:last-child{
+  display:flex;flex-direction:column;
+  min-height:0;
+}
+#view-classroom .class-chat-title{
+  margin:0 0 10px!important;
+  color:#173d2e;font-size:16px;
+}
+#view-classroom .chatbox{
+  flex:1 1 auto;
+  height:clamp(220px,48vh,520px);
+  min-height:180px;
+  border:1px solid #e5ece6;
+  border-radius:11px;
+  background:#fbfdfb;
+  padding:10px;
+}
+#view-classroom #chatInput{
+  min-width:0;min-height:42px;
+  border-radius:9px;
+}
+#view-classroom .classroom-focus>.card:last-child>div[style*="display:flex"]{
+  align-items:center;
+}
+#view-classroom .classroom-focus>.card:last-child .btn{
+  min-height:42px;min-width:58px;border-radius:9px;
+}
+#view-classroom .classroom-extra-title,
+#view-classroom .classroom-extra-list,
+#view-classroom .classroom-extra-help{display:none!important}
+#view-classroom #tab-progress label.f{margin-top:10px}
+#view-classroom #tab-progress input,
+#view-classroom #tab-progress textarea{border-radius:9px}
+#view-classroom #tab-progress textarea{min-height:72px}
+#view-classroom #tab-board canvas{max-height:42vh}
+@media(max-width:900px){
+  #view-classroom .classroom-focus{grid-template-columns:minmax(0,1fr)}
+  #view-classroom .chatbox{height:220px;min-height:160px}
+}
+@media(max-width:600px){
+  #view-classroom .classroom-focus{gap:9px;margin-top:8px!important}
+  #view-classroom .classroom-focus>.card{padding:9px;border-radius:12px}
+  #view-classroom .videos{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #view-classroom .video-tile,
+  #view-classroom .video-tile video{height:clamp(125px,27vw,190px);min-height:125px}
+  #view-classroom .controls{gap:6px;padding:6px;margin:8px 0}
+  #view-classroom .controls .btn{
+    flex:1 1 calc(50% - 6px);
+    min-width:0!important;min-height:44px;
+    padding:8px 6px;font-size:12px;
+  }
+  #view-classroom .classroom-tabs{margin:8px 0 10px}
+  #view-classroom .classroom-tabs button{min-height:42px;padding:7px 4px;font-size:12px}
+  #view-classroom #quranBrowseControls,
+  #view-classroom #quranActionControls,
+  #view-classroom #teacherReaderTools,
+  #view-classroom #quranOptionsControls{padding:6px}
+  #view-classroom #quranBrowseControls select{max-width:48%!important}
+  #view-classroom #quranOptionsControls label{font-size:11px!important}
+  #view-classroom .chatbox{height:180px;min-height:140px}
+}
