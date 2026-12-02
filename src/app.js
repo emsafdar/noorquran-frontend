@@ -312,9 +312,10 @@ window.switchTeacherTab=function(t){
     if(t==="materials"){ loadMaterials(); }
   }catch(e){}
 };
-window.switchParentTab=function(t){
+window.switchParentTab=function(t,childId){
   if(!PARENT_PANES[t]) t="children";
   currentParentTab=t;
+  if(t==="classes") window.parentScheduleStudentId=childId||"";
   var groupTip=$("groupClassTip"); if(groupTip) groupTip.classList.remove("hidden");
   var avIntro=$("avIntro"), avTitle=$("cardAvailability")&&$("cardAvailability").querySelector("h3");
   if(avTitle) avTitle.textContent="Availability & Class Timetable";
@@ -325,7 +326,7 @@ window.switchParentTab=function(t){
     if(!currentUser||currentUser.role!=="parent") return;
     if(t==="children") loadMyRegs();
     if(t==="availability") loadAvailability();
-    if(t==="classes") loadSchedule();
+    if(t==="classes") loadSchedule(childId||"");
     if(t==="homework") loadHw();
     if(t==="quizzes") loadQuizzes();
     if(t==="fees") loadFees();
@@ -4089,7 +4090,7 @@ window.requestLessonUI=async function(){
     loadSchedule(); toast(L.teacher?"Individual class booked.":"Request sent — staff will assign a teacher.");
   }catch(e){ m.textContent=friendlyErr(e); }
 };
-window.loadSchedule=async function(){
+window.loadSchedule=async function(selectedChildId){
   var box=$("schedList"); if(!box) return;
   if(!currentUser){ box.innerHTML=""; return; }
   box.innerHTML="<span class='spin'></span> Loading schedule...";
@@ -4098,6 +4099,10 @@ window.loadSchedule=async function(){
     var myRegs=await myRegList();
     var myIds={}; myRegs.forEach(function(g){ myIds[g.id]=1; });
     var lessons=(r.lessons||[]).filter(function(L){ return !lessonCancelled(L); });
+    var childFilter=String(selectedChildId||((currentUser.role==="parent"&&window.parentScheduleStudentId)||""));
+    if(currentUser.role==="parent"&&childFilter) lessons=lessons.filter(function(L){
+      return String(L.studentId||"")===childFilter||(L.students||[]).some(function(st){return String(st.studentId||"")===childFilter;});
+    });
     var formRegs=myRegs;
     if(currentUser.role==="teacher"&&!formRegs.length){
       var seenStudents={}; formRegs=[];
