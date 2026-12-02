@@ -593,7 +593,7 @@
       <div class="card" id="cardAdminUsers" style="margin-top:12px">
         <h3 style="margin-top:0">Users — approve logins &amp; assign roles</h3>
         <p class="muted" style="font-size:12px;margin:4px 0 0">Everyone is first a user — admins, teachers, students. Assign roles here.</p>
-        <div id="slotAdminUsers"><span class="muted">Loading…</span></div>
+        <div id="slotAdminUsers"></div>
       </div>
     </div>
     <div id="atab-courses" class="dash-pane hidden">
@@ -602,7 +602,7 @@
           <h3 style="margin:0;flex:1">Courses</h3>
           <button class="btn green small" onclick="toggleCourseForm()">+ Add Course</button>
         </div>
-        <div id="slotManage"><span class="muted">Loading…</span></div>
+        <div id="slotManage"></div>
       </div>
     </div>
     <div id="atab-reviews" class="dash-pane hidden">
@@ -745,7 +745,7 @@
       <div class="card" id="cardSitePages" style="margin-top:12px">
         <h3 style="margin:0">Legal Pages</h3>
         <p class="muted" style="font-size:12px;margin:4px 0 0">Plain text — blank line = new paragraph. Shown on the Legal page once saved.</p>
-        <div class="row2"><div><label class="f">Page</label><select id="pgSelect" onchange="fillPageForm()"></select></div><div><label class="f">Title</label><input id="pgTitle"></div></div>
+        <div class="row2"><div><label class="f">Page</label><select id="pgSelect" onchange="fillPageForm()"><option value="terms">Terms &amp; Conditions</option><option value="privacy">Privacy Policy</option><option value="refund">Fee &amp; Refund Policy</option></select></div><div><label class="f">Title</label><input id="pgTitle"></div></div>
         <div><label class="f">Body</label><textarea id="pgBody" rows="8"></textarea></div>
         <div style="display:flex;gap:8px;margin-top:8px;align-items:center"><button class="btn green small" onclick="savePageUI()">Save page</button><span id="pgMsg" class="muted"></span></div>
       </div>
@@ -957,7 +957,7 @@
         <h3 style="margin-top:0">Group Classes</h3>
         <p class="muted">Teachers can open a group halaqah: schedule with several seats and one shared Room ID — every student joins the same room and sees all videos. 1-on-1 classes work exactly as before.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn green small" onclick="goPortal();setTimeout(function(){var el=document.getElementById('scTitle');if(el){el.scrollIntoView();el.focus();}},450)">Schedule a group class</button><button class="btn line small" onclick="showView('classroom')">Open Classroom</button></div>
-        <p class="muted" style="font-size:12px;margin-top:8px">Tip: parents — pick a class with 👥 seats in Class Schedule and press Join.</p>
+        <p class="muted" id="groupClassTip" style="font-size:12px;margin-top:8px">Tip: parents — pick a class with 👥 seats in Class Schedule and press Join.</p>
       </div>
     </div>
     <div class="card" id="cardComplaint" style="margin-top:12px">
@@ -968,7 +968,7 @@
         <button class="btn line small" onclick="openFbModal('review')">★ Write a Review</button>
       </div>
       <div id="compForm" class="hidden">
-        <div class="row2"><div><label class="f">Type</label><select id="cpKind"><option value="feedback">Feedback / suggestion</option><option value="complaint">Complaint</option></select></div><div><label class="f">About (optional)</label><select id="cpAgainst"><option value="">General (to admin)</option></select></div></div>
+        <div class="row2"><div><label class="f">Type</label><select id="cpKind"><option value="feedback">Feedback / suggestion</option><option value="complaint">Complaint</option></select></div><div><label class="f">About (optional)</label><select id="cpAgainst"><option value="" selected>General (to admin)</option></select></div></div>
         <label class="f">Message</label><textarea id="cpText" rows="3" placeholder="Write clearly — what happened, when?"></textarea>
         <div style="margin-top:8px"><button class="btn green small" onclick="fileComplaintUI()">Send to admin</button> <span id="cpMsg" class="muted"></span></div>
       </div>
