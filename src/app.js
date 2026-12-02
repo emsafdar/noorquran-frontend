@@ -2726,7 +2726,7 @@ function renderAuth(){
   if($("matToggleBtn")) $("matToggleBtn").classList.toggle("hidden",!(teach||admin));
   if($("payAuth")) $("payAuth").textContent=hasAuth?(admin?"Add monthly salaries; mark paid when transferred.":"Your salary records are below."):"Login to see salary records.";
   if($("payForm")) $("payForm").classList.toggle("hidden",!admin);
-  if(hasAuth){ loadSchedule(); loadQuizzes(); loadHw(); loadMyCerts(); loadFees(); loadInbox(); loadComplaints(); loadMaterials(); loadStudentSelf(); if(isTeacher()){ loadPayrolls(); } if(currentUser&&currentUser.role==="teacher"){ loadTeacherOverview(); } if(isAdmin()){ loadRequests(); loadTodo(); loadTeacherPending(); loadTeacherProfileChanges(); loadStudents(); } fetchNotifs(); }
+  if(hasAuth){ loadSchedule(); loadQuizzes(); loadHw(); loadMyCerts(); loadFees(); loadInbox(); loadComplaints(); loadMaterials(); loadStudentSelf(); if(isTeacher()){ loadPayrolls(); } if(currentUser&&currentUser.role==="teacher"){ loadTeacherOverview(); } if(isAdmin()){ loadRequests(); loadTodo(); loadTeacherPending(); loadTeacherProfileChanges(); loadStudents(); } fetchNotifs(); refreshHeaderClassroomStatus(); }
   try{ applyClassroomRoleUI(); }catch(e){}
   applyLang();}
 window.openAddChild=function(){
