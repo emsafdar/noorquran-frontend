@@ -181,6 +181,7 @@ var PORTAL_CARDS={
 var PARENT_PANES={children:["cardParentKids"],availability:["cardAvailability"],classes:["cardSched","cardGroup"],homework:["cardHw"],quizzes:["cardQuiz"],fees:["cardFees"],certs:["cardCerts"],feedback:["cardComplaint"],materials:["cardMaterial"]};
 var STUDENT_PANES={home:["cardStudentSelf"],availability:["cardAvailability"],classes:["cardSched"],homework:["cardHw"],quizzes:["cardQuiz"],fees:["cardFees"],certs:["cardCerts"],feedback:["cardComplaint"],materials:["cardMaterial"]};
 var currentParentTab="children";
+var addChildMode=false;
 var currentStudentTab="home";
 function guardPortal(name){
   try{
@@ -2814,12 +2815,22 @@ function renderAuth(){
   applyLang();}
 window.openAddChild=function(){
   if(!currentUser||currentUser.role!=="parent"){toast("Please log in with your parent account.");return;}
+  addChildMode=true;
   showView("register");
   var family=document.querySelector('input[name="rgKind"][value="family"]');
   if(family) family.checked=true;
   regKindUI();
   if($("rgKidN")) $("rgKidN").value=1;
   regKidsUI();
+  var title=$("regTitle"), intro=$("regIntro"), count=$("regChildCount"), self=$("regSelf"), kindChoices=$("regKindChoices");
+  if(title) title.textContent="Add a child";
+  if(intro) intro.textContent="Add another child to your existing family account. Your parent login and account details will stay unchanged.";
+  if(count) count.classList.add("hidden");
+  if(self) self.classList.add("hidden");
+  if(kindChoices) kindChoices.classList.add("hidden");
+  var btn=$("rgBtnFam"); if(btn) btn.textContent="Add child to my account";
+  var done=$("rgDone"); if(done) done.classList.add("hidden");
+  var msg=$("rgFamMsg"); if(msg) msg.textContent="";
   window.scrollTo({top:0,behavior:"smooth"});
 };
 window.doSignup=async function(){
@@ -2829,6 +2840,7 @@ function regKind(){ var el=document.querySelector('input[name="rgKind"]:checked'
 window.regKindUI=function(){
   var kind=regKind();
   var s=$("regSelf"), f=$("regFamily"); if(!s||!f) return;
+  if(addChildMode){s.classList.add("hidden");f.classList.remove("hidden");return;}
   s.classList.toggle("hidden",kind!=="self"); f.classList.toggle("hidden",kind!=="family");
   if(kind==="family"){
     var attached=currentUser&&currentUser.role==="parent";
@@ -2929,6 +2941,15 @@ window.familySignupUI=async function(){
     }
     if(fm) fm.textContent="";
     if(!made.length){ fail("rgFamMsg",errs[0]||"Could not create children."); return; }
+    if(addChildMode){
+      addChildMode=false;
+      var added=made[0];
+      showView("parent");
+      switchParentTab("children");
+      if(typeof window.loadMyRegs==="function") await window.loadMyRegs();
+      toast("Child added: "+(added.name||kids[0].name)+" · Student ID: "+(added.id||"created"));
+      return;
+    }
     showSummary("✓ <b>Family accounts ready!</b> You are logged in as parent ("+esc(currentUser.email||currentUser.name)+").<br>"+
       made.map(function(s){ return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'><b>"+esc(s.name)+"</b> <span class='muted'>"+esc(s.course)+"</span><br><span class='muted'>Student ID: <b>"+esc(s.id)+"</b>. Choose a package in Availability.</span></div>"; }).join("")+
       (errs.length?"<span class='muted'>Not created: "+esc(errs.join("; "))+"</span>":""));
