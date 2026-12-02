@@ -5690,9 +5690,9 @@ window.loadMyCerts=async function(){
     var r=await rpc("myCerts",authPayload({}));
     var rows=(r&&r.certs)||[];
     if(!rows.length){ box.innerHTML="<span class='muted'>No finalized course results have been published yet.</span>"; return; }
-    box.innerHTML="<div class='table-wrap'><table class='data-table'><thead><tr><th>Child / Student</th><th>Course</th><th>Result</th><th>Certificate</th></tr></thead><tbody>"+
+    box.innerHTML="<div class='table-wrap results-table-wrap'><table class='data-table results-table'><thead><tr><th>Child / Student</th><th>Course</th><th>Final result</th><th>Certificate</th></tr></thead><tbody>"+
       rows.map(function(c){
-        return "<tr><td><b>"+esc(c.studentName||"")+"</b></td><td>"+esc(c.course||"—")+"</td><td>Completed</td><td><button type='button' class='btn line small' onclick='viewCertUI("+JSON.stringify(String(c.code||""))+")'>View / Download</button></td></tr>";
+        return "<tr><td data-label='Child / Student'><span class='result-student-name'>"+esc(c.studentName||"—")+"</span></td><td data-label='Course'><span class='result-course-name'>"+esc(c.course||"—")+"</span></td><td data-label='Final result'><span class='result-status'>✓ Completed</span></td><td data-label='Certificate'><button type='button' class='btn line small result-certificate-btn' onclick='viewCertUI("+JSON.stringify(String(c.code||""))+")'>View / Download</button></td></tr>";
       }).join("")+"</tbody></table></div>";
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
 };
