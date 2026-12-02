@@ -49,8 +49,8 @@ nav.mainnav{margin-left:0}
 .lang-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
 .lang-globe{width:15px;height:15px;display:block;flex:0 0 auto}
 .acct-wrap{display:flex;align-items:center;gap:8px}
-.acct-welcome{color:#e8edf2;font-size:12px;font-weight:500;white-space:nowrap;display:flex;flex-direction:column;line-height:1.2;align-items:flex-end}
-.acct-welcome b{font-size:13px;font-weight:700;color:#fff}
+.acct-welcome{color:#52645a;font-size:12px;font-weight:500;white-space:nowrap;display:flex;flex-direction:column;line-height:1.2;align-items:flex-end}
+.acct-welcome b{font-size:13px;font-weight:700;color:#123126}
 .top-auth{display:flex;align-items:center;gap:8px}
 .top-auth-btn{
   border:0;background:#f5c84e;color:#14170f;
@@ -423,7 +423,9 @@ body.portal-mode #bellBadge{
 body.portal-mode .top-actions .btn.line{
   color:#e2e8f0;border-color:rgba(255,255,255,.22);background:transparent;border-radius:8px;
 }
-body.portal-mode .top-actions .btn.line:hover{background:rgba(255,255,255,.09);color:#fff}
+body.portal-mode .top-actions .btn.line:hover{background:#edf4ee;color:#07583b}
+body.portal-mode #notifPanel .btn.line{color:#07583b;border-color:#cbded1;background:#fff}
+body.portal-mode #notifPanel .btn.line:hover{background:#edf4ee;color:#064a35}
 body.portal-mode .acct-welcome{display:none!important}
 body.portal-mode .avatar-btn{border-color:rgba(255,255,255,.25)}
 body.portal-mode .notif-panel{
@@ -1105,6 +1107,8 @@ body.portal-mode .modal-box{
 
 /* Portal Chat Dock */
 body.portal-mode .chat-dock{right:20px;bottom:20px;z-index:130}
+body.portal-mode.chat-open .chat-fab{display:none!important}
+body.portal-mode .toast{right:82px;max-width:min(360px,calc(100vw - 110px))}
 body.portal-mode .chat-fab{
   width:50px;height:50px;
   border:2px solid rgba(255,255,255,.7);
@@ -1222,24 +1226,16 @@ body.portal-mode .chat-drawer-head{
   .dash-nav .nav-ico{width:auto}
   .dash-nav .nav-sub{margin-left:0;padding:4px 4px 6px;border-left:0}
   .dash-nav .nav-sub button{justify-content:center;padding:7px 4px;font-size:11px}
-  .dash-sidebar:hover,.dash-sidebar:focus-within{width:240px;box-shadow:6px 0 26px rgba(0,0,0,.28)}
-  .dash-sidebar:hover .dash-nav,.dash-sidebar:focus-within .dash-nav{padding:12px 10px}
+  .dash-sidebar:hover{width:240px;box-shadow:6px 0 26px rgba(0,0,0,.28)}
+  .dash-sidebar:hover .dash-nav{padding:12px 10px}
   .dash-sidebar:hover .dash-nav button,
-  .dash-sidebar:focus-within .dash-nav button,
-  .dash-sidebar:hover .nav-group-toggle,
-  .dash-sidebar:focus-within .nav-group-toggle{justify-content:flex-start;padding:9px 12px}
-  .dash-sidebar:hover .dash-nav .nav-lbl,
-  .dash-sidebar:focus-within .dash-nav .nav-lbl{display:block}
-  .dash-sidebar:hover .nav-group-toggle .nav-caret,
-  .dash-sidebar:focus-within .nav-group-toggle .nav-caret{display:inline-flex}
-  .dash-sidebar:hover .dash-nav .pill,
-  .dash-sidebar:focus-within .dash-nav .pill{display:inline-flex}
-  .dash-sidebar:hover .dash-nav .nav-ico,
-  .dash-sidebar:focus-within .dash-nav .nav-ico{width:20px}
-  .dash-sidebar:hover .nav-sub,
-  .dash-sidebar:focus-within .nav-sub{margin-left:20px;padding:2px 0 2px 12px;border-left:1px solid rgba(255,255,255,.12)}
-  .dash-sidebar:hover .nav-sub button,
-  .dash-sidebar:focus-within .nav-sub button{justify-content:flex-start;padding:7px 10px;font-size:12.5px}
+  .dash-sidebar:hover .nav-group-toggle{justify-content:flex-start;padding:9px 12px}
+  .dash-sidebar:hover .dash-nav .nav-lbl{display:block}
+  .dash-sidebar:hover .nav-group-toggle .nav-caret{display:inline-flex}
+  .dash-sidebar:hover .dash-nav .pill{display:inline-flex}
+  .dash-sidebar:hover .dash-nav .nav-ico{width:20px}
+  .dash-sidebar:hover .nav-sub{margin-left:20px;padding:2px 0 2px 12px;border-left:1px solid rgba(255,255,255,.12)}
+  .dash-sidebar:hover .nav-sub button{justify-content:flex-start;padding:7px 10px;font-size:12.5px}
   .dash-main{padding:18px 14px 26px}
   .dash-head h2{font-size:20px}
 }
@@ -1253,6 +1249,10 @@ body.portal-mode .chat-drawer-head{
   .st-hero-title{font-size:23px}
   .st-next-meta{grid-template-columns:1fr}
   .dash-main{padding:14px 10px 22px}
+  .dash-main .table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .dash-main .table{min-width:560px}
+  body.portal-mode .notif-wrap{margin-right:5px}
+  body.portal-mode #bellBadge{right:-5px;top:-5px}
   .dash-head{flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:14px}
   .portal-foot{grid-template-columns:1fr;justify-items:center;text-align:center;padding:16px 0 6px;gap:13px}
   .pf-left,.pf-mid,.pf-right{width:auto;justify-self:center;justify-content:center}
@@ -1260,6 +1260,7 @@ body.portal-mode .chat-drawer-head{
   .pf-brand-copy{align-items:center}
   .pf-base{grid-column:auto;justify-content:center;width:100%}
   body.portal-mode .chat-dock{right:10px;bottom:10px}
+  body.portal-mode .toast{right:70px;bottom:16px;max-width:calc(100vw - 86px)}
   body.portal-mode .chat-drawer{width:calc(100vw - 20px);max-height:calc(100vh - 90px)}
 }
 @media(max-width:560px){
