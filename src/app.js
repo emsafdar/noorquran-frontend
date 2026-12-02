@@ -1447,7 +1447,13 @@ function applyClassroomRoleUI(){
   if(progTab) progTab.classList.toggle("hidden",!!isStudent);
   if(progBtn) progBtn.classList.toggle("hidden",!!isStudent);
   ["syncAyahBtn","ptrBtn","bookPageBtn","shareScreenBtn","teacherReaderTools"].forEach(function(id){ var el=$(id); if(el) el.classList.toggle("hidden",!!isReadOnly); });
-  if(isParent){ ["micBtn","camBtn","screenBtn","chatInput","chatSendBtn"].forEach(function(id){var el=$(id);if(el)el.classList.add("hidden");}); }
+  if(isParent){
+    var controls=document.querySelector(".controls"); if(controls) controls.classList.add("hidden");
+    var chatInput=$("chatInput"); if(chatInput&&chatInput.parentElement) chatInput.parentElement.classList.add("hidden");
+    var chatCard=chatInput&&chatInput.closest(".card"); if(chatCard) chatCard.classList.add("hidden");
+    var boardTab=document.querySelector('[data-tab="board"]'); if(boardTab) boardTab.classList.add("hidden");
+    var boardPane=$("tab-board"); if(boardPane) boardPane.classList.add("hidden");
+  }
   if(isStudent){ try{ switchTab("quran"); }catch(e){} }
 }
 window.joinClass=async function(){
