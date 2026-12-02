@@ -2469,6 +2469,7 @@ function friendlyErr(e){
   if (/group_full/i.test(msg)) return "This group class has reached its seat limit.";
   if (/student_selection_required/i.test(msg)) return "Choose which child is attending this group class so the correct attendance is recorded.";
   if (/student_not_in_lesson/i.test(msg)) return "The selected child is not enrolled in this class. Refresh the schedule and choose an enrolled child.";
+  if (/bad_attendance/i.test(msg)) return "Enter a valid whole-number attendance count.";
   if (/package_required/i.test(msg)) return "Please select a package or create a custom package.";
   if (/failed to fetch|networkerror/i.test(msg)) return "Network error. Please check your connection and try again.";
   if (/unauthorized|auth_required|token/i.test(msg)) return "Please log in again.";
