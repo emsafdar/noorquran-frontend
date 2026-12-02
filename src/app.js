@@ -274,6 +274,10 @@ window.switchAdminTab=function(t){
     b.classList.toggle("active",b.getAttribute("data-adtab")===t);
   });
   var ug=document.getElementById("adminUsersGroup"); if(ug){ if(["teachers","students"].indexOf(t)>-1) ug.classList.add("open"); else ug.classList.remove("open"); }
+  var adminNav=$("adminDashNav"); if(adminNav) adminNav.querySelectorAll("button[data-adtab]").forEach(function(b){ var label=b.querySelector(".nav-lbl"); if(label){ b.setAttribute("aria-label",label.textContent.trim()); b.setAttribute("title",label.textContent.trim()); } });
+  var avIntro=$("avIntro"), avTitle=$("cardAvailability")&&$("cardAvailability").querySelector("h3"), groupTip=$("groupClassTip");
+  if(t==="classes"){ if(avIntro) avIntro.textContent="Review availability requests and class scheduling details. Use the class list below to manage scheduled sessions."; if(avTitle) avTitle.textContent="Availability Requests & Class Timetable"; }
+  if(groupTip) groupTip.classList.add("hidden");
   if(t==="home"&&isAdmin()){ loadTodo(); loadRequests(); }
   if(t==="teachers"&&isAdmin()){ loadCatalog().then(function(){ renderMgr(); }); loadTeacherPending(); loadTeacherProfileChanges(); }
   if(t==="users"&&isAdmin()) loadAdminUsers();
@@ -302,7 +306,12 @@ window.switchTeacherTab=function(t){
   }
   document.querySelectorAll('#view-teacher [data-ttab]').forEach(function(b){
     b.classList.toggle("active",b.getAttribute("data-ttab")===t);
+    var label=b.querySelector(".nav-lbl"); if(label){ b.setAttribute("aria-label",label.textContent.trim()); b.setAttribute("title",label.textContent.trim()); }
   });
+  var avIntro=$("avIntro"), avTitle=$("cardAvailability")&&$("cardAvailability").querySelector("h3"), groupTip=$("groupClassTip");
+  if(t==="availability"){ if(avTitle) avTitle.textContent="Your Teaching Availability"; if(avIntro) avIntro.textContent="Review open class requests for your assigned courses and mark the times you are available to teach."; }
+  if(t==="classes"){ if(avTitle) avTitle.textContent="Your Class Timetable"; if(avIntro) avIntro.textContent="Review your upcoming classes and scheduled sessions. Class assignments are managed by the admin."; }
+  if(groupTip) groupTip.classList.add("hidden");
   try{
     var isT=isTeacher();
     if(!isT) return;
@@ -361,8 +370,8 @@ window.scrollTodo=function(id){ var el=document.getElementById(id); if(el) el.sc
 function layoutPortal(name){
   if(!portalMoved){
     portalMoved=true;
-    var au=$("adminUsersWrap"), sa=$("slotAdminUsers"); if(au&&sa) sa.appendChild(au);
-    var mw=$("manageWrap"), sm=$("slotManage"); if(mw&&sm) sm.appendChild(mw);
+    var au=$("adminUsersWrap"), sa=$("slotAdminUsers"); if(au&&sa){ sa.textContent=""; sa.appendChild(au); }
+    var mw=$("manageWrap"), sm=$("slotManage"); if(mw&&sm){ sm.textContent=""; sm.appendChild(mw); }
   }
   if(name==="admin"){
     try{
@@ -2250,6 +2259,9 @@ function syncHomeHeaderActions(){
 }
 function renderAuth(){
   var out=$("authLoggedOut"), inn=$("authLoggedIn"), who=$("authWho"), adm=$("adminUsersWrap");
+  var accountTitle=$("accountCard")&&$("accountCard").querySelector("h3");
+  if(accountTitle) accountTitle.textContent=currentUser?"Your account":"Login to your account";
+  var siteSettings=$("siteSettingsWrap"); if(siteSettings) siteSettings.classList.toggle("hidden",!!currentUser);
   renderNav();
   try{ updateTrialVisibility(); }catch(e){}
   try{
@@ -2279,6 +2291,8 @@ function renderAuth(){
     if(adm) adm.classList.add("hidden");
     var top=$("acctTop"); if(top) top.textContent="Login";
     try{ closeTopMenus(); }catch(e){}
+    ["aLoginEmail","aLoginPw","aFgEmail","aFgCode","aFgPw","aChOld","aChNew"].forEach(function(id){ var el=$(id); if(el) el.value=""; });
+    ["aLoginMsg","aFgMsg","aChMsg"].forEach(function(id){ var el=$(id); if(el) el.textContent=""; });
 
     try{ var pg1=$("acctPageNotifs"); if(pg1) pg1.innerHTML="<span class='muted'>Login to see notifications.</span>"; }catch(e2){}
   }
