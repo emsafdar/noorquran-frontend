@@ -1893,7 +1893,7 @@ window.loadMyRegs=async function(){
   box.innerHTML="<span class='spin'></span> Loading children...";
   try{
     var r=await rpc("myRegs",authPayload({})), regs=r.regs||[];
-    if(!regs.length){box.innerHTML="<span class='muted'>No children are registered on this account yet.</span>";return;}
+    if(!regs.length){box.innerHTML="<div style='display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px'><h3 style='margin:0'>My Children</h3><button class='btn green' type='button' onclick='openAddChild()'>+ Add Child</button></div><span class='muted'>No children are registered on this account yet.</span>";return;}
     var lessons=[];
     try{
       var lr=await rpc("listLessons",authPayload({from:Date.now()-7*86400000,to:Date.now()+90*86400000}));
@@ -1902,7 +1902,7 @@ window.loadMyRegs=async function(){
         return !lessonCancelled(L)&&["scheduled","live"].indexOf(status)>=0&&Number(L.startTs||0)>=Date.now();
       });
     }catch(scheduleErr){ lessons=null; }
-    box.innerHTML="<div class='table-scroll'><table class='table'><thead><tr><th>Child name</th><th>Student ID</th><th>Course</th><th>Assigned teacher</th><th></th></tr></thead><tbody>"+
+    box.innerHTML="<div style='display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px'><h3 style='margin:0'>My Children</h3><button class='btn green' type='button' onclick='openAddChild()'>+ Add Child</button></div><div class='table-scroll'><table class='table'><thead><tr><th>Child name</th><th>Student ID</th><th>Course</th><th>Assigned teacher</th><th></th></tr></thead><tbody>"+
       regs.map(function(x){
         var hasScheduled=lessons===null?true:lessons.some(function(L){
           if(String(L.studentId||"")===String(x.id)) return true;
