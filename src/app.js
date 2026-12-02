@@ -1275,6 +1275,11 @@ function sendSync(data){
 function onServerMsg(raw){
   var m=null; try{ m=JSON.parse(typeof raw==="string"?raw:new TextDecoder().decode(raw)); }catch(e){ return; }
   if(!m||!m.kind) return;
+  if(m.kind==="error"&&m.error==="child_not_in_class"){
+    toast(m.message||"Select your own child who is enrolled in this class.");
+    try{leaveClass();}catch(e){}
+    return;
+  }
   if(m.kind==="roster"){
     if(m.you) myId=String(m.you).slice(0,32);
     (m.members||[]).forEach(function(p){ if(p&&p.id) peerNames[p.id]=((p.name||"Peer")+" ("+(p.role||"")+")"); });
@@ -1362,7 +1367,8 @@ window.classDebug={onServerMsg:onServerMsg,showPeerPointer:showPeerPointer,apply
 function doJoinSend(){
   if(roomJoined||!socket||!socketOpen||!currentRoom) return;
   try{
-    socket.send(JSON.stringify({t:"join",room:currentRoom,clientId:myId,name:$("cName").value||"Guest",role:currentRole}));
+    socket.send(JSON.stringify({t:"join",room:currentRoom,clientId:myId,name:$("cName").value||"Guest",role:currentRole,
+      studentId:(currentUser&&currentUser.role==="parent")?pendingStudentId:""}));
     roomJoined=true;
   }catch(e){}
 }
@@ -1451,6 +1457,10 @@ window.parentObserveSelected=function(){
 };
 window.observeRoom=function(roomShort){
   leaveClass();
+  if(currentUser&&currentUser.role==="parent"){
+    var childSelect=$("parentLiveChild");
+    pendingStudentId=childSelect?childSelect.value:"";
+  }
   var cr=$("cRoom"); if(cr) cr.value=roomShort;
   var role=$("cRole"); if(role) role.value="observer";
   if($("cName")&&!$("cName").value&&currentUser) $("cName").value=currentUser.name;
