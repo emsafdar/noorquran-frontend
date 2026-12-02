@@ -241,11 +241,11 @@
           <label class="f">Teacher note</label><textarea id="progressNote" rows="2" placeholder="MashaAllah, good Makharij. Practice noon sakinah."></textarea>
           <div style="margin-top:8px"><button class="btn green small" onclick="saveProgress()">Save Progress</button> <span id="progressMsg" class="muted"></span></div>
           <hr style="margin:12px 0;border:0;border-top:1px solid var(--line)">
-          <h4>Required before ending this class</h4>
+          <h4>After the class ends</h4>
           <label class="f">Class progress report *</label><textarea id="classProgressReport" rows="3" placeholder="What the student learned and how they performed today"></textarea>
           <label class="f">Homework details *</label><textarea id="classHomeworkDetail" rows="3" placeholder="Specific homework for the student(s) in this class"></textarea>
           <label class="f">Additional teacher remarks (optional)</label><textarea id="classTeacherRemarks" rows="2" placeholder="Any additional guidance for the parent"></textarea>
-          <button class="btn green small" onclick="endCurrentClass()">Submit report &amp; homework, then end class</button> <span id="endClassMsg" class="muted"></span>
+          <button class="btn green small" onclick="submitClassReport()">Submit report &amp; assign homework</button> <span id="endClassMsg" class="muted"></span>
         </div>
       </div>
       <div class="card">
@@ -1221,6 +1221,6 @@
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
 <script src="src/config.js?v=flow-fixes-2026-12-02-v35"></script>
-<script src="src/app.js?v=remove-classroom-join-panel-2026-12-03-v1"></script>
+<script src="src/app.js?v=automatic-class-timing-2026-12-03-v1"></script>
 </body>
 </html>
