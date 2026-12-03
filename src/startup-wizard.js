@@ -14,7 +14,7 @@
     ["review", "Review & launch"]
   ];
   var state = { step: 0, draft: {}, completed: [], cleanup: [], status: "not_started", busy: false };
-  var saveTimer = null, opened = false, lastToken = "", importPassword = "";
+  var saveTimer = null, opened = false, lastToken = "", importPassword = "", saveQueue = Promise.resolve();
   function el(id) { return document.getElementById(id); }
   function token() { try { return localStorage.getItem("nq_token") || ""; } catch (_) { return ""; } }
   function request(method, path, body) {
@@ -141,11 +141,14 @@
   }
   function saveDraft() {
     if (!token()) return Promise.resolve();
-    collect();
-    say("nqStartupSaveState", "Saving progress…");
-    return request("PATCH", "/api/startup-setup/", { currentStep: steps[state.step][0], completedSteps: state.completed, data: state.draft })
-      .then(function () { say("nqStartupSaveState", "Saved securely • " + new Date().toLocaleTimeString()); })
-      .catch(function (e) { say("nqStartupSaveState", "Could not save: " + e.message, true); });
+    saveQueue = saveQueue.then(function () {
+      collect();
+      say("nqStartupSaveState", "Saving progress…");
+      return request("PATCH", "/api/startup-setup/", { currentStep: steps[state.step][0], completedSteps: state.completed, data: state.draft })
+        .then(function () { say("nqStartupSaveState", "Saved securely • " + new Date().toLocaleTimeString()); })
+        .catch(function (e) { say("nqStartupSaveState", "Could not save: " + e.message, true); });
+    });
+    return saveQueue;
   }
   function openWizard(manual) {
     ensureUI();
@@ -266,23 +269,28 @@
   }
   function createCatalog(kind) {
     collect();
-    var d = state.draft.catalog || {}, jobs = [];
-    if (kind === "courses") {
-      (d.courses || "").split(/\r?\n/).forEach(function (line) {
-        if (!line.trim()) return;
-        var p = line.split("|").map(function (x) { return x.trim(); });
-        jobs.push(request("POST", "/api/courses/", { name: p[0], desc: p[1] || "", level: p[2] || "", dur: p[3] || "", active: true }));
-      });
-      return Promise.all(jobs);
-    }
-    var pkgs = (d.packages || "").split(/\r?\n/).filter(function (x) { return x.trim(); });
-    return pkgs.reduce(function (promise, line) {
-      return promise.then(function () {
-        var p = line.split("|").map(function (x) { return x.trim(); });
-        var price = Number(p[1] || 0), mins = Number(p[4] || 30);
-        return request("POST", "/api/packages/", { name: p[0], price: isFinite(price) ? price : 0, course: p[2] || "", days: p[3] || "", durationMin: isFinite(mins) ? mins : 30, active: true });
-      });
-    }, Promise.resolve());
+    var d = state.draft.catalog || {};
+    var path = kind === "courses" ? "/api/courses/" : "/api/packages/";
+    return request("GET", path).then(function (existing) {
+      var list = Array.isArray(existing) ? existing : (existing.courses || existing.packages || []);
+      var known = {};
+      list.forEach(function (x) { known[String(x.name || "").trim().toLowerCase()] = true; });
+      var lines = (kind === "courses" ? d.courses : d.packages || "").split(/\r?\n/).filter(function (x) { return x.trim(); });
+      return lines.reduce(function (promise, line) {
+        return promise.then(function () {
+          var p = line.split("|").map(function (x) { return x.trim(); });
+          if (!p[0] || known[p[0].toLowerCase()]) return Promise.resolve();
+          var payload;
+          if (kind === "courses") payload = { name: p[0], desc: p[1] || "", level: p[2] || "", dur: p[3] || "", active: true };
+          else {
+            var price = Number(p[1] || 0), mins = Number(p[4] || 30);
+            payload = { name: p[0], price: isFinite(price) ? price : 0, course: p[2] || "", days: p[3] || "", durationMin: isFinite(mins) ? mins : 30, active: true };
+          }
+          known[p[0].toLowerCase()] = true;
+          return request("POST", path, payload);
+        });
+      }, Promise.resolve());
+    });
   }
   var oldNext = next;
   next = function () {
