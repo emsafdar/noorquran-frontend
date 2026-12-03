@@ -25,6 +25,7 @@ jobs:
         run: |
           node --check src/config.js
           node --check src/app.js
+          node --check src/startup-wizard.js
       - name: Verify mobile viewport and responsive breakpoints
         run: |
           python - <<'PY'
