@@ -231,7 +231,7 @@
       var f = file.files && file.files[0]; if (!f) return;
       el(key === "teachers" ? "nqTeacherFileName" : "nqStudentFileName");
       var reader = new FileReader();
-      reader.onload = function () { rows = parseCSV(String(reader.result || "")); preview.textContent = rows.length + " rows detected. First row: " + Object.keys(rows[0] || {}).join(", "); };
+      reader.onload = function () { rows = parseCSV(String(reader.result || "")); preview.textContent = rows.length + " rows detected. Columns: " + Object.keys(rows[0] || {}).join(", ") + (rows[0] ? " • Sample: " + Object.keys(rows[0]).slice(0, 4).map(function (k) { return k + "=" + rows[0][k]; }).join(" | ") : ""); };
       reader.readAsText(f);
     };
     el("nqRosterImport").onclick = function () {
@@ -253,7 +253,7 @@
       });
       say("nqRosterStatus", "Importing…");
       request("POST", "/api/startup-setup/", { action: "import_roster", role: key === "teachers" ? "teacher" : "student", password: val("nqImportPassword"), users: users })
-        .then(function (r) { say("nqRosterStatus", "Created " + r.created + ", skipped " + r.skipped + ", errors " + (r.errors || []).length + "."); })
+        .then(function (r) { say("nqRosterStatus", "Created " + r.created + ", skipped " + r.skipped + ". Row errors: " + JSON.stringify(r.errors || [])); })
         .catch(function (e) { say("nqRosterStatus", e.message, true); });
     };
   }
