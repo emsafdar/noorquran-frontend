@@ -3695,9 +3695,10 @@ function applyLang(){
 }
 
 /* ---------- notifications ----------
-   Header bell panel: opens only on click, shows unread first (max 6),
-   and keeps older/read items behind an explicit "View all" toggle. */
+   Only important account, class, progress, payment and support events appear here.
+   Dashboard action queues remain in their dedicated dashboard sections. */
 var notifTimer=null, notifShowAll=false, notifAll=[];
+var IMPORTANT_NOTIFICATION_KINDS=["approval","admission","lesson","progress","complaint","fee","lesson_paid","certificate"];
 function nqAgo(ts){
   var sec=Math.max(0,Math.floor((Date.now()-(+ts||0))/1000));
   if(sec<60) return "now";
@@ -3713,22 +3714,21 @@ window.toggleNotifShowAll=function(){
 function renderNotifList(){
   var box=$("notifList"), more=$("notifMoreBtn"), count=$("notifPanelCount");
   if(!box) return;
-  var all=notifAll||[];
+  var all=(notifAll||[]).filter(function(n){return IMPORTANT_NOTIFICATION_KINDS.indexOf(String(n.kind||""))>=0;});
   var unread=all.filter(function(n){ return !n.read; });
   var src=notifShowAll?all:unread;
   var limit=notifShowAll?30:6;
   var shown=src.slice(0,limit);
   if(!shown.length){
-    box.innerHTML="<div class='hn-empty muted'>"+(notifShowAll?"No notifications yet.":"All caught up — nothing unread.")+"</div>";
+    box.innerHTML="<div class='hn-empty muted'>"+(notifShowAll?"No important notifications yet.":"You're all caught up.")+"</div>";
   }else{
     box.innerHTML=shown.map(function(n){
-      var kind=String(n.kind||"notice");
-      return "<div class='hn-item"+(!n.read?" unread":"")+"' title='"+esc(n.text||"")+"' onclick=\"handleNotifClick('"+esc(n.id)+"','"+esc(kind)+"')\">"+
-        "<span class='hn-kind'>"+esc(kind)+"</span>"+
+      var kind=String(n.kind||"notice"), id=String(n.id||"").replace(/[^A-Za-z0-9_-]/g,"");
+      return "<button type='button' class='hn-item"+(!n.read?" unread":"")+"' onclick=\"handleNotifClick('"+id+"')\" aria-label='Open "+esc(kind)+": "+esc(n.text||"")+"'>"+
+        "<span class='hn-item-head'><span class='hn-kind'>"+esc(kind.replace(/_/g," "))+"</span><span class='hn-time'>"+nqAgo(n.ts)+"</span></span>"+
         "<span class='hn-text'>"+esc(n.text||"")+"</span>"+
-        "<span class='hn-time'>"+nqAgo(n.ts)+"</span>"+
-      "</div>";
-    }).join("")+((src.length>limit)?"<div class='hn-empty muted'>Showing "+limit+" of "+src.length+" — use View all for more.</div>":"");
+      "</button>";
+    }).join("")+((src.length>limit)?"<div class='hn-empty muted'>Showing "+limit+" of "+src.length+".</div>":"");
   }
   if(more){
     more.classList.toggle("hidden",!all.length);
@@ -3763,9 +3763,25 @@ async function fetchNotifs(){
 window.markOneRead=async function(id){
   try{ await rpc("markNotifRead",authPayload({id:id})); fetchNotifs(); }catch(e){}
 };
-window.handleNotifClick=function(id,kind){
+window.handleNotifClick=function(id){
+  var item=(notifAll||[]).find(function(n){return String(n.id)===String(id);});
+  if(!item)return;
+  var kind=String(item.kind||""), role=currentUser&&currentUser.role, dest={};
+  if(kind==="approval"||kind==="admission") dest={view:role==="admin"?"admin":role==="teacher"?"teacher":role==="student"?"student":"parent",tab:"home"};
+  else if(kind==="lesson") dest={view:role==="admin"?"admin":role==="teacher"?"teacher":role==="student"?"student":"parent",tab:"classes"};
+  else if(kind==="progress") dest={view:role==="parent"?"parent":role==="student"?"student":role==="teacher"?"teacher":"admin",tab:role==="parent"?"children":role==="student"?"home":role==="teacher"?"students":"students"};
+  else if(kind==="fee"||kind==="lesson_paid") dest={view:role==="admin"?"admin":role==="teacher"?"teacher":role==="student"?"student":"parent",tab:role==="admin"?"finance":"fees"};
+  else if(kind==="complaint") dest={view:role==="admin"?"admin":role==="teacher"?"teacher":role==="student"?"student":"parent",tab:"feedback"};
+  else if(kind==="certificate") dest={view:role==="admin"?"admin":role==="student"?"student":"parent",tab:role==="admin"?"certificates":"certs"};
+  closeTopMenus();
+  if(dest.view){
+    showView(dest.view);
+    if(role==="admin") switchAdminTab(dest.tab);
+    else if(role==="teacher") switchTeacherTab(dest.tab);
+    else if(role==="student") switchStudentTab(dest.tab);
+    else if(role==="parent") switchParentTab(dest.tab);
+  }
   markOneRead(id);
-  if(kind==="class_reminder") openClassroomHeader();
 };
 /* Background refresh must never overwrite work in progress. */
 function nqFormState(el){
