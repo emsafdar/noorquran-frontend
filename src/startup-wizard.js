@@ -275,7 +275,7 @@
       var list = Array.isArray(existing) ? existing : (existing.courses || existing.packages || []);
       var known = {};
       list.forEach(function (x) { known[String(x.name || "").trim().toLowerCase()] = true; });
-      var lines = (kind === "courses" ? d.courses : d.packages || "").split(/\r?\n/).filter(function (x) { return x.trim(); });
+      var lines = (kind === "courses" ? (d.courses || "") : (d.packages || "")).split(/\r?\n/).filter(function (x) { return x.trim(); });
       return lines.reduce(function (promise, line) {
         return promise.then(function () {
           var p = line.split("|").map(function (x) { return x.trim(); });
