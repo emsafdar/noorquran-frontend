@@ -107,7 +107,7 @@ async function http(method, path, body, query) {
     res = await fetch(url, {
       method: method,
       headers: headers,
-      body: (method === "GET" || method === "HEAD") ? undefined : JSON.stringify(body || {})
+      body: (method === "GET" || method === "HEAD") ? undefined : JSON.stringify(bodySansToken(body))
     });
   } catch (e) {
     throw new Error("Server offline (cannot reach " + (apiBase() || "same origin") + ").");
@@ -134,10 +134,11 @@ function get(path, o, pick) {
   }
   return http("GET", path, null, q);
 }
-function post(path, o) { return http("POST", path, bodySansToken(o)); }
-function put(path, o) { return http("PUT", path, bodySansToken(o)); }
-function patch(path, o) { return http("PATCH", path, bodySansToken(o)); }
-function del(path, o) { return http("DELETE", path, bodySansToken(o)); }
+/* Keep the token available to http() for the Authorization header; strip it only from the JSON payload. */
+function post(path, o) { return http("POST", path, o); }
+function put(path, o) { return http("PUT", path, o); }
+function patch(path, o) { return http("PATCH", path, o); }
+function del(path, o) { return http("DELETE", path, o); }
 
 /* Wrap a bare DRF object/array into the old {ok, key} shape. */
 function wrap(key, p) {
