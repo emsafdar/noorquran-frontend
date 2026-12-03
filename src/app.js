@@ -5153,6 +5153,51 @@ window.loadFees=async function(){
     var regs=await myRegList();
     var r=await rpc("listInvoices",authPayload({}));
     var teach=isTeacher();
+    if(isAdmin()){
+      var regMap={}, allRegs=[], offset=0;
+      for(var page=0;page<10;page++){
+        var pageRegs=await rpc("listRegs",authPayload({limit:80,offset:offset}));
+        var batch=pageRegs.regs||[];
+        allRegs=allRegs.concat(batch);
+        if(batch.length<80) break;
+        offset+=batch.length;
+      }
+      allRegs.forEach(function(g){ regMap[String(g.id||g.studentId||"")]=g; });
+      var adminRows=[];
+      (r.invoices||[]).forEach(function(v){
+        var sid=String(v.studentId||"");
+        var g=regMap[sid]||{};
+        var paid=v.status==="paid";
+        var dueDate=v.dueTs?new Date(v.dueTs).toLocaleDateString():"—";
+        var paidDate=paid&&v.paidAt?new Date(v.paidAt).toLocaleDateString():"—";
+        var packageName=v.packageName||v.package||g.packageName||g.package||"—";
+        var actions=(!paid?"<button class='btn green small' onclick='markPaidUI(&quot;"+esc(v.id)+"&quot;)'>Confirm cash received</button> ":"")+
+          "<button class='btn line small' onclick='delInvoiceUI(&quot;"+esc(v.id)+"&quot;)'>Delete</button>";
+        adminRows.push("<tr>"+
+          "<td data-label='Student'><b>"+esc(g.studentName||"—")+"</b><small>"+esc(sid||"—")+"</small></td>"+
+          "<td data-label='Course & package'>"+esc(g.course||"—")+"<small>"+esc(packageName)+"</small></td>"+
+          "<td data-label='Total fee'><b>$"+esc(String(v.amount||0))+"</b></td>"+
+          "<td data-label='Paid fee'><b>"+(paid?"$"+esc(String(v.amount||0)):"$0")+"</b><small>"+(paid?"Paid":"Unpaid")+"</small></td>"+
+          "<td data-label='Due date'>"+dueDate+(v.status!=="paid"&&v.dueTs&&v.dueTs<Date.now()?"<small class='fee-overdue'>Overdue</small>":"")+"</td>"+
+          "<td data-label='Payment date'>"+paidDate+(v.method?"<small>"+esc(v.method)+"</small>":"")+"</td>"+
+          "<td data-label='Actions' class='admin-fee-actions'>"+actions+"</td></tr>");
+      });
+      allRegs.forEach(function(g){
+        var sid=String(g.id||g.studentId||"");
+        if(!(r.invoices||[]).some(function(v){return String(v.studentId||"")===sid;})){
+          adminRows.push("<tr><td data-label='Student'><b>"+esc(g.studentName||"—")+"</b><small>"+esc(sid)+"</small></td>"+
+            "<td data-label='Course & package'>"+esc(g.course||"—")+"<small>"+esc(g.packageName||g.package||"—")+"</small></td>"+
+            "<td data-label='Total fee'>—</td><td data-label='Paid fee'>—</td><td data-label='Due date'>—</td><td data-label='Payment date'>—</td><td data-label='Actions'><span class='muted'>No invoice</span></td></tr>");
+        }
+      });
+      if(tot){
+        var unpaidTotal=(r.invoices||[]).filter(function(v){return v.status!=="paid";}).reduce(function(s,v){return s+(+v.amount||0);},0);
+        var paidTotal=(r.invoices||[]).filter(function(v){return v.status==="paid";}).reduce(function(s,v){return s+(+v.amount||0);},0);
+        tot.innerHTML="Collected: <b style='color:var(--green)'>$"+paidTotal+"</b> · Outstanding: <b style='color:#a00'>$"+unpaidTotal+"</b>";
+      }
+      box.innerHTML="<div class='admin-fee-table-wrap'><table class='admin-fee-table'><thead><tr><th>Student name / ID</th><th>Course / package</th><th>Total fee</th><th>Paid fee</th><th>Due date</th><th>Payment date</th><th>Actions</th></tr></thead><tbody>"+(adminRows.join("")||"<tr><td colspan='7'>No student fee records yet.</td></tr>")+"</tbody></table></div>";
+      return;
+    }
     if(currentUser.role==="parent"&&regs.length){
       var dueP=r.invoices.filter(function(v){return v.status!=="paid";}).reduce(function(s,v){return s+(Number(v.amount)||0);},0);
       var paidP=r.invoices.filter(function(v){return v.status==="paid";}).reduce(function(s,v){return s+(Number(v.amount)||0);},0);
