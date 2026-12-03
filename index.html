@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Noor-E-Quran — Learn Quran Online</title>
 <meta name="description" content="Online Quran teaching platform: qualified male & female teachers, Noorani Qaida, Nazra, Hifz, Tajweed.">
-<link rel="stylesheet" href="src/styles.css?v=teacher-three-record-tabs-2026-12-03-v1">
+<link rel="stylesheet" href="src/styles.css?v=compact-quran-controls-2026-12-03-v1">
 </head>
 <body class="home-mode public-mode">
 
@@ -217,10 +217,34 @@
         <div class="muted" id="peerList" style="font-size:12px"></div>
         <div class="tabs classroom-tabs" aria-label="Class tools"><button data-tab="quran" class="active" onclick="switchTab('quran')">Quran</button><button data-tab="board" onclick="switchTab('board')">Whiteboard</button><button data-tab="progress" id="tabBtnProgress" onclick="switchTab('progress')">Lesson notes</button></div>
         <div id="tab-quran">
-          <div id="quranBrowseControls" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><input id="surahSearch" placeholder="Search surah (e.g. Yasin, 36, Mulk)..." style="flex:1;min-width:180px"><select id="surahSel" style="max-width:260px"></select></div>
-          <div id="quranActionControls" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><button class="btn line small" onclick="prevAyah()">◀ Prev</button><button class="btn line small" onclick="nextAyah()">Next ▶</button><button class="btn line small" id="ayahAudioBtn" onclick="playAyahAudio()">▶ Listen</button><label class="muted" style="font-size:12px"><input type="checkbox" id="showTrans" checked style="width:auto"> translation</label><span class="muted" id="surahInfo" style="font-size:12px"></span></div>
-          <div id="teacherReaderTools" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><button class="btn line small" id="bookPageBtn" onclick="toggleBookPage()">📖 Book page: off</button><button class="btn line small" id="ptrBtn" onclick="togglePointer()">👆 Pointer: off</button><span class="muted" style="font-size:12px">Teacher clicks an ayah to point + highlight it for the student.</span></div>
-          <div id="quranOptionsControls" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center"><label class="muted" style="font-size:12px">Voice <select id="reciterSel" style="max-width:170px"><option value="Alafasy_128kbps">Mishary Alafasy</option><option value="Husary_128kbps">Mahmoud Al-Husary</option><option value="Minshawy_Murattal_128kbps">Al-Minshawi</option></select></label><label class="muted" style="font-size:12px">Speed <select id="speedSel" style="max-width:90px"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option></select></label><label class="muted" style="font-size:12px"><input type="checkbox" id="autoPlayChk" checked style="width:auto"> auto-play</label><label class="muted" style="font-size:12px"><input type="checkbox" id="loopAyahChk" style="width:auto"> loop ayah</label><button class="btn line small" onclick="speakTranslation()">🔊 Read translation</button></div>
+          <div id="quranBrowseControls" class="quran-browse-compact">
+            <input id="surahSearch" placeholder="Find surah…" aria-label="Search surah">
+            <select id="surahSel" aria-label="Select surah"></select>
+          </div>
+          <div id="quranActionControls" class="quran-action-compact">
+            <button class="btn line small" onclick="prevAyah()" aria-label="Previous ayah">◀</button>
+            <button class="btn green small" id="ayahAudioBtn" onclick="playAyahAudio()">▶ Listen</button>
+            <button class="btn line small" onclick="nextAyah()" aria-label="Next ayah">▶</button>
+            <label class="quran-translation-toggle"><input type="checkbox" id="showTrans" checked> Translation</label>
+            <span class="muted" id="surahInfo"></span>
+          </div>
+          <details class="quran-more-controls">
+            <summary>More controls <span>Reciter, speed, repeat &amp; teacher tools</span></summary>
+            <div class="quran-more-content">
+              <div id="teacherReaderTools">
+                <button class="btn line small" id="bookPageBtn" onclick="toggleBookPage()">📖 Book page: off</button>
+                <button class="btn line small" id="ptrBtn" onclick="togglePointer()">👆 Pointer: off</button>
+                <span class="muted">Click an ayah to point and highlight it for the student.</span>
+              </div>
+              <div id="quranOptionsControls">
+                <label>Voice <select id="reciterSel"><option value="Alafasy_128kbps">Mishary Alafasy</option><option value="Husary_128kbps">Mahmoud Al-Husary</option><option value="Minshawy_Murattal_128kbps">Al-Minshawi</option></select></label>
+                <label>Speed <select id="speedSel"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option></select></label>
+                <label><input type="checkbox" id="autoPlayChk" checked> Auto-play</label>
+                <label><input type="checkbox" id="loopAyahChk"> Repeat ayah</label>
+                <button class="btn line small" onclick="speakTranslation()">🔊 Read translation</button>
+              </div>
+            </div>
+          </details>
           <div id="quranStatus" class="muted" style="font-size:12px;margin-bottom:6px"></div>
           <div class="muted" id="voiceStatus" style="font-size:12px;margin-bottom:6px">🎙 Teacher voice is live through the mic (unmute to speak). Recitation voice plays the current ayah.</div>
           <div id="bookWrap" style="position:relative"><div class="quran-ar" id="quranBox"></div><div id="ownPointer" class="book-ptr hidden">👆<span class="plabel">you</span></div><div id="peerPointer" class="book-ptr peer hidden">👆<span class="plabel">teacher</span></div></div>
@@ -1238,6 +1262,6 @@
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
 <script src="src/config.js?v=flow-fixes-2026-12-02-v35"></script>
-<script src="src/app.js?v=teacher-three-record-tabs-2026-12-03-v1"></script>
+<script src="src/app.js?v=compact-quran-controls-2026-12-03-v1"></script>
 </body>
 </html>
