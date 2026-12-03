@@ -54,14 +54,15 @@
   function setVal(id, value) { var n = el(id); if (n && value != null) n.value = value; }
   function collect() {
     var d = state.draft;
-    d.identity = { name: val("nqSiteName"), tagline: val("nqTagline"), logoUrl: val("nqLogoUrl") };
-    d.contact = { whatsapp: val("nqWhatsApp"), phone: val("nqPhone"), email: val("nqEmail"), address: val("nqAddress"), facebook: val("nqFacebook"), instagram: val("nqInstagram"), youtube: val("nqYouTube"), tiktok: val("nqTikTok") };
-    d.imports = d.imports || {};
-    d.imports.teacherFileName = val("nqTeacherFileName");
-    d.imports.studentFileName = val("nqStudentFileName");
-    d.catalog = { courses: val("nqCourses"), packages: val("nqPackages") };
-    importPassword = val("nqImportPassword");
-    d.legal = { privacy: val("nqPrivacy"), terms: val("nqTerms"), refund: val("nqRefund"), privacyAttachmentUrl: val("nqPrivacyAttachment"), termsAttachmentUrl: val("nqTermsAttachment") };
+    d.identity = d.identity || {};
+    [["nqSiteName","name"],["nqTagline","tagline"],["nqLogoUrl","logoUrl"]].forEach(function (p) { if (el(p[0])) d.identity[p[1]] = val(p[0]); });
+    d.contact = d.contact || {};
+    [["nqWhatsApp","whatsapp"],["nqPhone","phone"],["nqEmail","email"],["nqAddress","address"],["nqFacebook","facebook"],["nqInstagram","instagram"],["nqYouTube","youtube"],["nqTikTok","tiktok"]].forEach(function (p) { if (el(p[0])) d.contact[p[1]] = val(p[0]); });
+    d.catalog = d.catalog || {};
+    [["nqCourses","courses"],["nqPackages","packages"]].forEach(function (p) { if (el(p[0])) d.catalog[p[1]] = val(p[0]); });
+    if (el("nqImportPassword")) importPassword = val("nqImportPassword");
+    d.legal = d.legal || {};
+    [["nqPrivacy","privacy"],["nqTerms","terms"],["nqRefund","refund"],["nqPrivacyAttachment","privacyAttachmentUrl"],["nqTermsAttachment","termsAttachmentUrl"]].forEach(function (p) { if (el(p[0])) d.legal[p[1]] = val(p[0]); });
     return d;
   }
   function hydrate() {
@@ -253,11 +254,12 @@
     var d = state.draft, i = d.identity || {}, c = d.contact || {}, l = d.legal || {};
     return request("PUT", "/api/settings/", {
       site: { brand: i.name || "", tagline: i.tagline || "" },
-      contact: { whatsapp: c.whatsapp || "", display: c.phone || "", facebook: c.facebook || "", instagram: c.instagram || "", youtube: c.youtube || "" }
+      contact: { whatsapp: c.whatsapp || "", display: c.phone || "", email: c.email || "", address: c.address || "", facebook: c.facebook || "", instagram: c.instagram || "", youtube: c.youtube || "", tiktok: c.tiktok || "" },
+      site: { brand: i.name || "", tagline: i.tagline || "", logoUrl: i.logoUrl || "" }
     }).then(function () {
       var jobs = [];
-      if (l.privacy) jobs.push(request("PUT", "/api/pages/privacy/", { title: "Privacy Policy", body: l.privacy }));
-      if (l.terms) jobs.push(request("PUT", "/api/pages/terms/", { title: "Terms & Conditions", body: l.terms }));
+      if (l.privacy) jobs.push(request("PUT", "/api/pages/privacy/", { title: "Privacy Policy", body: l.privacy, attachment_url: l.privacyAttachmentUrl || "" }));
+      if (l.terms) jobs.push(request("PUT", "/api/pages/terms/", { title: "Terms & Conditions", body: l.terms, attachment_url: l.termsAttachmentUrl || "" }));
       if (l.refund) jobs.push(request("PUT", "/api/pages/refund/", { title: "Fee & Refund Policy", body: l.refund }));
       return Promise.all(jobs);
     });
