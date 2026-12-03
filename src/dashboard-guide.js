@@ -12,7 +12,7 @@
       ["Check your day", "Open Home for your teaching overview and pending items. Your scheduled classes appear in Classes.", "home"],
       ["Read the class signals", "Open the classroom schedule to see your traffic lights: 🔴 Red means scheduled for later. 🟡 Yellow means starting soon — get ready. 🟢 Green means the scheduled class window is open and Start class is enabled.", "classroom"],
       ["Start the lesson", "When the signal turns green, press Start class. The classroom opens with the assigned student and room. If it is red or yellow, wait until the scheduled start time.", "classroom"],
-      ["Record the lesson", "After teaching, mark attendance, save the lesson record, then send progress and homework to parents.", "classes"]
+      ["Record the lesson", "After teaching, use the classroom report controls to mark attendance, save the lesson record and send progress or homework to parents.", "classroom"]
     ],
     student: [
       ["Check your dashboard", "Home gives you a quick view of your learning and account information.", "home"],
@@ -97,7 +97,10 @@
   }
   function installReplayButton(role) {
     var nav = document.getElementById(role + "DashNav");
-    if (!nav || document.getElementById("nqGuideReplayButton")) return;
+    if (!nav) return;
+    var oldButton = document.getElementById("nqGuideReplayButton");
+    if (oldButton && oldButton.parentNode === nav) return;
+    if (oldButton) oldButton.remove();
     var button = document.createElement("button");
     button.type = "button";
     button.id = "nqGuideReplayButton";
