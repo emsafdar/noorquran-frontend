@@ -3012,3 +3012,13 @@ body.class-chat-open{overflow:hidden}
  #view-classroom .class-chat-drawer .chatbox{min-height:120px}
 }
 @media(prefers-reduced-motion:reduce){#view-classroom .class-chat-drawer{transition:none}}
+
+
+/* Teacher lesson workflow: compact three-step records */
+#view-classroom .teacher-record-workspace{margin-top:12px}
+#view-classroom .teacher-record-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 12px;padding:5px;background:#f1f5f2;border:1px solid #e1e9e3;border-radius:12px}
+#view-classroom .teacher-record-tabs button{min-width:0;padding:10px 8px;border:0;border-radius:8px;background:transparent;color:#52635a;font-weight:650;font-size:13px;cursor:pointer}
+#view-classroom .teacher-record-tabs button.active{background:#fff;color:#075b3c;box-shadow:0 1px 5px rgba(15,45,30,.12)}
+#view-classroom .teacher-record-pane{padding:2px 1px}
+#view-classroom .teacher-record-pane.hidden{display:none!important}
+@media(max-width:600px){#view-classroom .teacher-record-tabs{gap:4px;padding:4px}#view-classroom .teacher-record-tabs button{font-size:11px;line-height:1.25;padding:9px 4px}}
