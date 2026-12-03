@@ -1026,17 +1026,25 @@
     </div>
     <div class="card" id="cardComplaint" style="margin-top:12px">
       <h3 style="margin-top:0">Feedback &amp; Complaints</h3>
-      <div id="compAuth" class="muted" style="font-size:13px">Login to send feedback or complain to admin.</div>
-      <div id="compModalBtns" class="hidden" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-        <button class="btn green small" onclick="openFbModal('feedback')">✉ Send Feedback</button>
-        <button class="btn line small" onclick="openFbModal('review')">★ Write a Review</button>
+      <div id="compAuth" class="muted" style="font-size:13px">Share feedback or submit a complaint separately.</div>
+      <div class="row" style="gap:8px;margin:8px 0;flex-wrap:wrap">
+        <div id="compModalBtns" class="hidden" style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn green small" onclick="openFbModal('feedback')">✉ Send Feedback</button>
+          <button class="btn line small" onclick="openFbModal('review')">★ Write a Review</button>
+        </div>
+        <button class="btn line small" id="openComplaintBtn" onclick="openComplaintForm()">＋ Submit Complaint</button>
       </div>
-      <div id="compForm" class="hidden">
-        <div class="row2"><div><label class="f">Type</label><select id="cpKind"><option value="feedback">Feedback / suggestion</option><option value="complaint">Complaint</option></select></div><div><label class="f">About (optional)</label><select id="cpAgainst"><option value="" selected>General (to admin)</option></select></div></div>
-        <label class="f">Message</label><textarea id="cpText" rows="3" placeholder="Write clearly — what happened, when?"></textarea>
-        <div style="margin-top:8px"><button class="btn green small" onclick="fileComplaintUI()">Send to admin</button> <span id="cpMsg" class="muted"></span></div>
+      <div id="compForm" class="hidden" style="border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0">
+        <b>New complaint</b>
+        <input id="cpKind" type="hidden" value="complaint">
+        <label class="f">About (optional)</label><select id="cpAgainst"><option value="" selected>General (to admin)</option></select>
+        <label class="f">What happened?</label><textarea id="cpText" rows="3" placeholder="Describe the issue clearly, including when it happened."></textarea>
+        <div style="margin-top:8px"><button class="btn green small" onclick="fileComplaintUI()">Submit Complaint</button> <button class="btn line small" onclick="document.getElementById('compForm').classList.add('hidden')">Cancel</button> <span id="cpMsg" class="muted"></span></div>
       </div>
-      <div id="compList" style="margin-top:8px"></div>
+      <div class="row2" style="align-items:start;margin-top:12px">
+        <section><h4 style="margin:0 0 6px">Feedback</h4><div id="compFeedbackList"></div></section>
+        <section><h4 style="margin:0 0 6px">Complaints</h4><div id="compComplaintList"></div></section>
+      </div>
     </div>
     <div class="card" id="cardMaterial" style="margin-top:12px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -1262,6 +1270,6 @@
 <!-- API/WS hosts are defined once in src/config.js. Set window.NQ_API_BASE /
      window.NQ_WS_BASE in a snippet above that script only when deploying a fork. -->
 <script src="src/config.js?v=complaint-auth-forwarding-2026-12-03-v2"></script>
-<script src="src/app.js?v=admin-student-fee-table-2026-12-03-v1"></script>
+<script src="src/app.js?v=separate-feedback-complaints-2026-12-03-v1"></script>
 </body>
 </html>
