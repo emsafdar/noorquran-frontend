@@ -5344,7 +5344,7 @@ window.loadComplaints=async function(){
     var me=currentUser, admin=isAdmin()||!!currentUser.is_staff||currentUser.role==="staff";
     box.innerHTML=r.complaints.map(function(c){
       var canReply=admin||(c.againstUid===me.id);
-      var cid=String(c.id||"").replace(/[^A-Za-z0-9_-]/g,"");
+      var cid=String(c.id||"").replace(/^CP-/i,"").replace(/[^0-9]/g,"");
       return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
         "<b>"+esc(c.kind==="feedback"?"Feedback":"Complaint")+"</b> <span class='pill "+(c.status==="resolved"?"paid":"pending")+"'>"+esc(String(c.status||"open").toUpperCase())+"</span><br>"+
         "<span class='muted'>From "+esc(c.fromName)+(c.againstName?" • about "+esc(c.againstName):"")+" • "+(c.ts?new Date(c.ts).toLocaleString():"")+"</span><br>"+
