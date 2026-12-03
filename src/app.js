@@ -1717,7 +1717,7 @@ function applyClassroomRoleUI(){
     var boardPane=$("tab-board"); if(boardPane) boardPane.classList.add("hidden");
   }
   if(isStudent){ try{ switchTab("quran"); }catch(e){} }
-  if(isTeacher){ try{ switchTab("quran"); switchTeacherRecordTab("attendance"); }catch(e){} }
+  if(isTeacher){ try{ switchTab("progress"); switchTeacherRecordTab("attendance"); }catch(e){} }
 }
 var teacherQueueRefreshTimer=null;
 window.loadTeacherClassQueue=async function(){
