@@ -3057,3 +3057,42 @@ body.class-chat-open{overflow:hidden}
 .admin-fee-table td small{display:block;margin-top:3px;color:var(--muted,#68756d);font-size:11px;white-space:normal}
 .admin-fee-table .admin-fee-actions{white-space:normal;min-width:190px}
 .admin-fee-table .admin-fee-actions .btn{margin:2px 3px 2px 0}
+
+
+/* Role-based quick dashboard guide */
+.nq-guide-overlay{display:none;position:fixed;inset:0;z-index:10080;background:rgba(7,22,15,.62);padding:16px;align-items:center;justify-content:center}
+.nq-guide-overlay.open{display:flex}
+.nq-guide-card{width:min(520px,100%);max-height:min(720px,92vh);overflow:auto;padding:22px;border:1px solid #e1e9e3;border-radius:18px;background:#fff;box-shadow:0 24px 90px rgba(0,0,0,.24);color:#173d2e}
+.nq-guide-top{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
+.nq-guide-eyebrow{font-size:10px;font-weight:800;letter-spacing:.13em;color:#8a742d}
+.nq-guide-top h2{margin:5px 0 4px;font-size:23px;line-height:1.2;color:#173d2e}
+.nq-guide-count{font-size:12px;color:#738077}
+.nq-guide-close{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:50%;background:#f1f5f2;color:#345444;font-size:24px;line-height:1;cursor:pointer}
+.nq-guide-progress{height:5px;margin:17px 0 20px;border-radius:8px;background:#edf2ee;overflow:hidden}
+.nq-guide-progress span{display:block;height:100%;width:25%;border-radius:8px;background:#0b7652;transition:width .2s}
+.nq-guide-content{display:flex;gap:14px;min-height:160px;align-items:flex-start}
+.nq-guide-number{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:#eaf5ee;color:#0b7652;font-size:16px;font-weight:800}
+.nq-guide-copy{min-width:0}
+.nq-guide-copy h3{margin:1px 0 8px;font-size:18px;color:#183e2f}
+.nq-guide-copy p{margin:0 0 15px;color:#5e7166;font-size:14px;line-height:1.65}
+.nq-guide-actions{display:flex;align-items:center;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid #edf1ed}
+.nq-guide-spacer{flex:1}
+.nq-guide-actions button:disabled{opacity:.45;cursor:not-allowed}
+.nq-guide-foot{margin-top:12px;color:#859087;font-size:11px;line-height:1.5}
+.nq-guide-nav-button{display:flex!important;align-items:center;gap:12px;width:100%;padding:10px 13px;border:0;border-radius:10px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.nq-guide-nav-button:hover{background:rgba(11,107,79,.08)}
+.nq-guide-nav-button .nav-ico{display:grid;place-items:center;width:22px;height:22px;font-size:19px}
+.teacher-queue-legend{display:flex;align-items:center;gap:13px;flex-wrap:wrap;padding:7px 10px;margin:0 0 5px;border:1px solid #e6ebe8;border-radius:9px;background:#fff;color:#64736a;font-size:10px}
+.teacher-queue-legend>b{color:#284b3a;font-size:11px;margin-right:2px}
+.signal-key{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.signal-key i,.teacher-queue-signal{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d84b4b;box-shadow:0 0 0 3px rgba(216,75,75,.1)}
+.signal-key.yellow i{background:#d99b20;box-shadow:0 0 0 3px rgba(217,155,32,.12)}
+.signal-key.green i{background:#23965e;box-shadow:0 0 0 3px rgba(35,150,94,.12)}
+.teacher-queue-power{display:flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:104px;height:29px;padding:0 9px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap}
+.teacher-queue-power-label{line-height:1}
+.teacher-queue-power .teacher-queue-signal{width:8px;height:8px;background:currentColor;box-shadow:none}
+.teacher-queue-power.upcoming .teacher-queue-signal{background:#fff}
+.teacher-queue-power.soon .teacher-queue-signal{background:#fff}
+.teacher-queue-power.live .teacher-queue-signal{background:#fff}
+@media(max-width:700px){.teacher-queue-power{min-width:95px;width:auto;height:28px;padding:0 7px;font-size:9px}.teacher-queue-legend{gap:8px;padding:6px 8px}.teacher-queue-legend>b{width:100%}}
+@media(max-width:520px){.nq-guide-card{padding:18px;border-radius:15px}.nq-guide-top h2{font-size:20px}.nq-guide-actions{flex-wrap:wrap}.nq-guide-actions #nqGuideSkip{order:3}.nq-guide-spacer{flex:1}}
