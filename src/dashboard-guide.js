@@ -10,8 +10,8 @@
     ],
     teacher: [
       ["Check your day", "Open Home for your teaching overview and pending items. Your scheduled classes appear in Classes.", "home"],
-      ["Read the class signals", "🔴 Red means scheduled for later. 🟡 Yellow means starting soon — get ready. 🟢 Green means the scheduled class window is open and Start class is enabled.", "classes"],
-      ["Start the lesson", "When the signal turns green, press Start class. The classroom opens with the assigned student and room. If it is red or yellow, wait until the scheduled start time.", "classes"],
+      ["Read the class signals", "Open the classroom schedule to see your traffic lights: 🔴 Red means scheduled for later. 🟡 Yellow means starting soon — get ready. 🟢 Green means the scheduled class window is open and Start class is enabled.", "classroom"],
+      ["Start the lesson", "When the signal turns green, press Start class. The classroom opens with the assigned student and room. If it is red or yellow, wait until the scheduled start time.", "classroom"],
       ["Record the lesson", "After teaching, mark attendance, save the lesson record, then send progress and homework to parents.", "classes"]
     ],
     student: [
@@ -71,7 +71,8 @@
   function goTo(tab) {
     var role = state.role;
     try {
-      if (role === "admin" && window.switchAdminTab) window.switchAdminTab(tab);
+      if (tab === "classroom" && window.showView) window.showView("classroom");
+      else if (role === "admin" && window.switchAdminTab) window.switchAdminTab(tab);
       else if (role === "teacher" && window.switchTeacherTab) window.switchTeacherTab(tab);
       else if (role === "student" && window.switchStudentTab) window.switchStudentTab(tab);
       else if (role === "parent" && window.switchParentTab) window.switchParentTab(tab);
