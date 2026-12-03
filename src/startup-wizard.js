@@ -266,8 +266,8 @@
       site: { brand: i.name || "", tagline: i.tagline || "", logoUrl: i.logoUrl || "" }
     }).then(function () {
       var jobs = [];
-      if (l.privacy) jobs.push(request("PUT", "/api/pages/privacy/", { title: "Privacy Policy", body: l.privacy, attachment_url: l.privacyAttachmentUrl || "" }));
-      if (l.terms) jobs.push(request("PUT", "/api/pages/terms/", { title: "Terms & Conditions", body: l.terms, attachment_url: l.termsAttachmentUrl || "" }));
+      if (l.privacy || l.privacyAttachmentUrl) jobs.push(request("PUT", "/api/pages/privacy/", { title: "Privacy Policy", body: l.privacy, attachment_url: l.privacyAttachmentUrl || "" }));
+      if (l.terms || l.termsAttachmentUrl) jobs.push(request("PUT", "/api/pages/terms/", { title: "Terms & Conditions", body: l.terms, attachment_url: l.termsAttachmentUrl || "" }));
       if (l.refund) jobs.push(request("PUT", "/api/pages/refund/", { title: "Fee & Refund Policy", body: l.refund }));
       return Promise.all(jobs);
     });
