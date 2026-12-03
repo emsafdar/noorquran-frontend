@@ -907,7 +907,7 @@ function renderSite(){
     if(!p.custom) return;
     var map={terms:"legalTerms",privacy:"legalPrivacy",refund:"legalRefund"};
     var host=$(map[p.id]); if(!host) return;
-    host.innerHTML="<h2 style='margin-top:0'>"+esc(p.title||"")+"</h2>"+pageBodyHTML(p.body);
+    var attachment=safeUrl(p.attachment_url); host.innerHTML="<h2 style='margin-top:0'>"+esc(p.title||"")+"</h2>"+pageBodyHTML(p.body)+(attachment?"<p><a href='"+esc(attachment)+"' target='_blank' rel='noopener noreferrer'>View attached document</a></p>":"");
   });
   var c=SETTINGS.contact||{};
   var digits=String(c.whatsapp||"").replace(/\D/g,"");
