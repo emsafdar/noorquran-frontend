@@ -144,19 +144,28 @@
     saveTimer = setTimeout(saveDraft, 500);
   }
   function saveDraft() {
-    if (!token()) return Promise.resolve();
-    saveQueue = saveQueue.then(function () {
+    if (!token()) return Promise.reject(new Error("Please sign in again. Your session token is missing."));
+    /* Recover the queue after a failed request, but propagate this save's error
+       so navigation never pretends unsaved progress was stored. */
+    saveQueue = saveQueue.catch(function () {}).then(function () {
       collect();
       say("nqStartupSaveState", "Saving progress…");
-      return request("PATCH", "/api/startup-setup/", { currentStep: steps[state.step][0], completedSteps: state.completed, data: state.draft })
-        .then(function () { say("nqStartupSaveState", "Saved securely • " + new Date().toLocaleTimeString()); })
-        .catch(function (e) { say("nqStartupSaveState", "Could not save: " + e.message, true); });
+      return request("PATCH", "/api/startup-setup/", { currentStep: steps[state.step][0], completedSteps: state.completed, data: state.draft });
+    }).then(function () {
+      say("nqStartupSaveState", "Saved securely • " + new Date().toLocaleTimeString());
+    }).catch(function (e) {
+      say("nqStartupSaveState", "Could not save: " + e.message, true);
+      throw e;
     });
     return saveQueue;
   }
   function openWizard(manual) {
     ensureUI();
-    if (!token()) return;
+    if (!token()) {
+      alert("Your session has expired. Please sign in as an administrator and open the wizard again.");
+      return;
+    }
+    say("nqStartupSaveState", "Loading setup progress…");
     request("GET", "/api/startup-setup/").then(function (r) {
       state.status = r.status || "not_started";
       state.draft = r.data || {};
@@ -168,23 +177,45 @@
       el("nqStartupModal").style.display = "block";
       render();
       if (manual) say("nqStartupSaveState", "Progress loaded from the server.");
-    }).catch(function () {});
+    }).catch(function (e) {
+      var message = e && e.message ? e.message : "Unknown server error";
+      say("nqStartupSaveState", "Could not load startup setup: " + message, true);
+      if (/404/.test(message)) {
+        alert("The startup setup API is missing from the deployed backend (404). The backend must be redeployed from the latest main branch. Your saved setup data has not been changed.");
+      } else if (/401|403/.test(message)) {
+        alert("Access denied. Please sign in again with an administrator account.");
+      } else {
+        alert("Could not open the startup wizard: " + message);
+      }
+    });
   }
-  function closeWizard() { collect(); saveDraft().finally(function () { el("nqStartupModal").style.display = "none"; opened = false; }); }
+  function closeWizard() {
+    collect();
+    saveDraft().catch(function (e) {
+      alert("Your progress could not be saved: " + e.message);
+    }).finally(function () {
+      el("nqStartupModal").style.display = "none";
+      opened = false;
+    });
+  }
   function next() {
     collect();
     var key = steps[state.step][0];
     if (key === "identity" && !(state.draft.identity && state.draft.identity.name)) { alert("Please enter the website name."); return; }
     if (state.completed.indexOf(key) < 0) state.completed.push(key);
     saveDraft().then(function () {
-      if (state.step < steps.length - 1) { state.step++; render(); saveDraft(); }
-      else {
-        if (!confirm("Finish the NoorQuran startup wizard? You can reopen it from Settings.")) return;
-        request("POST", "/api/startup-setup/", { action: "complete" }).then(function () {
-          state.status = "completed"; el("nqStartupModal").style.display = "none"; opened = false;
-          alert("Startup setup completed. You can reopen the wizard from Admin → Settings.");
-        }).catch(function (e) { alert("Could not finish setup: " + e.message); });
+      if (state.step < steps.length - 1) {
+        state.step++;
+        render();
+        return saveDraft();
       }
+      if (!confirm("Finish the NoorQuran startup wizard? You can reopen it from Settings.")) return;
+      return request("POST", "/api/startup-setup/", { action: "complete" }).then(function () {
+        state.status = "completed"; el("nqStartupModal").style.display = "none"; opened = false;
+        alert("Startup setup completed. You can reopen the wizard from Admin → Settings.");
+      });
+    }).catch(function (e) {
+      alert("Could not save or continue setup: " + e.message);
     });
   }
   function previewCleanup() {
