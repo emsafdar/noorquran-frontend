@@ -3046,3 +3046,14 @@ body.class-chat-open{overflow:hidden}
 #view-classroom #quranOptionsControls select{height:30px;max-width:150px;padding:4px 6px;font-size:12px}
 #view-classroom #quranStatus,#view-classroom #voiceStatus{font-size:11px!important;line-height:1.35;margin:3px 0!important}
 @media(max-width:600px){#view-classroom #quranBrowseControls.quran-browse-compact{grid-template-columns:minmax(0,1fr) minmax(105px,42%)}#view-classroom #surahInfo{width:100%;margin-left:0}#view-classroom .quran-more-controls>summary span{font-size:10px}}
+
+
+/* Admin student fee ledger stays a real table on desktop and mobile (horizontal scroll on narrow screens). */
+.admin-fee-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.admin-fee-table{width:100%;min-width:1080px;border-collapse:collapse;text-align:left;font-size:12px}
+.admin-fee-table th{padding:10px 9px;background:#f1f6f2;color:#244b39;font-weight:700;white-space:nowrap;border-bottom:1px solid var(--line)}
+.admin-fee-table td{padding:9px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.admin-fee-table tbody tr:last-child td{border-bottom:0}
+.admin-fee-table td small{display:block;margin-top:3px;color:var(--muted,#68756d);font-size:11px;white-space:normal}
+.admin-fee-table .admin-fee-actions{white-space:normal;min-width:190px}
+.admin-fee-table .admin-fee-actions .btn{margin:2px 3px 2px 0}
