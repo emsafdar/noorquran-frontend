@@ -919,8 +919,18 @@ function renderSite(){
   }
   var wt=$("footWaTxt");
   if(wt){
-    wt.textContent=digits?"WhatsApp: "+(c.display||c.whatsapp||""):"";
-    wt.style.display=digits?"":"none";
+    wt.textContent=[
+      digits?"WhatsApp: "+(c.display||c.whatsapp||""):"",
+      c.email?"Email: "+c.email:"",
+      c.address?"Address: "+c.address:""
+    ].filter(Boolean).join(" • ");
+    wt.style.display=wt.textContent?"":"none";
+  }
+  var logo=safeUrl((SETTINGS.site||{}).logoUrl);
+  if(logo){
+    document.querySelectorAll(".pf-mark, .home-footer-brand > span").forEach(function(mark){
+      mark.innerHTML="<img src='"+esc(logo)+"' alt='Academy logo' style='width:100%;height:100%;object-fit:contain;border-radius:inherit'>";
+    });
   }
   var waText=digits?(c.display||c.whatsapp||""):"";
   document.querySelectorAll(".pfContact").forEach(function(el){ el.textContent=waText; });
