@@ -430,7 +430,7 @@ var RPC = {
   },
   listComplaints: function (o) { return get("/api/complaints/", o); },
   respondComplaint: function (o) {
-    return post("/api/complaints/" + cid(o.id) + "/respond/", { reply: o.reply, resolve: o.resolve });
+    return post("/api/complaints/" + cid(o.id) + "/respond/", { token: o.token, reply: o.reply, resolve: o.resolve });
   },
   listNotifications: function (o) { return get("/api/notifications/", o); },
   markNotifRead: function (o) { return post("/api/notifications/mark_read/", { id: o.id }); }
