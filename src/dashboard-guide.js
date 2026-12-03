@@ -10,8 +10,8 @@
     ],
     teacher: [
       ["Check your day", "Open Home for your teaching overview and pending items. Your scheduled classes appear in Classes.", "home"],
-      ["Read the class signals", "Red means scheduled and not ready yet. Yellow means starting soon. Green means the class is open and you can start it.", "classes"],
-      ["Start the lesson", "When the signal turns green, press Start class. The classroom opens with the assigned student and room.", "classes"],
+      ["Read the class signals", "🔴 Red means scheduled for later. 🟡 Yellow means starting soon — get ready. 🟢 Green means the scheduled class window is open and Start class is enabled.", "classes"],
+      ["Start the lesson", "When the signal turns green, press Start class. The classroom opens with the assigned student and room. If it is red or yellow, wait until the scheduled start time.", "classes"],
       ["Record the lesson", "After teaching, mark attendance, save the lesson record, then send progress and homework to parents.", "classes"]
     ],
     student: [
@@ -21,7 +21,7 @@
       ["Track your progress", "Review your attendance, certificates and fee information in your portal.", "fees"]
     ],
     parent: [
-      ["Choose your child", "Start on Home and select the child whose learning you want to review.", "home"],
+      ["Choose your child", "Open Children to select the child whose timetable, attendance and progress you want to review.", "children"],
       ["Check the timetable", "Open Availability or Classes to review scheduled lessons and joining details.", "classes"],
       ["Follow learning progress", "Review attendance, teacher reports and homework after each lesson.", "homework"],
       ["Stay up to date", "Check Fees, notices and Feedback regularly. You can return to each child's dashboard at any time.", "fees"]
