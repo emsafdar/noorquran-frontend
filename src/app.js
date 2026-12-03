@@ -5378,27 +5378,56 @@ window.fileComplaintUI=async function(){
     $("cpText").value=""; loadComplaints(); toast("Sent to admin.");
   }catch(e){ m.textContent=friendlyErr(e); }
 };
+window.openComplaintForm=function(){
+  var f=$("compForm"), k=$("cpKind"), m=$("cpMsg");
+  if(k) k.value="complaint";
+  if(m) m.textContent="";
+  if(f) f.classList.remove("hidden");
+  if($("cpText")) $("cpText").focus();
+};
+window.fileComplaintUI=async function(){
+  var m=$("cpMsg"), field=$("cpText");
+  if(m) m.textContent="Sending...";
+  var t=field?field.value.trim():"";
+  if(!t){ if(m) m.textContent="Write your complaint first."; return; }
+  try{
+    await rpc("fileComplaint",authPayload({kind:"complaint",againstUid:$("cpAgainst")?$("cpAgainst").value:"",text:t}));
+    if(m) m.textContent="✓ Complaint submitted. Admin will review and reply here.";
+    if(field) field.value="";
+    var f=$("compForm"); if(f) f.classList.add("hidden");
+    await loadComplaints(); toast("Complaint submitted.");
+  }catch(e){ if(m) m.textContent=friendlyErr(e); }
+};
 window.loadComplaints=async function(){
-  var box=$("compList"); if(!box||!currentUser) return;
+  var feedbackBox=$("compFeedbackList"), complaintBox=$("compComplaintList");
+  if((!feedbackBox&&!complaintBox)||!currentUser) return;
   try{
     var ct=await rpc("listContacts",authPayload({}));
     var sel=$("cpAgainst");
-    if(sel){ var pv=sel.value; sel.innerHTML="<option value=''>General</option>"; ct.contacts.forEach(function(u){ if(u.role==="teacher"||u.role==="admin"){ var o=document.createElement("option"); o.value=u.id; o.textContent=u.name; sel.appendChild(o); } }); if(pv) sel.value=pv; }
+    if(sel){ var pv=sel.value; sel.innerHTML="<option value=''>General (to admin)</option>"; ct.contacts.forEach(function(u){ if(u.role==="teacher"||u.role==="admin"){ var o=document.createElement("option"); o.value=u.id; o.textContent=u.name; sel.appendChild(o); } }); if(pv) sel.value=pv; }
     var r=await rpc("listComplaints",authPayload({}));
-    if(!r.complaints.length){ box.innerHTML="<span class='muted'>Nothing here yet.</span>"; return; }
-    var me=currentUser, admin=isAdmin()||!!currentUser.is_staff||currentUser.role==="staff";
-    box.innerHTML=r.complaints.map(function(c){
-      var canReply=admin||(c.againstUid===me.id);
-      var cid=String(c.id||"").replace(/^CP-/i,"").replace(/[^0-9]/g,"");
-      return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
-        "<b>"+esc(c.kind==="feedback"?"Feedback":"Complaint")+"</b> <span class='pill "+(c.status==="resolved"?"paid":"pending")+"'>"+esc(String(c.status||"open").toUpperCase())+"</span><br>"+
-        "<span class='muted'>From "+esc(c.fromName)+(c.againstName?" • about "+esc(c.againstName):"")+" • "+(c.ts?new Date(c.ts).toLocaleString():"")+"</span><br>"+
-        "<div style='margin:4px 0;white-space:pre-wrap'>"+esc(c.text)+"</div>"+
-        (c.reply?"<div style='background:#f6fbf8;border-radius:8px;padding:6px;white-space:pre-wrap'><b>Reply:</b> "+esc(c.reply)+"</div>":"")+
-        (canReply?"<div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap'><input placeholder='Write reply...' id='rpl_"+cid+"' value='"+esc(c.reply||"")+"' style='flex:1;min-width:180px'><button type='button' class='btn line small' onclick=\"respondComplaintUI('"+cid+"',false)\">Reply</button>"+(admin?"<button type='button' class='btn green small' onclick=\"respondComplaintUI('"+cid+"',true)\">Resolve</button>":"")+"</div>":"")+
-        "</div>";
-    }).join("");
-  }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
+    var rows=r.complaints||[], me=currentUser, admin=isAdmin()||!!currentUser.is_staff||currentUser.role==="staff";
+    function render(items,emptyText){
+      if(!items.length) return "<span class='muted'>"+emptyText+"</span>";
+      return items.map(function(c){
+        var canReply=admin||(c.againstUid===me.id);
+        var cid=String(c.id||"").replace(/^CP-/i,"").replace(/[^0-9]/g,"");
+        return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
+          "<span class='pill "+(c.status==="resolved"?"paid":"pending")+"'>"+esc(String(c.status||"open").toUpperCase())+"</span> "+
+          "<span class='muted'>"+esc(c.fromName)+(c.againstName?" • about "+esc(c.againstName):"")+" • "+(c.ts?new Date(c.ts).toLocaleString():"")+"</span>"+
+          "<div style='margin:6px 0;white-space:pre-wrap'>"+esc(c.text)+"</div>"+
+          (c.reply?"<div style='background:#f6fbf8;border-radius:8px;padding:6px;white-space:pre-wrap'><b>Reply:</b> "+esc(c.reply)+"</div>":"")+
+          (canReply?"<div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap'><input placeholder='Write reply...' id='rpl_"+cid+"' value='"+esc(c.reply||"")+"' style='flex:1;min-width:180px'><button type='button' class='btn line small' onclick=\"respondComplaintUI('"+cid+"',false)\">Reply</button>"+(admin?"<button type='button' class='btn green small' onclick=\"respondComplaintUI('"+cid+"',true)\">Resolve</button>":"")+"</div>":"")+
+          "</div>";
+      }).join("");
+    }
+    if(feedbackBox) feedbackBox.innerHTML=render(rows.filter(function(c){return c.kind==="feedback";}),"No feedback submitted yet.");
+    if(complaintBox) complaintBox.innerHTML=render(rows.filter(function(c){return c.kind!=="feedback";}),"No complaints submitted yet.");
+  }catch(e){
+    var msg=esc(friendlyErr(e));
+    if(feedbackBox) feedbackBox.innerHTML="<span class='muted'>"+msg+"</span>";
+    if(complaintBox) complaintBox.innerHTML="<span class='muted'>"+msg+"</span>";
+  }
 };
 window.respondComplaintUI=async function(id,resolve){
   var el=$("rpl_"+id), reply=el?el.value.trim():"";
