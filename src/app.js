@@ -81,6 +81,10 @@ function setAuth(token,user){
   currentUser=user||null;
   try{ if(authToken) localStorage.setItem("nq_token",authToken); else localStorage.removeItem("nq_token"); }catch(e){}
   renderAuth();
+  if(currentUser){
+    try{ window.dispatchEvent(new CustomEvent("nq:user-ready",{detail:currentUser})); }catch(e){}
+    try{ if(window.NQDashboardGuide) window.NQDashboardGuide.onUserChanged(currentUser); }catch(e){}
+  }
 }
 function isAdmin(){ return !!(currentUser&&(currentUser.role==="admin"||currentUser.dev)); }
 function isTeacher(){ return !!(currentUser&&(currentUser.role==="teacher"||currentUser.role==="admin"||currentUser.dev)); }
@@ -2134,7 +2138,8 @@ function teacherQueuePowerButton(L, sid, room, state){
   var open=classIsOpen(L), roster=(L&&L.students instanceof Array)?L.students:[];
   if(!roster.length&&L&&L.studentId)roster=[{studentId:L.studentId,name:L.studentName||L.studentId}];
   var attrs="data-start-class='1' data-role='teacher' data-start-ts='"+Number(L&&L.startTs||0)+"' data-dur='"+Math.max(30,Number(L&&L.durMin||30))+"' data-status='"+esc((L&&L.status)||"")+"' data-sid='"+esc(sid||"")+"' data-room='"+esc(room||sid||"")+"' data-lesson-id='"+esc(L&&L.id||"")+"' data-students='"+esc(JSON.stringify(roster))+"'";
-  return "<button type='button' class='teacher-queue-power "+state+"' "+(open?"":"disabled")+" title='"+esc(open?"Open class":"Available at class time")+"' aria-label='Open class' "+attrs+" onclick='portalStartClass(this)'>⏻</button>";
+  var label=state==="live"?"Start class":(state==="soon"?"Starts soon":"Scheduled");
+  return "<button type='button' class='teacher-queue-power "+state+"' "+(open?"":"disabled")+" title='"+esc(open?"Start this class":(state==="soon"?"Class starts in a few minutes":"Class is scheduled for later"))+"' aria-label='"+label+"' "+attrs+" onclick='portalStartClass(this)'><span class='teacher-queue-signal' aria-hidden='true'></span><span class='teacher-queue-power-label'>"+label+"</span></button>";
 }
 function teacherStartButton(L, sid, room){ return portalStartButton(L, sid, room, "teacher"); }
 function studentStartButton(L, sid, room){ return portalStartButton(L, sid, room, "student"); }
@@ -2173,7 +2178,18 @@ window.updateStartClassButtons=function(){
     btn.disabled=!open;
     btn.classList.toggle("green",open);
     btn.classList.toggle("line",!open);
-    btn.title=open?"Class is open now":"Enabled at class time";
+    if(btn.classList.contains("teacher-queue-power")){
+      var soon=!open && st>0 && Date.now()>=st-5*60000 && Date.now()<st;
+      btn.classList.toggle("upcoming",!open&&!soon);
+      btn.classList.toggle("soon",soon);
+      btn.classList.toggle("live",open);
+      var label=btn.querySelector(".teacher-queue-power-label");
+      if(label) label.textContent=open?"Start class":(soon?"Starts soon":"Scheduled");
+      btn.setAttribute("aria-label",open?"Start class":(soon?"Class starts soon":"Class scheduled"));
+      btn.title=open?"Start this class":(soon?"Class starts in a few minutes":"Class is scheduled for later");
+    }else{
+      btn.title=open?"Class is open now":"Enabled at class time";
+    }
   });
 };
 function teacherRowActions(x){
