@@ -14,7 +14,7 @@
     ["review", "Review & launch"]
   ];
   var state = { step: 0, draft: {}, completed: [], cleanup: [], status: "not_started", busy: false };
-  var saveTimer = null, opened = false, lastToken = "";
+  var saveTimer = null, opened = false, lastToken = "", importPassword = "";
   function el(id) { return document.getElementById(id); }
   function token() { try { return localStorage.getItem("nq_token") || ""; } catch (_) { return ""; } }
   function request(method, path, body) {
@@ -59,7 +59,8 @@
     d.imports = d.imports || {};
     d.imports.teacherFileName = val("nqTeacherFileName");
     d.imports.studentFileName = val("nqStudentFileName");
-    d.catalog = { courses: val("nqCourses"), packages: val("nqPackages"), importPassword: val("nqImportPassword") };
+    d.catalog = { courses: val("nqCourses"), packages: val("nqPackages") };
+    importPassword = val("nqImportPassword");
     d.legal = { privacy: val("nqPrivacy"), terms: val("nqTerms"), refund: val("nqRefund"), privacyAttachmentUrl: val("nqPrivacyAttachment"), termsAttachmentUrl: val("nqTermsAttachment") };
     return d;
   }
@@ -70,7 +71,7 @@
     setVal("nqWhatsApp", c.whatsapp); setVal("nqPhone", c.phone); setVal("nqEmail", c.email); setVal("nqAddress", c.address);
     setVal("nqFacebook", c.facebook); setVal("nqInstagram", c.instagram); setVal("nqYouTube", c.youtube); setVal("nqTikTok", c.tiktok);
     var cat = d.catalog || {};
-    setVal("nqCourses", cat.courses); setVal("nqPackages", cat.packages); setVal("nqImportPassword", cat.importPassword);
+    setVal("nqCourses", cat.courses); setVal("nqPackages", cat.packages);
     var l = d.legal || {};
     setVal("nqPrivacy", l.privacy); setVal("nqTerms", l.terms); setVal("nqRefund", l.refund);
     setVal("nqPrivacyAttachment", l.privacyAttachmentUrl); setVal("nqTermsAttachment", l.termsAttachmentUrl);
@@ -261,30 +262,31 @@
       return Promise.all(jobs);
     });
   }
-  function createCatalog() {
+  function createCatalog(kind) {
     collect();
     var d = state.draft.catalog || {}, jobs = [];
-    (d.courses || "").split(/\r?\n/).forEach(function (line) {
-      if (!line.trim()) return;
-      var p = line.split("|").map(function (x) { return x.trim(); });
-      jobs.push(request("POST", "/api/courses/", { name: p[0], desc: p[1] || "", level: p[2] || "", dur: p[3] || "", active: true }));
-    });
-    return Promise.all(jobs).catch(function () { return Promise.resolve(); }).then(function () {
-      var pkgs = (d.packages || "").split(/\r?\n/).filter(function (x) { return x.trim(); });
-      return pkgs.reduce(function (promise, line) {
-        return promise.then(function () {
-          var p = line.split("|").map(function (x) { return x.trim(); });
-          var price = Number(p[1] || 0), mins = Number(p[4] || 30);
-          return request("POST", "/api/packages/", { name: p[0], price: isFinite(price) ? price : 0, course: p[2] || "", days: p[3] || "", durationMin: isFinite(mins) ? mins : 30, active: true });
-        }).catch(function () {});
-      }, Promise.resolve());
-    });
+    if (kind === "courses") {
+      (d.courses || "").split(/\r?\n/).forEach(function (line) {
+        if (!line.trim()) return;
+        var p = line.split("|").map(function (x) { return x.trim(); });
+        jobs.push(request("POST", "/api/courses/", { name: p[0], desc: p[1] || "", level: p[2] || "", dur: p[3] || "", active: true }));
+      });
+      return Promise.all(jobs);
+    }
+    var pkgs = (d.packages || "").split(/\r?\n/).filter(function (x) { return x.trim(); });
+    return pkgs.reduce(function (promise, line) {
+      return promise.then(function () {
+        var p = line.split("|").map(function (x) { return x.trim(); });
+        var price = Number(p[1] || 0), mins = Number(p[4] || 30);
+        return request("POST", "/api/packages/", { name: p[0], price: isFinite(price) ? price : 0, course: p[2] || "", days: p[3] || "", durationMin: isFinite(mins) ? mins : 30, active: true });
+      });
+    }, Promise.resolve());
   }
   var oldNext = next;
   next = function () {
     if (state.step === 5 || state.step === 6 || state.step === 7) {
       var key = steps[state.step][0];
-      var work = key === "courses" || key === "packages" ? createCatalog() : key === "legal" ? applySiteData() : Promise.resolve();
+      var work = key === "courses" || key === "packages" ? createCatalog(key) : key === "legal" ? applySiteData() : Promise.resolve();
       work.then(oldNext).catch(function (e) { alert("Could not save this section: " + e.message); });
     } else oldNext();
   };
