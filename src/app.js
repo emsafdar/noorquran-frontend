@@ -1264,6 +1264,19 @@ function applyRemoteHighlight(d){
 }
 
 /* ---------- tabs ---------- */
+window.switchTeacherRecordTab=function(tab){
+  var allowed=["attendance","records","parent-notes"];
+  if(allowed.indexOf(tab)<0) tab="attendance";
+  allowed.forEach(function(key){
+    var pane=$("teacher-record-"+key);
+    if(pane) pane.classList.toggle("hidden",key!==tab);
+  });
+  document.querySelectorAll(".teacher-record-tabs [data-record-tab]").forEach(function(btn){
+    var active=btn.getAttribute("data-record-tab")===tab;
+    btn.classList.toggle("active",active);
+    btn.setAttribute("aria-selected",active?"true":"false");
+  });
+};
 window.switchTab=function(t){
   ["quran","board","progress"].forEach(function(k){
     var el=$("tab-"+k); if(el) el.classList.toggle("hidden",k!==t);
@@ -1704,6 +1717,7 @@ function applyClassroomRoleUI(){
     var boardPane=$("tab-board"); if(boardPane) boardPane.classList.add("hidden");
   }
   if(isStudent){ try{ switchTab("quran"); }catch(e){} }
+  if(isTeacher){ try{ switchTab("quran"); switchTeacherRecordTab("attendance"); }catch(e){} }
 }
 var teacherQueueRefreshTimer=null;
 window.loadTeacherClassQueue=async function(){
