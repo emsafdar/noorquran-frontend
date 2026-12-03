@@ -5325,25 +5325,34 @@ window.loadComplaints=async function(){
     if(sel){ var pv=sel.value; sel.innerHTML="<option value=''>General</option>"; ct.contacts.forEach(function(u){ if(u.role==="teacher"||u.role==="admin"){ var o=document.createElement("option"); o.value=u.id; o.textContent=u.name; sel.appendChild(o); } }); if(pv) sel.value=pv; }
     var r=await rpc("listComplaints",authPayload({}));
     if(!r.complaints.length){ box.innerHTML="<span class='muted'>Nothing here yet.</span>"; return; }
-    var me=currentUser, admin=isAdmin();
+    var me=currentUser, admin=isAdmin()||!!currentUser.is_staff||currentUser.role==="staff";
     box.innerHTML=r.complaints.map(function(c){
       var canReply=admin||(c.againstUid===me.id);
+      var cid=String(c.id||"").replace(/[^A-Za-z0-9_-]/g,"");
       return "<div style='border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0;font-size:13px'>"+
-        "<b>"+esc(c.kind==="feedback"?"Feedback":"Complaint")+"</b> <span class='pill "+(c.status==="resolved"?"paid":"pending")+"'>"+esc(c.status.toUpperCase())+"</span><br>"+
-        "<span class='muted'>From "+esc(c.fromName)+(c.againstName?" • about "+esc(c.againstName):"")+" • "+new Date(c.ts).toLocaleString()+"</span><br>"+
-        "<div style='margin:4px 0'>"+esc(c.text)+"</div>"+
-        (c.reply?"<div style='background:#f6fbf8;border-radius:8px;padding:6px'><b>Reply:</b> "+esc(c.reply)+"</div>":"")+
-        (canReply?"<div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap'><input placeholder='Write reply...' id='rpl_"+c.id+"' value='"+esc(c.reply||"")+"'><button class='btn line small' onclick=\"respondComplaintUI('"+c.id+"',false)\">Reply</button>"+(admin?"<button class='btn green small' onclick=\"respondComplaintUI('"+c.id+"',true)\">Resolve</button>":"")+"</div>":"")+
+        "<b>"+esc(c.kind==="feedback"?"Feedback":"Complaint")+"</b> <span class='pill "+(c.status==="resolved"?"paid":"pending")+"'>"+esc(String(c.status||"open").toUpperCase())+"</span><br>"+
+        "<span class='muted'>From "+esc(c.fromName)+(c.againstName?" • about "+esc(c.againstName):"")+" • "+(c.ts?new Date(c.ts).toLocaleString():"")+"</span><br>"+
+        "<div style='margin:4px 0;white-space:pre-wrap'>"+esc(c.text)+"</div>"+
+        (c.reply?"<div style='background:#f6fbf8;border-radius:8px;padding:6px;white-space:pre-wrap'><b>Reply:</b> "+esc(c.reply)+"</div>":"")+
+        (canReply?"<div style='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap'><input placeholder='Write reply...' id='rpl_"+cid+"' value='"+esc(c.reply||"")+"' style='flex:1;min-width:180px'><button type='button' class='btn line small' onclick=\"respondComplaintUI('"+cid+"',false)\">Reply</button>"+(admin?"<button type='button' class='btn green small' onclick=\"respondComplaintUI('"+cid+"',true)\">Resolve</button>":"")+"</div>":"")+
         "</div>";
     }).join("");
   }catch(e){ box.innerHTML="<span class='muted'>"+esc(friendlyErr(e))+"</span>"; }
 };
 window.respondComplaintUI=async function(id,resolve){
+  var el=$("rpl_"+id), reply=el?el.value.trim():"";
+  if(!resolve&&!reply){ toast("Write a reply before sending."); if(el) el.focus(); return; }
+  var buttons=el&&el.parentElement?el.parentElement.querySelectorAll("button"):[];
+  Array.prototype.forEach.call(buttons,function(b){b.disabled=true;});
   try{
-    var el=$("rpl_"+id);
-    await rpc("respondComplaint",authPayload({id:id,reply:el?el.value:"",resolve:resolve}));
-    loadComplaints(); toast(resolve?"Resolved.":"Reply sent.");
-  }catch(e){ toast(friendlyErr(e)); }
+    var result=await rpc("respondComplaint",authPayload({id:id,reply:reply,resolve:!!resolve}));
+    if(result&&result.ok===false) throw new Error(result.error||"Could not update this issue.");
+    await loadComplaints();
+    toast(resolve?"Issue resolved.":"Reply sent.");
+  }catch(e){
+    Array.prototype.forEach.call(buttons,function(b){b.disabled=false;});
+    toast(friendlyErr(e));
+  }
 };
 
 /* ---------- teaching materials ---------- */
