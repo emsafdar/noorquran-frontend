@@ -54,6 +54,10 @@
   function setVal(id, value) { var n = el(id); if (n && value != null) n.value = value; }
   function collect() {
     var d = state.draft;
+    if (el("nqStartupBody") && el("nqStartupBody").querySelector("[data-clean]")) {
+      state.cleanup = Array.prototype.slice.call(el("nqStartupBody").querySelectorAll("[data-clean]:checked")).map(function (x) { return x.dataset.clean; });
+      d.cleanupCategories = state.cleanup.slice();
+    }
     d.identity = d.identity || {};
     [["nqSiteName","name"],["nqTagline","tagline"],["nqLogoUrl","logoUrl"]].forEach(function (p) { if (el(p[0])) d.identity[p[1]] = val(p[0]); });
     d.contact = d.contact || {};
@@ -126,7 +130,7 @@
     if (key === "welcome") {
       el("nqCleanupPreview").onclick = previewCleanup;
       el("nqCleanupRun").onclick = runCleanup;
-      el("nqStartupBody").querySelectorAll("[data-clean]").forEach(function (n) { n.onchange = function () { state.cleanup = Array.prototype.slice.call(el("nqStartupBody").querySelectorAll("[data-clean]:checked")).map(function (x) { return x.dataset.clean; }); saveDraft(); }; });
+      el("nqStartupBody").querySelectorAll("[data-clean]").forEach(function (n) { n.onchange = function () { state.cleanup = Array.prototype.slice.call(el("nqStartupBody").querySelectorAll("[data-clean]:checked")).map(function (x) { return x.dataset.clean; }); state.draft.cleanupCategories = state.cleanup.slice(); saveDraft(); }; });
     }
     if (key === "teachers" || key === "students") bindRoster(key);
     if (key === "review") {
@@ -156,6 +160,7 @@
     request("GET", "/api/startup-setup/").then(function (r) {
       state.status = r.status || "not_started";
       state.draft = r.data || {};
+      state.cleanup = state.draft.cleanupCategories || [];
       state.completed = r.completedSteps || [];
       var idx = steps.findIndex(function (s) { return s[0] === r.currentStep; });
       state.step = idx >= 0 ? idx : 0;
